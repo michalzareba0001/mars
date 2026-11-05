@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MarsColony.ResourceSystem;
 using UnityEngine;
 
 namespace MarsColony.Building
@@ -30,6 +31,11 @@ namespace MarsColony.Building
         [Tooltip("Rozmiar rakiety w polach (najlepiej nieparzysty, żeby port był dokładnie na środku boku)")]
         [SerializeField, Min(1)] private int size = 5;
 
+        [Header("Zasoby")]
+        [Tooltip("Dane rakiety jako modułu: recykling, zużycie energii, magazyn (Assets/Data/Modules/Rocket)")]
+        [SerializeField] private ModuleDefinition definition;
+        [SerializeField] private ResourceManager resources;
+
         [Header("Znaczniki portów")]
         [SerializeField] private Material portMarkerMaterial;
         [SerializeField] private Color freePortColor = new Color(0.2f, 0.95f, 0.45f);
@@ -57,6 +63,11 @@ namespace MarsColony.Building
             AddPort("Port S", new Vector2Int(midX, Footprint.yMin - 1), Vector2Int.down);
             AddPort("Port W", new Vector2Int(Footprint.xMin - 1, midZ), Vector2Int.left);
             RefreshPortMarkers();
+
+            if (definition != null && resources != null)
+            {
+                definition.RegisterFlow(resources);
+            }
         }
 
         /// <summary>Wolny port najbliższy wskazanemu polu albo null, gdy wszystkie są zajęte.</summary>

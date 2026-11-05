@@ -17,7 +17,7 @@ namespace MarsColony.UI
         [SerializeField] private List<ModuleDefinition> modules = new List<ModuleDefinition>();
 
         [Header("Wygląd")]
-        [SerializeField] private Vector2 moduleButtonSize = new Vector2(280f, 64f);
+        [SerializeField] private Vector2 moduleButtonSize = new Vector2(360f, 64f);
         [SerializeField] private Vector2 actionButtonSize = new Vector2(200f, 72f);
         [SerializeField] private Color buttonColor = new Color(0.1f, 0.1f, 0.12f, 0.8f);
         [SerializeField] private Color selectedColor = new Color(0.85f, 0.45f, 0.2f, 0.95f);
@@ -38,10 +38,11 @@ namespace MarsColony.UI
             {
                 ModuleDefinition module = modules[i];
                 if (module == null) continue;
-                string kind = module.Placement == ModulePlacement.Docked ? "dok." : "wolnost.";
-                var label = $"{module.DisplayName}  {module.Footprint.x}×{module.Footprint.y} {kind}";
+                // „port” = moduł dokowany do rakiety; bez dopisku = wolnostojący
+                string kind = module.Placement == ModulePlacement.Docked ? " · port" : "";
+                var label = $"{module.DisplayName} · {module.FormatCost()}{kind}";
                 var position = new Vector2(-20f, 20f + i * (moduleButtonSize.y + 8f));
-                Button button = CreateButton(label, new Vector2(1f, 0f), position, moduleButtonSize, 22);
+                Button button = CreateButton(label, new Vector2(1f, 0f), position, moduleButtonSize, 21);
                 button.onClick.AddListener(() => placer.StartPlacing(module));
                 moduleButtonImages[module] = button.GetComponent<Image>();
             }
@@ -54,7 +55,6 @@ namespace MarsColony.UI
             Button cancel = CreateButton("Anuluj", new Vector2(0.5f, 0f), new Vector2(-110f, 20f), actionButtonSize, 28);
             cancel.onClick.AddListener(placer.CancelPlacement);
             cancelButton = cancel.gameObject;
-
             statusText = CreateText(new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(900f, 50f), 26);
 
             placer.StateChanged += Refresh;
@@ -64,6 +64,16 @@ namespace MarsColony.UI
         private void OnDestroy()
         {
             if (placer != null) placer.StateChanged -= Refresh;
+        }
+
+        private float nextRefreshTime;
+
+        private void Update()
+        {
+            // Zasoby zmieniają się z czasem, więc co chwilę odświeżamy np. aktywność „Zbuduj”.
+            if (Time.unscaledTime < nextRefreshTime) return;
+            nextRefreshTime = Time.unscaledTime + 0.25f;
+            Refresh();
         }
 
         private void Refresh()
@@ -76,7 +86,10 @@ namespace MarsColony.UI
 
             foreach (KeyValuePair<ModuleDefinition, Image> pair in moduleButtonImages)
             {
-                pair.Value.color = pair.Key == placer.CurrentModule ? selectedColor : buttonColor;
+                Color color = pair.Key == placer.CurrentModule ? selectedColor : buttonColor;
+                // Moduł, na który nas nie stać, ma przygaszony przycisk.
+                if (!placer.CanAfford(pair.Key)) color.a *= 0.45f;
+                pair.Value.color = color;
             }
         }
 

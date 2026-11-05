@@ -17,3 +17,11 @@ MonoBehaviour:
   footprint: {x: 3, y: 2}
   placement: 1
   prefab: {fileID: 9117936375323799898, guid: 81275bce26ea46d2fa36738c25294375, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 1
+  production:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 18
+  consumption: []
+  storage: []

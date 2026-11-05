@@ -12,12 +12,15 @@ namespace MarsColony.Building
         public RectInt Area { get; private set; }
         /// <summary>Port rakiety, do którego moduł jest zadokowany (null dla wolnostojących).</summary>
         public Rocket.DockingPort Port { get; private set; }
+        /// <summary>Numer przepływu zasobów w ResourceManager (produkcja/zużycie tego modułu).</summary>
+        public int ResourceFlowId { get; private set; }
 
-        public void Init(ModuleDefinition definition, RectInt area, Rocket.DockingPort port)
+        public void Init(ModuleDefinition definition, RectInt area, Rocket.DockingPort port, int resourceFlowId)
         {
             Definition = definition;
             Area = area;
             Port = port;
+            ResourceFlowId = resourceFlowId;
         }
     }
 }

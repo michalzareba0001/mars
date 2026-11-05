@@ -1,5 +1,6 @@
 using System;
 using MarsColony.CameraControl;
+using MarsColony.ResourceSystem;
 using MarsColony.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +31,8 @@ namespace MarsColony.Building
         [SerializeField] private BuildGrid grid;
         [SerializeField] private Rocket rocket;
         [SerializeField] private IsometricCameraController cameraController;
+        [Tooltip("Z tego płacimy za budowę i tu rejestrujemy produkcję modułów")]
+        [SerializeField] private ResourceManager resources;
         [Tooltip("Półprzezroczysty materiał podglądu i podświetlenia pól")]
         [SerializeField] private Material overlayMaterial;
         [Tooltip("Rodzic postawionych budynków (porządek w Hierarchy)")]
@@ -50,8 +53,11 @@ namespace MarsColony.Building
 
         public bool IsPlacing => current != null;
         public ModuleDefinition CurrentModule => current;
-        /// <summary>Czy w obecnym miejscu podglądu da się postawić moduł.</summary>
-        public bool CanConfirm => IsPlacing && hasTarget && targetValid;
+        /// <summary>Czy w obecnym miejscu podglądu da się postawić moduł i czy nas na niego stać.</summary>
+        public bool CanConfirm => IsPlacing && hasTarget && targetValid && CanAfford(current);
+
+        /// <summary>Czy starczy zasobów na budowę modułu.</summary>
+        public bool CanAfford(ModuleDefinition module) => resources == null || resources.CanAfford(module.Cost);
         /// <summary>Podpowiedź dla gracza, co się dzieje.</summary>
         public string StatusMessage { get; private set; } = "";
 
@@ -111,6 +117,7 @@ namespace MarsColony.Building
 
             HandleTouch();
             HandleMouse();
+            UpdateStatus(); // zasoby rosną/maleją z czasem, więc „stać nas / nie stać” może się zmienić
             UpdateVisuals();
         }
 
@@ -144,6 +151,11 @@ namespace MarsColony.Building
             if (!CanConfirm) return;
 
             ModuleDefinition module = current;
+            if (resources != null && !resources.TrySpend(module.Cost))
+            {
+                SetStatus($"{module.DisplayName}: brakuje {resources.DescribeMissing(module.Cost)}");
+                return;
+            }
             Vector3 position = grid.AreaCenter(targetArea);
             Quaternion rotation = targetPort != null
                 ? Quaternion.LookRotation(new Vector3(targetPort.Direction.x, 0f, targetPort.Direction.y))
@@ -152,7 +164,8 @@ namespace MarsColony.Building
             GameObject instance = Instantiate(module.Prefab, position, rotation, buildingsParent);
             instance.name = module.DisplayName;
             var building = instance.AddComponent<PlacedBuilding>();
-            building.Init(module, targetArea, targetPort);
+            int flowId = resources != null ? module.RegisterFlow(resources) : 0;
+            building.Init(module, targetArea, targetPort, flowId);
             grid.Occupy(targetArea, building);
             if (targetPort != null)
             {
@@ -337,11 +350,27 @@ namespace MarsColony.Building
 
             hasTarget = true;
             targetValid = grid.CanPlace(targetArea);
+            UpdateStatus();
+        }
+
+        /// <summary>Podpowiedź dla gracza: można stawiać / teren zły / brakuje zasobów.</summary>
+        private void UpdateStatus()
+        {
+            if (!IsPlacing || !hasTarget) return;
 
             string where = targetPort != null ? $" ({targetPort.Name})" : "";
-            SetStatus(targetValid
-                ? $"{current.DisplayName}{where}: {(usingTouch ? "stuknij „Zbuduj”" : "kliknij, aby postawić")}"
-                : $"{current.DisplayName}{where}: teren nierówny albo zajęty");
+            if (!targetValid)
+            {
+                SetStatus($"{current.DisplayName}{where}: teren nierówny albo zajęty");
+            }
+            else if (!CanAfford(current))
+            {
+                SetStatus($"{current.DisplayName}: brakuje {resources.DescribeMissing(current.Cost)}");
+            }
+            else
+            {
+                SetStatus($"{current.DisplayName}{where}: {(usingTouch ? "stuknij „Zbuduj”" : "kliknij, aby postawić")}");
+            }
         }
 
         // ---------- Wygląd ----------
@@ -350,7 +379,7 @@ namespace MarsColony.Building
         {
             if (IsPlacing && hasTarget)
             {
-                Color color = targetValid ? validColor : invalidColor;
+                Color color = targetValid && CanAfford(current) ? validColor : invalidColor;
 
                 ghost.SetActive(true);
                 ghost.transform.SetPositionAndRotation(

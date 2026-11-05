@@ -152,6 +152,7 @@ MonoBehaviour:
   grid: {fileID: 678690447}
   rocket: {fileID: 1183802651}
   cameraController: {fileID: 1141003675}
+  resources: {fileID: 1335167117}
   overlayMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
   buildingsParent: {fileID: 280918266}
   hoverColor: {r: 1, g: 1, b: 1, a: 0.3}
@@ -1046,6 +1047,14 @@ PrefabInstance:
       propertyPath: grid
       value: 
       objectReference: {fileID: 678690447}
+    - target: {fileID: 397964450914402747, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: resources
+      value: 
+      objectReference: {fileID: 1335167117}
+    - target: {fileID: 397964450914402747, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: definition
+      value: 
+      objectReference: {fileID: 11400000, guid: f732e1f16b3cc9fe0b4925eefcbdc749, type: 2}
     - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.5
@@ -1106,6 +1115,87 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1beafe94341f64779b61f44b4adaef6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.Rocket
+--- !u!1 &1335167115
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1335167119}
+  - component: {fileID: 1335167118}
+  - component: {fileID: 1335167117}
+  - component: {fileID: 1335167116}
+  m_Layer: 0
+  m_Name: Simulation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1335167116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335167115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14e75362670567bd0ab9356910bcf584, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.TemporaryCrewConsumption
+  settings: {fileID: 11400000, guid: 3d73618bbcb9fbf8c9b619cd5f9bd3c1, type: 2}
+  resources: {fileID: 1335167117}
+--- !u!114 &1335167117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335167115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 681ca1d9585af523da39b288033e2198, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.ResourceSystem.ResourceManager
+  clock: {fileID: 1335167118}
+  resources:
+  - {fileID: 11400000, guid: 533f4621f9937a127a8b36b05b9b7828, type: 2}
+  - {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
+  - {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+  - {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+  - {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+--- !u!114 &1335167118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335167115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bcf207dd69c00d01968adf7ad2555fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Simulation.SolClock
+  settings: {fileID: 11400000, guid: 3d73618bbcb9fbf8c9b619cd5f9bd3c1, type: 2}
+  startSpeed: 1
+--- !u!4 &1335167119
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335167115}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1761232817
 GameObject:
   m_ObjectHideFlags: 0
@@ -1301,7 +1391,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
   m_FirstSelected: {fileID: 0}
-  m_sendNavigationEvents: 1
+  m_sendNavigationEvents: 0
   m_DragThreshold: 10
 --- !u!4 &1836479175
 Transform:
@@ -1331,6 +1421,7 @@ GameObject:
   - component: {fileID: 1903586527}
   - component: {fileID: 1903586526}
   - component: {fileID: 1903586530}
+  - component: {fileID: 1903586531}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -1447,6 +1538,27 @@ MonoBehaviour:
   actionButtonSize: {x: 200, y: 72}
   buttonColor: {r: 0.1, g: 0.1, b: 0.12, a: 0.8}
   selectedColor: {r: 0.85, g: 0.45, b: 0.2, a: 0.95}
+--- !u!114 &1903586531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903586525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e8c27f05c322340c93c77faa6791dac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.UI.TemporaryResourceBar
+  clock: {fileID: 1335167118}
+  resources: {fileID: 1335167117}
+  barHeight: 78
+  resourceColumnWidth: 270
+  barColor: {r: 0.06, g: 0.05, b: 0.06, a: 0.85}
+  buttonColor: {r: 0.2, g: 0.2, b: 0.22, a: 0.9}
+  activeButtonColor: {r: 0.85, g: 0.45, b: 0.2, a: 0.95}
+  warningSols: 15
+  dangerSols: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1460,3 +1572,4 @@ SceneRoots:
   - {fileID: 1183802650}
   - {fileID: 280918266}
   - {fileID: 134058395}
+  - {fileID: 1335167119}
