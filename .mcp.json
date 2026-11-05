@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "unity-mcp": {
+      "type": "stdio",
+      "command": "/home/michal/.unity/relay/relay_linux",
+      "args": [
+        "--mcp",
+        "--project-path",
+        "/home/michal/mycode/unity/mars"
+      ],
+      "env": {}
+    }
+  }
+}
