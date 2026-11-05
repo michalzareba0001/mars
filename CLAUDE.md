@@ -1,6 +1,6 @@
 # Mars Colony – zasady projektu
 
-Gra o przetrwaniu pierwszej kolonii na Marsie: izometryczny symulator budowy bazy i zarządzania zasobami (PC + Android). Pełna koncepcja, mechaniki i plan prototypu są w `Docs/GDD.md` – przeczytaj go przed pierwszym zadaniem i trzymaj się go. Jeśli coś w GDD jest niejasne albo sprzeczne, zapytaj, zamiast zgadywać.
+Gra o przetrwaniu pierwszej kolonii na Marsie: izometryczny symulator budowy bazy i zarządzania zasobami (PC i Android, a później także przeglądarka – Unity Web). Pełna koncepcja, mechaniki i plan prototypu są w `Docs/GDD.md` – przeczytaj go przed pierwszym zadaniem i trzymaj się go. Jeśli coś w GDD jest niejasne albo sprzeczne, zapytaj, zamiast zgadywać.
 
 ## Kim jest użytkownik
 - Michał jest początkujący w Unity (zna web development i JS/TS, C# słabiej).
@@ -14,6 +14,15 @@ Gra o przetrwaniu pierwszej kolonii na Marsie: izometryczny symulator budowy baz
 - Kod i nazwy w kodzie po angielsku, komentarze i teksty w UI po polsku.
 - Grafika na razie z prymitywów Unity / ProBuilder; modele low-poly później.
 - Sterowanie projektujemy najpierw pod dotyk, mysz i klawiatura jako dodatek. Gra w poziomie 16:9.
+
+## Wersja WWW (Unity Web) – pisz kod, który zadziała w przeglądarce
+Build na Web zrobimy później, ale kod ma być z nim zgodny od początku:
+- Bez własnych wątków (`System.Threading.Thread`, `Task.Run` w tle) – używaj coroutines albo `Awaitable` na głównym wątku.
+- Bez `System.IO` do zapisu/odczytu plików – zapis gry przez `PlayerPrefs` (albo warstwę, którą później podmienimy).
+- Bez natywnych pluginów pod konkretną platformę i bez bibliotek, które wymagają wątków.
+- Oszczędnie z pamięcią i rozmiarem: lekka grafika low-poly, bez ogromnych tekstur.
+- Sterowanie ma działać także myszą i dotykiem w przeglądarce.
+Jeśli jakieś rozwiązanie nie zadziała na Web, powiedz o tym, zanim je zastosujesz.
 
 ## Unity MCP
 - Jest skonfigurowany serwer `unity-mcp` (edytor musi być otwarty).

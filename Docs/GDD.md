@@ -9,7 +9,7 @@ Trzech astronautów ląduje na Marsie i ma 180 soli (marsjańskich dni), żeby z
 | Założenie | Decyzja |
 | --- | --- |
 | Gatunek | Symulator kolonii / przetrwania z elementami strategii (bliżej Surviving Mars i Frostpunka niż klasycznego RTS-a) |
-| Platformy | PC i telefony (Android, później iOS), jeden projekt |
+| Platformy | PC i telefony (Android, później iOS), a w późniejszym etapie przeglądarka (Unity Web); jeden projekt |
 | Styl | Izometryczny low-poly 3D, kamera ortograficzna pod stałym kątem (wizualizacja A) |
 | Silnik | Unity 6, język C# |
 | Tempo | Czas płynie w solach; pauza oraz prędkości ×1 i ×3 |
@@ -227,6 +227,7 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 180 soli 
 - Badania i drzewko technologii
 - Druga ekipa i kolejne etapy kolonii
 - Grafika docelowa, dźwięk, muzyka
+- Wersja WWW (build Unity Web); kod od początku piszemy zgodnie z jej ograniczeniami: bez własnych wątków, bez zapisu plików przez System.IO (zapis przez PlayerPrefs), bez natywnych pluginów, z umiarkowanym zużyciem pamięci
 
 ## Plan prototypu w Unity
 

@@ -1,0 +1,494 @@
+using System.Collections.Generic;
+using MarsColony.World;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+// Unity ma dwie klasy Touch i dwa typy TouchPhase (stary i nowy Input System) – wskazujemy nowe.
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+
+// Namespace "CameraControl", a nie "Camera": przy "MarsColony.Camera" słowo Camera
+// w naszym kodzie oznaczałoby namespace zamiast kamery Unity.
+namespace MarsColony.CameraControl
+{
+    /// <summary>
+    /// Kamera izometryczna (ortograficzna) nad płaskim terenem.
+    /// Skrypt siedzi na obiekcie "CameraRig" – to punkt na ziemi, w który patrzy kamera.
+    /// Rig obraca się tylko wokół osi Y, a kamera (dziecko) jest odsunięta i pochylona.
+    ///
+    /// Sterowanie:
+    ///  - dotyk: przeciągnięcie 1 palcem = przesuwanie, 2 palce = przybliżanie (i przesuwanie),
+    ///           przyciski na ekranie = obrót o 90°;
+    ///  - mysz: przeciągnięcie lewym lub środkowym przyciskiem, kółko = przybliżanie,
+    ///          kursor przy krawędzi ekranu = przesuwanie;
+    ///  - klawiatura: WASD / strzałki = przesuwanie, Q / E = obrót o 90°.
+    /// </summary>
+    public class IsometricCameraController : MonoBehaviour
+    {
+        [Header("Odwołania")]
+        [Tooltip("Kamera – dziecko tego obiektu")]
+        [SerializeField] private Camera cam;
+        [Tooltip("Teren – z niego bierzemy granice ruchu kamery (opcjonalne)")]
+        [SerializeField] private GroundGrid ground;
+
+        [Header("Kąt widoku")]
+        [Tooltip("Nachylenie kamery w dół (stopnie). Klasyczna izometria gier: 30°")]
+        [SerializeField, Range(10f, 89f)] private float pitch = 30f;
+        [Tooltip("Startowy obrót widoku (stopnie). 45° daje widok na róg siatki")]
+        [SerializeField] private float startYaw = 45f;
+        [Tooltip("Odległość kamery od punktu na ziemi. W widoku ortograficznym nie zmienia wielkości obrazu")]
+        [SerializeField, Min(5f)] private float distance = 60f;
+
+        [Header("Przybliżanie (rozmiar ortograficzny = pół wysokości ekranu w metrach)")]
+        [SerializeField, Min(1f)] private float startZoom = 12f;
+        [SerializeField, Min(1f)] private float minZoom = 4f;
+        [SerializeField, Min(1f)] private float maxZoom = 32f;
+        [Tooltip("O jaką część zmienia się zoom na jeden „ząbek” kółka myszy")]
+        [SerializeField, Range(0.02f, 0.5f)] private float wheelZoomStep = 0.12f;
+
+        [Header("Przesuwanie")]
+        [Tooltip("Prędkość WASD / krawędzi ekranu: ile „wysokości ekranu” na sekundę")]
+        [SerializeField, Min(0.1f)] private float keyboardPanSpeed = 1.2f;
+        [SerializeField] private bool edgeScroll = true;
+        [Tooltip("Szerokość pasa przy krawędzi ekranu, który przesuwa kamerę (piksele)")]
+        [SerializeField, Min(1f)] private float edgeScrollBorder = 12f;
+        [Tooltip("Od jakiej odległości (w calach) ruch palca/myszy jest przeciągnięciem, a nie kliknięciem")]
+        [SerializeField, Min(0.01f)] private float dragThresholdInches = 0.06f;
+        [Tooltip("Granice ruchu, gdy nie przypięto terenu (X/Z)")]
+        [SerializeField] private Vector2 boundsMin = new Vector2(-32f, -32f);
+        [SerializeField] private Vector2 boundsMax = new Vector2(32f, 32f);
+
+        [Header("Obrót")]
+        [Tooltip("Czas animacji obrotu o 90° (sekundy)")]
+        [SerializeField, Min(0.01f)] private float rotationDuration = 0.25f;
+
+        /// <summary>
+        /// Czy gracz właśnie przeciąga widok. Przyda się w kroku 2: po przeciągnięciu
+        /// puszczenie przycisku nie powinno liczyć się jako kliknięcie w pole siatki.
+        /// </summary>
+        public bool IsDragging => mouseDragging || touchDragging;
+
+        private float zoom;
+        private float currentYaw;
+        private float targetYaw;
+        private Collider groundCollider;
+
+        // Mysz
+        private bool mouseHasMoved;
+        private bool mousePressed;
+        private bool mouseDragging;
+        private bool mousePressBlockedByUI;
+        private Vector2 mousePressPosition;
+        private Vector3 mouseDragAnchor;
+
+        // Dotyk
+        private int lastTouchCount;
+        private bool touchBlockedByUI;
+        private bool touchDragging;
+        private Vector2 touchStartPosition;
+        private Vector3 touchDragAnchor;
+        private float pinchStartDistance;
+        private float pinchStartZoom;
+        private Vector3 pinchAnchor;
+
+        // Do sprawdzania, czy palec / kursor jest nad przyciskiem UI
+        private PointerEventData uiPointerData;
+        private readonly List<RaycastResult> uiRaycastResults = new List<RaycastResult>();
+
+        private float DragThresholdPixels => Screen.dpi > 0f ? Screen.dpi * dragThresholdInches : 10f;
+
+        private void Awake()
+        {
+            if (cam == null)
+            {
+                cam = GetComponentInChildren<Camera>();
+            }
+
+            if (ground != null)
+            {
+                Vector3 center = ground.transform.position;
+                Vector2 half = ground.SizeWorld * 0.5f;
+                boundsMin = new Vector2(center.x - half.x, center.z - half.y);
+                boundsMax = new Vector2(center.x + half.x, center.z + half.y);
+                groundCollider = ground.GetComponent<Collider>();
+            }
+
+            zoom = Mathf.Clamp(startZoom, minZoom, maxZoom);
+            currentYaw = targetYaw = startYaw;
+            cam.orthographic = true;
+            ApplyCameraTransform();
+        }
+
+        private void OnEnable()
+        {
+            // EnhancedTouch daje wygodną listę aktywnych palców (działa też w przeglądarce).
+            EnhancedTouchSupport.Enable();
+        }
+
+        private void OnDisable()
+        {
+            EnhancedTouchSupport.Disable();
+        }
+
+        private void Update()
+        {
+            UpdateRotation();
+            ApplyCameraTransform();
+
+            bool touchActive = HandleTouch();
+            if (!touchActive)
+            {
+                // Gdy są palce na ekranie, ignorujemy mysz (niektóre przeglądarki udają mysz z dotyku).
+                HandleMouse();
+            }
+
+            HandleKeyboardAndEdgePan();
+            ClampPosition();
+            ApplyCameraTransform();
+            RecenterPivotOnTerrain();
+            ApplyCameraTransform();
+        }
+
+        // ---------- Publiczne metody (podpięte pod przyciski UI) ----------
+
+        /// <summary>Obrót widoku o 90° w lewo (klawisz Q).</summary>
+        public void RotateLeft() => targetYaw -= 90f;
+
+        /// <summary>Obrót widoku o 90° w prawo (klawisz E).</summary>
+        public void RotateRight() => targetYaw += 90f;
+
+        // ---------- Obrót ----------
+
+        private void UpdateRotation()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                if (keyboard.qKey.wasPressedThisFrame) RotateLeft();
+                if (keyboard.eKey.wasPressedThisFrame) RotateRight();
+            }
+
+            float speed = 90f / rotationDuration;
+            currentYaw = Mathf.MoveTowards(currentYaw, targetYaw, speed * Time.unscaledDeltaTime);
+        }
+
+        // ---------- Dotyk ----------
+
+        /// <summary>Obsługuje gesty dotykowe. Zwraca true, jeśli jakiś palec dotyka ekranu.</summary>
+        private bool HandleTouch()
+        {
+            var touches = Touch.activeTouches;
+            int count = 0;
+            Vector2 p0 = default, p1 = default;
+            for (int i = 0; i < touches.Count; i++)
+            {
+                Touch t = touches[i];
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
+                if (count == 0) p0 = t.screenPosition;
+                else if (count == 1) p1 = t.screenPosition;
+                count++;
+            }
+
+            if (count != lastTouchCount)
+            {
+                StartTouchGesture(count, lastTouchCount, p0, p1);
+                lastTouchCount = count;
+            }
+
+            if (count == 0 || touchBlockedByUI)
+            {
+                return count > 0;
+            }
+
+            if (count == 1)
+            {
+                if (!touchDragging && (p0 - touchStartPosition).magnitude > DragThresholdPixels)
+                {
+                    touchDragging = true;
+                    TryGetGroundPoint(p0, out touchDragAnchor);
+                }
+
+                if (touchDragging)
+                {
+                    DragTowards(touchDragAnchor, p0);
+                }
+            }
+            else
+            {
+                // Szczypanie: zoom wg zmiany odległości palców, a punkt między palcami zostaje pod nimi.
+                float currentDistance = Mathf.Max(Vector2.Distance(p0, p1), 1f);
+                zoom = Mathf.Clamp(pinchStartZoom * pinchStartDistance / currentDistance, minZoom, maxZoom);
+                ApplyCameraTransform();
+                DragTowards(pinchAnchor, (p0 + p1) * 0.5f);
+            }
+
+            return true;
+        }
+
+        private void StartTouchGesture(int count, int previousCount, Vector2 p0, Vector2 p1)
+        {
+            if (count == 0)
+            {
+                touchDragging = false;
+                touchBlockedByUI = false;
+                return;
+            }
+
+            // Gest zaczęty na przycisku UI (np. obrót) nie rusza kamerą, dopóki palce nie zejdą z ekranu.
+            if (previousCount == 0)
+            {
+                touchBlockedByUI = IsOverUI(p0);
+            }
+
+            if (count == 1)
+            {
+                touchStartPosition = p0;
+                // Gdy z dwóch palców został jeden, od razu przesuwamy (bez progu), żeby obraz nie skakał.
+                touchDragging = previousCount >= 2;
+                if (touchDragging)
+                {
+                    TryGetGroundPoint(p0, out touchDragAnchor);
+                }
+            }
+            else
+            {
+                touchDragging = true;
+                pinchStartDistance = Mathf.Max(Vector2.Distance(p0, p1), 1f);
+                pinchStartZoom = zoom;
+                TryGetGroundPoint((p0 + p1) * 0.5f, out pinchAnchor);
+            }
+        }
+
+        // ---------- Mysz ----------
+
+        private void HandleMouse()
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return;
+
+            Vector2 position = mouse.position.ReadValue();
+            bool pressedThisFrame = mouse.leftButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame;
+            bool isPressed = mouse.leftButton.isPressed || mouse.middleButton.isPressed;
+
+            if (pressedThisFrame && !mousePressed)
+            {
+                mousePressed = true;
+                mousePressPosition = position;
+                mousePressBlockedByUI = IsOverUI(position);
+                // Środkowy przycisk przesuwa od razu, lewy dopiero po przekroczeniu progu (żeby klik był klikiem).
+                mouseDragging = mouse.middleButton.wasPressedThisFrame && !mousePressBlockedByUI;
+                if (mouseDragging)
+                {
+                    TryGetGroundPoint(position, out mouseDragAnchor);
+                }
+            }
+
+            if (mousePressed && !isPressed)
+            {
+                mousePressed = false;
+                mouseDragging = false;
+            }
+
+            if (mousePressed && !mousePressBlockedByUI)
+            {
+                if (!mouseDragging && (position - mousePressPosition).magnitude > DragThresholdPixels)
+                {
+                    mouseDragging = true;
+                    TryGetGroundPoint(position, out mouseDragAnchor);
+                }
+
+                if (mouseDragging)
+                {
+                    DragTowards(mouseDragAnchor, position);
+                }
+            }
+
+            // Kółko myszy: przybliżanie w stronę kursora.
+            float scroll = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) > 0.01f && IsInsideScreen(position) && !IsOverUI(position))
+            {
+                // Bierzemy tylko kierunek – wartości kółka różnią się między systemami i przeglądarkami.
+                ZoomAtScreenPoint(position, zoom * (1f - Mathf.Sign(scroll) * wheelZoomStep));
+            }
+        }
+
+        // ---------- Klawiatura i krawędź ekranu ----------
+
+        private void HandleKeyboardAndEdgePan()
+        {
+            Vector2 input = Vector2.zero;
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) input.y += 1f;
+                if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) input.y -= 1f;
+                if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) input.x += 1f;
+                if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) input.x -= 1f;
+            }
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && !mouseHasMoved && mouse.delta.ReadValue().sqrMagnitude > 0f)
+            {
+                mouseHasMoved = true;
+            }
+
+            // Na starcie mysz zgłasza pozycję (0,0) = róg ekranu, więc czekamy na pierwszy ruch.
+            bool canEdgeScroll = edgeScroll && mouse != null && mouseHasMoved && !Application.isMobilePlatform
+                                 && Application.isFocused && !IsDragging && lastTouchCount == 0;
+            if (canEdgeScroll)
+            {
+                Vector2 p = mouse.position.ReadValue();
+                // Tylko gdy kursor jest w oknie gry (w edytorze poza oknem Game nie przesuwamy).
+                if (IsStrictlyInsideScreen(p) && IsMouseOverGameWindow())
+                {
+                    if (p.x < edgeScrollBorder) input.x -= 1f;
+                    else if (p.x > Screen.width - edgeScrollBorder) input.x += 1f;
+                    if (p.y < edgeScrollBorder) input.y -= 1f;
+                    else if (p.y > Screen.height - edgeScrollBorder) input.y += 1f;
+                }
+            }
+
+            if (input == Vector2.zero) return;
+
+            input = Vector2.ClampMagnitude(input, 1f);
+            // Ruch względem obróconego widoku: „w górę ekranu” to kierunek, w który patrzy rig.
+            Vector3 move = transform.right * input.x + transform.forward * input.y;
+            // Prędkość zależna od zoomu: z daleka szybciej, z bliska wolniej.
+            float speed = keyboardPanSpeed * zoom * 2f;
+            transform.position += move * (speed * Time.unscaledDeltaTime);
+        }
+
+        // ---------- Pomocnicze ----------
+
+        /// <summary>
+        /// Przesuwa rig tak, żeby punkt terenu "anchor" znalazł się pod pozycją ekranu "screenPosition".
+        /// Dzięki temu teren „przykleja się” do palca/kursora.
+        /// </summary>
+        private void DragTowards(Vector3 anchor, Vector2 screenPosition)
+        {
+            // Liczymy na poziomej płaszczyźnie na wysokości punktu zaczepienia, a nie na terenie –
+            // inaczej przy przejeżdżaniu nad wzgórzem czy kraterem obraz by szarpał.
+            var anchorPlane = new Plane(Vector3.up, anchor);
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            if (anchorPlane.Raycast(ray, out float enter))
+            {
+                Vector3 delta = anchor - ray.GetPoint(enter);
+                delta.y = 0f;
+                transform.position += delta;
+            }
+        }
+
+        /// <summary>
+        /// Przesuwa punkt obrotu (rig) wzdłuż kierunku patrzenia kamery na powierzchnię terenu.
+        /// W widoku ortograficznym taki ruch nie zmienia obrazu, a dzięki niemu obrót o 90°
+        /// kręci się wokół miejsca na środku ekranu, nawet gdy jest tam wzgórze albo krater.
+        /// </summary>
+        private void RecenterPivotOnTerrain()
+        {
+            if (groundCollider == null) return;
+
+            Transform camTransform = cam.transform;
+            var ray = new Ray(camTransform.position, camTransform.forward);
+            if (groundCollider.Raycast(ray, out RaycastHit hit, distance * 3f))
+            {
+                transform.position = hit.point;
+            }
+        }
+
+        private void ZoomAtScreenPoint(Vector2 screenPosition, float newZoom)
+        {
+            bool hadPoint = TryGetGroundPoint(screenPosition, out Vector3 before);
+            zoom = Mathf.Clamp(newZoom, minZoom, maxZoom);
+            ApplyCameraTransform();
+            if (hadPoint)
+            {
+                DragTowards(before, screenPosition);
+            }
+        }
+
+        private bool TryGetGroundPoint(Vector2 screenPosition, out Vector3 point)
+        {
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+
+            // Najpierw prawdziwy teren (z wysokościami)...
+            if (groundCollider != null && groundCollider.Raycast(ray, out RaycastHit hit, distance * 3f))
+            {
+                point = hit.point;
+                return true;
+            }
+
+            // ...a poza mapą pozioma płaszczyzna na wysokości punktu obrotu.
+            var fallbackPlane = new Plane(Vector3.up, transform.position);
+            if (fallbackPlane.Raycast(ray, out float enter))
+            {
+                point = ray.GetPoint(enter);
+                return true;
+            }
+
+            point = Vector3.zero;
+            return false;
+        }
+
+        private void ClampPosition()
+        {
+            Vector3 p = transform.position;
+            p.x = Mathf.Clamp(p.x, boundsMin.x, boundsMax.x);
+            p.z = Mathf.Clamp(p.z, boundsMin.y, boundsMax.y);
+            transform.position = p;
+        }
+
+        private void ApplyCameraTransform()
+        {
+            transform.rotation = Quaternion.Euler(0f, currentYaw, 0f);
+            Quaternion localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            cam.transform.localRotation = localRotation;
+            cam.transform.localPosition = localRotation * new Vector3(0f, 0f, -distance);
+            cam.orthographicSize = zoom;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = distance * 3f;
+        }
+
+        private static bool IsInsideScreen(Vector2 p)
+        {
+            return p.x >= 0f && p.y >= 0f && p.x <= Screen.width && p.y <= Screen.height;
+        }
+
+        private static bool IsStrictlyInsideScreen(Vector2 p)
+        {
+            return p.x > 0f && p.y > 0f && p.x < Screen.width - 1f && p.y < Screen.height - 1f;
+        }
+
+        /// <summary>
+        /// W edytorze: czy kursor jest nad oknem Game (a nie np. nad Hierarchy).
+        /// W zbudowanej grze zawsze true. Kod edytora jest w #if, więc nie trafi do buildu.
+        /// </summary>
+        private static bool IsMouseOverGameWindow()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorWindow window = UnityEditor.EditorWindow.mouseOverWindow;
+            return window != null && window.GetType().Name == "GameView";
+#else
+            return true;
+#endif
+        }
+
+        private bool IsOverUI(Vector2 screenPosition)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null) return false;
+
+            uiPointerData ??= new PointerEventData(eventSystem);
+            uiPointerData.position = screenPosition;
+            uiRaycastResults.Clear();
+            eventSystem.RaycastAll(uiPointerData, uiRaycastResults);
+            return uiRaycastResults.Count > 0;
+        }
+
+        private void OnValidate()
+        {
+            if (maxZoom < minZoom) maxZoom = minZoom;
+        }
+    }
+}
