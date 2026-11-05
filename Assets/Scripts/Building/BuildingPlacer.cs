@@ -18,7 +18,7 @@ namespace MarsColony.Building
     ///  - mysz: podgląd idzie za kursorem, klik = postaw, prawy przycisk / Esc = anuluj;
     ///  - dotyk: stuknięcie przenosi podgląd, przeciągnięcie podglądu go przesuwa,
     ///           przycisk „Zbuduj” zatwierdza (ConfirmPlacement), „Anuluj” – CancelPlacement.
-    /// Moduły dokowane same przyciągają się do najbliższego wolnego portu rakiety.
+    /// Segmenty bazy same przyciągają się do najbliższego wolnego złącza (rakiety albo innego segmentu).
     ///
     /// DefaultExecutionOrder(-50): ten skrypt działa przed kamerą, żeby zdążyć zablokować
     /// przesuwanie widoku, gdy palec złapie podgląd budynku.
@@ -29,7 +29,6 @@ namespace MarsColony.Building
         [Header("Odwołania")]
         [SerializeField] private Camera cam;
         [SerializeField] private BuildGrid grid;
-        [SerializeField] private Rocket rocket;
         [SerializeField] private IsometricCameraController cameraController;
         [Tooltip("Z tego płacimy za budowę")]
         [SerializeField] private ResourceManager resources;
@@ -56,6 +55,9 @@ namespace MarsColony.Building
         public event Action StateChanged;
 
         public bool IsPlacing => current != null;
+
+        /// <summary>Gdy true, budowa jest zablokowana (np. przed lądowaniem rakiety).</summary>
+        public bool Locked { get; set; }
         public ModuleDefinition CurrentModule => current;
         /// <summary>Czy w obecnym miejscu podglądu da się postawić moduł i czy nas na niego stać.</summary>
         public bool CanConfirm => IsPlacing && hasTarget && targetValid && CanAfford(current);
@@ -76,7 +78,7 @@ namespace MarsColony.Building
         private bool hasTarget;
         private bool targetValid;
         private RectInt targetArea;
-        private Rocket.DockingPort targetPort;
+        private BaseSegment.Connector targetConnector;
 
         // Podświetlenie pola (bez wybranego modułu)
         private bool hasHighlightCell;
@@ -132,6 +134,11 @@ namespace MarsColony.Building
         public void StartPlacing(ModuleDefinition module)
         {
             if (module == null || module.Prefab == null) return;
+            if (Locked)
+            {
+                SetTransientStatus("Budowa możliwa dopiero po wylądowaniu rakiety");
+                return;
+            }
 
             CancelPlacement();
             current = module;
@@ -162,27 +169,30 @@ namespace MarsColony.Building
                 return;
             }
             Vector3 position = grid.AreaCenter(targetArea);
-            Quaternion rotation = targetPort != null
-                ? Quaternion.LookRotation(new Vector3(targetPort.Direction.x, 0f, targetPort.Direction.y))
+            Quaternion rotation = targetConnector != null
+                ? Quaternion.LookRotation(new Vector3(targetConnector.Direction.x, 0f, targetConnector.Direction.y))
                 : Quaternion.identity;
 
             GameObject instance = Instantiate(module.Prefab, position, rotation, buildingsParent);
             instance.name = module.DisplayName;
             var building = instance.AddComponent<PlacedBuilding>();
-            building.Init(module, targetArea, targetPort);
+            building.Init(module, targetArea, targetConnector);
             grid.Occupy(targetArea, building);
-            if (targetPort != null)
-            {
-                rocket.Dock(targetPort, building);
-            }
 
             // Astronauci obchodzą budynek, a moduł działa dopiero po zbudowaniu przez załogę.
             NavObstacle.AddFor(instance, grid, targetArea);
             var site = instance.AddComponent<ConstructionSite>();
             site.Init(module, targetArea, modules, overlayMaterial, constructionColor);
 
+            // Segment bazy: podpięty do złącza, wnosi własne 3 wolne złącza.
+            // (Po placu budowy, żeby znaczniki złączy nie dostały „budowlanego” materiału.)
+            if (targetConnector != null)
+            {
+                instance.AddComponent<BaseSegment>().Init(module.DisplayName, targetArea, grid, targetConnector);
+            }
+
             ClearPlacement();
-            SetStatus(site != null && !site.IsComplete
+            SetTransientStatus(site != null && !site.IsComplete
                 ? $"Plac budowy: {module.DisplayName} – czeka na załogę"
                 : $"Postawiono: {module.DisplayName}");
         }
@@ -340,20 +350,20 @@ namespace MarsColony.Building
             Vector2Int footprint = current.Footprint;
             if (current.Placement == ModulePlacement.Docked)
             {
-                targetPort = rocket != null ? rocket.FindNearestFreePort(pointerCell) : null;
-                if (targetPort == null)
+                targetConnector = BaseSegment.FindBestFreeConnector(pointerCell, footprint, grid);
+                if (targetConnector == null)
                 {
                     hasTarget = false;
                     targetValid = false;
-                    SetStatus("Brak wolnych portów dokowania w rakiecie");
+                    SetStatus("Brak wolnych złączy w bazie");
                     return;
                 }
 
-                targetArea = rocket.GetDockedArea(targetPort, footprint);
+                targetArea = targetConnector.GetAttachedArea(footprint);
             }
             else
             {
-                targetPort = null;
+                targetConnector = null;
                 // Wolnostojący: środek budynku pod kursorem/palcem.
                 Vector2Int origin = pointerCell - new Vector2Int((footprint.x - 1) / 2, (footprint.y - 1) / 2);
                 targetArea = new RectInt(origin, footprint);
@@ -375,7 +385,7 @@ namespace MarsColony.Building
 
             if (!hasTarget) return;
 
-            string where = targetPort != null ? $" ({targetPort.Name})" : "";
+            string where = targetConnector != null ? $" (przy: {targetConnector.Owner.DisplayName})" : "";
             if (!targetValid)
             {
                 SetStatus($"{current.DisplayName}{where}: teren nierówny albo zajęty");
@@ -394,16 +404,16 @@ namespace MarsColony.Building
         private void UpdateHoverStatus()
         {
             ModuleRuntime module = null;
-            ConstructionSite site = null;
+            IGridStatus statusSource = null;
             if (hasHighlightCell && grid.GetOccupant(highlightCell) is Component occupant)
             {
                 module = occupant.GetComponent<ModuleRuntime>();
-                site = occupant.GetComponent<ConstructionSite>();
+                statusSource = occupant.GetComponent<IGridStatus>();
             }
 
-            if (site != null)
+            if (statusSource != null)
             {
-                SetStatus($"{site.Definition.DisplayName}: {site.GetStatusText()}");
+                SetStatus($"{statusSource.StatusTitle}: {statusSource.GetStatusText()}");
                 showingModuleStatus = true;
             }
             else if (module != null && modules != null)
@@ -416,12 +426,21 @@ namespace MarsColony.Building
                 SetStatus("");
                 showingModuleStatus = false;
             }
+            else if (transientStatusUntil > 0f && Time.unscaledTime > transientStatusUntil)
+            {
+                // Jednorazowy komunikat (np. „Plac budowy…”) znika po chwili.
+                SetStatus("");
+                transientStatusUntil = 0f;
+            }
         }
 
         // ---------- Wygląd ----------
 
         private void UpdateVisuals()
         {
+            // Wolne złącza bazy widać tylko wtedy, gdy stawiamy segment.
+            BaseSegment.ShowMarkers(IsPlacing && current.Placement == ModulePlacement.Docked);
+
             if (IsPlacing && hasTarget)
             {
                 Color color = targetValid && CanAfford(current) ? validColor : invalidColor;
@@ -429,8 +448,8 @@ namespace MarsColony.Building
                 ghost.SetActive(true);
                 ghost.transform.SetPositionAndRotation(
                     grid.AreaCenter(targetArea),
-                    targetPort != null
-                        ? Quaternion.LookRotation(new Vector3(targetPort.Direction.x, 0f, targetPort.Direction.y))
+                    targetConnector != null
+                        ? Quaternion.LookRotation(new Vector3(targetConnector.Direction.x, 0f, targetConnector.Direction.y))
                         : Quaternion.identity);
                 ghostBlock.SetColor("_BaseColor", color);
                 foreach (Renderer r in ghostRenderers) r.SetPropertyBlock(ghostBlock);
@@ -443,7 +462,7 @@ namespace MarsColony.Building
             if (ghost != null) ghost.SetActive(false);
             footprintHighlight.Hide();
 
-            if (!IsPlacing && hasHighlightCell)
+            if (!IsPlacing && hasHighlightCell && !Locked)
             {
                 bool canBuildHere = grid.IsBuildable(highlightCell) && grid.IsFree(highlightCell);
                 cellHighlight.Show(grid, new RectInt(highlightCell, Vector2Int.one), canBuildHere ? hoverColor : hoverBlockedColor);
@@ -480,10 +499,20 @@ namespace MarsColony.Building
             ghostRenderers = null;
             current = null;
             hasTarget = false;
-            targetPort = null;
+            targetConnector = null;
             EndGhostDrag();
             StateChanged?.Invoke();
         }
+
+        /// <summary>Komunikat, który sam zniknie po kilku sekundach.</summary>
+        private void SetTransientStatus(string message)
+        {
+            SetStatus(message);
+            transientStatusUntil = Time.unscaledTime + TransientStatusSeconds;
+        }
+
+        private const float TransientStatusSeconds = 4f;
+        private float transientStatusUntil;
 
         private void SetStatus(string message)
         {

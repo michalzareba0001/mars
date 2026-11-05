@@ -146,6 +146,7 @@ namespace MarsColony.CameraControl
             }
 
             HandleKeyboardAndEdgePan();
+            UpdateFocus();
             ClampPosition();
             ApplyCameraTransform();
             RecenterPivotOnTerrain();
@@ -153,6 +154,36 @@ namespace MarsColony.CameraControl
         }
 
         // ---------- Publiczne metody (podpięte pod przyciski UI) ----------
+
+        /// <summary>Płynnie przesuwa widok tak, żeby punkt był na środku ekranu (np. klik w ostrzeżenie).</summary>
+        public void FocusOn(Vector3 worldPoint)
+        {
+            focusTarget = worldPoint;
+            focusEndTime = Time.unscaledTime + FocusMaxSeconds;
+            hasFocusTarget = true;
+        }
+
+        private const float FocusMaxSeconds = 1.5f;
+        private const float FocusSpeed = 6f;
+        private bool hasFocusTarget;
+        private Vector3 focusTarget;
+        private float focusEndTime;
+
+        private void UpdateFocus()
+        {
+            if (!hasFocusTarget) return;
+
+            // Przeciąganie widoku przez gracza przerywa automatyczny ruch.
+            if (IsDragging || Time.unscaledTime > focusEndTime)
+            {
+                hasFocusTarget = false;
+                return;
+            }
+
+            float t = 1f - Mathf.Exp(-FocusSpeed * Time.unscaledDeltaTime);
+            transform.position = Vector3.Lerp(transform.position, focusTarget, t);
+            if ((transform.position - focusTarget).sqrMagnitude < 0.01f) hasFocusTarget = false;
+        }
 
         /// <summary>Obrót widoku o 90° w lewo (klawisz Q).</summary>
         public void RotateLeft() => targetYaw -= 90f;

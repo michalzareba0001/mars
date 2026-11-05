@@ -26,9 +26,7 @@ MonoBehaviour:
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 8
-  storage:
-  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
-    amount: 60
+  storage: []
   priority: 100
   productionDelaySols: 0
   needsSunlight: 0
@@ -36,3 +34,4 @@ MonoBehaviour:
   careHoursPerSol: 0
   quartersCapacity: 3
   quartersMoralePerSol: -3
+  canBreakDown: 0

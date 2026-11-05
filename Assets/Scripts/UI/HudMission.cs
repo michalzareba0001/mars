@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using MarsColony.Events;
+using MarsColony.Mission;
+using UnityEngine.UIElements;
+
+namespace MarsColony.UI
+{
+    /// <summary>
+    /// Panel „Cele etapu” (lewa strona), pomarańczowa mgiełka w czasie burzy
+    /// i ekran końca etapu (wygrana / porażka) z przyciskiem „Zagraj ponownie”.
+    /// </summary>
+    public class HudMission
+    {
+        private const float StormOverlayOpacity = 0.28f;
+
+        private readonly MissionController mission;
+        private readonly EventManager events;
+        private readonly Label objectivesTitle;
+        private readonly VisualElement objectivesList;
+        private readonly VisualElement stormOverlay;
+        private readonly VisualElement endScreen;
+        private readonly Label endTitle;
+        private readonly Label endReason;
+        private readonly VisualElement endObjectives;
+        private readonly Label endStats;
+        private string lastObjectivesSignature = "";
+
+        public HudMission(VisualElement root, MissionController mission, EventManager events)
+        {
+            this.mission = mission;
+            this.events = events;
+            objectivesTitle = root.Q<Label>("objectives-title");
+            objectivesList = root.Q("objectives-list");
+            stormOverlay = root.Q("storm-overlay");
+            endScreen = root.Q("end-screen");
+            endTitle = root.Q<Label>("end-title");
+            endReason = root.Q<Label>("end-reason");
+            endObjectives = root.Q("end-objectives");
+            endStats = root.Q<Label>("end-stats");
+            root.Q<Button>("end-restart").clicked += mission.Restart;
+
+            mission.Ended += ShowEndScreen;
+        }
+
+        public void Unsubscribe()
+        {
+            mission.Ended -= ShowEndScreen;
+        }
+
+        /// <summary>Co klatkę – płynna mgiełka burzy.</summary>
+        public void UpdateStormOverlay()
+        {
+            float intensity = events != null ? events.StormIntensity01 : 0f;
+            stormOverlay.style.opacity = intensity * StormOverlayOpacity;
+        }
+
+        public void Refresh()
+        {
+            objectivesTitle.text = $"Cele etapu – do sola {mission.DeliverySol}{(mission.IsDelayed ? " (opóźnienie)" : "")}";
+
+            IReadOnlyList<MissionObjective> objectives = mission.EvaluateObjectives();
+            string signature = "";
+            foreach (MissionObjective o in objectives) signature += o.Label + o.Met + o.Progress + "|";
+            if (signature == lastObjectivesSignature) return;
+            lastObjectivesSignature = signature;
+
+            FillObjectives(objectivesList, objectives);
+        }
+
+        private static void FillObjectives(VisualElement container, IReadOnlyList<MissionObjective> objectives)
+        {
+            container.Clear();
+            foreach (MissionObjective objective in objectives)
+            {
+                var row = new VisualElement { pickingMode = PickingMode.Ignore };
+                row.AddToClassList("objective");
+                if (objective.Met) row.AddToClassList("objective--met");
+
+                var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+                dot.AddToClassList("objective__dot");
+                row.Add(dot);
+
+                var label = new Label(objective.Label) { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("objective__label");
+                row.Add(label);
+
+                var progress = new Label(objective.Progress) { pickingMode = PickingMode.Ignore };
+                progress.AddToClassList("objective__progress");
+                row.Add(progress);
+
+                container.Add(row);
+            }
+        }
+
+        private void ShowEndScreen()
+        {
+            endTitle.text = mission.EndTitle;
+            endReason.text = mission.EndReason;
+            endStats.text = mission.GetStatsText();
+            FillObjectives(endObjectives, mission.EvaluateObjectives());
+            endScreen.EnableInClassList("end-screen--victory", mission.Outcome == MissionOutcome.Victory);
+            endScreen.EnableInClassList("end-screen--defeat", mission.Outcome == MissionOutcome.Defeat);
+            endScreen.RemoveFromClassList("hidden");
+        }
+    }
+}

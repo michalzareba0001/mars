@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.ResourceSystem.ResourceDefinition
   displayName: "Materia\u0142y"
   unit: t
-  startingAmount: 12
+  startingAmount: 0
   hasCapacity: 0
   baseCapacity: 0
   color: {r: 0.85, g: 0.75, b: 0.65, a: 1}

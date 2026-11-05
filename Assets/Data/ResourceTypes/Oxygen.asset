@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.ResourceSystem.ResourceDefinition
   displayName: Tlen
   unit: kg
-  startingAmount: 60
+  startingAmount: 20
   hasCapacity: 0
   baseCapacity: 0
   color: {r: 0.55, g: 0.85, b: 1, a: 1}

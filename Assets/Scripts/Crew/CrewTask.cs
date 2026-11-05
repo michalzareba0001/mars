@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MarsColony.Building;
+using MarsColony.Landing;
 using UnityEngine;
 
 namespace MarsColony.Crew
@@ -21,8 +22,16 @@ namespace MarsColony.Crew
         /// <summary>Czy cel zadania nadal istnieje.</summary>
         public virtual bool IsValid => true;
         public abstract bool IsComplete { get; }
+
+        /// <summary>
+        /// Czy ten konkretny astronauta skończył swoją część (np. wziął już paczkę z kapsuły),
+        /// nawet jeśli całe zadanie trwa dalej dla innych.
+        /// </summary>
+        public virtual bool IsDoneFor(Astronaut astronaut) => IsComplete;
         /// <summary>Ważność przy samodzielnym wyborze zadań (więcej = ważniejsze).</summary>
         public virtual float BasePriority => 50f;
+        /// <summary>Czy praca jest na zewnątrz (w czasie burzy piaskowej zakazana).</summary>
+        public virtual bool IsOutdoor => true;
         /// <summary>Np. „45%” – postęp do pokazania przy zadaniu.</summary>
         public virtual string Progress => "";
 
@@ -91,6 +100,7 @@ namespace MarsColony.Crew
         // Szklarnia bez opieki przestaje rosnąć – to pilniejsze niż budowa.
         public override float BasePriority => module != null && !module.HasCare ? 80f : 60f;
         public override string Progress => module != null ? $"{Mathf.RoundToInt(module.CareHours / module.CareCapacity * 100f)}%" : "";
+        public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
         public override void DoWork(Astronaut astronaut, float workHours) => module.AddCare(workHours);
     }
@@ -101,20 +111,143 @@ namespace MarsColony.Crew
         private readonly ModuleRuntime quarters;
         private readonly BuildGrid grid;
         private readonly Astronaut owner;
+        private readonly CrewManager crew;
 
-        public RestTask(ModuleRuntime quarters, BuildGrid grid, Astronaut owner)
+        public RestTask(ModuleRuntime quarters, BuildGrid grid, Astronaut owner, CrewManager crew)
         {
             this.quarters = quarters;
             this.grid = grid;
             this.owner = owner;
+            this.crew = crew;
         }
 
         public ModuleRuntime Quarters => quarters;
         public override TaskType Type => TaskType.Rest;
         public override string Title => $"Odpoczynek: {quarters.Definition.DisplayName}";
         public override bool IsValid => quarters != null;
-        public override bool IsComplete => owner.Fatigue <= 0.5f;
+        // W czasie burzy zostaje w środku, dopóki wolno wyjść.
+        public override bool IsComplete => owner.Fatigue <= 0.5f && !crew.OutdoorBanned;
+        public override bool IsOutdoor => false;
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(quarters.Area, from);
         public override void DoWork(Astronaut astronaut, float workHours) => astronaut.Rest(workHours);
+    }
+}
+
+namespace MarsColony.Crew
+{
+    /// <summary>
+    /// Rozładunek kapsuły: podejdź, wyjmij paczkę (PickupHours), a potem zanieś ją do rakiety (DeliverTask).
+    /// Kilka osób może nosić naraz. Dla jednego astronauty zadanie kończy się, gdy ma paczkę w rękach.
+    /// </summary>
+    public class UnloadTask : CrewTask
+    {
+        private readonly SupplyCapsule capsule;
+        private readonly BuildGrid grid;
+        private readonly Dictionary<Astronaut, float> pickupProgress = new Dictionary<Astronaut, float>();
+
+        public UnloadTask(SupplyCapsule capsule, BuildGrid grid)
+        {
+            this.capsule = capsule;
+            this.grid = grid;
+        }
+
+        public SupplyCapsule Capsule => capsule;
+        public override TaskType Type => TaskType.Unload;
+        public override string Title => $"Rozładunek: {capsule.Definition.DisplayName}";
+        public override bool IsValid => capsule != null;
+        public override bool IsComplete => capsule == null || capsule.PackagesLeft <= 0;
+        // Zapasy z kapsuł są potrzebne od razu – ważniejsze niż budowa.
+        public override float BasePriority => 70f;
+        public override int MaxWorkers => 3;
+        public override string Progress => capsule != null ? $"zostało {capsule.PackagesLeft}" : "";
+
+        public override bool IsDoneFor(Astronaut astronaut) => IsComplete || astronaut.CarriedPackage != null;
+
+        public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(capsule.Area, from, 0.5f);
+
+        public override void DoWork(Astronaut astronaut, float workHours)
+        {
+            pickupProgress.TryGetValue(astronaut, out float progress);
+            progress += workHours;
+            if (progress < capsule.Definition.PickupHours)
+            {
+                pickupProgress[astronaut] = progress;
+                return;
+            }
+
+            pickupProgress.Remove(astronaut);
+            CargoPackage package = capsule.TakePackage();
+            if (package != null) astronaut.Carry(package);
+        }
+    }
+
+    /// <summary>Zanieś niesioną paczkę do rakiety – dopiero wtedy zasoby trafiają do magazynu.</summary>
+    public class DeliverTask : CrewTask
+    {
+        private readonly CrewManager crew;
+        private readonly Astronaut owner;
+        private float progress;
+
+        public DeliverTask(CrewManager crew, Astronaut owner)
+        {
+            this.crew = crew;
+            this.owner = owner;
+        }
+
+        public override TaskType Type => TaskType.Unload;
+        public override string Title => "Niesie paczkę do rakiety";
+        public override bool IsComplete => owner.CarriedPackage == null;
+        public override float BasePriority => 90f;
+        public override bool IsOutdoor => false; // zanosi do rakiety, czyli do środka
+        public override Vector3 GetWorkPosition(Vector3 from) => crew.GetStoragePoint(from);
+
+        public override void DoWork(Astronaut astronaut, float workHours)
+        {
+            progress += workHours;
+            if (progress >= crew.DeliverHours) crew.Deliver(astronaut.DropPackage());
+        }
+    }
+}
+
+namespace MarsColony.Crew
+{
+    /// <summary>
+    /// Naprawa zepsutego modułu albo czyszczenie zapylonych paneli (oba to praca techniczna:
+    /// inżynier ma bonus). Moduł wolnostojący = praca na zewnątrz, dokowany = w środku.
+    /// </summary>
+    public class RepairTask : CrewTask
+    {
+        private readonly ModuleRuntime module;
+        private readonly BuildGrid grid;
+        private readonly bool cleaning;
+
+        public RepairTask(ModuleRuntime module, BuildGrid grid, bool cleaning)
+        {
+            this.module = module;
+            this.grid = grid;
+            this.cleaning = cleaning;
+        }
+
+        public ModuleRuntime Module => module;
+        public bool IsCleaning => cleaning;
+        public override TaskType Type => TaskType.Repair;
+        public override string Title => $"{(cleaning ? "Czyszczenie" : "Naprawa")}: {module.Definition.DisplayName}";
+        public override bool IsValid => module != null;
+        public override bool IsComplete => module == null || (cleaning ? module.Dust <= 0f : !module.IsBroken);
+        // Awaria to pilna sprawa, kurz może poczekać.
+        public override float BasePriority => cleaning ? 45f : 85f;
+        public override int MaxWorkers => 2;
+        public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
+        public override string Progress => module == null ? "" : cleaning
+            ? $"zostało {module.CleanHoursLeft:0.#} h"
+            : $"{Mathf.FloorToInt(module.RepairProgress01 * 100f)}%";
+
+        public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
+
+        public override void DoWork(Astronaut astronaut, float workHours)
+        {
+            if (cleaning) module.AddCleaning(workHours);
+            else module.AddRepair(workHours);
+        }
     }
 }

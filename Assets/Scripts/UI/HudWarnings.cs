@@ -1,0 +1,207 @@
+using System.Collections.Generic;
+using System.Text;
+using MarsColony.Building;
+using MarsColony.CameraControl;
+using MarsColony.Crew;
+using MarsColony.Events;
+using MarsColony.Landing;
+using MarsColony.Mission;
+using MarsColony.ResourceSystem;
+using MarsColony.Simulation;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace MarsColony.UI
+{
+    /// <summary>
+    /// Ostrzeżenia w prawym górnym rogu: zasoby na wyczerpaniu, stojące moduły, problemy załogi.
+    /// Kliknięcie w ostrzeżenie przesuwa kamerę na miejsce problemu.
+    /// (Zapowiedzi zdarzeń, np. burzy piaskowej, dojdą w kroku 8.)
+    /// </summary>
+    public class HudWarnings
+    {
+        private enum Severity
+        {
+            Info,
+            Warning,
+            Danger
+        }
+
+        private struct Warning
+        {
+            public string Text;
+            public Severity Severity;
+            public Vector3? Focus;
+        }
+
+        private const int MaxShown = 6;
+        private const float ResourceWarningSols = 10f;
+        private const float ResourceDangerSols = 3f;
+
+        private readonly VisualElement container;
+        private readonly ResourceManager resources;
+        private readonly ModuleSimulation modules;
+        private readonly CrewManager crew;
+        private readonly SolClock clock;
+        private readonly IsometricCameraController cameraController;
+        private readonly EventManager events;
+        private readonly MissionController mission;
+        private readonly List<Warning> warnings = new List<Warning>();
+        private string lastSignature = "";
+
+        public HudWarnings(VisualElement root, ResourceManager resources, ModuleSimulation modules,
+            CrewManager crew, SolClock clock, IsometricCameraController cameraController,
+            EventManager events, MissionController mission)
+        {
+            container = root.Q("warnings");
+            this.resources = resources;
+            this.modules = modules;
+            this.crew = crew;
+            this.clock = clock;
+            this.cameraController = cameraController;
+            this.events = events;
+            this.mission = mission;
+        }
+
+        public void Refresh()
+        {
+            Collect();
+
+            // Przebudowujemy listę tylko, gdy coś się zmieniło (żeby nie migało i nie tworzyło śmieci).
+            var signature = new StringBuilder();
+            foreach (Warning w in warnings) signature.Append(w.Text).Append('|');
+            if (signature.ToString() == lastSignature) return;
+            lastSignature = signature.ToString();
+
+            container.Clear();
+            for (int i = 0; i < warnings.Count && i < MaxShown; i++)
+            {
+                container.Add(CreateItem(warnings[i]));
+            }
+        }
+
+        private void Collect()
+        {
+            warnings.Clear();
+
+            // Burza piaskowa
+            if (events != null && events.IsStormActive)
+            {
+                int left = Mathf.Max(1, Mathf.CeilToInt(events.StormSolsLeft));
+                Add($"Burza piaskowa – jeszcze ok. {TextFormat.Sols(left)}. Wyjścia zabronione.", Severity.Danger);
+            }
+            else if (events != null && events.IsStormForecast)
+            {
+                int until = Mathf.Max(0, Mathf.CeilToInt(events.SolsUntilStorm));
+                Add(until > 0 ? $"Burza piaskowa za {TextFormat.Sols(until)} – naładuj baterie" : "Burza piaskowa nadciąga!",
+                    until <= 1 ? Severity.Danger : Severity.Warning);
+            }
+
+            // Dostawa – przypomnienie o celach na ostatniej prostej
+            if (mission != null && !mission.IsOver)
+            {
+                int toDelivery = mission.DeliverySol - clock.CurrentSol;
+                if (toDelivery <= 10) Add($"Dostawa za {TextFormat.Sols(Mathf.Max(0, toDelivery))} – sprawdź cele etapu", Severity.Info);
+            }
+
+            // Zasoby
+            foreach (ResourceDefinition r in resources.Resources)
+            {
+                float amount = resources.GetAmount(r);
+                float balance = resources.GetBalancePerSol(r);
+                if (amount <= 0.001f && balance <= 0f && resources.GetConsumptionPerSol(r) > 0f)
+                {
+                    Add($"Brak: {r.DisplayName}!", Severity.Danger);
+                    continue;
+                }
+
+                float sols = resources.SolsUntilEmpty(r);
+                if (float.IsInfinity(sols) || sols >= ResourceWarningSols) continue;
+                // Energia waha się z dniem i nocą – ostrzegamy tylko, gdy jest jej naprawdę mało.
+                if (r.HasCapacity && amount > resources.GetCapacity(r) * 0.25f) continue;
+                int whole = Mathf.FloorToInt(sols);
+                Add(whole < 1 ? $"{r.DisplayName} kończy się!" : $"{r.DisplayName} kończy się za {TextFormat.Sols(whole)}",
+                    sols < ResourceDangerSols ? Severity.Danger : Severity.Warning);
+            }
+
+            // Moduły
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                ModuleState state = module.GetState(clock);
+                if (state == ModuleState.Broken)
+                {
+                    Add($"{module.Definition.DisplayName}: awaria – potrzebna naprawa", Severity.Danger, module.transform.position);
+                }
+                else if (module.Dust > 0f)
+                {
+                    Add($"{module.Definition.DisplayName}: zapylone (moc {Mathf.RoundToInt(module.DustEfficiency * 100f)}%)",
+                        Severity.Warning, module.transform.position);
+                }
+
+                if (state == ModuleState.MissingInput)
+                {
+                    string why = module.MissingResource != null ? module.MissingResource.ShortageLabel : "stoi";
+                    Add($"{module.Definition.DisplayName}: {why}", Severity.Warning, module.transform.position);
+                }
+                else if (state == ModuleState.NoCare)
+                {
+                    Add($"{module.Definition.DisplayName}: brak opieki", Severity.Warning, module.transform.position);
+                }
+            }
+
+            // Załoga
+            foreach (Astronaut a in crew.Members)
+            {
+                if (a.IsDead) continue;
+                Vector3 position = a.transform.position;
+                if (a.Health < 30f) Add($"{a.DisplayName}: zdrowie krytyczne ({Mathf.RoundToInt(a.Health)})", Severity.Danger, position);
+                else if (a.Health < 60f) Add($"{a.DisplayName}: słabe zdrowie ({Mathf.RoundToInt(a.Health)})", Severity.Warning, position);
+                if (a.Fatigue >= 90f) Add($"{a.DisplayName}: wyczerpanie", Severity.Warning, position);
+                if (a.Morale < 30f) Add($"{a.DisplayName}: niskie morale", Severity.Warning, position);
+            }
+
+            // Kapsuły czekające na rozładunek
+            foreach (SupplyCapsule capsule in SupplyCapsule.Active)
+            {
+                Add($"{capsule.Definition.DisplayName}: paczki do rozładunku – {capsule.PackagesLeft}",
+                    Severity.Info, capsule.transform.position);
+            }
+
+            // Najpierw najgroźniejsze
+            warnings.Sort((x, y) => y.Severity.CompareTo(x.Severity));
+        }
+
+        private void Add(string text, Severity severity, Vector3? focus = null)
+        {
+            warnings.Add(new Warning { Text = text, Severity = severity, Focus = focus });
+        }
+
+        private VisualElement CreateItem(Warning warning)
+        {
+            var item = new VisualElement();
+            item.AddToClassList("warning");
+            if (warning.Severity == Severity.Danger) item.AddToClassList("warning--danger");
+            if (warning.Severity == Severity.Info) item.AddToClassList("warning--info");
+
+            var text = new Label(warning.Text);
+            text.AddToClassList("warning__text");
+            item.Add(text);
+
+            if (warning.Focus.HasValue && cameraController != null)
+            {
+                var hint = new Label("pokaż");
+                hint.AddToClassList("warning__hint");
+                item.Add(hint);
+                Vector3 target = warning.Focus.Value;
+                item.RegisterCallback<ClickEvent>(_ => cameraController.FocusOn(target));
+            }
+            else
+            {
+                item.pickingMode = PickingMode.Ignore;
+                text.pickingMode = PickingMode.Ignore;
+            }
+
+            return item;
+        }
+    }
+}

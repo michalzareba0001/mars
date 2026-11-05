@@ -16,6 +16,6 @@ MonoBehaviour:
   unit: kWh
   startingAmount: 40
   hasCapacity: 1
-  baseCapacity: 0
+  baseCapacity: 60
   color: {r: 1, g: 0.85, b: 0.3, a: 1}
   shortageLabel: "brak pr\u0105du"

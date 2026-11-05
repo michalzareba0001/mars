@@ -34,6 +34,8 @@ namespace MarsColony.Crew
         [SerializeField] private List<CrewMember> roster = new List<CrewMember>();
         [Tooltip("Zużycie zasobów na jedną żywą osobę na sol")]
         [SerializeField] private List<ResourceAmount> consumptionPerPerson = new List<ResourceAmount>();
+        [Tooltip("Ile godzin trwa złożenie przyniesionej paczki w rakiecie")]
+        [SerializeField, Min(0f)] private float deliverHours = 0.25f;
 
         [Header("Zmęczenie (0–100, na godzinę gry)")]
         [SerializeField] private float fatiguePerWorkHour = 5f;
@@ -55,6 +57,7 @@ namespace MarsColony.Crew
         public GameObject AstronautPrefab => astronautPrefab;
         public IReadOnlyList<CrewMember> Roster => roster;
         public IReadOnlyList<ResourceAmount> ConsumptionPerPerson => consumptionPerPerson;
+        public float DeliverHours => deliverHours;
         public float FatiguePerWorkHour => fatiguePerWorkHour;
         public float FatiguePerWalkHour => fatiguePerWalkHour;
         public float FatiguePerIdleHour => fatiguePerIdleHour;

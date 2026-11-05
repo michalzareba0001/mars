@@ -1,0 +1,80 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Główny interfejs gry. Elementy z "name" są wyszukiwane w kodzie (GameHud i Hud*.cs),
+         a kafelki zasobów, karty załogi, ostrzeżenia i karty modułów tworzone są z kodu. -->
+    <Style src="GameHud.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+
+        <!-- Pomarańczowa mgiełka w czasie burzy piaskowej (pod panelami) -->
+        <ui:VisualElement name="storm-overlay" class="storm-overlay" picking-mode="Ignore" />
+
+        <!-- Cele etapu: lewa strona pod paskiem -->
+        <ui:VisualElement name="objectives" class="objectives panel" picking-mode="Ignore">
+            <ui:Label name="objectives-title" text="Cele etapu" class="objectives__title" picking-mode="Ignore" />
+            <ui:VisualElement name="objectives-list" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Górny pasek: misja i czas, prędkość, zasoby -->
+        <ui:VisualElement name="top-bar" class="top-bar panel">
+            <ui:VisualElement class="mission">
+                <ui:Label name="mission-name" text="ARES-1" class="mission__name" />
+                <ui:Label name="sol-label" text="Sol 0 · 07:00" class="mission__sol" />
+                <ui:Label name="delivery-label" text="" class="mission__delivery" />
+            </ui:VisualElement>
+            <ui:VisualElement class="speed-group">
+                <ui:Button name="speed-pause" text="II" class="speed-btn" />
+                <ui:Button name="speed-normal" text="×1" class="speed-btn" />
+                <ui:Button name="speed-fast" text="×3" class="speed-btn" />
+            </ui:VisualElement>
+            <ui:VisualElement name="resources" class="resources" />
+        </ui:VisualElement>
+
+        <!-- Komunikat (np. „Lądowanie udane!”) -->
+        <ui:Label name="toast" class="toast hidden" picking-mode="Ignore" />
+
+        <!-- Ostrzeżenia: prawy górny róg -->
+        <ui:VisualElement name="warnings" class="warnings" picking-mode="Ignore" />
+
+        <!-- Obrót kamery -->
+        <ui:VisualElement class="camera-controls" picking-mode="Ignore">
+            <ui:Button name="rotate-left" text="&lt;" tooltip="Obrót w lewo (Q)" class="round-btn" />
+            <ui:Label text="obrót" class="camera-controls__label" picking-mode="Ignore" />
+            <ui:Button name="rotate-right" text="&gt;" tooltip="Obrót w prawo (E)" class="round-btn" />
+        </ui:VisualElement>
+
+        <!-- Karty załogi: lewy dolny róg -->
+        <ui:VisualElement name="crew" class="crew" picking-mode="Ignore" />
+
+        <!-- Menu budowy: prawy dolny róg -->
+        <ui:VisualElement class="build-area" picking-mode="Ignore">
+            <ui:VisualElement name="build-menu" class="build-menu panel hidden">
+                <ui:Label text="Moduły" class="build-menu__title" />
+                <ui:VisualElement name="build-cards" class="build-cards" />
+            </ui:VisualElement>
+            <ui:Button name="build-toggle" text="Budowa" class="build-toggle" />
+        </ui:VisualElement>
+
+        <!-- Pasek akcji: dół, środek (budowa / lądowanie) -->
+        <ui:VisualElement name="action-bar" class="action-bar panel hidden">
+            <ui:VisualElement class="action-bar__text">
+                <ui:Label name="action-title" class="action-bar__title" />
+                <ui:Label name="action-status" class="action-bar__status" />
+            </ui:VisualElement>
+            <ui:Button name="action-cancel" text="Anuluj" class="btn btn--secondary" />
+            <ui:Button name="action-confirm" text="Zbuduj" class="btn btn--primary" />
+        </ui:VisualElement>
+
+        <!-- Informacja o module pod kursorem -->
+        <ui:Label name="hover-info" class="hover-info hidden" picking-mode="Ignore" />
+
+        <!-- Ekran końca etapu (wygrana / porażka) – na wierzchu, blokuje kliknięcia w grę -->
+        <ui:VisualElement name="end-screen" class="end-screen hidden">
+            <ui:VisualElement class="end-panel panel">
+                <ui:Label name="end-title" class="end-title" />
+                <ui:Label name="end-reason" class="end-reason" />
+                <ui:VisualElement name="end-objectives" class="end-objectives" />
+                <ui:Label name="end-stats" class="end-stats" />
+                <ui:Button name="end-restart" text="Zagraj ponownie" class="btn btn--primary end-restart" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

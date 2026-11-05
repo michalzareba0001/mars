@@ -7,9 +7,9 @@ namespace MarsColony.Building
     /// <summary>Jak moduł łączy się z bazą.</summary>
     public enum ModulePlacement
     {
-        /// <summary>Dokowany bezpośrednio do portu rakiety.</summary>
+        /// <summary>Segment bazy: podpinany do złącza rakiety albo innego segmentu (wnętrze, bez skafandra).</summary>
         Docked,
-        /// <summary>Stoi osobno w dowolnym miejscu na płaskim terenie (panele, ekstraktor).</summary>
+        /// <summary>Stoi osobno na zewnątrz w dowolnym miejscu na płaskim terenie (panele, ekstraktor, lądowisko).</summary>
         Freestanding
     }
 
@@ -71,6 +71,10 @@ namespace MarsColony.Building
         [Tooltip("Zmiana morale na sol u osób mieszkających tutaj (np. ciasna rakieta −3, habitat +2)")]
         [SerializeField] private float quartersMoralePerSol;
 
+        [Header("Zdarzenia")]
+        [Tooltip("Czy moduł może się zepsuć (losowe awarie)")]
+        [SerializeField] private bool canBreakDown = true;
+
         public string DisplayName => displayName;
         public string Description => description;
         public Vector2Int Footprint => new Vector2Int(Mathf.Max(1, footprint.x), Mathf.Max(1, footprint.y));
@@ -87,6 +91,7 @@ namespace MarsColony.Building
         public float CareHoursPerSol => careHoursPerSol;
         public int QuartersCapacity => quartersCapacity;
         public float QuartersMoralePerSol => quartersMoralePerSol;
+        public bool CanBreakDown => canBreakDown;
 
         /// <summary>Np. „2 t” – koszt w skrócie do menu.</summary>
         public string FormatCost()

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac983a8e39f601c4a62b816b186c44f, type: 3}
+  m_Name: MissionSettings
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionSettings
+  requiredQuarters: 6
+  requiredModules:
+  - {fileID: 11400000, guid: 87f56599367e34ea7a7dd22e096a4637, type: 2}
+  - {fileID: 11400000, guid: 1e09bf9c1694ebed19a797fe74f5cb5c, type: 2}
+  - {fileID: 11400000, guid: a60e5513c46f7c522b202c2b2ab637c4, type: 2}
+  foodResource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+  requiredFood: 200
+  delayDecisionSolsBefore: 40
+  delayChance: 0.3
+  delaySols: {x: 20, y: 40}
+  deliveryDescentSeconds: 6

@@ -37,11 +37,17 @@ namespace MarsColony.Building
         public IReadOnlyList<ModuleRuntime> Modules => modules;
         public SolClock Clock => clock;
 
+        /// <summary>
+        /// Ile słońca dociera do paneli (1 = normalnie, np. 0.1 w czasie burzy piaskowej).
+        /// Ustawia to system zdarzeń.
+        /// </summary>
+        public float SolarFactor { get; set; } = 1f;
+
         /// <summary>Dodaje moduł do symulacji: rejestruje jego zasoby i od razu sprawdza zasilanie.</summary>
         public ModuleRuntime AddModule(GameObject moduleObject, ModuleDefinition definition, RectInt area)
         {
             var module = moduleObject.AddComponent<ModuleRuntime>();
-            module.Init(definition, area, definition.RegisterFlow(resources), indicatorMaterial);
+            module.Init(definition, area, definition.RegisterFlow(resources), indicatorMaterial, this);
             modules.Add(module);
             Tick();
             return module;
@@ -65,7 +71,8 @@ namespace MarsColony.Building
 
             foreach (ModuleRuntime module in modules)
             {
-                resources.SetFlowState(module.FlowId, module.HasInputs, module.GetProductionMultiplier(clock));
+                // Zepsuty moduł nic nie produkuje i nic nie zużywa.
+                resources.SetFlowState(module.FlowId, module.IsOperational, module.GetProductionMultiplier(clock));
             }
         }
 
@@ -84,6 +91,8 @@ namespace MarsColony.Building
             sorted.Clear();
             foreach (ModuleRuntime module in modules)
             {
+                if (module.IsBroken) continue; // zepsuty – nie bierze udziału w rozdziale
+
                 if (module.Definition.Consumption.Count == 0)
                 {
                     module.SetInputs(true, null);

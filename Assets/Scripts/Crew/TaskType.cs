@@ -1,12 +1,14 @@
 namespace MarsColony.Crew
 {
-    /// <summary>Rodzaje zadań astronautów (GDD: idź, zbuduj, napraw, upraw, odpocznij).</summary>
+    /// <summary>Rodzaje zadań astronautów (GDD: idź, zbuduj, napraw, upraw, odpocznij + rozładunek kapsuł).</summary>
     public enum TaskType
     {
         Move,
         Build,
         Repair,
         Tend,
-        Rest
+        Rest,
+        /// <summary>Wyjęcie paczki z kapsuły i zaniesienie jej do rakiety.</summary>
+        Unload
     }
 }

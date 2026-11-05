@@ -8,7 +8,7 @@ namespace MarsColony.Building
     /// ale działa dopiero, gdy astronauci przepracują przy nim BuildHours godzin.
     /// Do tego czasu wygląda jak półprzezroczysty, pomarańczowy szkielet.
     /// </summary>
-    public class ConstructionSite : MonoBehaviour
+    public class ConstructionSite : MonoBehaviour, IGridStatus
     {
         private static readonly List<ConstructionSite> ActiveSites = new List<ConstructionSite>();
 
@@ -58,6 +58,8 @@ namespace MarsColony.Building
             WorkDone += hours;
             if (IsComplete) Complete();
         }
+
+        public string StatusTitle => Definition.DisplayName;
 
         public string GetStatusText()
         {

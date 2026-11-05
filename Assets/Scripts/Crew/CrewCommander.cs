@@ -1,4 +1,5 @@
 using MarsColony.Building;
+using MarsColony.Landing;
 using MarsColony.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,7 +14,8 @@ namespace MarsColony.Crew
     ///  - PC: lewy klik w astronautę = zaznacz, lewy klik w pusty teren = odznacz,
     ///        prawy klik w cel = rozkaz dla zaznaczonego.
     ///  - Dotyk: stuknięcie w astronautę = zaznacz (ponownie = odznacz), stuknięcie w cel = rozkaz.
-    /// Rozkaz zależy od celu: plac budowy → buduj, szklarnia → upraw, rakieta/habitat → odpocznij,
+    /// Rozkaz zależy od celu: kapsuła → rozładuj, plac budowy → buduj, zepsuty moduł → napraw,
+    /// zapylone panele → wyczyść, szklarnia → upraw, rakieta/habitat → odpocznij,
     /// inny moduł albo teren → idź tam.
     /// Nie działa w trybie budowy (wtedy kliknięcia obsługuje BuildingPlacer).
     /// </summary>
@@ -133,7 +135,11 @@ namespace MarsColony.Crew
             {
                 var site = occupant.GetComponent<ConstructionSite>();
                 var module = occupant.GetComponent<ModuleRuntime>();
-                if (site != null) task = crew.GetBuildTask(site);
+                var capsule = occupant.GetComponent<SupplyCapsule>();
+                if (capsule != null && capsule.PackagesLeft > 0) task = crew.GetUnloadTask(capsule);
+                else if (site != null) task = crew.GetBuildTask(site);
+                else if (module != null && module.IsBroken) task = crew.GetRepairTask(module, false);
+                else if (module != null && module.Dust > 0f) task = crew.GetRepairTask(module, true);
                 else if (module != null && module.Definition.QuartersCapacity > 0) task = crew.CreateRestTask(astronaut, module);
                 else if (module != null && module.NeedsCareAtAll) task = crew.GetTendTask(module);
                 else if (module != null) task = crew.CreateMoveTask(crew.Grid.GetApproachPoint(module.Area, astronaut.transform.position));
@@ -142,6 +148,12 @@ namespace MarsColony.Crew
             if (task == null && Physics.Raycast(ray, out RaycastHit hit, 1000f))
             {
                 task = crew.CreateMoveTask(hit.point);
+            }
+
+            if (task != null && task.IsOutdoor && crew.OutdoorBanned)
+            {
+                MessageLog.Post("Burza piaskowa – wyjścia na zewnątrz są zabronione.", 4f);
+                return;
             }
 
             astronaut.OrderNow(task);

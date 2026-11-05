@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using MarsColony.Building;
+using MarsColony.Landing;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
+using MarsColony.UI;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -39,26 +41,40 @@ namespace MarsColony.Crew
         public IReadOnlyList<Astronaut> Members => members;
         public Astronaut Selected { get; private set; }
 
+        /// <summary>
+        /// Zakaz wyjść na zewnątrz (burza piaskowa). Załoga robi wtedy tylko prace w środku
+        /// albo czeka w kwaterach. Ustawia to system zdarzeń.
+        /// </summary>
+        public bool OutdoorBanned { get; set; }
+
         private readonly List<Astronaut> members = new List<Astronaut>();
         private readonly Dictionary<Astronaut, int> consumptionFlows = new Dictionary<Astronaut, int>();
         private readonly List<CrewTask> board = new List<CrewTask>();
         private readonly Dictionary<ConstructionSite, BuildTask> buildTasks = new Dictionary<ConstructionSite, BuildTask>();
         private readonly Dictionary<ModuleRuntime, TendTask> tendTasks = new Dictionary<ModuleRuntime, TendTask>();
+        private readonly Dictionary<SupplyCapsule, UnloadTask> unloadTasks = new Dictionary<SupplyCapsule, UnloadTask>();
+        private readonly Dictionary<ModuleRuntime, RepairTask> repairTasks = new Dictionary<ModuleRuntime, RepairTask>();
+        private readonly Dictionary<ModuleRuntime, RepairTask> cleanTasks = new Dictionary<ModuleRuntime, RepairTask>();
 
         private void Start()
         {
-            SpawnCrew();
+            // Gdy gra zaczyna się od lądowania, rakieta jest jeszcze ukryta – załogę wypuści LandingSequence.
+            if (rocket.gameObject.activeInHierarchy) SpawnCrew();
         }
 
         private void Update()
         {
+            if (members.Count == 0) return;
             RefreshBoard();
+            AnnounceQuartersChange();
         }
 
         // ---------- Załoga ----------
 
-        private void SpawnCrew()
+        /// <summary>Tworzy załogę przy rakiecie (po wylądowaniu). Woła się raz.</summary>
+        public void SpawnCrew()
         {
+            if (members.Count > 0) return;
             RectInt footprint = rocket.Footprint;
             // Astronauci zaczynają przy narożnikach rakiety (porty są na środkach boków).
             Vector2Int[] corners =
@@ -110,7 +126,52 @@ namespace MarsColony.Crew
             }
 
             if (Selected == astronaut) Select(null);
-            Announcement?.Invoke($"{astronaut.DisplayName} nie żyje.");
+            string message = $"{astronaut.DisplayName} nie żyje.";
+            Announcement?.Invoke(message);
+            MessageLog.Post(message, 10f);
+        }
+
+        private ModuleRuntime lastQuarters;
+
+        /// <summary>„Załoga przenosi się do: Habitat” – gdy zmieni się miejsce mieszkania.</summary>
+        private void AnnounceQuartersChange()
+        {
+            ModuleRuntime quarters = GetQuarters();
+            if (quarters == lastQuarters) return;
+            if (lastQuarters != null && quarters != null)
+            {
+                MessageLog.Post($"Załoga przenosi się do: {quarters.Definition.DisplayName}");
+            }
+
+            lastQuarters = quarters;
+        }
+
+        // ---------- Ładunek z kapsuł ----------
+
+        public float DeliverHours => settings.DeliverHours;
+
+        /// <summary>Miejsce, gdzie składa się paczki: przy rakiecie (magazyn).</summary>
+        public Vector3 GetStoragePoint(Vector3 from) => grid.GetApproachPoint(rocket.Footprint, from);
+
+        public CrewTask CreateDeliverTask(Astronaut astronaut) => new DeliverTask(this, astronaut);
+
+        /// <summary>Zawartość paczki trafia do magazynu.</summary>
+        public void Deliver(CargoPackage package)
+        {
+            if (package == null) return;
+            foreach (ResourceAmount item in package.Items) resources.Add(item.Resource, item.Amount);
+        }
+
+        public CrewTask GetUnloadTask(SupplyCapsule capsule)
+        {
+            if (!unloadTasks.TryGetValue(capsule, out UnloadTask task))
+            {
+                task = new UnloadTask(capsule, grid);
+                unloadTasks[capsule] = task;
+                board.Add(task);
+            }
+
+            return task;
         }
 
         // ---------- Tablica zadań ----------
@@ -128,8 +189,16 @@ namespace MarsColony.Crew
                 }
             }
 
+            foreach (SupplyCapsule capsule in SupplyCapsule.Active)
+            {
+                if (!unloadTasks.ContainsKey(capsule)) GetUnloadTask(capsule);
+            }
+
             foreach (ModuleRuntime module in modules.Modules)
             {
+                if (module.IsBroken && !repairTasks.ContainsKey(module)) GetRepairTask(module, false);
+                if (module.Dust > 0f && !cleanTasks.ContainsKey(module)) GetRepairTask(module, true);
+
                 if (module.WantsCare && !tendTasks.ContainsKey(module))
                 {
                     var task = new TendTask(module, grid);
@@ -146,6 +215,12 @@ namespace MarsColony.Crew
                 board.RemoveAt(i);
                 if (task is BuildTask build && build.Site != null) buildTasks.Remove(build.Site);
                 if (task is TendTask tend && tend.Module != null) tendTasks.Remove(tend.Module);
+                if (task is UnloadTask unload && unload.Capsule != null) unloadTasks.Remove(unload.Capsule);
+                if (task is RepairTask repair && repair.Module != null)
+                {
+                    if (repair.IsCleaning) cleanTasks.Remove(repair.Module);
+                    else repairTasks.Remove(repair.Module);
+                }
                 CleanupDestroyedKeys();
             }
         }
@@ -161,11 +236,22 @@ namespace MarsColony.Crew
         /// <summary>Najlepsze wolne zadanie dla astronauty: ważność + bonus specjalizacji − odległość.</summary>
         public CrewTask FindTaskFor(Astronaut astronaut)
         {
+            CrewTask best = FindBoardTaskFor(astronaut);
+
+            // W czasie burzy wolny astronauta czeka w kwaterach, a nie na zewnątrz.
+            if (best == null && (astronaut.Fatigue > 30f || OutdoorBanned)) return CreateRestTask(astronaut);
+            return best;
+        }
+
+        /// <summary>Najlepsze zadanie z tablicy (bez odpoczynku) albo null, gdy nic nie ma.</summary>
+        public CrewTask FindBoardTaskFor(Astronaut astronaut)
+        {
             CrewTask best = null;
             float bestScore = float.MinValue;
             foreach (CrewTask task in board)
             {
                 if (task.IsFull || !task.IsValid || task.IsComplete) continue;
+                if (OutdoorBanned && task.IsOutdoor) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
                 float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
@@ -178,7 +264,6 @@ namespace MarsColony.Crew
                 }
             }
 
-            if (best == null && astronaut.Fatigue > 30f) return CreateRestTask(astronaut);
             return best;
         }
 
@@ -207,10 +292,24 @@ namespace MarsColony.Crew
             return task;
         }
 
+        /// <summary>Zadanie naprawy (cleaning = false) albo czyszczenia paneli (cleaning = true).</summary>
+        public CrewTask GetRepairTask(ModuleRuntime module, bool cleaning)
+        {
+            Dictionary<ModuleRuntime, RepairTask> tasks = cleaning ? cleanTasks : repairTasks;
+            if (!tasks.TryGetValue(module, out RepairTask task))
+            {
+                task = new RepairTask(module, grid, cleaning);
+                tasks[module] = task;
+                board.Add(task);
+            }
+
+            return task;
+        }
+
         public CrewTask CreateRestTask(Astronaut astronaut, ModuleRuntime preferred = null)
         {
             ModuleRuntime quarters = preferred != null && preferred.Definition.QuartersCapacity > 0 ? preferred : GetQuarters();
-            return quarters != null ? new RestTask(quarters, grid, astronaut) : null;
+            return quarters != null ? new RestTask(quarters, grid, astronaut, this) : null;
         }
 
         public CrewTask CreateMoveTask(Vector3 destination) => new MoveTask(destination);

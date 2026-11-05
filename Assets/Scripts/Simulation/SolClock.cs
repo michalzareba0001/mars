@@ -89,8 +89,19 @@ namespace MarsColony.Simulation
 
         // ---------- Sterowanie prędkością (też dla przycisków UI) ----------
 
+        /// <summary>Czy czas jest zatrzymany na stałe (koniec gry) – przyciski prędkości nie działają.</summary>
+        public bool IsFrozen { get; private set; }
+
+        /// <summary>Zatrzymuje czas na stałe (ekran wygranej / porażki).</summary>
+        public void Freeze()
+        {
+            SetSpeed(GameSpeed.Paused);
+            IsFrozen = true;
+        }
+
         public void SetSpeed(GameSpeed speed)
         {
+            if (IsFrozen) return;
             if (speed != GameSpeed.Paused) speedBeforePause = speed;
             Speed = speed;
             Time.timeScale = speed switch
@@ -110,9 +121,11 @@ namespace MarsColony.Simulation
         /// <summary>Np. „Sol 3 · 14:20” (doba podzielona na 24 marsjańskie godziny).</summary>
         public string FormatTime()
         {
-            float hours = SolProgress * HoursPerSol;
-            int h = Mathf.FloorToInt(hours);
-            int m = Mathf.FloorToInt((hours - h) * 60f);
+            // Liczymy od razu pełne minuty – przy pełnej godzinie (np. 7:00 = 6,99999…)
+            // osobne liczenie godzin i minut dawało „07:-01”.
+            int totalMinutes = Mathf.FloorToInt(SolProgress * HoursPerSol * 60f + 0.001f);
+            int h = (totalMinutes / 60) % 24;
+            int m = totalMinutes % 60;
             return $"Sol {CurrentSol} · {h:00}:{m:00}";
         }
     }

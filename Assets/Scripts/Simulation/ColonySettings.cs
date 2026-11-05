@@ -19,8 +19,16 @@ namespace MarsColony.Simulation
         [Tooltip("O której godzinie sola 0 zaczyna się gra (dzień trwa 6:00–18:00)")]
         [SerializeField, Range(0f, 23.9f)] private float startHour = 7f;
 
+        [Header("Misja")]
+        [Tooltip("Nazwa misji na górnym pasku (robocza)")]
+        [SerializeField] private string missionName = "ARES-1";
+        [Tooltip("W którym solu przylatuje dostawa z Ziemi z drugą ekipą")]
+        [SerializeField, Min(1)] private int deliverySol = 180;
+
         public float SecondsPerSol => secondsPerSol;
         public float FastSpeedMultiplier => fastSpeedMultiplier;
         public float StartHour => startHour;
+        public string MissionName => missionName;
+        public int DeliverySol => deliverySol;
     }
 }

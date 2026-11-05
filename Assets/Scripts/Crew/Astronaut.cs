@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MarsColony.Landing;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -30,6 +31,8 @@ namespace MarsColony.Crew
         public bool IsInside { get; private set; }
         public CrewTask CurrentTask { get; private set; }
         public IReadOnlyList<CrewTask> Queue => queue;
+        /// <summary>Paczka z kapsuły, którą astronauta niesie do rakiety (null = ręce wolne).</summary>
+        public CargoPackage CarriedPackage { get; private set; }
 
         /// <summary>Opis dla gracza, np. „Budowa: Habitat (45%)”.</summary>
         public string StatusText
@@ -45,6 +48,12 @@ namespace MarsColony.Crew
         }
 
         private const float ArriveDistance = 0.35f;
+        /// <summary>Z paczką astronauta idzie wolniej.</summary>
+        private const float CarrySpeedFactor = 0.75f;
+
+        private GameObject crate;
+        private float nextIndoorWorkCheck;
+        private float baseSpeed;
 
         private readonly List<CrewTask> queue = new List<CrewTask>();
         private CrewManager crew;
@@ -63,6 +72,7 @@ namespace MarsColony.Crew
             Specialization = specialization;
             Morale = startMorale;
             agent = GetComponent<NavMeshAgent>();
+            baseSpeed = agent.speed;
             renderers = GetComponentsInChildren<Renderer>();
             name = "Astronauta: " + displayName;
 
@@ -75,6 +85,32 @@ namespace MarsColony.Crew
             }
 
             selectionMarker = SelectionMarker.Create(transform, markerMaterial);
+
+            // Skrzynka na plecach – widoczna, gdy astronauta niesie paczkę.
+            crate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            crate.name = "Crate";
+            Destroy(crate.GetComponent<Collider>());
+            crate.transform.SetParent(transform, false);
+            crate.transform.localPosition = new Vector3(0f, 1.15f, -0.5f);
+            crate.transform.localScale = new Vector3(0.5f, 0.45f, 0.35f);
+            if (renderers.Length > 0) crate.GetComponent<Renderer>().sharedMaterial = renderers[0].sharedMaterials[0];
+            crate.SetActive(false);
+        }
+
+        /// <summary>Bierze paczkę z kapsuły.</summary>
+        public void Carry(CargoPackage package)
+        {
+            CarriedPackage = package;
+            crate.SetActive(package != null && !IsInside);
+            agent.speed = baseSpeed * (package != null ? CarrySpeedFactor : 1f);
+        }
+
+        /// <summary>Oddaje niesioną paczkę (w rakiecie).</summary>
+        public CargoPackage DropPackage()
+        {
+            CargoPackage package = CarriedPackage;
+            Carry(null);
+            return package;
         }
 
         public void SetSelected(bool selected) => selectionMarker.Show(selected && !IsDead);
@@ -105,14 +141,15 @@ namespace MarsColony.Crew
             UpdateStats(hours);
             if (IsDead) return;
 
-            if (CurrentTask != null && (!CurrentTask.IsValid || CurrentTask.IsComplete))
+            if (CurrentTask != null && (!CurrentTask.IsValid || CurrentTask.IsDoneFor(this)))
             {
                 FinishCurrentTask();
             }
 
             // Wyczerpany – odpoczywa niezależnie od rozkazów. Zmęczony – tylko gdy sam wybiera zadania.
             bool exhausted = Fatigue >= 100f;
-            bool tired = Fatigue >= crew.Settings.TiredThreshold;
+            // Z paczką w rękach najpierw ją odnosi, odpoczynek później.
+            bool tired = Fatigue >= crew.Settings.TiredThreshold && CarriedPackage == null;
             if ((exhausted || (tired && !orderedByPlayer)) && (CurrentTask == null || CurrentTask.Type != TaskType.Rest))
             {
                 CrewTask rest = crew.CreateRestTask(this);
@@ -121,6 +158,28 @@ namespace MarsColony.Crew
                     DropCurrentTask();
                     StartTask(rest, false);
                 }
+            }
+
+            // Schowany przed burzą, ale wypoczęty – co jakiś czas sprawdza, czy jest praca w środku
+            // (np. naprawa modułu dokowanego, uprawa w szklarni).
+            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.Type == TaskType.Rest && !orderedByPlayer
+                && Fatigue < crew.Settings.TiredThreshold && Time.time >= nextIndoorWorkCheck)
+            {
+                nextIndoorWorkCheck = Time.time + 1f;
+                CrewTask indoorWork = crew.FindBoardTaskFor(this);
+                if (indoorWork != null)
+                {
+                    DropCurrentTask();
+                    StartTask(indoorWork, false);
+                }
+            }
+
+            // Burza piaskowa: zakaz wyjść – przerywa pracę na zewnątrz i chowa się do kwatery.
+            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.IsOutdoor)
+            {
+                DropCurrentTask();
+                CrewTask shelter = crew.CreateRestTask(this);
+                if (shelter != null) StartTask(shelter, false);
             }
 
             if (CurrentTask == null)
@@ -161,7 +220,8 @@ namespace MarsColony.Crew
             {
                 Phase.Working when CurrentTask?.Type == TaskType.Rest => 0f, // odpoczynek liczy Rest()
                 Phase.Working => s.FatiguePerWorkHour,
-                Phase.Moving => s.FatiguePerWalkHour,
+                // Noszenie paczki męczy jak praca.
+                Phase.Moving => CarriedPackage != null ? s.FatiguePerWorkHour : s.FatiguePerWalkHour,
                 _ => s.FatiguePerIdleHour
             };
             Fatigue = Mathf.Clamp(Fatigue + fatiguePerHour * hours, 0f, 100f);
@@ -195,6 +255,7 @@ namespace MarsColony.Crew
             IsDead = true;
             DropCurrentTask();
             queue.Clear();
+            Carry(null); // niesiona paczka przepada
             SetInside(false);
             agent.enabled = false;
             selectionMarker.Show(false);
@@ -216,13 +277,15 @@ namespace MarsColony.Crew
             {
                 CrewTask candidate = queue[0];
                 queue.RemoveAt(0);
-                if (candidate.IsValid && !candidate.IsComplete)
+                if (candidate.IsValid && !candidate.IsDoneFor(this))
                 {
                     next = candidate;
                     fromPlayer = true;
                 }
             }
 
+            // Z paczką w rękach – najpierw zanieść ją do rakiety.
+            if (next == null && CarriedPackage != null) next = crew.CreateDeliverTask(this);
             if (next == null) next = crew.FindTaskFor(this);
             if (next == null)
             {
@@ -309,6 +372,7 @@ namespace MarsColony.Crew
             if (IsInside == inside) return;
             IsInside = inside;
             foreach (Renderer r in renderers) r.enabled = !inside;
+            if (crate != null) crate.SetActive(!inside && CarriedPackage != null);
             if (selectionMarker != null) selectionMarker.Hidden = inside;
             // W środku nie blokuje przejścia innym.
             agent.obstacleAvoidanceType = inside ? ObstacleAvoidanceType.NoObstacleAvoidance : ObstacleAvoidanceType.HighQualityObstacleAvoidance;
