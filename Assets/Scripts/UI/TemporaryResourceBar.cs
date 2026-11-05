@@ -105,7 +105,7 @@ namespace MarsColony.UI
                 if (!float.IsInfinity(solsLeft))
                 {
                     int sols = Mathf.FloorToInt(solsLeft);
-                    warning = $" · na {sols} {SolWord(sols)}";
+                    warning = sols < 1 ? " · kończy się!" : $" · na {sols} {SolWord(sols)}";
                     if (solsLeft < dangerSols) color = "#FF5A4A";
                     else if (solsLeft < warningSols) color = "#FFC94A";
                 }

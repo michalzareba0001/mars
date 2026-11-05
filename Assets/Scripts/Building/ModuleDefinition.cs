@@ -48,6 +48,29 @@ namespace MarsColony.Building
         [Tooltip("Dodatkowa pojemność magazynu (np. bateria: energia)")]
         [SerializeField] private List<ResourceAmount> storage = new List<ResourceAmount>();
 
+        [Header("Działanie")]
+        [Tooltip("Gdy brakuje prądu/wody, najpierw zasilane są moduły z wyższym priorytetem")]
+        [SerializeField] private int priority = 50;
+
+        [Tooltip("Ile soli pracy, zanim moduł zacznie produkować (np. szklarnia: czas do pierwszych plonów)")]
+        [SerializeField, Min(0f)] private float productionDelaySols;
+
+        [Tooltip("Produkuje tylko w dzień, najwięcej w południe (panele słoneczne). Produkcja = średnia na sol")]
+        [SerializeField] private bool needsSunlight;
+
+        [Header("Załoga")]
+        [Tooltip("Ile godzin pracy astronauty potrzeba, żeby zbudować moduł (0 = od razu gotowy)")]
+        [SerializeField, Min(0f)] private float buildHours = 8f;
+
+        [Tooltip("Ile godzin opieki na sol potrzebuje moduł (szklarnia). Bez opieki nie produkuje")]
+        [SerializeField, Min(0f)] private float careHoursPerSol;
+
+        [Tooltip("Ile osób może tu mieszkać i odpoczywać (0 = to nie są kwatery)")]
+        [SerializeField, Min(0)] private int quartersCapacity;
+
+        [Tooltip("Zmiana morale na sol u osób mieszkających tutaj (np. ciasna rakieta −3, habitat +2)")]
+        [SerializeField] private float quartersMoralePerSol;
+
         public string DisplayName => displayName;
         public string Description => description;
         public Vector2Int Footprint => new Vector2Int(Mathf.Max(1, footprint.x), Mathf.Max(1, footprint.y));
@@ -57,6 +80,13 @@ namespace MarsColony.Building
         public IReadOnlyList<ResourceAmount> Production => production;
         public IReadOnlyList<ResourceAmount> Consumption => consumption;
         public IReadOnlyList<ResourceAmount> Storage => storage;
+        public int Priority => priority;
+        public float ProductionDelaySols => productionDelaySols;
+        public bool NeedsSunlight => needsSunlight;
+        public float BuildHours => buildHours;
+        public float CareHoursPerSol => careHoursPerSol;
+        public int QuartersCapacity => quartersCapacity;
+        public float QuartersMoralePerSol => quartersMoralePerSol;
 
         /// <summary>Np. „2 t” – koszt w skrócie do menu.</summary>
         public string FormatCost()

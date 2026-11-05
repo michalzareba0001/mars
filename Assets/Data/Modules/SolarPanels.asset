@@ -25,3 +25,10 @@ MonoBehaviour:
     amount: 18
   consumption: []
   storage: []
+  priority: 0
+  productionDelaySols: 0
+  needsSunlight: 1
+  buildHours: 4
+  careHoursPerSol: 0
+  quartersCapacity: 0
+  quartersMoralePerSol: 0

@@ -1,0 +1,302 @@
+using System;
+using System.Collections.Generic;
+using MarsColony.Building;
+using MarsColony.ResourceSystem;
+using MarsColony.Simulation;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace MarsColony.Crew
+{
+    /// <summary>
+    /// Załoga: tworzy astronautów przy rakiecie, prowadzi tablicę wolnych zadań
+    /// (place budowy, szklarnie bez opieki), liczy zużycie zasobów przez ludzi,
+    /// wpływ braków na zdrowie i morale oraz pamięta, kto jest zaznaczony.
+    ///
+    /// DefaultExecutionOrder(10): Start po rakiecie (potrzebujemy jej pól na siatce).
+    /// </summary>
+    [DefaultExecutionOrder(10)]
+    public class CrewManager : MonoBehaviour
+    {
+        [SerializeField] private CrewSettings settings;
+        [SerializeField] private SolClock clock;
+        [SerializeField] private ResourceManager resources;
+        [SerializeField] private ModuleSimulation modules;
+        [SerializeField] private Rocket rocket;
+        [SerializeField] private BuildGrid grid;
+        [Tooltip("Materiał znacznika zaznaczenia (półprzezroczysty)")]
+        [SerializeField] private Material markerMaterial;
+        [Tooltip("Rodzic obiektów astronautów (porządek w Hierarchy)")]
+        [SerializeField] private Transform crewParent;
+
+        public event Action SelectionChanged;
+        /// <summary>Np. śmierć astronauty – do pokazania graczowi.</summary>
+        public event Action<string> Announcement;
+
+        public CrewSettings Settings => settings;
+        public SolClock Clock => clock;
+        public BuildGrid Grid => grid;
+        public IReadOnlyList<Astronaut> Members => members;
+        public Astronaut Selected { get; private set; }
+
+        private readonly List<Astronaut> members = new List<Astronaut>();
+        private readonly Dictionary<Astronaut, int> consumptionFlows = new Dictionary<Astronaut, int>();
+        private readonly List<CrewTask> board = new List<CrewTask>();
+        private readonly Dictionary<ConstructionSite, BuildTask> buildTasks = new Dictionary<ConstructionSite, BuildTask>();
+        private readonly Dictionary<ModuleRuntime, TendTask> tendTasks = new Dictionary<ModuleRuntime, TendTask>();
+
+        private void Start()
+        {
+            SpawnCrew();
+        }
+
+        private void Update()
+        {
+            RefreshBoard();
+        }
+
+        // ---------- Załoga ----------
+
+        private void SpawnCrew()
+        {
+            RectInt footprint = rocket.Footprint;
+            // Astronauci zaczynają przy narożnikach rakiety (porty są na środkach boków).
+            Vector2Int[] corners =
+            {
+                new Vector2Int(footprint.xMin - 1, footprint.yMin - 1),
+                new Vector2Int(footprint.xMax, footprint.yMin - 1),
+                new Vector2Int(footprint.xMax, footprint.yMax),
+                new Vector2Int(footprint.xMin - 1, footprint.yMax)
+            };
+
+            for (int i = 0; i < settings.Roster.Count; i++)
+            {
+                CrewSettings.CrewMember member = settings.Roster[i];
+                Vector2Int cell = corners[i % corners.Length];
+                Vector3 position = grid.AreaCenter(new RectInt(cell, Vector2Int.one));
+                if (NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) position = hit.position;
+
+                GameObject go = Instantiate(settings.AstronautPrefab, position, Quaternion.identity, crewParent);
+                var astronaut = go.GetComponent<Astronaut>();
+                astronaut.Init(this, member.name, member.specialization, settings.StartMorale, markerMaterial);
+                members.Add(astronaut);
+
+                // Każdy żywy astronauta oddycha, pije i je.
+                consumptionFlows[astronaut] = resources.AddFlow(member.name, null, settings.ConsumptionPerPerson, null);
+            }
+        }
+
+        public void Select(Astronaut astronaut)
+        {
+            if (astronaut != null && astronaut.IsDead) astronaut = null;
+            if (Selected == astronaut) return;
+            if (Selected != null) Selected.SetSelected(false);
+            Selected = astronaut;
+            if (Selected != null) Selected.SetSelected(true);
+            SelectionChanged?.Invoke();
+        }
+
+        internal void OnAstronautDied(Astronaut astronaut)
+        {
+            if (consumptionFlows.TryGetValue(astronaut, out int flow))
+            {
+                resources.RemoveFlow(flow);
+                consumptionFlows.Remove(astronaut);
+            }
+
+            foreach (Astronaut other in members)
+            {
+                if (!other.IsDead) other.ChangeMorale(-settings.MoraleLossOnDeath * GetMoraleLossMultiplier());
+            }
+
+            if (Selected == astronaut) Select(null);
+            Announcement?.Invoke($"{astronaut.DisplayName} nie żyje.");
+        }
+
+        // ---------- Tablica zadań ----------
+
+        /// <summary>Dodaje zadania dla nowych placów budowy i szklarni bez opieki, usuwa zakończone.</summary>
+        private void RefreshBoard()
+        {
+            foreach (ConstructionSite site in ConstructionSite.Active)
+            {
+                if (!buildTasks.ContainsKey(site))
+                {
+                    var task = new BuildTask(site, grid);
+                    buildTasks[site] = task;
+                    board.Add(task);
+                }
+            }
+
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module.WantsCare && !tendTasks.ContainsKey(module))
+                {
+                    var task = new TendTask(module, grid);
+                    tendTasks[module] = task;
+                    board.Add(task);
+                }
+            }
+
+            for (int i = board.Count - 1; i >= 0; i--)
+            {
+                CrewTask task = board[i];
+                if (task.IsValid && !task.IsComplete) continue;
+
+                board.RemoveAt(i);
+                if (task is BuildTask build && build.Site != null) buildTasks.Remove(build.Site);
+                if (task is TendTask tend && tend.Module != null) tendTasks.Remove(tend.Module);
+                CleanupDestroyedKeys();
+            }
+        }
+
+        private void CleanupDestroyedKeys()
+        {
+            // Plac budowy znika po ukończeniu (komponent jest niszczony) – usuwamy martwe klucze.
+            var dead = new List<ConstructionSite>();
+            foreach (ConstructionSite site in buildTasks.Keys) if (site == null) dead.Add(site);
+            foreach (ConstructionSite site in dead) buildTasks.Remove(site);
+        }
+
+        /// <summary>Najlepsze wolne zadanie dla astronauty: ważność + bonus specjalizacji − odległość.</summary>
+        public CrewTask FindTaskFor(Astronaut astronaut)
+        {
+            CrewTask best = null;
+            float bestScore = float.MinValue;
+            foreach (CrewTask task in board)
+            {
+                if (task.IsFull || !task.IsValid || task.IsComplete) continue;
+
+                float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
+                float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
+                // Każdy, kto już przy tym pracuje, obniża atrakcyjność – najpierw zajmujemy wolne zadania.
+                float score = task.BasePriority + (bonus - 1f) * 100f - distance * 0.5f - task.Workers.Count * 20f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = task;
+                }
+            }
+
+            if (best == null && astronaut.Fatigue > 30f) return CreateRestTask(astronaut);
+            return best;
+        }
+
+        /// <summary>Zadanie budowy dla placu (to samo, które jest na tablicy, żeby dwie osoby go nie dublowały).</summary>
+        public CrewTask GetBuildTask(ConstructionSite site)
+        {
+            if (!buildTasks.TryGetValue(site, out BuildTask task))
+            {
+                task = new BuildTask(site, grid);
+                buildTasks[site] = task;
+                board.Add(task);
+            }
+
+            return task;
+        }
+
+        public CrewTask GetTendTask(ModuleRuntime module)
+        {
+            if (!tendTasks.TryGetValue(module, out TendTask task))
+            {
+                task = new TendTask(module, grid);
+                tendTasks[module] = task;
+                board.Add(task);
+            }
+
+            return task;
+        }
+
+        public CrewTask CreateRestTask(Astronaut astronaut, ModuleRuntime preferred = null)
+        {
+            ModuleRuntime quarters = preferred != null && preferred.Definition.QuartersCapacity > 0 ? preferred : GetQuarters();
+            return quarters != null ? new RestTask(quarters, grid, astronaut) : null;
+        }
+
+        public CrewTask CreateMoveTask(Vector3 destination) => new MoveTask(destination);
+
+        // ---------- Kwatery, zdrowie, morale ----------
+
+        /// <summary>
+        /// Gdzie mieszka załoga: najlepsza działająca kwatera, która pomieści wszystkich żywych
+        /// (habitat z prądem), a jeśli takiej nie ma – rakieta.
+        /// </summary>
+        public ModuleRuntime GetQuarters()
+        {
+            int alive = AliveCount;
+            ModuleRuntime best = null;
+            ModuleRuntime fallback = null;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                ModuleDefinition def = module.Definition;
+                if (def.QuartersCapacity <= 0) continue;
+                if (fallback == null || def.QuartersCapacity > fallback.Definition.QuartersCapacity) fallback = module;
+                if (!module.HasInputs || def.QuartersCapacity < alive) continue;
+                if (best == null || def.QuartersMoralePerSol > best.Definition.QuartersMoralePerSol) best = module;
+            }
+
+            return best != null ? best : fallback;
+        }
+
+        public int AliveCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Astronaut a in members) if (!a.IsDead) count++;
+                return count;
+            }
+        }
+
+        /// <summary>Utrata zdrowia na godzinę z powodu braków (0, gdy niczego nie brakuje).</summary>
+        public float GetHealthLossPerHour()
+        {
+            float loss = 0f;
+            foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
+            {
+                if (IsShortage(shortage.resource)) loss += shortage.healthLossPerHour;
+            }
+
+            return loss;
+        }
+
+        /// <summary>Zmiana morale na sol: kwatery + braki; spadki łagodzi lekarz.</summary>
+        public float GetMoraleChangePerSol()
+        {
+            float change = 0f;
+            ModuleRuntime quarters = GetQuarters();
+            if (quarters != null) change += quarters.Definition.QuartersMoralePerSol;
+
+            foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
+            {
+                if (IsShortage(shortage.resource)) change -= shortage.moraleLossPerSol;
+            }
+
+            return change < 0f ? change * GetMoraleLossMultiplier() : change;
+        }
+
+        public float GetHealingMultiplier()
+        {
+            float multiplier = 1f;
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead && a.Specialization != null) multiplier = Mathf.Max(multiplier, a.Specialization.CrewHealingMultiplier);
+            }
+
+            return multiplier;
+        }
+
+        public float GetMoraleLossMultiplier()
+        {
+            float multiplier = 1f;
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead && a.Specialization != null) multiplier = Mathf.Min(multiplier, a.Specialization.CrewMoraleLossMultiplier);
+            }
+
+            return multiplier;
+        }
+
+        public bool IsShortage(ResourceDefinition resource) => resource != null && resources.GetAmount(resource) <= 0.001f;
+    }
+}

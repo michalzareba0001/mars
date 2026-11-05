@@ -27,3 +27,10 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 10
   storage: []
+  priority: 70
+  productionDelaySols: 0
+  needsSunlight: 0
+  buildHours: 10
+  careHoursPerSol: 0
+  quartersCapacity: 0
+  quartersMoralePerSol: 0

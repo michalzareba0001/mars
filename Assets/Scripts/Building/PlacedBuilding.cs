@@ -4,7 +4,7 @@ namespace MarsColony.Building
 {
     /// <summary>
     /// Dołączany do każdego postawionego budynku: co to za moduł i które pola zajmuje.
-    /// W kolejnych krokach (zasoby, awarie) właśnie po nim rozpoznamy moduł.
+    /// Stan pracy modułu (prąd, produkcja) jest w osobnym komponencie ModuleRuntime.
     /// </summary>
     public class PlacedBuilding : MonoBehaviour
     {
@@ -12,15 +12,12 @@ namespace MarsColony.Building
         public RectInt Area { get; private set; }
         /// <summary>Port rakiety, do którego moduł jest zadokowany (null dla wolnostojących).</summary>
         public Rocket.DockingPort Port { get; private set; }
-        /// <summary>Numer przepływu zasobów w ResourceManager (produkcja/zużycie tego modułu).</summary>
-        public int ResourceFlowId { get; private set; }
 
-        public void Init(ModuleDefinition definition, RectInt area, Rocket.DockingPort port, int resourceFlowId)
+        public void Init(ModuleDefinition definition, RectInt area, Rocket.DockingPort port)
         {
             Definition = definition;
             Area = area;
             Port = port;
-            ResourceFlowId = resourceFlowId;
         }
     }
 }

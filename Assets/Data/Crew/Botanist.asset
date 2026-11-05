@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bcf9be2c16bd8c9e93a7ef555a1e103, type: 3}
+  m_Name: Botanist
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.SpecializationDefinition
+  displayName: Botanik
+  color: {r: 0.4, g: 0.85, b: 0.35, a: 1}
+  bonuses:
+  - task: 3
+    multiplier: 1.3
+  crewHealingMultiplier: 1
+  crewMoraleLossMultiplier: 1

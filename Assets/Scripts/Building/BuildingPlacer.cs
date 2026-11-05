@@ -31,8 +31,10 @@ namespace MarsColony.Building
         [SerializeField] private BuildGrid grid;
         [SerializeField] private Rocket rocket;
         [SerializeField] private IsometricCameraController cameraController;
-        [Tooltip("Z tego płacimy za budowę i tu rejestrujemy produkcję modułów")]
+        [Tooltip("Z tego płacimy za budowę")]
         [SerializeField] private ResourceManager resources;
+        [Tooltip("Tu trafia postawiony moduł, żeby produkował i zużywał zasoby")]
+        [SerializeField] private ModuleSimulation modules;
         [Tooltip("Półprzezroczysty materiał podglądu i podświetlenia pól")]
         [SerializeField] private Material overlayMaterial;
         [Tooltip("Rodzic postawionych budynków (porządek w Hierarchy)")]
@@ -43,6 +45,8 @@ namespace MarsColony.Building
         [SerializeField] private Color hoverBlockedColor = new Color(1f, 0.3f, 0.2f, 0.25f);
         [SerializeField] private Color validColor = new Color(0.3f, 1f, 0.45f, 0.45f);
         [SerializeField] private Color invalidColor = new Color(1f, 0.25f, 0.2f, 0.45f);
+        [Tooltip("Kolor placu budowy (moduł jeszcze niezbudowany przez załogę)")]
+        [SerializeField] private Color constructionColor = new Color(1f, 0.6f, 0.2f, 0.4f);
 
         [Header("Dotyk")]
         [Tooltip("Ruch palca/myszy mniejszy niż ten (w calach) to stuknięcie/klik, większy – przeciągnięcie")]
@@ -77,6 +81,7 @@ namespace MarsColony.Building
         // Podświetlenie pola (bez wybranego modułu)
         private bool hasHighlightCell;
         private Vector2Int highlightCell;
+        private bool showingModuleStatus;
 
         // Wejście
         private bool usingTouch;
@@ -164,16 +169,22 @@ namespace MarsColony.Building
             GameObject instance = Instantiate(module.Prefab, position, rotation, buildingsParent);
             instance.name = module.DisplayName;
             var building = instance.AddComponent<PlacedBuilding>();
-            int flowId = resources != null ? module.RegisterFlow(resources) : 0;
-            building.Init(module, targetArea, targetPort, flowId);
+            building.Init(module, targetArea, targetPort);
             grid.Occupy(targetArea, building);
             if (targetPort != null)
             {
                 rocket.Dock(targetPort, building);
             }
 
+            // Astronauci obchodzą budynek, a moduł działa dopiero po zbudowaniu przez załogę.
+            NavObstacle.AddFor(instance, grid, targetArea);
+            var site = instance.AddComponent<ConstructionSite>();
+            site.Init(module, targetArea, modules, overlayMaterial, constructionColor);
+
             ClearPlacement();
-            SetStatus($"Postawiono: {module.DisplayName}");
+            SetStatus(site != null && !site.IsComplete
+                ? $"Plac budowy: {module.DisplayName} – czeka na załogę"
+                : $"Postawiono: {module.DisplayName}");
         }
 
         /// <summary>Wyjście z trybu budowy bez stawiania.</summary>
@@ -356,7 +367,13 @@ namespace MarsColony.Building
         /// <summary>Podpowiedź dla gracza: można stawiać / teren zły / brakuje zasobów.</summary>
         private void UpdateStatus()
         {
-            if (!IsPlacing || !hasTarget) return;
+            if (!IsPlacing)
+            {
+                UpdateHoverStatus();
+                return;
+            }
+
+            if (!hasTarget) return;
 
             string where = targetPort != null ? $" ({targetPort.Name})" : "";
             if (!targetValid)
@@ -370,6 +387,34 @@ namespace MarsColony.Building
             else
             {
                 SetStatus($"{current.DisplayName}{where}: {(usingTouch ? "stuknij „Zbuduj”" : "kliknij, aby postawić")}");
+            }
+        }
+
+        /// <summary>Bez trybu budowy: stan modułu pod kursorem / stukniętego, np. „Generator tlenu: brak prądu”.</summary>
+        private void UpdateHoverStatus()
+        {
+            ModuleRuntime module = null;
+            ConstructionSite site = null;
+            if (hasHighlightCell && grid.GetOccupant(highlightCell) is Component occupant)
+            {
+                module = occupant.GetComponent<ModuleRuntime>();
+                site = occupant.GetComponent<ConstructionSite>();
+            }
+
+            if (site != null)
+            {
+                SetStatus($"{site.Definition.DisplayName}: {site.GetStatusText()}");
+                showingModuleStatus = true;
+            }
+            else if (module != null && modules != null)
+            {
+                SetStatus($"{module.Definition.DisplayName}: {module.GetStatusText(modules.Clock)}");
+                showingModuleStatus = true;
+            }
+            else if (showingModuleStatus)
+            {
+                SetStatus("");
+                showingModuleStatus = false;
             }
         }
 

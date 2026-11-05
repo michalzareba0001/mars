@@ -1,0 +1,165 @@
+using MarsColony.Building;
+using MarsColony.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+
+namespace MarsColony.Crew
+{
+    /// <summary>
+    /// Zaznaczanie astronautów i wydawanie rozkazów.
+    ///  - PC: lewy klik w astronautę = zaznacz, lewy klik w pusty teren = odznacz,
+    ///        prawy klik w cel = rozkaz dla zaznaczonego.
+    ///  - Dotyk: stuknięcie w astronautę = zaznacz (ponownie = odznacz), stuknięcie w cel = rozkaz.
+    /// Rozkaz zależy od celu: plac budowy → buduj, szklarnia → upraw, rakieta/habitat → odpocznij,
+    /// inny moduł albo teren → idź tam.
+    /// Nie działa w trybie budowy (wtedy kliknięcia obsługuje BuildingPlacer).
+    /// </summary>
+    public class CrewCommander : MonoBehaviour
+    {
+        [SerializeField] private Camera cam;
+        [SerializeField] private CrewManager crew;
+        [SerializeField] private BuildingPlacer placer;
+        [Tooltip("Ruch mniejszy niż ten (w calach) to kliknięcie/stuknięcie, większy – przeciąganie kamery")]
+        [SerializeField, Min(0.01f)] private float tapThresholdInches = 0.06f;
+
+        private Vector2 leftPressPosition, rightPressPosition, touchStartPosition;
+        private bool leftPressed, rightPressed, touchIsTap;
+        private int touchId = -1;
+
+        private float TapThresholdPixels => Screen.dpi > 0f ? Screen.dpi * tapThresholdInches : 10f;
+
+        private void OnEnable() => EnhancedTouchSupport.Enable();
+        private void OnDisable() => EnhancedTouchSupport.Disable();
+
+        private void Update()
+        {
+            if (cam == null) cam = Camera.main;
+            HandleTouch();
+            HandleMouse();
+        }
+
+        // ---------- Mysz ----------
+
+        private void HandleMouse()
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null || Touch.activeTouches.Count > 0) return;
+            Vector2 position = mouse.position.ReadValue();
+
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                leftPressed = !UiHitTest.IsOverUI(position);
+                leftPressPosition = position;
+            }
+
+            if (leftPressed && mouse.leftButton.wasReleasedThisFrame)
+            {
+                leftPressed = false;
+                if (IsClick(leftPressPosition, position) && !placer.IsPlacing)
+                {
+                    Astronaut hit = AstronautAt(position);
+                    crew.Select(hit); // klik w pusty teren odznacza
+                }
+            }
+
+            if (mouse.rightButton.wasPressedThisFrame)
+            {
+                rightPressed = !UiHitTest.IsOverUI(position);
+                rightPressPosition = position;
+            }
+
+            if (rightPressed && mouse.rightButton.wasReleasedThisFrame)
+            {
+                rightPressed = false;
+                if (IsClick(rightPressPosition, position) && !placer.IsPlacing && crew.Selected != null)
+                {
+                    Command(crew.Selected, position);
+                }
+            }
+        }
+
+        // ---------- Dotyk ----------
+
+        private void HandleTouch()
+        {
+            var touches = Touch.activeTouches;
+            if (touches.Count != 1)
+            {
+                touchIsTap = false;
+                return;
+            }
+
+            Touch touch = touches[0];
+            Vector2 position = touch.screenPosition;
+
+            if (touch.phase == TouchPhase.Began)
+            {
+                touchId = touch.touchId;
+                touchStartPosition = position;
+                touchIsTap = !UiHitTest.IsOverUI(position);
+                return;
+            }
+
+            if (touch.touchId != touchId) return;
+            if (!IsClick(touchStartPosition, position)) touchIsTap = false;
+
+            if (touch.phase != TouchPhase.Ended) return;
+            touchId = -1;
+            if (!touchIsTap || placer.IsPlacing) return;
+
+            Astronaut hit = AstronautAt(position);
+            if (hit != null)
+            {
+                crew.Select(hit == crew.Selected ? null : hit);
+            }
+            else if (crew.Selected != null)
+            {
+                Command(crew.Selected, position);
+            }
+        }
+
+        // ---------- Rozkazy ----------
+
+        private void Command(Astronaut astronaut, Vector2 screenPosition)
+        {
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            if (!crew.Grid.TryGetCell(ray, out Vector2Int cell)) return;
+
+            CrewTask task = null;
+            if (crew.Grid.GetOccupant(cell) is Component occupant)
+            {
+                var site = occupant.GetComponent<ConstructionSite>();
+                var module = occupant.GetComponent<ModuleRuntime>();
+                if (site != null) task = crew.GetBuildTask(site);
+                else if (module != null && module.Definition.QuartersCapacity > 0) task = crew.CreateRestTask(astronaut, module);
+                else if (module != null && module.NeedsCareAtAll) task = crew.GetTendTask(module);
+                else if (module != null) task = crew.CreateMoveTask(crew.Grid.GetApproachPoint(module.Area, astronaut.transform.position));
+            }
+
+            if (task == null && Physics.Raycast(ray, out RaycastHit hit, 1000f))
+            {
+                task = crew.CreateMoveTask(hit.point);
+            }
+
+            astronaut.OrderNow(task);
+        }
+
+        private Astronaut AstronautAt(Vector2 screenPosition)
+        {
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            // Wszystkie trafienia – astronauta może stać przed budynkiem albo terenem.
+            foreach (RaycastHit hit in Physics.RaycastAll(ray, 1000f))
+            {
+                var astronaut = hit.collider.GetComponentInParent<Astronaut>();
+                if (astronaut != null && !astronaut.IsDead && !astronaut.IsInside) return astronaut;
+            }
+
+            return null;
+        }
+
+        private bool IsClick(Vector2 from, Vector2 to) => (to - from).magnitude <= TapThresholdPixels;
+    }
+}

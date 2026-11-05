@@ -153,12 +153,14 @@ MonoBehaviour:
   rocket: {fileID: 1183802651}
   cameraController: {fileID: 1141003675}
   resources: {fileID: 1335167117}
+  modules: {fileID: 1335167120}
   overlayMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
   buildingsParent: {fileID: 280918266}
   hoverColor: {r: 1, g: 1, b: 1, a: 0.3}
   hoverBlockedColor: {r: 1, g: 0.3, b: 0.2, a: 0.25}
   validColor: {r: 0.3, g: 1, b: 0.45, a: 0.45}
   invalidColor: {r: 1, g: 0.25, b: 0.2, a: 0.45}
+  constructionColor: {r: 1, g: 0.6, b: 0.2, a: 0.4}
   tapThresholdInches: 0.06
 --- !u!4 &134058395
 Transform:
@@ -354,6 +356,7 @@ GameObject:
   - component: {fileID: 410087041}
   - component: {fileID: 410087040}
   - component: {fileID: 410087042}
+  - component: {fileID: 410087043}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -470,6 +473,25 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &410087043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410087039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d15a5f5199fb2dd19c0111ae29c33d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Simulation.DayNightCycle
+  clock: {fileID: 1335167118}
+  dayIntensity: 2
+  nightIntensity: 0.4
+  dayColor: {r: 1, g: 0.93, b: 0.82, a: 1}
+  nightColor: {r: 0.45, g: 0.55, b: 0.85, a: 1}
+  dayAmbient: 1
+  nightAmbient: 0.45
 --- !u!1 &664919959
 GameObject:
   m_ObjectHideFlags: 0
@@ -617,6 +639,7 @@ GameObject:
   - component: {fileID: 678690443}
   - component: {fileID: 678690442}
   - component: {fileID: 678690447}
+  - component: {fileID: 678690448}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -767,6 +790,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.BuildGrid
   maxHeightDifference: 0.35
+--- !u!114 &678690448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678690441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 189c6d0503f72d837954f86f2eb1d2de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.World.NavMeshBaker
+  agentRadius: 0.35
+  agentHeight: 1.8
+  maxSlope: 35
+  stepHeight: 0.4
+  voxelSize: 0.15
 --- !u!1 &715703997
 GameObject:
   m_ObjectHideFlags: 0
@@ -1048,6 +1088,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 678690447}
     - target: {fileID: 397964450914402747, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: modules
+      value: 
+      objectReference: {fileID: 1335167120}
+    - target: {fileID: 397964450914402747, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
       propertyPath: resources
       value: 
       objectReference: {fileID: 1335167117}
@@ -1126,7 +1170,7 @@ GameObject:
   - component: {fileID: 1335167119}
   - component: {fileID: 1335167118}
   - component: {fileID: 1335167117}
-  - component: {fileID: 1335167116}
+  - component: {fileID: 1335167120}
   m_Layer: 0
   m_Name: Simulation
   m_TagString: Untagged
@@ -1134,20 +1178,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1335167116
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1335167115}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 14e75362670567bd0ab9356910bcf584, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.TemporaryCrewConsumption
-  settings: {fileID: 11400000, guid: 3d73618bbcb9fbf8c9b619cd5f9bd3c1, type: 2}
-  resources: {fileID: 1335167117}
 --- !u!114 &1335167117
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1196,6 +1226,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1335167120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335167115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4104a42afd66a95de86da18815e44a2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleSimulation
+  clock: {fileID: 1335167118}
+  resources: {fileID: 1335167117}
+  indicatorMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
+  tickIntervalSols: 0.041666668
 --- !u!1 &1761232817
 GameObject:
   m_ObjectHideFlags: 0
@@ -1329,6 +1375,75 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1761232817}
   m_CullTransparentMesh: 1
+--- !u!1 &1800168848
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1800168851}
+  - component: {fileID: 1800168850}
+  - component: {fileID: 1800168849}
+  m_Layer: 0
+  m_Name: Crew
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1800168849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800168848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bea3fb176189d6088f3186e8bfe5ad3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.CrewCommander
+  cam: {fileID: 330585545}
+  crew: {fileID: 1800168850}
+  placer: {fileID: 134058394}
+  tapThresholdInches: 0.06
+--- !u!114 &1800168850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800168848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b065abbc1c1db17c941b2e9e00f1ec8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.CrewManager
+  settings: {fileID: 11400000, guid: 42655d4e9d16d0da99c3ff0fc198d291, type: 2}
+  clock: {fileID: 1335167118}
+  resources: {fileID: 1335167117}
+  modules: {fileID: 1335167120}
+  rocket: {fileID: 1183802651}
+  grid: {fileID: 678690447}
+  markerMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
+  crewParent: {fileID: 1800168851}
+--- !u!4 &1800168851
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800168848}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1836479172
 GameObject:
   m_ObjectHideFlags: 0
@@ -1422,6 +1537,7 @@ GameObject:
   - component: {fileID: 1903586526}
   - component: {fileID: 1903586530}
   - component: {fileID: 1903586531}
+  - component: {fileID: 1903586532}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -1559,6 +1675,23 @@ MonoBehaviour:
   activeButtonColor: {r: 0.85, g: 0.45, b: 0.2, a: 0.95}
   warningSols: 15
   dangerSols: 5
+--- !u!114 &1903586532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903586525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be65784b780f2013963527ed911533b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.UI.TemporaryCrewPanel
+  crew: {fileID: 1800168850}
+  cardSize: {x: 420, y: 104}
+  cardColor: {r: 0.08, g: 0.07, b: 0.08, a: 0.85}
+  selectedColor: {r: 0.2, g: 0.45, b: 0.3, a: 0.95}
+  deadColor: {r: 0.25, g: 0.05, b: 0.05, a: 0.85}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1573,3 +1706,4 @@ SceneRoots:
   - {fileID: 280918266}
   - {fileID: 134058395}
   - {fileID: 1335167119}
+  - {fileID: 1800168851}

@@ -44,8 +44,20 @@ namespace MarsColony.Simulation
 
         private GameSpeed speedBeforePause = GameSpeed.Normal;
 
+        /// <summary>
+        /// Natężenie światła słońca: 0 w nocy, 1 w południe. Dzień trwa od 6:00 do 18:00.
+        /// </summary>
+        public float Daylight => Mathf.Max(0f, Mathf.Sin(2f * Mathf.PI * (SolProgress - 0.25f)));
+
+        /// <summary>
+        /// Mnożnik produkcji paneli słonecznych. Średnio w ciągu całego sola wynosi 1,
+        /// więc produkcja z definicji modułu to średnia na sol (w południe ok. ×3,14, w nocy 0).
+        /// </summary>
+        public float SolarMultiplier => Daylight * Mathf.PI;
+
         private void Awake()
         {
+            TotalSols = settings.StartHour / HoursPerSol;
             SetSpeed(startSpeed);
         }
 

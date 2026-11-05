@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using MarsColony.ResourceSystem;
 using UnityEngine;
 
 namespace MarsColony.Building
@@ -34,7 +33,7 @@ namespace MarsColony.Building
         [Header("Zasoby")]
         [Tooltip("Dane rakiety jako modułu: recykling, zużycie energii, magazyn (Assets/Data/Modules/Rocket)")]
         [SerializeField] private ModuleDefinition definition;
-        [SerializeField] private ResourceManager resources;
+        [SerializeField] private ModuleSimulation modules;
 
         [Header("Znaczniki portów")]
         [SerializeField] private Material portMarkerMaterial;
@@ -64,10 +63,13 @@ namespace MarsColony.Building
             AddPort("Port W", new Vector2Int(Footprint.xMin - 1, midZ), Vector2Int.left);
             RefreshPortMarkers();
 
-            if (definition != null && resources != null)
+            if (definition != null && modules != null)
             {
-                definition.RegisterFlow(resources);
+                modules.AddModule(gameObject, definition, Footprint);
             }
+
+            // Astronauci obchodzą rakietę (wycięcie z NavMesh).
+            NavObstacle.AddFor(gameObject, grid, Footprint);
         }
 
         /// <summary>Wolny port najbliższy wskazanemu polu albo null, gdy wszystkie są zajęte.</summary>

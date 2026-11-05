@@ -136,6 +136,39 @@ namespace MarsColony.Building
             return false;
         }
 
+        /// <summary>
+        /// Punkt tuż przy krawędzi obszaru (budynku), najbliższy pozycji „from”, odsunięty o „offset” na zewnątrz.
+        /// Tu staje astronauta, który przy budynku pracuje.
+        /// </summary>
+        public Vector3 GetApproachPoint(RectInt area, Vector3 from, float offset = 0.7f)
+        {
+            Vector3 min = CornerWorld(area.xMin, area.yMin);
+            Vector3 max = CornerWorld(area.xMax, area.yMax);
+            float x = Mathf.Clamp(from.x, min.x, max.x);
+            float z = Mathf.Clamp(from.z, min.z, max.z);
+
+            bool inside = Mathf.Approximately(x, from.x) && Mathf.Approximately(z, from.z);
+            if (inside)
+            {
+                // Punkt w środku obszaru – wybieramy najbliższą krawędź.
+                float left = x - min.x, right = max.x - x, bottom = z - min.z, top = max.z - z;
+                float nearest = Mathf.Min(Mathf.Min(left, right), Mathf.Min(bottom, top));
+                if (nearest == left) x = min.x - offset;
+                else if (nearest == right) x = max.x + offset;
+                else if (nearest == bottom) z = min.z - offset;
+                else z = max.z + offset;
+            }
+            else
+            {
+                var edge = new Vector2(x, z);
+                Vector2 outward = (new Vector2(from.x, from.z) - edge).normalized;
+                x += outward.x * offset;
+                z += outward.y * offset;
+            }
+
+            return new Vector3(x, ground.GetHeight(x, z), z);
+        }
+
         /// <summary>Obcina obszar do granic mapy.</summary>
         public RectInt ClampToMap(RectInt area)
         {

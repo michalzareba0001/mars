@@ -42,11 +42,16 @@ namespace MarsColony.ResourceSystem
             public ResourceAmount[] Production;
             public ResourceAmount[] Consumption;
             public ResourceAmount[] Storage;
+            /// <summary>false = przepływ stoi (np. moduł bez prądu): nie produkuje i nie zużywa.</summary>
+            public bool Active = true;
+            /// <summary>Mnożnik produkcji (np. panele w nocy = 0, szklarnia przed plonami = 0).</summary>
+            public float ProductionMultiplier = 1f;
         }
 
         private readonly Dictionary<ResourceDefinition, Stock> stocks = new Dictionary<ResourceDefinition, Stock>();
         private readonly Dictionary<int, Flow> flows = new Dictionary<int, Flow>();
         private int nextFlowId = 1;
+        private bool totalsDirty;
 
         private void Awake()
         {
@@ -61,6 +66,8 @@ namespace MarsColony.ResourceSystem
 
         private void Update()
         {
+            if (totalsDirty) Recalculate(false);
+
             float deltaSols = clock != null ? clock.DeltaSols : 0f;
             if (deltaSols <= 0f) return;
 
@@ -98,8 +105,22 @@ namespace MarsColony.ResourceSystem
             if (flows.Remove(id)) Recalculate();
         }
 
-        private void Recalculate()
+        /// <summary>
+        /// Włącza/wyłącza przepływ i ustawia mnożnik produkcji. Magazyn (Storage) działa zawsze.
+        /// Można wołać co klatkę – sumy przeliczą się tylko, gdy coś się zmieni.
+        /// </summary>
+        public void SetFlowState(int id, bool active, float productionMultiplier)
         {
+            if (!flows.TryGetValue(id, out Flow flow)) return;
+            if (flow.Active == active && Mathf.Approximately(flow.ProductionMultiplier, productionMultiplier)) return;
+            flow.Active = active;
+            flow.ProductionMultiplier = productionMultiplier;
+            totalsDirty = true;
+        }
+
+        private void Recalculate(bool notify = true)
+        {
+            totalsDirty = false;
             foreach (KeyValuePair<ResourceDefinition, Stock> pair in stocks)
             {
                 pair.Value.Production = 0f;
@@ -109,12 +130,13 @@ namespace MarsColony.ResourceSystem
 
             foreach (Flow flow in flows.Values)
             {
-                foreach (ResourceAmount a in flow.Production) if (TryGetStock(a.Resource, out Stock s)) s.Production += a.Amount;
-                foreach (ResourceAmount a in flow.Consumption) if (TryGetStock(a.Resource, out Stock s)) s.Consumption += a.Amount;
                 foreach (ResourceAmount a in flow.Storage) if (TryGetStock(a.Resource, out Stock s)) s.Capacity += a.Amount;
+                if (!flow.Active) continue;
+                foreach (ResourceAmount a in flow.Production) if (TryGetStock(a.Resource, out Stock s)) s.Production += a.Amount * flow.ProductionMultiplier;
+                foreach (ResourceAmount a in flow.Consumption) if (TryGetStock(a.Resource, out Stock s)) s.Consumption += a.Amount;
             }
 
-            Changed?.Invoke();
+            if (notify) Changed?.Invoke();
         }
 
         // ---------- Odczyt stanu ----------

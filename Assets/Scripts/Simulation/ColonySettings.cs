@@ -1,11 +1,9 @@
-using System.Collections.Generic;
-using MarsColony.ResourceSystem;
 using UnityEngine;
 
 namespace MarsColony.Simulation
 {
     /// <summary>
-    /// Ogólne liczby do balansu kolonii: tempo czasu i (tymczasowo) zużycie przez załogę.
+    /// Ogólne liczby do balansu kolonii: tempo czasu (dane załogi są w CrewSettings).
     /// Plik: Assets/Data/ColonySettings.asset.
     /// </summary>
     [CreateAssetMenu(fileName = "ColonySettings", menuName = "Mars Colony/Ustawienia kolonii")]
@@ -18,15 +16,11 @@ namespace MarsColony.Simulation
         [Tooltip("Mnożnik prędkości szybkiej (×3 według GDD)")]
         [SerializeField, Min(1f)] private float fastSpeedMultiplier = 3f;
 
-        [Header("Załoga (tymczasowo – do kroku 5)")]
-        [SerializeField, Min(0)] private int crewSize = 3;
-
-        [Tooltip("Zużycie na jedną osobę na sol")]
-        [SerializeField] private List<ResourceAmount> consumptionPerPerson = new List<ResourceAmount>();
+        [Tooltip("O której godzinie sola 0 zaczyna się gra (dzień trwa 6:00–18:00)")]
+        [SerializeField, Range(0f, 23.9f)] private float startHour = 7f;
 
         public float SecondsPerSol => secondsPerSol;
         public float FastSpeedMultiplier => fastSpeedMultiplier;
-        public int CrewSize => crewSize;
-        public IReadOnlyList<ResourceAmount> ConsumptionPerPerson => consumptionPerPerson;
+        public float StartHour => startHour;
     }
 }

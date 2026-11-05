@@ -18,3 +18,4 @@ MonoBehaviour:
   hasCapacity: 1
   baseCapacity: 0
   color: {r: 1, g: 0.85, b: 0.3, a: 1}
+  shortageLabel: "brak pr\u0105du"

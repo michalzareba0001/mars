@@ -27,11 +27,15 @@ namespace MarsColony.ResourceSystem
         [Tooltip("Kolor zasobu w interfejsie")]
         [SerializeField] private Color color = Color.white;
 
+        [Tooltip("Tekst, gdy modułowi brakuje tego zasobu, np. „brak prądu”")]
+        [SerializeField] private string shortageLabel;
+
         public string DisplayName => displayName;
         public string Unit => unit;
         public float StartingAmount => startingAmount;
         public bool HasCapacity => hasCapacity;
         public float BaseCapacity => baseCapacity;
         public Color Color => color;
+        public string ShortageLabel => string.IsNullOrEmpty(shortageLabel) ? $"brak: {displayName}" : shortageLabel;
     }
 }
