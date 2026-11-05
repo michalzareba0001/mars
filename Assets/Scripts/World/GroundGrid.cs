@@ -74,6 +74,8 @@ namespace MarsColony.World
         /// <summary>Rozmiar mapy w metrach (X, Z).</summary>
         public Vector2 SizeWorld => new Vector2(cellsX * cellSize, cellsZ * cellSize);
         public float CellSize => cellSize;
+        public int CellsX => cellsX;
+        public int CellsZ => cellsZ;
 
         // Elementy terenu wylosowane z ziarna
         private struct Hill { public Vector2 Center; public float Radius; public float Height; }

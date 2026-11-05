@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: WaterExtractor
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Ekstraktor wody
+  description: Woda z lodu w gruncie.
+  footprint: {x: 2, y: 2}
+  placement: 1
+  prefab: {fileID: 4413145415633274168, guid: 647007ba38296f094a15d85e36b7c9df, type: 3}

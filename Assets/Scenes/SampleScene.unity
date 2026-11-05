@@ -119,6 +119,92 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &134058393
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 134058395}
+  - component: {fileID: 134058394}
+  m_Layer: 0
+  m_Name: BuildingPlacer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &134058394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134058393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c6c9e05130ee29cf8b6b46cdaccf436, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.BuildingPlacer
+  cam: {fileID: 330585545}
+  grid: {fileID: 678690447}
+  rocket: {fileID: 1183802651}
+  cameraController: {fileID: 1141003675}
+  overlayMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
+  buildingsParent: {fileID: 280918266}
+  hoverColor: {r: 1, g: 1, b: 1, a: 0.3}
+  hoverBlockedColor: {r: 1, g: 0.3, b: 0.2, a: 0.25}
+  validColor: {r: 0.3, g: 1, b: 0.45, a: 0.45}
+  invalidColor: {r: 1, g: 0.25, b: 0.2, a: 0.45}
+  tapThresholdInches: 0.06
+--- !u!4 &134058395
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134058393}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &280918265
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 280918266}
+  m_Layer: 0
+  m_Name: Buildings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &280918266
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 280918265}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -529,6 +615,7 @@ GameObject:
   - component: {fileID: 678690444}
   - component: {fileID: 678690443}
   - component: {fileID: 678690442}
+  - component: {fileID: 678690447}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -666,6 +753,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &678690447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678690441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d81ec7a92aa4cc3a0ef607536b0102, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.BuildGrid
+  maxHeightDifference: 0.35
 --- !u!1 &715703997
 GameObject:
   m_ObjectHideFlags: 0
@@ -934,6 +1034,78 @@ Transform:
   - {fileID: 330585546}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1183802650
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 397964450914402747, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: grid
+      value: 
+      objectReference: {fileID: 678690447}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1393975689368460374, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8259919624566367858, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+      propertyPath: m_Name
+      value: Rocket
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+--- !u!114 &1183802651 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 397964450914402747, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
+  m_PrefabInstance: {fileID: 1183802650}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1beafe94341f64779b61f44b4adaef6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.Rocket
 --- !u!1 &1761232817
 GameObject:
   m_ObjectHideFlags: 0
@@ -1158,6 +1330,7 @@ GameObject:
   - component: {fileID: 1903586528}
   - component: {fileID: 1903586527}
   - component: {fileID: 1903586526}
+  - component: {fileID: 1903586530}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -1250,6 +1423,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1903586530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903586525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131afddf96d10a6e0ab8545a984d8d85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.UI.TemporaryBuildMenu
+  placer: {fileID: 134058394}
+  modules:
+  - {fileID: 11400000, guid: 818021e95638662bf9609da8ebfa7a2e, type: 2}
+  - {fileID: 11400000, guid: 3dafd7c4c2b69b059ae2bf7f91808577, type: 2}
+  - {fileID: 11400000, guid: 87f56599367e34ea7a7dd22e096a4637, type: 2}
+  - {fileID: 11400000, guid: c8ca7a814fac1707aa2571e7f938dc9a, type: 2}
+  - {fileID: 11400000, guid: 207925a9b0eae81058f23bde7526f7c6, type: 2}
+  - {fileID: 11400000, guid: 1e09bf9c1694ebed19a797fe74f5cb5c, type: 2}
+  moduleButtonSize: {x: 280, y: 64}
+  actionButtonSize: {x: 200, y: 72}
+  buttonColor: {r: 0.1, g: 0.1, b: 0.12, a: 0.8}
+  selectedColor: {r: 0.85, g: 0.45, b: 0.2, a: 0.95}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1260,3 +1457,6 @@ SceneRoots:
   - {fileID: 1141003676}
   - {fileID: 1836479175}
   - {fileID: 1903586529}
+  - {fileID: 1183802650}
+  - {fileID: 280918266}
+  - {fileID: 134058395}

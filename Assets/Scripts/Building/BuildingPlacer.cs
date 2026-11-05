@@ -1,0 +1,426 @@
+using System;
+using MarsColony.CameraControl;
+using MarsColony.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+
+namespace MarsColony.Building
+{
+    /// <summary>
+    /// Stawianie modułów na siatce.
+    ///
+    /// Bez wybranego modułu: podświetla pole pod kursorem (albo ostatnio stuknięte pole).
+    /// Z wybranym modułem pokazuje półprzezroczysty podgląd (zielony = można, czerwony = nie):
+    ///  - mysz: podgląd idzie za kursorem, klik = postaw, prawy przycisk / Esc = anuluj;
+    ///  - dotyk: stuknięcie przenosi podgląd, przeciągnięcie podglądu go przesuwa,
+    ///           przycisk „Zbuduj” zatwierdza (ConfirmPlacement), „Anuluj” – CancelPlacement.
+    /// Moduły dokowane same przyciągają się do najbliższego wolnego portu rakiety.
+    ///
+    /// DefaultExecutionOrder(-50): ten skrypt działa przed kamerą, żeby zdążyć zablokować
+    /// przesuwanie widoku, gdy palec złapie podgląd budynku.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    public class BuildingPlacer : MonoBehaviour
+    {
+        [Header("Odwołania")]
+        [SerializeField] private Camera cam;
+        [SerializeField] private BuildGrid grid;
+        [SerializeField] private Rocket rocket;
+        [SerializeField] private IsometricCameraController cameraController;
+        [Tooltip("Półprzezroczysty materiał podglądu i podświetlenia pól")]
+        [SerializeField] private Material overlayMaterial;
+        [Tooltip("Rodzic postawionych budynków (porządek w Hierarchy)")]
+        [SerializeField] private Transform buildingsParent;
+
+        [Header("Kolory")]
+        [SerializeField] private Color hoverColor = new Color(1f, 1f, 1f, 0.3f);
+        [SerializeField] private Color hoverBlockedColor = new Color(1f, 0.3f, 0.2f, 0.25f);
+        [SerializeField] private Color validColor = new Color(0.3f, 1f, 0.45f, 0.45f);
+        [SerializeField] private Color invalidColor = new Color(1f, 0.25f, 0.2f, 0.45f);
+
+        [Header("Dotyk")]
+        [Tooltip("Ruch palca/myszy mniejszy niż ten (w calach) to stuknięcie/klik, większy – przeciągnięcie")]
+        [SerializeField, Min(0.01f)] private float tapThresholdInches = 0.06f;
+
+        /// <summary>Wywoływane, gdy zmienia się tryb, podgląd albo komunikat (np. dla menu budowy).</summary>
+        public event Action StateChanged;
+
+        public bool IsPlacing => current != null;
+        public ModuleDefinition CurrentModule => current;
+        /// <summary>Czy w obecnym miejscu podglądu da się postawić moduł.</summary>
+        public bool CanConfirm => IsPlacing && hasTarget && targetValid;
+        /// <summary>Podpowiedź dla gracza, co się dzieje.</summary>
+        public string StatusMessage { get; private set; } = "";
+
+        private ModuleDefinition current;
+        private GameObject ghost;
+        private Renderer[] ghostRenderers;
+        private MaterialPropertyBlock ghostBlock;
+        private CellHighlighter cellHighlight;
+        private CellHighlighter footprintHighlight;
+
+        // Obecny cel podglądu
+        private bool hasTarget;
+        private bool targetValid;
+        private RectInt targetArea;
+        private Rocket.DockingPort targetPort;
+
+        // Podświetlenie pola (bez wybranego modułu)
+        private bool hasHighlightCell;
+        private Vector2Int highlightCell;
+
+        // Wejście
+        private bool usingTouch;
+        private bool mousePressed;
+        private bool mousePressOverUI;
+        private Vector2 mousePressPosition;
+        private int touchId = -1;
+        private bool touchIsTap;
+        private Vector2 touchStartPosition;
+        private bool draggingGhost;
+
+        private float TapThresholdPixels => Screen.dpi > 0f ? Screen.dpi * tapThresholdInches : 10f;
+
+        private void Awake()
+        {
+            if (cam == null) cam = Camera.main;
+            ghostBlock = new MaterialPropertyBlock();
+            // Nakładki mają siatkę w układzie świata, więc ten obiekt powinien stać w (0,0,0) bez obrotu.
+            cellHighlight = CellHighlighter.Create("CellHighlight", transform, overlayMaterial);
+            footprintHighlight = CellHighlighter.Create("FootprintHighlight", transform, overlayMaterial);
+        }
+
+        private void OnEnable() => EnhancedTouchSupport.Enable();
+
+        private void OnDisable()
+        {
+            EnhancedTouchSupport.Disable();
+            EndGhostDrag();
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && IsPlacing)
+            {
+                CancelPlacement();
+            }
+
+            HandleTouch();
+            HandleMouse();
+            UpdateVisuals();
+        }
+
+        // ---------- Publiczne metody (menu budowy) ----------
+
+        /// <summary>Wybór modułu z menu: pojawia się podgląd na środku ekranu.</summary>
+        public void StartPlacing(ModuleDefinition module)
+        {
+            if (module == null || module.Prefab == null) return;
+
+            CancelPlacement();
+            current = module;
+            CreateGhost(module);
+
+            // Startowo podgląd na środku ekranu (na telefonie nie ma kursora).
+            var screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            if (grid.TryGetCell(cam.ScreenPointToRay(screenCenter), out Vector2Int cell))
+            {
+                SetTarget(cell);
+            }
+            else
+            {
+                hasTarget = false;
+                SetStatus($"{module.DisplayName}: wskaż miejsce na mapie");
+            }
+        }
+
+        /// <summary>Stawia moduł w miejscu podglądu (przycisk „Zbuduj” albo klik myszą).</summary>
+        public void ConfirmPlacement()
+        {
+            if (!CanConfirm) return;
+
+            ModuleDefinition module = current;
+            Vector3 position = grid.AreaCenter(targetArea);
+            Quaternion rotation = targetPort != null
+                ? Quaternion.LookRotation(new Vector3(targetPort.Direction.x, 0f, targetPort.Direction.y))
+                : Quaternion.identity;
+
+            GameObject instance = Instantiate(module.Prefab, position, rotation, buildingsParent);
+            instance.name = module.DisplayName;
+            var building = instance.AddComponent<PlacedBuilding>();
+            building.Init(module, targetArea, targetPort);
+            grid.Occupy(targetArea, building);
+            if (targetPort != null)
+            {
+                rocket.Dock(targetPort, building);
+            }
+
+            ClearPlacement();
+            SetStatus($"Postawiono: {module.DisplayName}");
+        }
+
+        /// <summary>Wyjście z trybu budowy bez stawiania.</summary>
+        public void CancelPlacement()
+        {
+            if (!IsPlacing) return;
+            ClearPlacement();
+            SetStatus("");
+        }
+
+        // ---------- Wejście: dotyk ----------
+
+        private void HandleTouch()
+        {
+            var touches = Touch.activeTouches;
+            if (touches.Count == 0) return;
+
+            usingTouch = true;
+
+            // Dwa palce = przybliżanie kamerą, nie budowanie.
+            if (touches.Count > 1)
+            {
+                touchIsTap = false;
+                EndGhostDrag();
+                return;
+            }
+
+            Touch touch = touches[0];
+            Vector2 position = touch.screenPosition;
+
+            if (touch.phase == TouchPhase.Began)
+            {
+                touchId = touch.touchId;
+                touchStartPosition = position;
+                touchIsTap = !UiHitTest.IsOverUI(position);
+
+                // Palec na podglądzie budynku = przeciąganie podglądu zamiast kamery.
+                if (touchIsTap && IsPlacing && hasTarget && TryGetCell(position, out Vector2Int cell)
+                    && targetArea.Contains(cell))
+                {
+                    draggingGhost = true;
+                    if (cameraController != null) cameraController.PointerPanBlocked = true;
+                }
+
+                return;
+            }
+
+            if (touch.touchId != touchId)
+            {
+                return; // np. został drugi palec po szczypaniu – ignorujemy
+            }
+
+            if ((position - touchStartPosition).magnitude > TapThresholdPixels)
+            {
+                touchIsTap = false;
+            }
+
+            if (draggingGhost && TryGetCell(position, out Vector2Int dragCell))
+            {
+                SetTarget(dragCell);
+            }
+
+            if (touch.phase == TouchPhase.Ended)
+            {
+                if (touchIsTap && TryGetCell(position, out Vector2Int tapCell))
+                {
+                    if (IsPlacing)
+                    {
+                        SetTarget(tapCell); // stuknięcie przenosi podgląd, budowa dopiero po „Zbuduj”
+                    }
+                    else
+                    {
+                        hasHighlightCell = true;
+                        highlightCell = tapCell;
+                    }
+                }
+
+                EndGhostDrag();
+                touchId = -1;
+            }
+            else if (touch.phase == TouchPhase.Canceled)
+            {
+                EndGhostDrag();
+                touchId = -1;
+            }
+        }
+
+        private void EndGhostDrag()
+        {
+            draggingGhost = false;
+            if (cameraController != null) cameraController.PointerPanBlocked = false;
+        }
+
+        // ---------- Wejście: mysz ----------
+
+        private void HandleMouse()
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return;
+
+            // Ruch myszą = gracz używa myszy (a nie dotyku).
+            if (Touch.activeTouches.Count == 0 && mouse.delta.ReadValue().sqrMagnitude > 0f)
+            {
+                usingTouch = false;
+            }
+
+            if (usingTouch) return;
+
+            Vector2 position = mouse.position.ReadValue();
+            bool overUI = UiHitTest.IsOverUI(position);
+            Vector2Int cell = default;
+            bool onMap = !overUI && TryGetCell(position, out cell);
+
+            // Najechanie kursorem
+            hasHighlightCell = onMap;
+            if (onMap)
+            {
+                highlightCell = cell;
+                if (IsPlacing) SetTarget(cell);
+            }
+
+            if (mouse.rightButton.wasPressedThisFrame && IsPlacing)
+            {
+                CancelPlacement();
+            }
+
+            // Klik = wciśnięcie i puszczenie bez przeciągania (przeciąganie przesuwa kamerę).
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                mousePressed = true;
+                mousePressOverUI = overUI;
+                mousePressPosition = position;
+            }
+
+            if (mousePressed && mouse.leftButton.wasReleasedThisFrame)
+            {
+                mousePressed = false;
+                bool isClick = !mousePressOverUI && (position - mousePressPosition).magnitude <= TapThresholdPixels;
+                if (isClick && IsPlacing)
+                {
+                    ConfirmPlacement();
+                }
+            }
+        }
+
+        // ---------- Cel podglądu ----------
+
+        /// <summary>Ustawia podgląd dla pola wskazanego kursorem/palcem.</summary>
+        private void SetTarget(Vector2Int pointerCell)
+        {
+            if (!IsPlacing) return;
+
+            Vector2Int footprint = current.Footprint;
+            if (current.Placement == ModulePlacement.Docked)
+            {
+                targetPort = rocket != null ? rocket.FindNearestFreePort(pointerCell) : null;
+                if (targetPort == null)
+                {
+                    hasTarget = false;
+                    targetValid = false;
+                    SetStatus("Brak wolnych portów dokowania w rakiecie");
+                    return;
+                }
+
+                targetArea = rocket.GetDockedArea(targetPort, footprint);
+            }
+            else
+            {
+                targetPort = null;
+                // Wolnostojący: środek budynku pod kursorem/palcem.
+                Vector2Int origin = pointerCell - new Vector2Int((footprint.x - 1) / 2, (footprint.y - 1) / 2);
+                targetArea = new RectInt(origin, footprint);
+            }
+
+            hasTarget = true;
+            targetValid = grid.CanPlace(targetArea);
+
+            string where = targetPort != null ? $" ({targetPort.Name})" : "";
+            SetStatus(targetValid
+                ? $"{current.DisplayName}{where}: {(usingTouch ? "stuknij „Zbuduj”" : "kliknij, aby postawić")}"
+                : $"{current.DisplayName}{where}: teren nierówny albo zajęty");
+        }
+
+        // ---------- Wygląd ----------
+
+        private void UpdateVisuals()
+        {
+            if (IsPlacing && hasTarget)
+            {
+                Color color = targetValid ? validColor : invalidColor;
+
+                ghost.SetActive(true);
+                ghost.transform.SetPositionAndRotation(
+                    grid.AreaCenter(targetArea),
+                    targetPort != null
+                        ? Quaternion.LookRotation(new Vector3(targetPort.Direction.x, 0f, targetPort.Direction.y))
+                        : Quaternion.identity);
+                ghostBlock.SetColor("_BaseColor", color);
+                foreach (Renderer r in ghostRenderers) r.SetPropertyBlock(ghostBlock);
+
+                footprintHighlight.Show(grid, targetArea, color);
+                cellHighlight.Hide();
+                return;
+            }
+
+            if (ghost != null) ghost.SetActive(false);
+            footprintHighlight.Hide();
+
+            if (!IsPlacing && hasHighlightCell)
+            {
+                bool canBuildHere = grid.IsBuildable(highlightCell) && grid.IsFree(highlightCell);
+                cellHighlight.Show(grid, new RectInt(highlightCell, Vector2Int.one), canBuildHere ? hoverColor : hoverBlockedColor);
+            }
+            else
+            {
+                cellHighlight.Hide();
+            }
+        }
+
+        private void CreateGhost(ModuleDefinition module)
+        {
+            ghost = Instantiate(module.Prefab, transform);
+            ghost.name = "Podgląd: " + module.DisplayName;
+
+            // Podgląd nie koliduje i używa półprzezroczystego materiału.
+            foreach (Collider c in ghost.GetComponentsInChildren<Collider>()) Destroy(c);
+            ghostRenderers = ghost.GetComponentsInChildren<Renderer>();
+            foreach (Renderer r in ghostRenderers)
+            {
+                var materials = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < materials.Length; i++) materials[i] = overlayMaterial;
+                r.sharedMaterials = materials;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            ghost.SetActive(false);
+        }
+
+        private void ClearPlacement()
+        {
+            if (ghost != null) Destroy(ghost);
+            ghost = null;
+            ghostRenderers = null;
+            current = null;
+            hasTarget = false;
+            targetPort = null;
+            EndGhostDrag();
+            StateChanged?.Invoke();
+        }
+
+        private void SetStatus(string message)
+        {
+            if (message == StatusMessage) return;
+            StatusMessage = message;
+            StateChanged?.Invoke();
+        }
+
+        private bool TryGetCell(Vector2 screenPosition, out Vector2Int cell)
+        {
+            return grid.TryGetCell(cam.ScreenPointToRay(screenPosition), out cell);
+        }
+    }
+}

@@ -1,7 +1,6 @@
-using System.Collections.Generic;
+using MarsColony.UI;
 using MarsColony.World;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
 // Unity ma dwie klasy Touch i dwa typy TouchPhase (stary i nowy Input System) – wskazujemy nowe.
@@ -69,6 +68,12 @@ namespace MarsColony.CameraControl
         /// </summary>
         public bool IsDragging => mouseDragging || touchDragging;
 
+        /// <summary>
+        /// Gdy true, przeciąganie jednym palcem nie przesuwa kamery
+        /// (np. gracz przeciąga właśnie podgląd budynku). Szczypanie i klawiatura działają dalej.
+        /// </summary>
+        public bool PointerPanBlocked { get; set; }
+
         private float zoom;
         private float currentYaw;
         private float targetYaw;
@@ -92,9 +97,6 @@ namespace MarsColony.CameraControl
         private float pinchStartZoom;
         private Vector3 pinchAnchor;
 
-        // Do sprawdzania, czy palec / kursor jest nad przyciskiem UI
-        private PointerEventData uiPointerData;
-        private readonly List<RaycastResult> uiRaycastResults = new List<RaycastResult>();
 
         private float DragThresholdPixels => Screen.dpi > 0f ? Screen.dpi * dragThresholdInches : 10f;
 
@@ -199,6 +201,12 @@ namespace MarsColony.CameraControl
             if (count == 0 || touchBlockedByUI)
             {
                 return count > 0;
+            }
+
+            if (count == 1 && PointerPanBlocked)
+            {
+                touchDragging = false;
+                return true;
             }
 
             if (count == 1)
@@ -474,17 +482,7 @@ namespace MarsColony.CameraControl
 #endif
         }
 
-        private bool IsOverUI(Vector2 screenPosition)
-        {
-            EventSystem eventSystem = EventSystem.current;
-            if (eventSystem == null) return false;
-
-            uiPointerData ??= new PointerEventData(eventSystem);
-            uiPointerData.position = screenPosition;
-            uiRaycastResults.Clear();
-            eventSystem.RaycastAll(uiPointerData, uiRaycastResults);
-            return uiRaycastResults.Count > 0;
-        }
+        private static bool IsOverUI(Vector2 screenPosition) => UiHitTest.IsOverUI(screenPosition);
 
         private void OnValidate()
         {
