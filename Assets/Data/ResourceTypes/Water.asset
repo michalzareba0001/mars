@@ -19,3 +19,4 @@ MonoBehaviour:
   baseCapacity: 0
   color: {r: 0.35, g: 0.6, b: 1, a: 1}
   shortageLabel: brak wody
+  transport: 2

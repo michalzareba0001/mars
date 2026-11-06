@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using MarsColony.Crew;
 using MarsColony.ResourceSystem;
 using UnityEngine;
 
@@ -11,6 +13,24 @@ namespace MarsColony.Building
         Docked,
         /// <summary>Stoi osobno na zewnątrz w dowolnym miejscu na płaskim terenie (panele, ekstraktor, lądowisko).</summary>
         Freestanding
+    }
+
+    /// <summary>
+    /// Czynność dostępna w segmencie, np. sypialnia → „śpi”. Jakość &lt; 1 = wolniej i gorzej
+    /// (np. rakieta: „je racje” zamiast posiłku w kuchni).
+    /// </summary>
+    [Serializable]
+    public struct ActivityOffer
+    {
+        public ActivityDefinition activity;
+        [Tooltip("1 = normalnie, 0.5 = dwa razy wolniej")]
+        [Range(0.1f, 2f)] public float quality;
+        [Tooltip("Własny opis w tym miejscu (pusty = opis czynności), np. „je racje”")]
+        public string label;
+
+        public string Label => string.IsNullOrEmpty(label) && activity != null ? activity.DisplayName : label;
+        /// <summary>Jakość (nowy, nieustawiony wpis ma 0 – traktujemy go jak 1).</summary>
+        public float Quality => quality <= 0f ? 1f : quality;
     }
 
     /// <summary>
@@ -75,6 +95,18 @@ namespace MarsColony.Building
         [Tooltip("Czy moduł może się zepsuć (losowe awarie)")]
         [SerializeField] private bool canBreakDown = true;
 
+        [Header("Teren")]
+        [Tooltip("Gdzie moduł działa najlepiej (wydajność zależy od miejsca)")]
+        [SerializeField] private TerrainPreference terrainPreference;
+        [Tooltip("Poniżej tej wydajności nie da się postawić (np. kopalnia poza kraterem = 0)")]
+        [SerializeField, Range(0f, 1.5f)] private float minTerrainEfficiency;
+        [Tooltip("Dopuszczalna nierówność pola (m). 0 = jak dla bazy (płasko). Budynki na zewnątrz mogą stać na zboczu")]
+        [SerializeField, Min(0f)] private float maxHeightDifference;
+
+        [Header("Czynności w segmencie")]
+        [Tooltip("Co astronauci mogą tu robić (spać, jeść, myć się, odpoczywać)")]
+        [SerializeField] private List<ActivityOffer> activities = new List<ActivityOffer>();
+
         public string DisplayName => displayName;
         public string Description => description;
         public Vector2Int Footprint => new Vector2Int(Mathf.Max(1, footprint.x), Mathf.Max(1, footprint.y));
@@ -92,6 +124,27 @@ namespace MarsColony.Building
         public int QuartersCapacity => quartersCapacity;
         public float QuartersMoralePerSol => quartersMoralePerSol;
         public bool CanBreakDown => canBreakDown;
+        public IReadOnlyList<ActivityOffer> Activities => activities;
+        public TerrainPreference TerrainPreference => terrainPreference;
+        public float MinTerrainEfficiency => minTerrainEfficiency;
+        public float MaxHeightDifference => maxHeightDifference;
+
+        /// <summary>Czy moduł wysyła/odbiera zasób danym rodzajem połączenia (np. panele – kablem).</summary>
+        public bool UsesTransport(TransportType type)
+        {
+            if (type == TransportType.None) return false;
+            return HasTransport(production, type) || HasTransport(consumption, type) || HasTransport(storage, type);
+        }
+
+        private static bool HasTransport(List<ResourceAmount> items, TransportType type)
+        {
+            foreach (ResourceAmount a in items)
+            {
+                if (a.Resource != null && a.Resource.Transport == type) return true;
+            }
+
+            return false;
+        }
 
         /// <summary>Np. „2 t” – koszt w skrócie do menu.</summary>
         public string FormatCost()

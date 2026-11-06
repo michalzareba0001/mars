@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Bateria
   description: Magazyn energii na noc i burze.
   footprint: {x: 2, y: 2}
-  placement: 0
+  placement: 1
   prefab: {fileID: 8209803769005603500, guid: 1c44a235442d5b6c088886aa904b7218, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -32,3 +32,8 @@ MonoBehaviour:
   careHoursPerSol: 0
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0.8
+  activities: []

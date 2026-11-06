@@ -16,7 +16,8 @@ namespace MarsColony.Building
 
         private GroundGrid ground;
         private Collider groundCollider;
-        private bool[] flat;
+        /// <summary>Różnica wysokości narożników każdego pola (m).</summary>
+        private float[] unevenness;
         private Object[] occupants;
 
         public int Width => ground.CellsX;
@@ -29,7 +30,7 @@ namespace MarsColony.Building
             groundCollider = GetComponent<Collider>();
 
             occupants = new Object[Width * Depth];
-            flat = new bool[Width * Depth];
+            unevenness = new float[Width * Depth];
             for (int z = 0; z < Depth; z++)
             {
                 for (int x = 0; x < Width; x++)
@@ -38,7 +39,7 @@ namespace MarsColony.Building
                     float h01 = CornerHeight(x, z + 1), h11 = CornerHeight(x + 1, z + 1);
                     float min = Mathf.Min(Mathf.Min(h00, h10), Mathf.Min(h01, h11));
                     float max = Mathf.Max(Mathf.Max(h00, h10), Mathf.Max(h01, h11));
-                    flat[z * Width + x] = max - min <= maxHeightDifference;
+                    unevenness[z * Width + x] = max - min;
                 }
             }
         }
@@ -48,7 +49,11 @@ namespace MarsColony.Building
         public bool InBounds(Vector2Int cell) => cell.x >= 0 && cell.y >= 0 && cell.x < Width && cell.y < Depth;
 
         /// <summary>Czy pole jest na mapie i jest wystarczająco płaskie.</summary>
-        public bool IsBuildable(Vector2Int cell) => InBounds(cell) && flat[Index(cell)];
+        public bool IsBuildable(Vector2Int cell) => IsBuildable(cell, maxHeightDifference);
+
+        /// <summary>Jak wyżej, z własnym limitem nierówności (budynki na zewnątrz mogą stać na zboczu).</summary>
+        public bool IsBuildable(Vector2Int cell, float maxDifference) =>
+            InBounds(cell) && unevenness[Index(cell)] <= Mathf.Max(maxDifference, maxHeightDifference);
 
         public bool IsFree(Vector2Int cell) => InBounds(cell) && occupants[Index(cell)] == null;
 
@@ -56,14 +61,51 @@ namespace MarsColony.Building
         public Object GetOccupant(Vector2Int cell) => InBounds(cell) ? occupants[Index(cell)] : null;
 
         /// <summary>Czy wszystkie pola obszaru są na mapie, płaskie i wolne.</summary>
-        public bool CanPlace(RectInt area)
+        public bool CanPlace(RectInt area) => CanPlace(area, maxHeightDifference);
+
+        /// <summary>Jak wyżej, z własnym limitem nierówności (0 = domyślny).</summary>
+        public bool CanPlace(RectInt area, float maxDifference)
         {
             foreach (Vector2Int cell in area.allPositionsWithin)
             {
-                if (!IsBuildable(cell) || !IsFree(cell)) return false;
+                if (!IsBuildable(cell, maxDifference) || !IsFree(cell)) return false;
             }
 
             return true;
+        }
+
+        // ---------- Teren a wydajność ----------
+
+        /// <summary>Opis terenu w środku pola.</summary>
+        public GroundGrid.TerrainSample SampleCell(Vector2Int cell)
+        {
+            Vector3 origin = MapOrigin();
+            return ground.Sample(origin.x + (cell.x + 0.5f) * CellSize, origin.z + (cell.y + 0.5f) * CellSize);
+        }
+
+        /// <summary>Średnia wydajność budynku na obszarze (1 = 100%).</summary>
+        public float GetTerrainEfficiency(RectInt area, TerrainPreference preference)
+        {
+            if (preference == TerrainPreference.None) return 1f;
+            float sum = 0f;
+            int count = 0;
+            foreach (Vector2Int cell in area.allPositionsWithin)
+            {
+                if (!InBounds(cell)) continue;
+                sum += TerrainEfficiency.Evaluate(preference, SampleCell(cell));
+                count++;
+            }
+
+            return count > 0 ? sum / count : 0f;
+        }
+
+        /// <summary>Środek pola na powierzchni terenu.</summary>
+        public Vector3 CellCenterWorld(Vector2Int cell)
+        {
+            Vector3 origin = MapOrigin();
+            float x = origin.x + (cell.x + 0.5f) * CellSize;
+            float z = origin.z + (cell.y + 0.5f) * CellSize;
+            return new Vector3(x, ground.GetHeight(x, z), z);
         }
 
         public void Occupy(RectInt area, Object owner)

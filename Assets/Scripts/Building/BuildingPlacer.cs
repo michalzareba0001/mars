@@ -38,6 +38,8 @@ namespace MarsColony.Building
         [SerializeField] private Material overlayMaterial;
         [Tooltip("Rodzic postawionych budynków (porządek w Hierarchy)")]
         [SerializeField] private Transform buildingsParent;
+        [Tooltip("Kolorowa mapa wydajności terenu przy stawianiu paneli, ekstraktora, kopalni")]
+        [SerializeField] private TerrainOverlay terrainOverlay;
 
         [Header("Kolory")]
         [SerializeField] private Color hoverColor = new Color(1f, 1f, 1f, 0.3f);
@@ -55,6 +57,13 @@ namespace MarsColony.Building
         public event Action StateChanged;
 
         public bool IsPlacing => current != null;
+
+        /// <summary>Włączone narzędzie kabli/rur/torów (LinkPlacer) – wtedy ten skrypt nie reaguje na kliknięcia.</summary>
+        public bool LinkToolActive { get; set; }
+        /// <summary>Gracz coś buduje albo łączy – kliknięcia w świat nie są rozkazami dla załogi.</summary>
+        public bool IsBusy => IsPlacing || LinkToolActive;
+        /// <summary>Wydajność terenu w miejscu podglądu (1 = 100%).</summary>
+        public float TargetEfficiency { get; private set; } = 1f;
 
         /// <summary>Gdy true, budowa jest zablokowana (np. przed lądowaniem rakiety).</summary>
         public bool Locked { get; set; }
@@ -122,6 +131,14 @@ namespace MarsColony.Building
                 CancelPlacement();
             }
 
+            if (LinkToolActive)
+            {
+                // Narzędzie połączeń ma własne podświetlenia.
+                hasHighlightCell = false;
+                cellHighlight.Hide();
+                return;
+            }
+
             HandleTouch();
             HandleMouse();
             UpdateStatus(); // zasoby rosną/maleją z czasem, więc „stać nas / nie stać” może się zmienić
@@ -143,6 +160,7 @@ namespace MarsColony.Building
             CancelPlacement();
             current = module;
             CreateGhost(module);
+            if (terrainOverlay != null) terrainOverlay.Show(module.TerrainPreference);
 
             // Startowo podgląd na środku ekranu (na telefonie nie ma kursora).
             var screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -370,7 +388,9 @@ namespace MarsColony.Building
             }
 
             hasTarget = true;
-            targetValid = grid.CanPlace(targetArea);
+            TargetEfficiency = grid.GetTerrainEfficiency(targetArea, current.TerrainPreference);
+            targetValid = grid.CanPlace(targetArea, current.MaxHeightDifference)
+                          && TargetEfficiency >= current.MinTerrainEfficiency;
             UpdateStatus();
         }
 
@@ -386,9 +406,18 @@ namespace MarsColony.Building
             if (!hasTarget) return;
 
             string where = targetConnector != null ? $" (przy: {targetConnector.Owner.DisplayName})" : "";
-            if (!targetValid)
+            if (current.TerrainPreference != TerrainPreference.None)
             {
-                SetStatus($"{current.DisplayName}{where}: teren nierówny albo zajęty");
+                where += $" · wydajność {Mathf.RoundToInt(TargetEfficiency * 100f)}%";
+            }
+
+            if (!targetValid && TargetEfficiency < current.MinTerrainEfficiency)
+            {
+                SetStatus($"{current.DisplayName}{where}: {TerrainEfficiency.Describe(current.TerrainPreference)}");
+            }
+            else if (!targetValid)
+            {
+                SetStatus($"{current.DisplayName}{where}: teren za stromy albo zajęty");
             }
             else if (!CanAfford(current))
             {
@@ -500,6 +529,7 @@ namespace MarsColony.Building
             current = null;
             hasTarget = false;
             targetConnector = null;
+            if (terrainOverlay != null) terrainOverlay.Hide();
             EndGhostDrag();
             StateChanged?.Invoke();
         }

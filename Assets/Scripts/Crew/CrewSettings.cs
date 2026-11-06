@@ -49,6 +49,32 @@ namespace MarsColony.Crew
         [SerializeField] private float healthRegenPerRestHour = 1f;
         [SerializeField] private List<ShortageEffect> shortages = new List<ShortageEffect>();
 
+        [Header("Potrzeby (0–100, spadek na godzinę gry)")]
+        [SerializeField] private float foodDecayPerHour = 6f;
+        [SerializeField] private float hygieneDecayPerHour = 3.5f;
+        [SerializeField] private float funDecayPerHour = 2.5f;
+        [Tooltip("Poniżej tej wartości astronauta przerywa pracę, żeby zaspokoić potrzebę (chyba że wykonuje rozkaz)")]
+        [SerializeField] private float criticalNeed = 25f;
+        [Tooltip("Na zewnątrz (w skafandrze) astronaut wraca do bazy dopiero, gdy potrzeba spadnie poniżej tego progu " +
+                 "(zwykłe zmęczenie go nie zawraca, tylko wyczerpanie)")]
+        [SerializeField] private float outdoorCriticalNeed = 10f;
+        [Tooltip("Przed wyjściem do pracy na zewnątrz astronauta najpierw zaspokaja potrzeby niższe niż ta wartość")]
+        [SerializeField] private float prepareBeforeOutdoorNeed = 50f;
+        [Tooltip("Najkrótsza czynność w bazie (godziny) – żeby nie skakał co chwilę między pomieszczeniami")]
+        [SerializeField] private float minActivityHours = 0.5f;
+        [Tooltip("Spadek morale na sol za każdą potrzebę poniżej 30")]
+        [SerializeField] private float unmetNeedMoralePerSol = 5f;
+        [Tooltip("Wzrost morale na sol, gdy wszystkie potrzeby są powyżej 60")]
+        [SerializeField] private float metNeedsMoralePerSol = 2f;
+
+        [Header("Naprawy")]
+        [Tooltip("Zasób „części zamienne” (robi je warsztat z rudy)")]
+        [SerializeField] private ResourceDefinition spareParts;
+        [Tooltip("Ile części zużywa jedna naprawa awarii")]
+        [SerializeField, Min(0f)] private float sparePartsPerRepair = 1f;
+        [Tooltip("Szybkość naprawy bez części (prowizorka), np. 0.4 = 2,5 raza dłużej")]
+        [SerializeField, Range(0.05f, 1f)] private float repairWithoutPartsSpeed = 0.4f;
+
         [Header("Morale (0–100)")]
         [SerializeField] private float startMorale = 80f;
         [Tooltip("Jednorazowy spadek morale po śmierci członka załogi")]
@@ -66,6 +92,18 @@ namespace MarsColony.Crew
         public float HealthRegenPerRestHour => healthRegenPerRestHour;
         public IReadOnlyList<ShortageEffect> Shortages => shortages;
         public float StartMorale => startMorale;
+        public float FoodDecayPerHour => foodDecayPerHour;
+        public float HygieneDecayPerHour => hygieneDecayPerHour;
+        public float FunDecayPerHour => funDecayPerHour;
+        public float CriticalNeed => criticalNeed;
+        public float OutdoorCriticalNeed => outdoorCriticalNeed;
+        public float PrepareBeforeOutdoorNeed => prepareBeforeOutdoorNeed;
+        public float MinActivityHours => minActivityHours;
+        public float UnmetNeedMoralePerSol => unmetNeedMoralePerSol;
+        public float MetNeedsMoralePerSol => metNeedsMoralePerSol;
         public float MoraleLossOnDeath => moraleLossOnDeath;
+        public ResourceDefinition SpareParts => spareParts;
+        public float SparePartsPerRepair => sparePartsPerRepair;
+        public float RepairWithoutPartsSpeed => repairWithoutPartsSpeed;
     }
 }

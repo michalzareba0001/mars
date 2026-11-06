@@ -62,14 +62,16 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 | Woda | Zbiorniki (kapsuła A) | Ekstraktor lodu z gruntu, recykling | Załoga, szklarnia, generator tlenu |
 | Jedzenie | Racje (kapsuła A) | Szklarnia, zbiory po kilkudziesięciu solach | Załoga |
 | Energia | Ogniwa awaryjne rakiety | Panele słoneczne, później reaktor | Prawie każdy moduł |
-| Materiały budowlane | Kapsuła B | Przetwórnia regolitu (później) | Budowa i rozbudowa |
-| Części zamienne | Kapsuła A | Tylko dostawy (na początku) | Naprawy i konserwacja |
+| Materiały budowlane | Kapsuła B | Warsztat (z rudy) | Budowa, kable, rury, tory |
+| Ruda metali ziem rzadkich | – | Kopalnia w kraterze (dowóz torami) | Warsztat |
+| Części zamienne | Zapas startowy | Warsztat (z rudy) | Naprawy awarii (bez części naprawa trwa dużo dłużej) |
 
 ### Łańcuchy, które się zazębiają
 
 - **Lód → woda → tlen.** Ekstraktor daje wodę, generator robi z niej tlen, ale zjada dużo energii.
 - **Woda + energia + światło → jedzenie.** Szklarnia daje pierwsze plony dopiero po kilkudziesięciu solach, więc trzeba ją postawić wcześnie.
 - **Słońce → energia → bateria.** W czasie burzy piaskowej panele dają prawie zero, więc bateria decyduje, czy baza przetrwa.
+- **Krater → ruda → warsztat → materiały i części.** Kopalnia w kraterze wysyła rudę torami (wagoniki) do warsztatu w bazie.
 
 Zasada przystępności: gracz widzi przy każdym zasobie stan i bilans na sol (np. „Woda 412 L, −3 / sol”) oraz ostrzeżenie, za ile soli się skończy.
 
@@ -95,37 +97,55 @@ Pierwsza ekipa to trzy z tych pięciu specjalizacji; dwie pozostałe mogą przyl
 - **Zmęczenie:** rośnie z każdą godziną pracy. Zmęczona osoba pracuje wolniej i częściej popełnia błędy.
 - **Morale:** zależy od warunków mieszkania, jedzenia, śmierci w załodze i sukcesów bazy. Niskie morale obniża wydajność.
 
+### Potrzeby i życie w bazie
+
+Każdy astronauta ma cztery potrzeby (0–100): **sen**, **jedzenie**, **higiena**, **rozrywka**. Zaspokaja je w segmentach bazy:
+sypialnia (śpi, 4 łóżka), kuchnia (je posiłek, zużywa jedzenie), prysznice (bierze prysznic, zużywa wodę), pokój relaksu
+(ogląda telewizję). W rakiecie da się zrobić wszystko, ale gorzej i wolniej (koja, racje, chusteczki, książka).
+
+- Gdy nie ma pracy, astronauci siedzą w bazie i robią coś dla siebie; gdy pojawi się zadanie, wychodzą.
+- Gdy potrzeba spadnie za nisko (albo przyjdzie zmęczenie), astronauta przerywa pracę – chyba że wykonuje rozkaz gracza.
+- Niezaspokojone potrzeby obniżają morale, wszystkie zaspokojone – podnoszą. Liczy się też, gdzie astronauta śpi.
+- Segmenty bazy są połączone – w środku astronauta przechodzi bez skafandra; na zewnątrz wychodzi najbliższym wejściem.
+- Klik w bazę pokazuje panel „co robi załoga”: kafelki z awatarem, bieżącą czynnością i paskami potrzeb.
+
 Gracz przydziela zadania ręcznie albo ustawia priorytety (np. „naprawy najpierw”), a postacie same biorą się za kolejne prace.
 
 ## Budowa
 
-Budowa ma dwa etapy: najpierw moduły dokowane do portów rakiety, potem instalacje wolnostojące połączone korytarzami, kablami i rurami. Przejście między etapami odblokowuje moduł Węzeł, który działa jak rozdzielacz i daje nowe porty z dala od rakiety.
+Baza to połączone segmenty (wnętrze, bez skafandra), a na zewnątrz stoją instalacje połączone z bazą kablami, rurami i torami.
 
-| Cecha | Moduły dokowane | Instalacje wolnostojące |
+### Segmenty bazy (wnętrze)
+
+Rakieta ma 4 złącza. Każdy dobudowany segment podpina się do wolnego złącza i sam wnosi 3 nowe złącza, więc baza rośnie
+łańcuchem w dowolną stronę. W środku płyną prąd i woda – segmentów nie trzeba łączyć kablami. Segmenty mają okna.
+
+| Segment | Co daje |
+| --- | --- |
+| Sypialnia | Sen dla 4 osób, kwatery do celu etapu |
+| Kuchnia | Posiłki (zużywa jedzenie) |
+| Prysznice | Higiena (zużywa wodę) |
+| Pokój relaksu | Rozrywka |
+| Generator tlenu | Tlen z wody, duże zużycie energii |
+| Szklarnia | Jedzenie po kilkudziesięciu solach, wymaga opieki |
+| Warsztat | Z rudy robi materiały budowlane i części zamienne |
+
+### Instalacje na zewnątrz i sieci
+
+| Instalacja | Najlepszy teren | Połączenie z bazą |
 | --- | --- | --- |
-| Gdzie | Bezpośrednio przy porcie rakiety | Dowolne miejsce na siatce |
-| Połączenie | Dzielą powietrze i zasilanie z rakietą | Wymagają korytarza, kabla lub rurociągu |
-| Koszt | Niski, szybka budowa | Wyższy, więcej materiałów i pracy |
-| Limit | Liczba portów rakiety (4) | Teren i zasięg sieci |
-| Ryzyko | Awaria jednego modułu może obciążyć całą rakietę | Uszkodzenie korytarza odcina moduł |
-| Kiedy | Od początku | Po zbudowaniu Węzła |
+| Panele słoneczne | Wzniesienia (do 150%, w dolinie ~60%) | Kabel |
+| Bateria | Dowolny | Kabel (węzeł: panele → bateria → baza) |
+| Ekstraktor wody | Dno doliny (do 150%, na równinie 40%) | Kabel (prąd) + rura (woda) |
+| Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory (ruda, wagonik) |
+| Lądowisko | Płaski teren | – |
 
-### Moduły na pierwszy etap
-
-| Moduł | Typ | Co daje |
-| --- | --- | --- |
-| Panele słoneczne | Wolnostojące od startu (na kablu) | Energia w dzień, słabną w burzy i od kurzu |
-| Bateria | Dokowany | Magazyn energii na noc i burze |
-| Ekstraktor wody | Wolnostojący przy złożu lodu (na rurze) | Woda |
-| Generator tlenu | Dokowany | Tlen z wody, duże zużycie energii |
-| Habitat | Dokowany | Kwatery dla 6 osób, wyższe morale |
-| Szklarnia | Dokowana | Jedzenie po kilkudziesięciu solach |
-| Warsztat | Dokowany | Szybsze naprawy, później produkcja części |
-| Węzeł | Dokowany | Nowe porty, otwiera budowę wolnostojącą |
-
-Panele i ekstraktor wody są wyjątkiem od pierwszego etapu: z natury stoją na zewnątrz (słońce, złoże lodu), ale nie wymagają Węzła, tylko kabla albo rury do rakiety.
-
-Przy czterech portach gracz nie zmieści wszystkiego od razu, więc pierwsza ważna decyzja brzmi: habitat, generator tlenu, szklarnia czy Węzeł?
+- Instalacja niepodłączona do bazy stoi („niepodłączony – poprowadź kabel do bazy”), a bateria bez kabla nie daje magazynu.
+- Połączenie można prowadzić przez inne budynki tego samego rodzaju sieci (np. panel → panel → bateria → baza).
+- Kładzenie: „klik źródło → klik cel”, trasa sama omija budynki; koszt = materiały za każde pole trasy.
+  Wybranie dwóch połączonych już budynków pozwala połączenie rozebrać (zwrot połowy kosztu).
+- Przy stawianiu instalacji teren pokazuje kolorową mapę wydajności, a pasek akcji – procent w wybranym miejscu.
+- Instalacje na zewnątrz mogą stać na łagodnych zboczach, segmenty bazy – tylko na płaskim.
 
 ## Zagrożenia i zdarzenia
 
@@ -212,7 +232,8 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 180 soli 
 - Dwa zrzuty kapsuł i lądowanie rakiety (rakieta jako centrum, 4 porty)
 - Trzech astronautów ze specjalizacjami: inżynier, botanik, lekarz
 - Cztery zasoby życiowe (tlen, woda, jedzenie, energia) i materiały budowlane
-- Sześć modułów: panele, bateria, ekstraktor wody, generator tlenu, habitat, szklarnia
+- Moduły: panele, bateria, ekstraktor wody, generator tlenu, szklarnia, segmenty mieszkalne (sypialnia, kuchnia, prysznice, pokój relaksu), lądowisko
+- Rozbudowa (dodana po kroku 9): potrzeby załogi i panel bazy, kable/rury/tory, wydajność zależna od terenu, kopalnia w kraterze i warsztat (ruda → materiały i części)
 - Dwa zdarzenia: burza piaskowa i awaria sprzętu
 - Jedna dostawa na koniec z możliwymi wynikami „udana” i „opóźniona”
 - Warunki wygranej i porażki pierwszego etapu
@@ -220,7 +241,7 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 180 soli 
 
 **Poza prototypem (na później):**
 
-- Węzeł i instalacje wolnostojące z korytarzami
+- Korytarze między odległymi częściami bazy
 - Łazik i odzysk rozrzuconego ładunku
 - Zamawianie ładunku z limitem masy
 - Trzęsienia ziemi, burze słoneczne, meteoryty, choroby
@@ -247,6 +268,9 @@ Budujemy w dziesięciu krokach, a po każdym z nich da się coś uruchomić i sp
 Kroki 1–4 to fundament i warto je zrobić dokładnie w tej kolejności. Od kroku 5 kolejność można zmieniać.
 
 ## Otwarte pytania
+
+- Kable, rury i tory powstają od razu po zapłaceniu – czy mają wymagać pracy załogi?
+- Tempo chodzenia: przy 30 s na sol astronauta pokonuje ok. 3 m na godzinę gry, więc dalekie instalacje (krater ~30 m) długo się obsługuje.
 
 - [ ] Tytuł gry i nazwa misji (w wizualizacji robocze „Ares-1”)
 - [ ] Czy gracz wybiera skład pierwszej ekipy, czy jest stały?

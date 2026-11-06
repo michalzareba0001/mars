@@ -66,6 +66,23 @@
         <!-- Informacja o module pod kursorem -->
         <ui:Label name="hover-info" class="hover-info hidden" picking-mode="Ignore" />
 
+        <!-- Panel bazy: co robi załoga (klik w segment bazy) -->
+        <ui:VisualElement name="base-screen" class="base-screen hidden">
+            <ui:VisualElement class="base-panel panel">
+                <ui:VisualElement class="base-panel__header">
+                    <ui:VisualElement>
+                        <ui:Label text="Baza – co robi załoga" class="base-panel__title" />
+                        <ui:Label name="base-summary" class="base-panel__summary" />
+                    </ui:VisualElement>
+                    <ui:Button name="base-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
+                </ui:VisualElement>
+                <ui:VisualElement name="base-segments" class="base-segments" />
+                <ui:ScrollView class="base-scroll">
+                    <ui:VisualElement name="base-tiles" class="base-tiles" />
+                </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <!-- Ekran końca etapu (wygrana / porażka) – na wierzchu, blokuje kliknięcia w grę -->
         <ui:VisualElement name="end-screen" class="end-screen hidden">
             <ui:VisualElement class="end-panel panel">

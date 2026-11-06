@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: Workshop
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Warsztat
+  description: "Segment bazy. Przerabia rud\u0119 z kopalni na materia\u0142y budowlane i cz\u0119\u015Bci zamienne."
+  footprint: {x: 4, y: 4}
+  placement: 0
+  prefab: {fileID: 3788142657431757743, guid: e4267633edaf1ea47a90c30fc6f6d2c5, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 2.5
+  production:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 0.8
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 2
+  consumption:
+  - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+    amount: 1.2
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 10
+  storage: []
+  priority: 55
+  productionDelaySols: 0
+  needsSunlight: 0
+  buildHours: 14
+  careHoursPerSol: 0
+  quartersCapacity: 0
+  quartersMoralePerSol: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  activities: []

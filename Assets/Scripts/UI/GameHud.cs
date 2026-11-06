@@ -5,9 +5,11 @@ using MarsColony.Crew;
 using MarsColony.Events;
 using MarsColony.Landing;
 using MarsColony.Mission;
+using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace MarsColony.UI
@@ -27,12 +29,15 @@ namespace MarsColony.UI
         [SerializeField] private ModuleSimulation modules;
         [SerializeField] private CrewManager crew;
         [SerializeField] private BuildingPlacer placer;
+        [SerializeField] private LinkPlacer linkPlacer;
         [SerializeField] private LandingSequence landing;
         [SerializeField] private IsometricCameraController cameraController;
         [SerializeField] private EventManager events;
         [SerializeField] private MissionController mission;
 
         [Header("Menu budowy")]
+        [Tooltip("Połączenia w menu budowy (kabel, rura, tory)")]
+        [SerializeField] private List<LinkDefinition> linkTypes = new List<LinkDefinition>();
         [Tooltip("Moduły w menu budowy (kolejność kart)")]
         [SerializeField] private List<ModuleDefinition> buildableModules = new List<ModuleDefinition>();
 
@@ -46,6 +51,7 @@ namespace MarsColony.UI
         private HudCrewPanel crewPanel;
         private HudBuildMenu buildMenu;
         private HudMission missionView;
+        private HudBasePanel basePanel;
         private Label toast;
         private float toastHideTime;
         private float nextRefreshTime;
@@ -60,8 +66,9 @@ namespace MarsColony.UI
             topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.DeliverySol : colony.DeliverySol);
             warnings = new HudWarnings(root, resources, modules, crew, clock, cameraController, events, mission);
             crewPanel = new HudCrewPanel(root, crew, cameraController);
-            buildMenu = new HudBuildMenu(root, placer, landing, buildableModules);
+            buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules);
             missionView = new HudMission(root, mission, events);
+            basePanel = new HudBasePanel(root, crew, modules);
 
             root.Q<Button>("rotate-left").clicked += cameraController.RotateLeft;
             root.Q<Button>("rotate-right").clicked += cameraController.RotateRight;
@@ -78,6 +85,7 @@ namespace MarsColony.UI
         {
             MessageLog.Posted -= ShowToast;
             missionView?.Unsubscribe();
+            basePanel?.Unsubscribe();
             // Panel zapamiętany przy włączeniu – przy zamykaniu gry dokument UI może już nie istnieć.
             if (panel != null) UiHitTest.UnregisterPanel(panel);
             panel = null;
@@ -88,6 +96,7 @@ namespace MarsColony.UI
             // Pasek akcji reaguje od razu (kursor przy budowie), reszta – kilka razy na sekundę.
             buildMenu.Refresh();
             missionView.UpdateStormOverlay();
+            if (basePanel.IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) basePanel.Close();
 
             if (toast.ClassListContains("hidden") == false && Time.unscaledTime > toastHideTime)
             {
@@ -100,6 +109,7 @@ namespace MarsColony.UI
             warnings.Refresh();
             crewPanel.Refresh();
             missionView.Refresh();
+            basePanel.Refresh();
         }
 
         private void ShowToast(string message, float seconds)

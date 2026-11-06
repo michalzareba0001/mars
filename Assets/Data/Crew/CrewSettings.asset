@@ -27,6 +27,7 @@ MonoBehaviour:
     amount: 4
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
     amount: 1.6
+  deliverHours: 0.25
   fatiguePerWorkHour: 5
   fatiguePerWalkHour: 2
   fatiguePerIdleHour: 0.5
@@ -43,5 +44,15 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
     healthLossPerHour: 0.6
     moraleLossPerSol: 10
+  foodDecayPerHour: 6
+  hygieneDecayPerHour: 3.5
+  funDecayPerHour: 2.5
+  criticalNeed: 25
+  minActivityHours: 0.5
+  unmetNeedMoralePerSol: 5
+  metNeedsMoralePerSol: 2
+  spareParts: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+  sparePartsPerRepair: 1
+  repairWithoutPartsSpeed: 0.4
   startMorale: 80
   moraleLossOnDeath: 25

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1190e237bf566b8f97282b079114278, type: 3}
+  m_Name: Cable
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Networks.LinkDefinition
+  displayName: Kabel
+  description: "Pr\u0105d: panele \u2192 bateria \u2192 baza i do budynk\xF3w na zewn\u0105trz (ekstraktor, kopalnia)."
+  transport: 1
+  costResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+  costPerCell: 0.01
+  refundOnRemove: 0.5
+  material: {fileID: 2100000, guid: 3200a58456a73456ab38fe1d45813d2b, type: 2}
+  width: 0.07
+  lift: 0.1

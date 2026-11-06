@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
 using UnityEngine;
@@ -16,6 +17,9 @@ namespace MarsColony.Building
     /// Pula = obecny zapas zasobu + to, co wyprodukują w tej godzinie moduły już włączone.
     /// Dlatego woda z ekstraktora może w tej samej godzinie zasilić generator tlenu.
     ///
+    /// Budynek na zewnątrz bazy musi być do niej podłączony (kabel – energia, rura – woda, tory – ruda).
+    /// Niepodłączony stoi, a bateria bez kabla nie daje magazynu. Segmenty bazy są połączone w środku.
+    ///
     /// Co klatkę ustawia też mnożnik produkcji (panele według słońca, szklarnia przed plonami = 0).
     /// DefaultExecutionOrder(-95): po zegarze (-100), przed menedżerem zasobów (-90).
     /// </summary>
@@ -24,6 +28,10 @@ namespace MarsColony.Building
     {
         [SerializeField] private SolClock clock;
         [SerializeField] private ResourceManager resources;
+        [Tooltip("Kable, rury i tory – kto jest podłączony do bazy")]
+        [SerializeField] private NetworkManager networks;
+        [Tooltip("Siatka budowy – wydajność modułu zależy od terenu")]
+        [SerializeField] private BuildGrid grid;
         [Tooltip("Materiał znacznika braku nad modułem (półprzezroczysty, kolor ustawiany z kodu)")]
         [SerializeField] private Material indicatorMaterial;
         [Tooltip("Co ile soli przeliczać, które moduły mają zasilanie (1/24 = co marsjańską godzinę)")]
@@ -48,6 +56,7 @@ namespace MarsColony.Building
         {
             var module = moduleObject.AddComponent<ModuleRuntime>();
             module.Init(definition, area, definition.RegisterFlow(resources), indicatorMaterial, this);
+            if (grid != null) module.SetTerrainEfficiency(grid.GetTerrainEfficiency(area, definition.TerrainPreference));
             modules.Add(module);
             Tick();
             return module;
@@ -76,6 +85,33 @@ namespace MarsColony.Building
             }
         }
 
+        /// <summary>Przelicza od razu, kto ma zasilanie (np. po położeniu kabla).</summary>
+        public void Recalculate() => Tick();
+
+        /// <summary>
+        /// Zasób, którego moduł nie może wymienić z bazą, bo brakuje połączenia (null = wszystko podłączone).
+        /// </summary>
+        private ResourceDefinition FindDisconnected(ModuleRuntime module)
+        {
+            if (networks == null || module.IsBaseSegment) return null;
+            ModuleDefinition def = module.Definition;
+            ResourceDefinition missing = FindDisconnected(module, def.Consumption);
+            if (missing == null) missing = FindDisconnected(module, def.Production);
+            if (missing == null) missing = FindDisconnected(module, def.Storage);
+            return missing;
+        }
+
+        private ResourceDefinition FindDisconnected(ModuleRuntime module, IReadOnlyList<ResourceAmount> items)
+        {
+            foreach (ResourceAmount a in items)
+            {
+                if (a.Resource == null || a.Resource.Transport == TransportType.None) continue;
+                if (!networks.IsConnectedToBase(module.gameObject, a.Resource.Transport)) return a.Resource;
+            }
+
+            return null;
+        }
+
         /// <summary>Rozdział zasobów na najbliższą „godzinę”.</summary>
         private void Tick()
         {
@@ -92,6 +128,13 @@ namespace MarsColony.Building
             foreach (ModuleRuntime module in modules)
             {
                 if (module.IsBroken) continue; // zepsuty – nie bierze udziału w rozdziale
+
+                ResourceDefinition cut = FindDisconnected(module);
+                if (cut != null)
+                {
+                    module.SetInputs(false, cut, true);
+                    continue;
+                }
 
                 if (module.Definition.Consumption.Count == 0)
                 {

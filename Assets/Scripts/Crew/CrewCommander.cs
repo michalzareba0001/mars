@@ -14,8 +14,9 @@ namespace MarsColony.Crew
     ///  - PC: lewy klik w astronautę = zaznacz, lewy klik w pusty teren = odznacz,
     ///        prawy klik w cel = rozkaz dla zaznaczonego.
     ///  - Dotyk: stuknięcie w astronautę = zaznacz (ponownie = odznacz), stuknięcie w cel = rozkaz.
+    ///  - Klik/stuknięcie w bazę bez zaznaczonego astronauty = panel „Co robi załoga”.
     /// Rozkaz zależy od celu: kapsuła → rozładuj, plac budowy → buduj, zepsuty moduł → napraw,
-    /// zapylone panele → wyczyść, szklarnia → upraw, rakieta/habitat → odpocznij,
+    /// zapylone panele → wyczyść, szklarnia → upraw, segment z czynnościami → zrób tam coś dla siebie,
     /// inny moduł albo teren → idź tam.
     /// Nie działa w trybie budowy (wtedy kliknięcia obsługuje BuildingPlacer).
     /// </summary>
@@ -60,10 +61,12 @@ namespace MarsColony.Crew
             if (leftPressed && mouse.leftButton.wasReleasedThisFrame)
             {
                 leftPressed = false;
-                if (IsClick(leftPressPosition, position) && !placer.IsPlacing)
+                if (IsClick(leftPressPosition, position) && !placer.IsBusy)
                 {
                     Astronaut hit = AstronautAt(position);
-                    crew.Select(hit); // klik w pusty teren odznacza
+                    // Klik w bazę (bez zaznaczonego astronauty) = panel „Co robi załoga”.
+                    if (hit == null && crew.Selected == null && IsBaseSegmentAt(position)) crew.RequestBasePanel();
+                    else crew.Select(hit); // klik w pusty teren odznacza
                 }
             }
 
@@ -76,7 +79,7 @@ namespace MarsColony.Crew
             if (rightPressed && mouse.rightButton.wasReleasedThisFrame)
             {
                 rightPressed = false;
-                if (IsClick(rightPressPosition, position) && !placer.IsPlacing && crew.Selected != null)
+                if (IsClick(rightPressPosition, position) && !placer.IsBusy && crew.Selected != null)
                 {
                     Command(crew.Selected, position);
                 }
@@ -110,7 +113,7 @@ namespace MarsColony.Crew
 
             if (touch.phase != TouchPhase.Ended) return;
             touchId = -1;
-            if (!touchIsTap || placer.IsPlacing) return;
+            if (!touchIsTap || placer.IsBusy) return;
 
             Astronaut hit = AstronautAt(position);
             if (hit != null)
@@ -120,6 +123,10 @@ namespace MarsColony.Crew
             else if (crew.Selected != null)
             {
                 Command(crew.Selected, position);
+            }
+            else if (IsBaseSegmentAt(position))
+            {
+                crew.RequestBasePanel();
             }
         }
 
@@ -140,7 +147,7 @@ namespace MarsColony.Crew
                 else if (site != null) task = crew.GetBuildTask(site);
                 else if (module != null && module.IsBroken) task = crew.GetRepairTask(module, false);
                 else if (module != null && module.Dust > 0f) task = crew.GetRepairTask(module, true);
-                else if (module != null && module.Definition.QuartersCapacity > 0) task = crew.CreateRestTask(astronaut, module);
+                else if (module != null && module.Definition.Activities.Count > 0) task = OrderActivity(astronaut, module);
                 else if (module != null && module.NeedsCareAtAll) task = crew.GetTendTask(module);
                 else if (module != null) task = crew.CreateMoveTask(crew.Grid.GetApproachPoint(module.Area, astronaut.transform.position));
             }
@@ -157,6 +164,42 @@ namespace MarsColony.Crew
             }
 
             astronaut.OrderNow(task);
+        }
+
+        /// <summary>
+        /// Rozkaz „idź do segmentu”: najpierw ta potrzeba z oferty segmentu, która jest najniższa
+        /// (np. w rakiecie głodny pójdzie jeść, zmęczony – spać).
+        /// </summary>
+        private CrewTask OrderActivity(Astronaut astronaut, ModuleRuntime module)
+        {
+            CrewTask best = null;
+            float bestValue = float.MaxValue;
+            foreach (ActivityOffer offer in module.Definition.Activities)
+            {
+                if (offer.activity == null) continue;
+                float value = astronaut.GetNeed(offer.activity.Need);
+                if (value >= bestValue) continue;
+                CrewTask task = crew.CreateActivity(astronaut, offer.activity.Need, module);
+                if (task is ActivityTask activity && activity.Place == module)
+                {
+                    best = task;
+                    bestValue = value;
+                }
+            }
+
+            if (best == null) MessageLog.Post($"{module.Definition.DisplayName}: teraz nie da się tu nic zrobić (brak prądu albo miejsc).", 4f);
+            return best;
+        }
+
+        /// <summary>Czy pod kursorem jest segment bazy (rakieta albo dokowany moduł).</summary>
+        private bool IsBaseSegmentAt(Vector2 screenPosition)
+        {
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            if (!crew.Grid.TryGetCell(ray, out Vector2Int cell)) return false;
+            if (!(crew.Grid.GetOccupant(cell) is Component occupant)) return false;
+            var module = occupant.GetComponent<ModuleRuntime>();
+            if (module == null) return false;
+            return module.GetComponent<Rocket>() != null || module.Definition.Placement == ModulePlacement.Docked;
         }
 
         private Astronaut AstronautAt(Vector2 screenPosition)

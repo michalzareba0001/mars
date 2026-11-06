@@ -33,3 +33,7 @@ MonoBehaviour:
   quartersCapacity: 4
   quartersMoralePerSol: 1
   canBreakDown: 1
+  activities:
+  - activity: {fileID: 11400000, guid: 71b30f8981c63dcfbaa80d6fb4d771d1, type: 2}
+    quality: 1
+    label: 

@@ -34,6 +34,8 @@ namespace MarsColony.Crew
         public event Action SelectionChanged;
         /// <summary>Np. śmierć astronauty – do pokazania graczowi.</summary>
         public event Action<string> Announcement;
+        /// <summary>Gracz kliknął segment bazy – pokaż panel „Co robi załoga”.</summary>
+        public event Action BasePanelRequested;
 
         public CrewSettings Settings => settings;
         public SolClock Clock => clock;
@@ -66,7 +68,6 @@ namespace MarsColony.Crew
         {
             if (members.Count == 0) return;
             RefreshBoard();
-            AnnounceQuartersChange();
         }
 
         // ---------- Załoga ----------
@@ -131,20 +132,7 @@ namespace MarsColony.Crew
             MessageLog.Post(message, 10f);
         }
 
-        private ModuleRuntime lastQuarters;
-
-        /// <summary>„Załoga przenosi się do: Habitat” – gdy zmieni się miejsce mieszkania.</summary>
-        private void AnnounceQuartersChange()
-        {
-            ModuleRuntime quarters = GetQuarters();
-            if (quarters == lastQuarters) return;
-            if (lastQuarters != null && quarters != null)
-            {
-                MessageLog.Post($"Załoga przenosi się do: {quarters.Definition.DisplayName}");
-            }
-
-            lastQuarters = quarters;
-        }
+        public void RequestBasePanel() => BasePanelRequested?.Invoke();
 
         // ---------- Ładunek z kapsuł ----------
 
@@ -236,11 +224,9 @@ namespace MarsColony.Crew
         /// <summary>Najlepsze wolne zadanie dla astronauty: ważność + bonus specjalizacji − odległość.</summary>
         public CrewTask FindTaskFor(Astronaut astronaut)
         {
+            // Bez pracy astronauta siedzi w bazie i robi coś dla siebie (śpi, je, ogląda TV...).
             CrewTask best = FindBoardTaskFor(astronaut);
-
-            // W czasie burzy wolny astronauta czeka w kwaterach, a nie na zewnątrz.
-            if (best == null && (astronaut.Fatigue > 30f || OutdoorBanned)) return CreateRestTask(astronaut);
-            return best;
+            return best ?? CreateIdleActivity(astronaut);
         }
 
         /// <summary>Najlepsze zadanie z tablicy (bez odpoczynku) albo null, gdy nic nie ma.</summary>
@@ -298,7 +284,7 @@ namespace MarsColony.Crew
             Dictionary<ModuleRuntime, RepairTask> tasks = cleaning ? cleanTasks : repairTasks;
             if (!tasks.TryGetValue(module, out RepairTask task))
             {
-                task = new RepairTask(module, grid, cleaning);
+                task = new RepairTask(module, grid, cleaning, this);
                 tasks[module] = task;
                 board.Add(task);
             }
@@ -306,36 +292,131 @@ namespace MarsColony.Crew
             return task;
         }
 
-        public CrewTask CreateRestTask(Astronaut astronaut, ModuleRuntime preferred = null)
+        // ---------- Czynności w bazie ----------
+
+        /// <summary>Sen (np. rozkaz gracza na sypialnię albo zmęczenie).</summary>
+        public CrewTask CreateRestTask(Astronaut astronaut, ModuleRuntime preferred = null) =>
+            CreateActivity(astronaut, NeedType.Sleep, preferred);
+
+        /// <summary>Czynność „z nudów”: zaspokaja najniższą potrzebę.</summary>
+        public ActivityTask CreateIdleActivity(Astronaut astronaut)
         {
-            ModuleRuntime quarters = preferred != null && preferred.Definition.QuartersCapacity > 0 ? preferred : GetQuarters();
-            return quarters != null ? new RestTask(quarters, grid, astronaut, this) : null;
+            // Próbujemy potrzeby od najniższej – jeśli dla jednej nie ma miejsca, bierzemy kolejną.
+            var needs = new List<NeedType>(Astronaut.AllNeeds);
+            needs.Sort((x, y) => astronaut.GetNeed(x).CompareTo(astronaut.GetNeed(y)));
+            foreach (NeedType need in needs)
+            {
+                ActivityTask task = CreateActivity(astronaut, need);
+                if (task != null) return task;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Najlepsze miejsce w bazie na daną potrzebę: jakość czynności, mniej osób w środku, bliżej.
+        /// Segmenty muszą działać (prąd, bez awarii); rakieta zawsze – ma własne zasilanie.
+        /// W sypialni śpi najwyżej tyle osób, ile ma łóżek.
+        /// </summary>
+        public ActivityTask CreateActivity(Astronaut astronaut, NeedType need, ModuleRuntime preferred = null)
+        {
+            ModuleRuntime bestPlace = null;
+            ActivityOffer bestOffer = default;
+            float bestScore = float.MinValue;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (!TryGetOffer(module, need, out ActivityOffer offer)) continue;
+                if (!CanUse(module, astronaut, need)) continue;
+
+                float distance = Vector3.Distance(astronaut.transform.position, module.transform.position);
+                float score = offer.Quality * 100f - CountUsers(module, astronaut) * 15f - distance * 0.3f;
+                if (module == preferred) score += 1000f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestPlace = module;
+                    bestOffer = offer;
+                }
+            }
+
+            return bestPlace != null ? new ActivityTask(bestPlace, bestOffer, grid, astronaut, this) : null;
+        }
+
+        private static bool TryGetOffer(ModuleRuntime module, NeedType need, out ActivityOffer offer)
+        {
+            offer = default;
+            if (module == null || module.Definition == null) return false;
+            foreach (ActivityOffer candidate in module.Definition.Activities)
+            {
+                if (candidate.activity == null || candidate.activity.Need != need) continue;
+                offer = candidate;
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool CanUse(ModuleRuntime module, Astronaut astronaut, NeedType need)
+        {
+            bool isRocket = module.GetComponent<Rocket>() != null;
+            if (!isRocket && !module.IsOperational) return false;
+
+            int capacity = module.Definition.QuartersCapacity;
+            if (need == NeedType.Sleep && capacity > 0 && !isRocket)
+            {
+                int sleepers = 0;
+                foreach (Astronaut other in members)
+                {
+                    if (other == astronaut || other.IsDead) continue;
+                    ActivityTask activity = other.CurrentActivity;
+                    if (activity != null && activity.Place == module && activity.Need == NeedType.Sleep) sleepers++;
+                }
+
+                if (sleepers >= capacity) return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Najbliższe wejście do bazy (rakieta + segmenty dokowane są połączone w jedną całość).
+        /// Gdy baza nie ma jeszcze segmentów – wejście przy wskazanym miejscu.
+        /// </summary>
+        public Vector3 GetBaseEntrance(Vector3 from, ModuleRuntime fallback)
+        {
+            Vector3 best = grid.GetApproachPoint(fallback.Area, from);
+            float bestDistance = Vector3.Distance(from, best);
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module == fallback || !module.IsBaseSegment) continue;
+                Vector3 point = grid.GetApproachPoint(module.Area, from);
+                float distance = Vector3.Distance(from, point);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = point;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Ile osób (poza tą) jest teraz w segmencie.</summary>
+        public int CountUsers(ModuleRuntime module, Astronaut except = null)
+        {
+            int count = 0;
+            foreach (Astronaut other in members)
+            {
+                if (other == except || other.IsDead) continue;
+                if (other.CurrentActivity != null && other.CurrentActivity.Place == module) count++;
+            }
+
+            return count;
         }
 
         public CrewTask CreateMoveTask(Vector3 destination) => new MoveTask(destination);
 
         // ---------- Kwatery, zdrowie, morale ----------
-
-        /// <summary>
-        /// Gdzie mieszka załoga: najlepsza działająca kwatera, która pomieści wszystkich żywych
-        /// (habitat z prądem), a jeśli takiej nie ma – rakieta.
-        /// </summary>
-        public ModuleRuntime GetQuarters()
-        {
-            int alive = AliveCount;
-            ModuleRuntime best = null;
-            ModuleRuntime fallback = null;
-            foreach (ModuleRuntime module in modules.Modules)
-            {
-                ModuleDefinition def = module.Definition;
-                if (def.QuartersCapacity <= 0) continue;
-                if (fallback == null || def.QuartersCapacity > fallback.Definition.QuartersCapacity) fallback = module;
-                if (!module.HasInputs || def.QuartersCapacity < alive) continue;
-                if (best == null || def.QuartersMoralePerSol > best.Definition.QuartersMoralePerSol) best = module;
-            }
-
-            return best != null ? best : fallback;
-        }
 
         public int AliveCount
         {
@@ -359,12 +440,25 @@ namespace MarsColony.Crew
             return loss;
         }
 
-        /// <summary>Zmiana morale na sol: kwatery + braki; spadki łagodzi lekarz.</summary>
-        public float GetMoraleChangePerSol()
+        /// <summary>
+        /// Zmiana morale na sol: gdzie śpi (ciasna rakieta / sypialnia) + braki zasobów
+        /// + potrzeby (niezaspokojone obniżają, wszystkie zaspokojone podnoszą); spadki łagodzi lekarz.
+        /// </summary>
+        public float GetMoraleChangePerSol(Astronaut astronaut)
         {
             float change = 0f;
-            ModuleRuntime quarters = GetQuarters();
-            if (quarters != null) change += quarters.Definition.QuartersMoralePerSol;
+            ModuleRuntime sleepPlace = astronaut.LastSleepPlace != null ? astronaut.LastSleepPlace : rocket.GetComponent<ModuleRuntime>();
+            if (sleepPlace != null) change += sleepPlace.Definition.QuartersMoralePerSol;
+
+            bool allMet = true;
+            foreach (NeedType need in Astronaut.AllNeeds)
+            {
+                float value = astronaut.GetNeed(need);
+                if (value < 30f) change -= settings.UnmetNeedMoralePerSol;
+                if (value < 60f) allMet = false;
+            }
+
+            if (allMet) change += settings.MetNeedsMoralePerSol;
 
             foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
             {
@@ -394,6 +488,21 @@ namespace MarsColony.Crew
             }
 
             return multiplier;
+        }
+
+        // ---------- Części zamienne ----------
+
+        /// <summary>Czy w magazynie są części na naprawę (albo części w ogóle nie są potrzebne).</summary>
+        public bool HasSpareParts => settings.SpareParts == null || resources.GetAmount(settings.SpareParts) >= settings.SparePartsPerRepair;
+
+        /// <summary>Szybkość naprawy: z częściami normalnie, bez nich – prowizorka, dużo wolniej.</summary>
+        public float RepairSpeedMultiplier => HasSpareParts ? 1f : settings.RepairWithoutPartsSpeed;
+
+        /// <summary>Zużywa części po zakończonej naprawie (jeśli są).</summary>
+        public void UseSpareParts()
+        {
+            if (settings.SpareParts == null || !HasSpareParts) return;
+            resources.TrySpend(new[] { new ResourceAmount(settings.SpareParts, settings.SparePartsPerRepair) });
         }
 
         public bool IsShortage(ResourceDefinition resource) => resource != null && resources.GetAmount(resource) <= 0.001f;

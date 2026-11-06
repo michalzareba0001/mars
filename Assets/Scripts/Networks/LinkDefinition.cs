@@ -1,0 +1,45 @@
+using MarsColony.ResourceSystem;
+using UnityEngine;
+
+namespace MarsColony.Networks
+{
+    /// <summary>
+    /// Rodzaj połączenia: kabel, rura albo tory. Koszt liczy się za każde pole trasy.
+    /// Nowy: prawy klik w Project → Create → Mars Colony → Połączenie.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Link", menuName = "Mars Colony/Połączenie")]
+    public class LinkDefinition : ScriptableObject
+    {
+        [SerializeField] private string displayName = "Kabel";
+        [SerializeField, TextArea] private string description;
+        [Tooltip("Co płynie tym połączeniem")]
+        [SerializeField] private TransportType transport = TransportType.Cable;
+
+        [Header("Koszt")]
+        [SerializeField] private ResourceDefinition costResource;
+        [Tooltip("Koszt jednego pola trasy")]
+        [SerializeField, Min(0f)] private float costPerCell = 0.01f;
+        [Tooltip("Jaką część kosztu odzyskujemy przy rozebraniu")]
+        [SerializeField, Range(0f, 1f)] private float refundOnRemove = 0.5f;
+
+        [Header("Wygląd")]
+        [SerializeField] private Material material;
+        [Tooltip("Grubość linii (m)")]
+        [SerializeField, Min(0.01f)] private float width = 0.08f;
+        [Tooltip("Wysokość nad terenem (m)")]
+        [SerializeField, Min(0f)] private float lift = 0.12f;
+
+        public string DisplayName => displayName;
+        public string Description => description;
+        public TransportType Transport => transport;
+        public ResourceDefinition CostResource => costResource;
+        public float CostPerCell => costPerCell;
+        public float RefundOnRemove => refundOnRemove;
+        public Material Material => material;
+        public float Width => width;
+        public float Lift => lift;
+
+        /// <summary>Koszt trasy o danej liczbie pól (zaokrąglony do 0,1).</summary>
+        public float GetCost(int cells) => Mathf.Ceil(costPerCell * cells * 10f) / 10f;
+    }
+}

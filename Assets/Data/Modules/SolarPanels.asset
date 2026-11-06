@@ -32,3 +32,8 @@ MonoBehaviour:
   careHoursPerSol: 0
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  canBreakDown: 1
+  terrainPreference: 1
+  minTerrainEfficiency: 0
+  maxHeightDifference: 1
+  activities: []

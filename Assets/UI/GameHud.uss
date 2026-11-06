@@ -650,3 +650,141 @@ Button:disabled {
     min-width: 300px;
     margin-left: 0;
 }
+
+/* ---------- Panel bazy: co robi załoga ---------- */
+.base-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    align-items: center;
+    justify-content: center;
+}
+
+.base-panel {
+    width: 1180px;
+    max-height: 900px;
+    padding: 20px 24px;
+}
+
+.base-panel__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.base-panel__title {
+    font-size: 28px;
+    -unity-font-style: bold;
+}
+
+.base-panel__summary {
+    font-size: 16px;
+    color: var(--text-dim);
+}
+
+.base-segments {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.base-segment {
+    font-size: 14px;
+    padding: 4px 10px;
+    margin: 0 6px 6px 0;
+    border-radius: 12px;
+    background-color: var(--card-bg);
+    color: var(--text-dim);
+}
+
+.base-segment--busy {
+    color: var(--text);
+    border-width: 1px;
+    border-color: var(--accent);
+}
+
+.base-segment--off {
+    color: var(--danger);
+}
+
+.base-scroll {
+    flex-shrink: 1;
+}
+
+.base-tiles {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.base-tile {
+    width: 368px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--panel-border);
+}
+
+.base-tile:hover {
+    background-color: var(--card-hover);
+}
+
+.base-tile--inside {
+    border-color: rgba(120, 180, 255, 0.5);
+}
+
+.base-tile--dead {
+    background-color: rgba(60, 18, 18, 0.9);
+    opacity: 0.7;
+}
+
+.base-tile__header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.base-tile__avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    margin-right: 12px;
+    flex-shrink: 0;
+    background-color: rgb(120, 120, 120);
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(20, 18, 20);
+}
+
+.base-tile__titles {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.base-tile__name {
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+
+.base-tile__spec {
+    font-size: 13px;
+}
+
+.base-tile__activity {
+    font-size: 15px;
+    margin-top: 2px;
+    white-space: normal;
+}
+
+/* Karty połączeń (kabel, rura, tory) w menu budowy */
+.module-card--link {
+    border-color: var(--info);
+    min-height: 84px;
+}

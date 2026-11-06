@@ -155,6 +155,7 @@ MonoBehaviour:
   modules: {fileID: 1335167120}
   overlayMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
   buildingsParent: {fileID: 280918266}
+  terrainOverlay: {fileID: 1561843462}
   hoverColor: {r: 1, g: 1, b: 1, a: 0.3}
   hoverBlockedColor: {r: 1, g: 0.3, b: 0.2, a: 0.25}
   validColor: {r: 0.3, g: 1, b: 0.45, a: 0.45}
@@ -845,6 +846,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &902394094
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 902394095}
+  m_Layer: 0
+  m_Name: Links
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &902394095
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 902394094}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1561843465}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1141003674
 GameObject:
   m_ObjectHideFlags: 0
@@ -1032,6 +1064,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
   - {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
   - {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+  - {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+  - {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
 --- !u!114 &1335167118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1075,6 +1109,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleSimulation
   clock: {fileID: 1335167118}
   resources: {fileID: 1335167117}
+  networks: {fileID: 1561843464}
+  grid: {fileID: 678690447}
   indicatorMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
   tickIntervalSols: 0.041666668
 --- !u!1 &1440222602
@@ -1144,10 +1180,15 @@ MonoBehaviour:
   modules: {fileID: 1335167120}
   crew: {fileID: 1800168850}
   placer: {fileID: 134058394}
+  linkPlacer: {fileID: 1561843463}
   landing: {fileID: 2137824678}
   cameraController: {fileID: 1141003675}
   events: {fileID: 165750038}
   mission: {fileID: 833009632}
+  linkTypes:
+  - {fileID: 11400000, guid: 549a26dcf95c5beec975cf97d5a7be63, type: 2}
+  - {fileID: 11400000, guid: c071789c3e1b6c564ab628a92b68cac8, type: 2}
+  - {fileID: 11400000, guid: 7d712edadb0c45e0999de8ef1e485834, type: 2}
   buildableModules:
   - {fileID: 11400000, guid: 207925a9b0eae81058f23bde7526f7c6, type: 2}
   - {fileID: 11400000, guid: c8ca7a814fac1707aa2571e7f938dc9a, type: 2}
@@ -1159,6 +1200,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 27910ce50a5b62ee8951993e3d93251e, type: 2}
   - {fileID: 11400000, guid: 2703368475d7f8605ac6fddca340c132, type: 2}
   - {fileID: 11400000, guid: a60e5513c46f7c522b202c2b2ab637c4, type: 2}
+  - {fileID: 11400000, guid: 5de12426784dd7ec78482d0eb8454877, type: 2}
+  - {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:
@@ -1196,6 +1239,94 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1561843461
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1561843465}
+  - component: {fileID: 1561843464}
+  - component: {fileID: 1561843463}
+  - component: {fileID: 1561843462}
+  m_Layer: 0
+  m_Name: Networks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1561843462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561843461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80e224dd147e9afe2a2ad98b1f792b7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.TerrainOverlay
+  ground: {fileID: 678690442}
+  grid: {fileID: 678690447}
+  overlayMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
+  opacity: 0.55
+--- !u!114 &1561843463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561843461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8282a71b75248580c9a840242238b05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Networks.LinkPlacer
+  cam: {fileID: 330585545}
+  networks: {fileID: 1561843464}
+  placer: {fileID: 134058394}
+  overlayMaterial: {fileID: 2100000, guid: 92ff72f293b4603b888552068790f336, type: 2}
+  validColor: {r: 0.3, g: 1, b: 0.45, a: 0.6}
+  invalidColor: {r: 1, g: 0.25, b: 0.2, a: 0.6}
+  removeColor: {r: 1, g: 0.7, b: 0.2, a: 0.6}
+  tapThresholdInches: 0.06
+--- !u!114 &1561843464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561843461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9d2e739c75c40f5d8ff7047d73ae6ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Networks.NetworkManager
+  grid: {fileID: 678690447}
+  resources: {fileID: 1335167117}
+  modules: {fileID: 1335167120}
+  linksParent: {fileID: 902394095}
+  railSlopeCost: 3
+--- !u!4 &1561843465
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561843461}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 902394095}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1800168848
@@ -1423,3 +1554,4 @@ SceneRoots:
   - {fileID: 1501730380}
   - {fileID: 165750039}
   - {fileID: 833009633}
+  - {fileID: 1561843465}

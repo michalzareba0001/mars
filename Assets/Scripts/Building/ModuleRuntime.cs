@@ -44,6 +44,13 @@ namespace MarsColony.Building
         /// <summary>Zapas opieki w godzinach (szklarnia). Maleje z czasem, rośnie, gdy astronauta pracuje.</summary>
         public float CareHours { get; private set; }
 
+        /// <summary>Czy stoi, bo nie jest podłączony do bazy (brak kabla, rury albo torów).</summary>
+        public bool IsDisconnected { get; private set; }
+        /// <summary>Wydajność w tym miejscu terenu (1 = 100%, np. panele na wzgórzu 1.4).</summary>
+        public float TerrainEfficiency { get; private set; } = 1f;
+        /// <summary>Rakieta i segmenty dokowane – jedna połączona baza (prąd i woda płyną w środku).</summary>
+        public bool IsBaseSegment => GetComponent<Rocket>() != null || Definition.Placement == ModulePlacement.Docked;
+
         /// <summary>Czy moduł jest zepsuty (stoi do naprawy).</summary>
         public bool IsBroken => RepairHoursLeft > 0f;
         /// <summary>Ile godzin pracy zostało do naprawy.</summary>
@@ -96,9 +103,9 @@ namespace MarsColony.Building
         public float GetProductionMultiplier(SolClock clock)
         {
             if (!HasInputs || IsBroken || !HasCare || !IsReady) return 0f;
-            if (!Definition.NeedsSunlight) return 1f;
+            if (!Definition.NeedsSunlight) return TerrainEfficiency;
             float solarFactor = simulation != null ? simulation.SolarFactor : 1f;
-            return clock.SolarMultiplier * solarFactor * DustEfficiency;
+            return clock.SolarMultiplier * solarFactor * DustEfficiency * TerrainEfficiency;
         }
 
         /// <summary>Sprawność paneli przy obecnym zapyleniu (1 = czyste).</summary>
@@ -109,11 +116,13 @@ namespace MarsColony.Building
         {
             string care = NeedsCareAtAll ? $" · opieka {Mathf.RoundToInt(CareHours / CareCapacity * 100f)}%" : "";
             string dust = Dust > 0f ? $" · zapylone (moc {Mathf.RoundToInt(DustEfficiency * 100f)}%)" : "";
+            if (Definition.TerrainPreference != TerrainPreference.None) dust += $" · teren {Mathf.RoundToInt(TerrainEfficiency * 100f)}%";
             switch (GetState(clock))
             {
                 case ModuleState.Broken:
                     return $"awaria – potrzebna naprawa ({RepairHoursLeft:0.#} h pracy)";
                 case ModuleState.MissingInput:
+                    if (IsDisconnected) return DisconnectedLabel(MissingResource);
                     return MissingResource != null ? MissingResource.ShortageLabel : "stoi";
                 case ModuleState.NoCare:
                     return "brak opieki – uprawa stoi";
@@ -124,6 +133,20 @@ namespace MarsColony.Building
                 default:
                     return "pracuje" + care + dust;
             }
+        }
+
+        /// <summary>Np. „niepodłączony – poprowadź kabel do bazy”.</summary>
+        private static string DisconnectedLabel(ResourceDefinition resource)
+        {
+            TransportType type = resource != null ? resource.Transport : TransportType.None;
+            string what = type switch
+            {
+                TransportType.Cable => "kabel",
+                TransportType.Pipe => "rurę",
+                TransportType.Rail => "tory",
+                _ => "połączenie"
+            };
+            return $"niepodłączony – poprowadź {what} do bazy";
         }
 
         // ---------- Praca załogi ----------
@@ -171,12 +194,15 @@ namespace MarsColony.Building
 
         // ---------- Wywoływane przez ModuleSimulation ----------
 
-        internal void SetInputs(bool hasInputs, ResourceDefinition missing)
+        internal void SetInputs(bool hasInputs, ResourceDefinition missing, bool disconnected = false)
         {
             HasInputs = hasInputs;
             MissingResource = hasInputs ? null : missing;
+            IsDisconnected = !hasInputs && disconnected;
             RefreshIndicator();
         }
+
+        internal void SetTerrainEfficiency(float efficiency) => TerrainEfficiency = Mathf.Max(0f, efficiency);
 
         internal void AdvanceTime(float deltaSols)
         {

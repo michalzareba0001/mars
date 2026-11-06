@@ -140,7 +140,8 @@ namespace MarsColony.UI
 
                 if (state == ModuleState.MissingInput)
                 {
-                    string why = module.MissingResource != null ? module.MissingResource.ShortageLabel : "stoi";
+                    // Np. „brak prądu” albo „niepodłączony – poprowadź kabel do bazy”.
+                    string why = module.GetStatusText(clock);
                     Add($"{module.Definition.DisplayName}: {why}", Severity.Warning, module.transform.position);
                 }
                 else if (state == ModuleState.NoCare)

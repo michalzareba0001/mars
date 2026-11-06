@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MarsColony.Building;
 using MarsColony.Landing;
 using UnityEngine;
 using UnityEngine.AI;
@@ -26,6 +27,14 @@ namespace MarsColony.Crew
         public float Health { get; private set; } = 100f;
         public float Fatigue { get; private set; }
         public float Morale { get; private set; }
+        /// <summary>Potrzeby 0–100 (100 = zaspokojona). Sen = 100 − zmęczenie.</summary>
+        public float Food { get; private set; } = 80f;
+        public float Hygiene { get; private set; } = 80f;
+        public float Fun { get; private set; } = 80f;
+        /// <summary>Gdzie ostatnio spał (wpływa na morale: ciasna rakieta vs sypialnia).</summary>
+        public ModuleRuntime LastSleepPlace { get; private set; }
+        /// <summary>Obecna czynność w bazie (null, gdy pracuje albo idzie).</summary>
+        public ActivityTask CurrentActivity => CurrentTask as ActivityTask;
         public bool IsDead { get; private set; }
         /// <summary>Czy jest w środku kwatery (niewidoczny).</summary>
         public bool IsInside { get; private set; }
@@ -52,7 +61,15 @@ namespace MarsColony.Crew
         private const float CarrySpeedFactor = 0.75f;
 
         private GameObject crate;
-        private float nextIndoorWorkCheck;
+        private float nextWorkCheck;
+        /// <summary>Od tej wartości pilną czynność można przerwać dla innej krytycznej potrzeby.</summary>
+        private const float SatisfiedEnough = 70f;
+        /// <summary>Ile godzin pracy na miejscu ma „starczyć” przy planowaniu wyjścia na zewnątrz.</summary>
+        private const float OutdoorWorkReserveHours = 4f;
+        /// <summary>Potrzeba tak wysoka, że nie ma sensu jej już „dotankowywać” przed wyjściem.</summary>
+        private const float AlreadyFull = 95f;
+        /// <summary>Czynność rozpoczęta z potrzeby (nie przerywamy jej dla pracy, aż się skończy).</summary>
+        private bool urgentActivity;
         private float baseSpeed;
 
         private readonly List<CrewTask> queue = new List<CrewTask>();
@@ -146,41 +163,7 @@ namespace MarsColony.Crew
                 FinishCurrentTask();
             }
 
-            // Wyczerpany – odpoczywa niezależnie od rozkazów. Zmęczony – tylko gdy sam wybiera zadania.
-            bool exhausted = Fatigue >= 100f;
-            // Z paczką w rękach najpierw ją odnosi, odpoczynek później.
-            bool tired = Fatigue >= crew.Settings.TiredThreshold && CarriedPackage == null;
-            if ((exhausted || (tired && !orderedByPlayer)) && (CurrentTask == null || CurrentTask.Type != TaskType.Rest))
-            {
-                CrewTask rest = crew.CreateRestTask(this);
-                if (rest != null)
-                {
-                    DropCurrentTask();
-                    StartTask(rest, false);
-                }
-            }
-
-            // Schowany przed burzą, ale wypoczęty – co jakiś czas sprawdza, czy jest praca w środku
-            // (np. naprawa modułu dokowanego, uprawa w szklarni).
-            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.Type == TaskType.Rest && !orderedByPlayer
-                && Fatigue < crew.Settings.TiredThreshold && Time.time >= nextIndoorWorkCheck)
-            {
-                nextIndoorWorkCheck = Time.time + 1f;
-                CrewTask indoorWork = crew.FindBoardTaskFor(this);
-                if (indoorWork != null)
-                {
-                    DropCurrentTask();
-                    StartTask(indoorWork, false);
-                }
-            }
-
-            // Burza piaskowa: zakaz wyjść – przerywa pracę na zewnątrz i chowa się do kwatery.
-            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.IsOutdoor)
-            {
-                DropCurrentTask();
-                CrewTask shelter = crew.CreateRestTask(this);
-                if (shelter != null) StartTask(shelter, false);
-            }
+            HandleNeeds();
 
             if (CurrentTask == null)
             {
@@ -197,6 +180,200 @@ namespace MarsColony.Crew
                     float work = CurrentTask.Type == TaskType.Rest ? hours : hours * GetWorkSpeed(CurrentTask.Type);
                     CurrentTask.DoWork(this, work);
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Potrzeby i burza:
+        ///  - wyczerpany (zmęczenie 100) – zawsze idzie spać,
+        ///  - zmęczony albo potrzeba poniżej progu krytycznego – przerywa pracę, chyba że wykonuje rozkaz gracza,
+        ///  - na zewnątrz (w skafandrze) próg jest niższy, a samo zmęczenie nie zawraca – inaczej do dalekich
+        ///    budów nikt by nie doszedł,
+        ///  - przed wyjściem do pracy na zewnątrz najpierw zaspokaja niskie potrzeby („tankuje” w bazie),
+        ///  - czynność „z nudów” przerywa, gdy pojawi się praca (sprawdza co 1 s),
+        ///  - w burzę porzuca pracę na zewnątrz i wraca do bazy.
+        /// </summary>
+        private void HandleNeeds()
+        {
+            CrewSettings s = crew.Settings;
+            ActivityTask activity = CurrentActivity;
+
+            // Pilna czynność (np. sen ze zmęczenia) – przerywamy ją tylko, gdy inna potrzeba spadnie
+            // poniżej progu, a obecna jest już w miarę zaspokojona (wyspany, ale głodny → idzie jeść).
+            // Próg 70, a nie „powyżej krytycznego” – inaczej przy kilku niskich potrzebach astronauta
+            // biegałby między pomieszczeniami i niczego nie zaspokoił.
+            if (activity != null && urgentActivity)
+            {
+                NeedType worst = GetMostUrgentNeed(out float worstValue);
+                if (worst != activity.Need && worstValue < s.CriticalNeed && GetNeed(activity.Need) >= SatisfiedEnough
+                    && (!orderedByPlayer || Fatigue >= 100f))
+                {
+                    ActivityTask next = crew.CreateActivity(this, worst);
+                    if (next != null)
+                    {
+                        DropCurrentTask();
+                        StartTask(next, false);
+                        urgentActivity = true;
+                        return;
+                    }
+                }
+            }
+            else
+            {
+                bool exhausted = Fatigue >= 100f;
+                // Z paczką w rękach najpierw ją odnosi, potrzeby później.
+                bool canInterrupt = exhausted || (!orderedByPlayer && CarriedPackage == null);
+                NeedType urgent = GetMostUrgentNeed(out float value);
+                bool outside = CurrentTask != null && CurrentTask.IsOutdoor;
+                float critical = outside ? s.OutdoorCriticalNeed : s.CriticalNeed;
+                bool tired = !outside && Fatigue >= s.TiredThreshold;
+                if (canInterrupt && (exhausted || tired || value < critical))
+                {
+                    NeedType need = exhausted || (tired && value >= critical) ? NeedType.Sleep : urgent;
+                    if (activity == null || activity.Need != need)
+                    {
+                        ActivityTask next = crew.CreateActivity(this, need);
+                        if (next != null)
+                        {
+                            DropCurrentTask();
+                            StartTask(next, false);
+                            urgentActivity = true;
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        urgentActivity = true;
+                    }
+                }
+            }
+
+            // Czynność „z nudów” – co sekundę sprawdza, czy jest jakaś praca (w burzę tylko w środku).
+            activity = CurrentActivity;
+            if (activity != null && !urgentActivity && !orderedByPlayer && Time.time >= nextWorkCheck)
+            {
+                nextWorkCheck = Time.time + 1f;
+                CrewTask work = crew.FindBoardTaskFor(this);
+                if (work != null && TryPrepareFor(work))
+                {
+                    return; // najpierw w bazie zaspokaja potrzeby, potem wyjdzie
+                }
+
+                if (work != null)
+                {
+                    DropCurrentTask();
+                    StartTask(work, false);
+                    return;
+                }
+            }
+
+            // Burza piaskowa: zakaz wyjść – przerywa pracę na zewnątrz i wraca do bazy.
+            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.IsOutdoor)
+            {
+                DropCurrentTask();
+                CrewTask shelter = crew.CreateIdleActivity(this);
+                if (shelter != null) StartTask(shelter, false);
+            }
+        }
+
+        /// <summary>
+        /// Przed pracą na zewnątrz: jeśli jakaś potrzeba jest niska, astronauta najpierw ją zaspokaja w bazie
+        /// (czynność pilna – dokończy ją, zanim wyjdzie). Zwraca true, gdy zaczął takie przygotowanie.
+        /// </summary>
+        private bool TryPrepareFor(CrewTask work)
+        {
+            if (!work.IsOutdoor || CarriedPackage != null) return false;
+            CrewSettings s = crew.Settings;
+
+            // Wystarczy na drogę tam, kilka godzin pracy i powrót? Jeśli nie – najpierw w bazie do pełna.
+            float hoursThere = Vector3.Distance(transform.position, work.GetWorkPosition(transform.position))
+                               / Mathf.Max(0.1f, agent.speed) / Mathf.Max(0.01f, crew.Clock.SecondsPerGameHour);
+            float tripHours = hoursThere * 2f + OutdoorWorkReserveHours;
+            NeedType need = NeedType.Sleep;
+            float worst = float.MaxValue;
+            foreach (NeedType n in AllNeeds)
+            {
+                float now = GetNeed(n);
+                if (now >= AlreadyFull) continue; // bardziej się nie da
+                float afterTrip = now - DecayPerHour(n) * tripHours;
+                bool tooLow = now < s.PrepareBeforeOutdoorNeed || afterTrip < s.OutdoorCriticalNeed;
+                if (tooLow && afterTrip < worst)
+                {
+                    worst = afterTrip;
+                    need = n;
+                }
+            }
+
+            if (worst == float.MaxValue) return false;
+
+            ActivityTask current = CurrentActivity;
+            if (current != null && current.Need == need)
+            {
+                urgentActivity = true; // już to robi – niech dokończy
+                return true;
+            }
+
+            ActivityTask prepare = crew.CreateActivity(this, need);
+            if (prepare == null) return false;
+            DropCurrentTask();
+            StartTask(prepare, false);
+            urgentActivity = true;
+            return true;
+        }
+
+        public float GetNeed(NeedType need) => need switch
+        {
+            NeedType.Sleep => 100f - Fatigue,
+            NeedType.Food => Food,
+            NeedType.Hygiene => Hygiene,
+            _ => Fun
+        };
+
+        /// <summary>Najniżej zaspokojona potrzeba (sen liczony jak inne).</summary>
+        public NeedType GetMostUrgentNeed(out float value)
+        {
+            NeedType best = NeedType.Sleep;
+            value = GetNeed(NeedType.Sleep);
+            foreach (NeedType need in AllNeeds)
+            {
+                float v = GetNeed(need);
+                if (v < value)
+                {
+                    value = v;
+                    best = need;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Jak szybko potrzeba spada poza bazą (sen – zmęczenie od pracy na zewnątrz).</summary>
+        private float DecayPerHour(NeedType need)
+        {
+            CrewSettings s = crew.Settings;
+            return need switch
+            {
+                NeedType.Sleep => s.FatiguePerWorkHour,
+                NeedType.Food => s.FoodDecayPerHour,
+                NeedType.Hygiene => s.HygieneDecayPerHour,
+                _ => s.FunDecayPerHour
+            };
+        }
+
+        public static readonly NeedType[] AllNeeds = { NeedType.Sleep, NeedType.Food, NeedType.Hygiene, NeedType.Fun };
+
+        /// <summary>Czynność w bazie przywraca potrzebę. Sen dodatkowo leczy.</summary>
+        public void RestoreNeed(NeedType need, float amount)
+        {
+            switch (need)
+            {
+                case NeedType.Sleep:
+                    Rest(amount / Mathf.Max(0.01f, crew.Settings.FatigueRecoveryPerRestHour), amount);
+                    if (CurrentActivity != null) LastSleepPlace = CurrentActivity.Place;
+                    break;
+                case NeedType.Food: Food = Mathf.Min(100f, Food + amount); break;
+                case NeedType.Hygiene: Hygiene = Mathf.Min(100f, Hygiene + amount); break;
+                default: Fun = Mathf.Min(100f, Fun + amount); break;
             }
         }
 
@@ -226,20 +403,27 @@ namespace MarsColony.Crew
             };
             Fatigue = Mathf.Clamp(Fatigue + fatiguePerHour * hours, 0f, 100f);
 
+            // We śnie głód i brud narastają wolniej, a nuda wcale.
+            bool sleeping = IsInside && CurrentActivity != null && CurrentActivity.Need == NeedType.Sleep;
+            float decay = sleeping ? 0.5f : 1f;
+            Food = Mathf.Max(0f, Food - s.FoodDecayPerHour * decay * hours);
+            Hygiene = Mathf.Max(0f, Hygiene - s.HygieneDecayPerHour * decay * hours);
+            if (!sleeping) Fun = Mathf.Max(0f, Fun - s.FunDecayPerHour * hours);
+
             // Braki tlenu, wody, jedzenia odbierają zdrowie.
             Health -= crew.GetHealthLossPerHour() * hours;
 
             // Morale: kwatery, braki, obecność lekarza.
-            Morale = Mathf.Clamp(Morale + crew.GetMoraleChangePerSol() * hours / 24f, 0f, 100f);
+            Morale = Mathf.Clamp(Morale + crew.GetMoraleChangePerSol(this) * hours / 24f, 0f, 100f);
 
             if (Health <= 0f) Die();
         }
 
-        /// <summary>Odpoczynek w kwaterach: spada zmęczenie, wraca zdrowie.</summary>
-        public void Rest(float hours)
+        /// <summary>Sen: spada zmęczenie, wraca zdrowie (hours = czas snu, do leczenia).</summary>
+        private void Rest(float hours, float fatigueRecovery)
         {
             CrewSettings s = crew.Settings;
-            Fatigue = Mathf.Max(0f, Fatigue - s.FatigueRecoveryPerRestHour * hours);
+            Fatigue = Mathf.Max(0f, Fatigue - fatigueRecovery);
             if (crew.GetHealthLossPerHour() <= 0f)
             {
                 Health = Mathf.Min(100f, Health + s.HealthRegenPerRestHour * crew.GetHealingMultiplier() * hours);
@@ -293,6 +477,8 @@ namespace MarsColony.Crew
                 return;
             }
 
+            if (!fromPlayer && TryPrepareFor(next)) return;
+
             StartTask(next, fromPlayer);
         }
 
@@ -305,8 +491,18 @@ namespace MarsColony.Crew
             }
 
             if (!task.Workers.Contains(this)) task.Workers.Add(this);
+            bool wasInside = IsInside;
             CurrentTask = task;
             orderedByPlayer = fromPlayer;
+            urgentActivity = false;
+
+            // Już w bazie i kolejna czynność też w bazie – przechodzi korytarzem, bez wychodzenia.
+            if (wasInside && task is ActivityTask)
+            {
+                EnterPlace((ActivityTask)task);
+                return;
+            }
+
             SetInside(false);
 
             Vector3 target = task.GetWorkPosition(transform.position);
@@ -340,8 +536,22 @@ namespace MarsColony.Crew
             agent.isStopped = true;
             agent.ResetPath();
 
-            // Odpoczynek odbywa się w środku kwatery.
-            if (CurrentTask.Type == TaskType.Rest) SetInside(true);
+            // Czynności odbywają się w środku bazy.
+            if (CurrentTask is ActivityTask activity) EnterPlace(activity);
+        }
+
+        /// <summary>
+        /// Wchodzi do bazy i przechodzi w środku do segmentu czynności. Niewidoczny przenosi się
+        /// pod ten segment – stamtąd wyjdzie, gdy skończy.
+        /// </summary>
+        private void EnterPlace(ActivityTask activity)
+        {
+            SetInside(true);
+            Vector3 target = activity.GetPlacePosition(transform.position);
+            if (NavMesh.SamplePosition(target, out NavMeshHit hit, 3f, NavMesh.AllAreas)) agent.Warp(hit.position);
+            agent.isStopped = true;
+            agent.ResetPath();
+            phase = Phase.Working;
         }
 
         private void FinishCurrentTask()
@@ -349,8 +559,9 @@ namespace MarsColony.Crew
             CurrentTask?.Workers.Remove(this);
             CurrentTask = null;
             orderedByPlayer = false;
+            urgentActivity = false;
             phase = Phase.Idle;
-            SetInside(false);
+            // Zostaje tam, gdzie jest (np. w bazie) – o wyjściu decyduje dopiero następne zadanie.
             if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
         }
 

@@ -19,3 +19,4 @@ MonoBehaviour:
   baseCapacity: 60
   color: {r: 1, g: 0.85, b: 0.3, a: 1}
   shortageLabel: "brak pr\u0105du"
+  transport: 1

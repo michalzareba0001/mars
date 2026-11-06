@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.ResourceSystem;
 using UnityEngine;
 
 namespace MarsColony.Crew
@@ -105,31 +106,62 @@ namespace MarsColony.Crew
         public override void DoWork(Astronaut astronaut, float workHours) => module.AddCare(workHours);
     }
 
-    /// <summary>Odpocznij w kwaterach (rakieta albo habitat). Kończy się, gdy astronauta jest wypoczęty.</summary>
-    public class RestTask : CrewTask
+    /// <summary>
+    /// Czynność w bazie: sen, posiłek, prysznic, telewizja... Astronauta idzie do segmentu,
+    /// wchodzi do środka i zaspokaja potrzebę. Kończy się, gdy potrzeba jest zaspokojona
+    /// (ale nie wcześniej niż po minimalnym czasie, żeby nie skakał między pomieszczeniami).
+    /// </summary>
+    public class ActivityTask : CrewTask
     {
-        private readonly ModuleRuntime quarters;
+        private readonly ModuleRuntime place;
+        private readonly ActivityOffer offer;
         private readonly BuildGrid grid;
         private readonly Astronaut owner;
         private readonly CrewManager crew;
+        private float elapsedHours;
 
-        public RestTask(ModuleRuntime quarters, BuildGrid grid, Astronaut owner, CrewManager crew)
+        public ActivityTask(ModuleRuntime place, ActivityOffer offer, BuildGrid grid, Astronaut owner, CrewManager crew)
         {
-            this.quarters = quarters;
+            this.place = place;
+            this.offer = offer;
             this.grid = grid;
             this.owner = owner;
             this.crew = crew;
         }
 
-        public ModuleRuntime Quarters => quarters;
+        public ModuleRuntime Place => place;
+        public NeedType Need => offer.activity.Need;
+        /// <summary>Np. „je posiłek”.</summary>
+        public string ActivityLabel => offer.Label;
         public override TaskType Type => TaskType.Rest;
-        public override string Title => $"Odpoczynek: {quarters.Definition.DisplayName}";
-        public override bool IsValid => quarters != null;
-        // W czasie burzy zostaje w środku, dopóki wolno wyjść.
-        public override bool IsComplete => owner.Fatigue <= 0.5f && !crew.OutdoorBanned;
+        public override string Title => $"{Capitalize(offer.Label)} · {place.Definition.DisplayName}";
+        public override bool IsValid => place != null;
+        public override bool IsComplete => elapsedHours >= crew.Settings.MinActivityHours && owner.GetNeed(Need) >= 98f;
         public override bool IsOutdoor => false;
-        public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(quarters.Area, from);
-        public override void DoWork(Astronaut astronaut, float workHours) => astronaut.Rest(workHours);
+        /// <summary>
+        /// Segmenty bazy są połączone – wystarczy dojść do najbliższego wejścia, dalej astronauta
+        /// przechodzi w środku, bez skafandra.
+        /// </summary>
+        public override Vector3 GetWorkPosition(Vector3 from) => crew.GetBaseEntrance(from, place);
+
+        /// <summary>Punkt przy samym segmencie – stąd astronauta wyjdzie, gdy skończy.</summary>
+        public Vector3 GetPlacePosition(Vector3 from) => grid.GetApproachPoint(place.Area, from);
+
+        public override void DoWork(Astronaut astronaut, float workHours)
+        {
+            elapsedHours += workHours;
+
+            // Bez jedzenia nie ma posiłku, bez wody – prysznica.
+            ResourceDefinition required = offer.activity.RequiredResource;
+            if (required != null && crew.IsShortage(required)) return;
+
+            float quality = offer.Quality;
+            astronaut.RestoreNeed(Need, offer.activity.RestorePerHour * quality * workHours);
+            astronaut.ChangeMorale(offer.activity.MoralePerHour * quality * workHours);
+        }
+
+        private static string Capitalize(string text) =>
+            string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text.Substring(1);
     }
 }
 
@@ -220,12 +252,14 @@ namespace MarsColony.Crew
         private readonly ModuleRuntime module;
         private readonly BuildGrid grid;
         private readonly bool cleaning;
+        private readonly CrewManager crew;
 
-        public RepairTask(ModuleRuntime module, BuildGrid grid, bool cleaning)
+        public RepairTask(ModuleRuntime module, BuildGrid grid, bool cleaning, CrewManager crew)
         {
             this.module = module;
             this.grid = grid;
             this.cleaning = cleaning;
+            this.crew = crew;
         }
 
         public ModuleRuntime Module => module;
@@ -240,14 +274,22 @@ namespace MarsColony.Crew
         public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
         public override string Progress => module == null ? "" : cleaning
             ? $"zostało {module.CleanHoursLeft:0.#} h"
-            : $"{Mathf.FloorToInt(module.RepairProgress01 * 100f)}%";
+            : $"{Mathf.FloorToInt(module.RepairProgress01 * 100f)}%{(crew.HasSpareParts ? "" : ", bez części – wolniej")}";
 
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
 
         public override void DoWork(Astronaut astronaut, float workHours)
         {
-            if (cleaning) module.AddCleaning(workHours);
-            else module.AddRepair(workHours);
+            if (cleaning)
+            {
+                module.AddCleaning(workHours);
+                return;
+            }
+
+            // Naprawa zużywa części zamienne; bez nich idzie prowizorycznie i dużo wolniej.
+            if (!module.IsBroken) return;
+            module.AddRepair(workHours * crew.RepairSpeedMultiplier);
+            if (!module.IsBroken) crew.UseSpareParts(); // tylko ten, kto skończył naprawę
         }
     }
 }

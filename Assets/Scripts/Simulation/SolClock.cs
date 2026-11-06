@@ -40,6 +40,8 @@ namespace MarsColony.Simulation
         public float SolProgress => (float)(TotalSols - Math.Floor(TotalSols));
         /// <summary>Ile soli minęło w tej klatce (0 na pauzie). Z tego liczy się produkcja i zużycie.</summary>
         public float DeltaSols { get; private set; }
+        /// <summary>Ile sekund (przy prędkości ×1) trwa jedna godzina gry.</summary>
+        public float SecondsPerGameHour => settings.SecondsPerSol / 24f;
         public GameSpeed Speed { get; private set; }
 
         private GameSpeed speedBeforePause = GameSpeed.Normal;

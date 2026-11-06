@@ -2,19 +2,23 @@ using System.Collections.Generic;
 using System.Text;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using UnityEngine.UIElements;
 
 namespace MarsColony.UI
 {
     /// <summary>
-    /// Prawy dolny róg: przycisk „Budowa” i karty modułów (koszt, efekty, czas budowy).
-    /// Dół, środek: pasek akcji w trybie budowy („Zbuduj” / „Anuluj”) i przy lądowaniu („Wyląduj tutaj”),
+    /// Prawy dolny róg: przycisk „Budowa”, karty połączeń (kabel, rura, tory) i karty modułów
+    /// (koszt, efekty, czas budowy, najlepszy teren).
+    /// Dół, środek: pasek akcji w trybie budowy („Zbuduj” / „Anuluj”), przy łączeniu („Połącz”)
+    /// i przy lądowaniu („Wyląduj tutaj”),
     /// a poza nimi – informacja o module pod kursorem.
     /// </summary>
     public class HudBuildMenu
     {
         private readonly BuildingPlacer placer;
+        private readonly LinkPlacer links;
         private readonly LandingSequence landing;
         private readonly Button toggle;
         private readonly VisualElement menu;
@@ -26,9 +30,11 @@ namespace MarsColony.UI
         private readonly Label hoverInfo;
         private readonly List<(ModuleDefinition module, VisualElement card)> cards = new List<(ModuleDefinition, VisualElement)>();
 
-        public HudBuildMenu(VisualElement root, BuildingPlacer placer, LandingSequence landing, IEnumerable<ModuleDefinition> modules)
+        public HudBuildMenu(VisualElement root, BuildingPlacer placer, LinkPlacer links, LandingSequence landing,
+            IEnumerable<LinkDefinition> linkTypes, IEnumerable<ModuleDefinition> modules)
         {
             this.placer = placer;
+            this.links = links;
             this.landing = landing;
 
             toggle = root.Q<Button>("build-toggle");
@@ -42,9 +48,17 @@ namespace MarsColony.UI
 
             toggle.clicked += () => SetMenuOpen(menu.ClassListContains("hidden"));
             confirmButton.clicked += OnConfirm;
-            cancelButton.clicked += placer.CancelPlacement;
+            cancelButton.clicked += OnCancel;
 
             VisualElement container = root.Q("build-cards");
+            if (links != null)
+            {
+                foreach (LinkDefinition link in linkTypes)
+                {
+                    if (link != null) container.Add(CreateLinkCard(link));
+                }
+            }
+
             foreach (ModuleDefinition module in modules)
             {
                 if (module == null) continue;
@@ -87,7 +101,42 @@ namespace MarsColony.UI
 
             card.RegisterCallback<ClickEvent>(_ =>
             {
+                if (links != null) links.Cancel();
                 placer.StartPlacing(module);
+                SetMenuOpen(false);
+            });
+            return card;
+        }
+
+        private VisualElement CreateLinkCard(LinkDefinition link)
+        {
+            var card = new VisualElement();
+            card.AddToClassList("module-card");
+            card.AddToClassList("module-card--link");
+
+            var header = new VisualElement();
+            header.AddToClassList("module-card__header");
+            var name = new Label(link.DisplayName);
+            name.AddToClassList("module-card__name");
+            header.Add(name);
+            string unit = link.CostResource != null ? link.CostResource.Unit : "";
+            // Koszt jednego pola jest mały (np. 0,01 t), więc pokazujemy go na 10 pól.
+            var cost = new Label($"{TextFormat.Number(link.CostPerCell * 10f)} {unit} / 10 pól");
+            cost.AddToClassList("module-card__cost");
+            header.Add(cost);
+            card.Add(header);
+
+            var tag = new Label("Połączenie · klik źródło → klik cel");
+            tag.AddToClassList("module-card__tag");
+            card.Add(tag);
+
+            var effects = new Label(link.Description);
+            effects.AddToClassList("module-card__effects");
+            card.Add(effects);
+
+            card.RegisterCallback<ClickEvent>(_ =>
+            {
+                links.StartTool(link);
                 SetMenuOpen(false);
             });
             return card;
@@ -106,6 +155,16 @@ namespace MarsColony.UI
             if (module.ProductionDelaySols > 0f) extras.Add($"plony po {TextFormat.Sols((int)module.ProductionDelaySols)}");
             if (module.CareHoursPerSol > 0f) extras.Add($"opieka {TextFormat.Number(module.CareHoursPerSol)} h/sol");
             if (module.QuartersCapacity > 0) extras.Add($"kwatery dla {module.QuartersCapacity} os.");
+            if (module.TerrainPreference != TerrainPreference.None) extras.Add(TerrainEfficiency.Describe(module.TerrainPreference));
+            var needs = new List<string>();
+            if (module.Placement == ModulePlacement.Freestanding)
+            {
+                if (module.UsesTransport(TransportType.Cable)) needs.Add("kabel");
+                if (module.UsesTransport(TransportType.Pipe)) needs.Add("rura");
+                if (module.UsesTransport(TransportType.Rail)) needs.Add("tory");
+            }
+
+            if (needs.Count > 0) extras.Add("do bazy: " + string.Join(" + ", needs));
             sb.Append(string.Join(" · ", extras));
             return sb.ToString();
         }
@@ -128,7 +187,8 @@ namespace MarsColony.UI
         public void Refresh()
         {
             toggle.SetEnabled(!placer.Locked);
-            if (placer.Locked || placer.IsPlacing) SetMenuOpen(false);
+            bool linking = links != null && links.IsActive;
+            if (placer.Locked || placer.IsPlacing || linking) SetMenuOpen(false);
 
             foreach ((ModuleDefinition module, VisualElement card) in cards)
             {
@@ -140,6 +200,10 @@ namespace MarsColony.UI
             {
                 ShowActionBar("Lądowanie rakiety", landing.StatusText, "Wyląduj tutaj", landing.CanLandHere, false);
             }
+            else if (linking)
+            {
+                ShowActionBar(links.Current.DisplayName, links.StatusMessage, links.ConfirmText, links.CanConfirm, true);
+            }
             else if (placer.IsPlacing)
             {
                 ShowActionBar(placer.CurrentModule.DisplayName, placer.StatusMessage, "Zbuduj", placer.CanConfirm, true);
@@ -150,7 +214,7 @@ namespace MarsColony.UI
             }
 
             // Informacja o module pod kursorem (gdy nic nie budujemy).
-            bool showHover = !landingChoice && !placer.IsPlacing && !string.IsNullOrEmpty(placer.StatusMessage);
+            bool showHover = !landingChoice && !placer.IsPlacing && !linking && !string.IsNullOrEmpty(placer.StatusMessage);
             hoverInfo.EnableInClassList("hidden", !showHover);
             if (showHover) hoverInfo.text = placer.StatusMessage;
         }
@@ -168,7 +232,14 @@ namespace MarsColony.UI
         private void OnConfirm()
         {
             if (landing != null && landing.IsChoosingSite) landing.ConfirmLanding();
+            else if (links != null && links.IsActive) links.Confirm();
             else placer.ConfirmPlacement();
+        }
+
+        private void OnCancel()
+        {
+            if (links != null && links.IsActive) links.Cancel();
+            else placer.CancelPlacement();
         }
     }
 }

@@ -106,7 +106,8 @@ namespace MarsColony.ResourceSystem
         }
 
         /// <summary>
-        /// Włącza/wyłącza przepływ i ustawia mnożnik produkcji. Magazyn (Storage) działa zawsze.
+        /// Włącza/wyłącza przepływ i ustawia mnożnik produkcji. Wyłączony przepływ nie daje też
+        /// magazynu (np. bateria niepodłączona kablem do bazy).
         /// Można wołać co klatkę – sumy przeliczą się tylko, gdy coś się zmieni.
         /// </summary>
         public void SetFlowState(int id, bool active, float productionMultiplier)
@@ -130,8 +131,8 @@ namespace MarsColony.ResourceSystem
 
             foreach (Flow flow in flows.Values)
             {
-                foreach (ResourceAmount a in flow.Storage) if (TryGetStock(a.Resource, out Stock s)) s.Capacity += a.Amount;
                 if (!flow.Active) continue;
+                foreach (ResourceAmount a in flow.Storage) if (TryGetStock(a.Resource, out Stock s)) s.Capacity += a.Amount;
                 foreach (ResourceAmount a in flow.Production) if (TryGetStock(a.Resource, out Stock s)) s.Production += a.Amount * flow.ProductionMultiplier;
                 foreach (ResourceAmount a in flow.Consumption) if (TryGetStock(a.Resource, out Stock s)) s.Consumption += a.Amount;
             }

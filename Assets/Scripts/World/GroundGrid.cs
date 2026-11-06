@@ -122,7 +122,40 @@ namespace MarsColony.World
             }
         }
 
+        /// <summary>Co jest w danym miejscu terenu (do wydajności budynków).</summary>
+        public struct TerrainSample
+        {
+            /// <summary>Wysokość względem strefy lądowania (m): wzniesienia &gt; 0, doliny i kratery &lt; 0.</summary>
+            public float Height;
+            /// <summary>0 = poza doliną, 1 = środek dna doliny.</summary>
+            public float Valley;
+            /// <summary>0 = poza kraterem, 1 = środek krateru.</summary>
+            public float Crater;
+        }
+
         // ---------- Publiczne API ----------
+
+        /// <summary>Opis terenu w punkcie świata: wysokość, dolina, krater.</summary>
+        public TerrainSample Sample(float worldX, float worldZ)
+        {
+            EnsureFeatures();
+            Vector3 origin = transform.position;
+            float x = worldX - origin.x, z = worldZ - origin.z;
+            var sample = new TerrainSample { Height = LocalHeight(x, z) };
+
+            if (valley) sample.Valley = ValleyFactor(x, z);
+            foreach (Crater crater in craters)
+            {
+                float d = Vector2.Distance(new Vector2(x, z), crater.Center) / crater.Radius;
+                if (d < 1f) sample.Crater = Mathf.Max(sample.Crater, 1f - d);
+            }
+
+            // W strefie lądowania teren jest wyrównany – nie ma tam ani doliny, ani krateru.
+            float blend = SmoothStep01((Vector2.Distance(new Vector2(x, z), landingZoneCenter) - landingZoneRadius) / landingZoneBlend);
+            sample.Valley *= blend;
+            sample.Crater *= blend;
+            return sample;
+        }
 
         /// <summary>Wysokość terenu (świat Y) w punkcie świata (x, z).</summary>
         public float GetHeight(float worldX, float worldZ)
@@ -152,15 +185,7 @@ namespace MarsColony.World
             }
 
             // 3. Dolina: kręta linia, wzdłuż niej obniżenie o łagodnych zboczach
-            if (valley)
-            {
-                float cos = Mathf.Cos(valleyAngle), sin = Mathf.Sin(valleyAngle);
-                float along = x * cos + z * sin;
-                float across = -x * sin + z * cos;
-                float centerLine = valleyOffset + valleyMeander * Mathf.Sin(along * 0.08f + valleyPhase);
-                float t = 1f - Mathf.Clamp01(Mathf.Abs(across - centerLine) / valleyHalfWidth);
-                h -= valleyDepth * SmoothStep01(t);
-            }
+            if (valley) h -= valleyDepth * ValleyFactor(x, z);
 
             // 4. Kratery: miska w środku, wał na krawędzi, łagodny zanik na zewnątrz
             foreach (Crater crater in craters)
@@ -182,6 +207,17 @@ namespace MarsColony.World
             float distanceToLanding = Vector2.Distance(new Vector2(x, z), landingZoneCenter);
             float blend = SmoothStep01((distanceToLanding - landingZoneRadius) / landingZoneBlend);
             return h * blend;
+        }
+
+        /// <summary>Jak głęboko w dolinie jest punkt (0 = poza, 1 = środek dna).</summary>
+        private float ValleyFactor(float x, float z)
+        {
+            float cos = Mathf.Cos(valleyAngle), sin = Mathf.Sin(valleyAngle);
+            float along = x * cos + z * sin;
+            float across = -x * sin + z * cos;
+            float centerLine = valleyOffset + valleyMeander * Mathf.Sin(along * 0.08f + valleyPhase);
+            float t = 1f - Mathf.Clamp01(Mathf.Abs(across - centerLine) / valleyHalfWidth);
+            return SmoothStep01(t);
         }
 
         private static float SmoothStep01(float t)

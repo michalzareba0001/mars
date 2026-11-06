@@ -30,12 +30,17 @@ namespace MarsColony.ResourceSystem
         [Tooltip("Tekst, gdy modułowi brakuje tego zasobu, np. „brak prądu”")]
         [SerializeField] private string shortageLabel;
 
+        [Tooltip("Jak zasób płynie między budynkiem na zewnątrz a bazą: kabel (energia), rura (woda), " +
+                 "tory (ruda). None = nie trzeba łączyć")]
+        [SerializeField] private TransportType transport;
+
         public string DisplayName => displayName;
         public string Unit => unit;
         public float StartingAmount => startingAmount;
         public bool HasCapacity => hasCapacity;
         public float BaseCapacity => baseCapacity;
         public Color Color => color;
+        public TransportType Transport => transport;
         public string ShortageLabel => string.IsNullOrEmpty(shortageLabel) ? $"brak: {displayName}" : shortageLabel;
     }
 }
