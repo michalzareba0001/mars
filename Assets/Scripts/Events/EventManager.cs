@@ -149,7 +149,8 @@ namespace MarsColony.Events
             foreach (ModuleRuntime module in modules.Modules)
             {
                 if (!module.Definition.CanBreakDown || module.IsBroken) continue;
-                if (Random.value >= chance) continue;
+                // Ulepszone moduły psują się rzadziej.
+                if (Random.value >= chance * module.BreakdownMultiplier) continue;
 
                 module.BreakDown(settings.RepairHours);
                 MessageLog.Post($"Awaria: {module.Definition.DisplayName} przestał działać. Potrzebna naprawa.", 8f);

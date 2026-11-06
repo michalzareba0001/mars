@@ -31,3 +31,30 @@ MonoBehaviour:
   quartersCapacity: 0
   quartersMoralePerSol: 0
   canBreakDown: 0
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 3
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 3
+    buildHours: 16
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 5
+    buildHours: 24
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0
+  activities: []

@@ -63,13 +63,23 @@ namespace MarsColony.World
         [Tooltip("Jak mocno dolina się wije (m)")]
         [SerializeField, Min(0f)] private float valleyMeander = 6f;
 
-        [Header("Wygląd")]
+        [Header("Wygląd: piasek i kamyki")]
         [SerializeField] private Color groundColor = new Color(0.76f, 0.42f, 0.24f);
+        [Tooltip("Ciemniejszy piasek w zagłębieniach i plamach")]
+        [SerializeField] private Color darkSandColor = new Color(0.52f, 0.27f, 0.15f);
+        [Tooltip("Kolor kamyków")]
+        [SerializeField] private Color pebbleColor = new Color(0.42f, 0.3f, 0.25f);
         [SerializeField] private Color lineColor = new Color(0.52f, 0.25f, 0.13f);
-        [Tooltip("Rozdzielczość tekstury jednego pola (piksele)")]
-        [SerializeField, Range(8, 128)] private int pixelsPerCell = 32;
-        [Tooltip("Grubość linii siatki (piksele tekstury)")]
-        [SerializeField, Range(1, 8)] private int lineWidthPixels = 1;
+        [Tooltip("Ile pól pokrywa jedna tekstura (potem się powtarza)")]
+        [SerializeField, Range(2, 16)] private int textureCells = 8;
+        [Tooltip("Rozmiar tekstury w pikselach (mniejsza = lżejsza, np. dla przeglądarki)")]
+        [SerializeField] private int textureSize = 512;
+        [Tooltip("Ile kamyków na jednej teksturze")]
+        [SerializeField, Range(0, 600)] private int pebbleCount = 260;
+        [Tooltip("Widoczność linii siatki (0 = brak, 1 = wyraźne)")]
+        [SerializeField, Range(0f, 1f)] private float gridLineStrength = 0.18f;
+        [Tooltip("Siła wypukłości (normal map)")]
+        [SerializeField, Range(0f, 3f)] private float bumpStrength = 1.2f;
 
         /// <summary>Rozmiar mapy w metrach (X, Z).</summary>
         public Vector2 SizeWorld => new Vector2(cellsX * cellSize, cellsZ * cellSize);
@@ -89,6 +99,7 @@ namespace MarsColony.World
 
         private Mesh mesh;
         private Texture2D cellTexture;
+        private Texture2D normalTexture;
         private MaterialPropertyBlock propertyBlock;
         private bool needsRebuild = true;
 
@@ -102,8 +113,10 @@ namespace MarsColony.World
         {
             DestroySafe(mesh);
             DestroySafe(cellTexture);
+            DestroySafe(normalTexture);
             mesh = null;
             cellTexture = null;
+            normalTexture = null;
         }
 
         private void OnValidate()
@@ -386,51 +399,130 @@ namespace MarsColony.World
 
         private void ApplyGridTexture()
         {
-            // Tworzymy od nowa, bo w Inspectorze mogły się zmienić kolory albo grubość linii.
+            // Tworzymy od nowa, bo w Inspectorze mogły się zmienić kolory albo ustawienia.
             DestroySafe(cellTexture);
-            cellTexture = CreateCellTexture();
+            DestroySafe(normalTexture);
+            CreateGroundTextures(out cellTexture, out normalTexture);
 
             // MaterialPropertyBlock zmienia wygląd tylko tego obiektu, bez kopiowania materiału
             // (działa też w edytorze i nie zmienia pliku materiału).
+            // UV terenu = numer pola, więc skala 1/textureCells = jedna tekstura na textureCells pól.
             propertyBlock ??= new MaterialPropertyBlock();
             var meshRenderer = GetComponent<MeshRenderer>();
             meshRenderer.GetPropertyBlock(propertyBlock);
+            var tiling = new Vector4(1f / textureCells, 1f / textureCells, 0f, 0f);
             propertyBlock.SetTexture("_BaseMap", cellTexture);
-            propertyBlock.SetVector("_BaseMap_ST", new Vector4(1f, 1f, 0f, 0f));
+            propertyBlock.SetVector("_BaseMap_ST", tiling);
+            propertyBlock.SetTexture("_BumpMap", normalTexture);
+            propertyBlock.SetFloat("_BumpScale", 1f);
             propertyBlock.SetColor("_BaseColor", Color.white); // kolor gruntu jest już w teksturze
             meshRenderer.SetPropertyBlock(propertyBlock);
         }
 
-        /// <summary>Tekstura jednego pola: kolor gruntu i linia na lewej i dolnej krawędzi.</summary>
-        private Texture2D CreateCellTexture()
+        /// <summary>
+        /// Tekstura gruntu (powtarza się bez szwów co textureCells pól): piasek z plamami i zmarszczkami,
+        /// rozsiane kamyki i delikatne linie siatki, plus mapa wypukłości (normal map) z tej samej „wysokości”.
+        /// </summary>
+        private void CreateGroundTextures(out Texture2D albedo, out Texture2D normal)
         {
-            int size = pixelsPerCell;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            int size = Mathf.Clamp(Mathf.ClosestPowerOfTwo(textureSize), 64, 1024);
+            var height = new float[size * size];
+            var tone = new float[size * size];      // 0 = jasny piasek, 1 = ciemny
+            var pebble = new float[size * size];    // 0..1 – udział kamyka w kolorze
+            float inv = 1f / size;
+
+            // 1. Piasek: duże plamy, zmarszczki wiatru i drobne ziarno.
+            for (int y = 0; y < size; y++)
             {
-                name = "GroundGridCell",
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x * inv, v = y * inv;
+                    float patches = TileableNoise.Fbm(u * 4f, v * 4f, 4, 4, seed);
+                    float ripples = TileableNoise.Value(u * 6f, v * 48f, 48, seed + 101) * 0.5f
+                                    + TileableNoise.Value(u * 3f, v * 24f, 24, seed + 103) * 0.5f;
+                    float grain = TileableNoise.Value(x * 0.5f, y * 0.5f, size / 2, seed + 107);
+                    int i = y * size + x;
+                    height[i] = patches * 0.6f + ripples * 0.25f + grain * 0.15f;
+                    tone[i] = Mathf.Clamp01((patches - 0.35f) * 1.6f) * 0.8f + grain * 0.2f;
+                }
+            }
+
+            // 2. Kamyki: małe kopułki (zawijane na krawędziach, żeby tekstura się powtarzała).
+            var rng = new System.Random(seed * 31 + 7);
+            for (int p = 0; p < pebbleCount; p++)
+            {
+                float cx = (float)rng.NextDouble() * size, cy = (float)rng.NextDouble() * size;
+                float radius = Mathf.Lerp(1.5f, 6.5f, (float)Mathf.Pow((float)rng.NextDouble(), 2f)) * size / 512f;
+                float shade = (float)rng.NextDouble();
+                int r = Mathf.CeilToInt(radius) + 1;
+                for (int dy = -r; dy <= r; dy++)
+                {
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        float d = Mathf.Sqrt(dx * dx + dy * dy) / radius;
+                        if (d >= 1f) continue;
+                        int px = TileableNoise.Mod(Mathf.FloorToInt(cx) + dx, size);
+                        int py = TileableNoise.Mod(Mathf.FloorToInt(cy) + dy, size);
+                        int i = py * size + px;
+                        float dome = Mathf.Sqrt(1f - d * d);
+                        height[i] = Mathf.Max(height[i], 0.6f + dome * 0.6f);
+                        pebble[i] = Mathf.Max(pebble[i], Mathf.Clamp01(1.2f - d) * (0.6f + shade * 0.4f));
+                    }
+                }
+            }
+
+            // 3. Kolor i normal map.
+            var colors = new Color32[size * size];
+            var normals = new Color32[size * size];
+            int cellPixels = size / Mathf.Max(1, textureCells);
+            Color lightSand = groundColor;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int i = y * size + x;
+                    Color c = Color.Lerp(lightSand, darkSandColor, tone[i] * 0.75f);
+                    c = Color.Lerp(c, pebbleColor * (0.8f + 0.4f * TileableNoise.Hash(x, y, seed)), pebble[i]);
+                    // Delikatne linie siatki (lewa i dolna krawędź każdego pola – sąsiednie pole dorysuje resztę).
+                    if (gridLineStrength > 0f && (x % cellPixels == 0 || y % cellPixels == 0))
+                    {
+                        c = Color.Lerp(c, lineColor, gridLineStrength);
+                    }
+
+                    colors[i] = c;
+
+                    float hl = height[y * size + TileableNoise.Mod(x - 1, size)];
+                    float hr = height[y * size + TileableNoise.Mod(x + 1, size)];
+                    float hd = height[TileableNoise.Mod(y - 1, size) * size + x];
+                    float hu = height[TileableNoise.Mod(y + 1, size) * size + x];
+                    var n = new Vector3((hl - hr) * bumpStrength * size / 128f, (hd - hu) * bumpStrength * size / 128f, 1f).normalized;
+                    normals[i] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+                }
+            }
+
+            albedo = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = "MarsGround",
                 hideFlags = HideFlags.HideAndDontSave,
                 wrapMode = TextureWrapMode.Repeat,
                 filterMode = FilterMode.Trilinear,
                 anisoLevel = 4
             };
-
-            var pixels = new Color32[size * size];
-            Color32 ground = groundColor;
-            Color32 line = lineColor;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    // Linia tylko z dwóch stron – sąsiednie pole dorysuje resztę.
-                    bool isLine = x < lineWidthPixels || y < lineWidthPixels;
-                    pixels[y * size + x] = isLine ? line : ground;
-                }
-            }
-
-            texture.SetPixels32(pixels);
+            albedo.SetPixels32(colors);
             // true, true = wygeneruj mipmapy i zwolnij kopię w pamięci RAM (oszczędność pamięci).
-            texture.Apply(true, true);
-            return texture;
+            albedo.Apply(true, true);
+
+            // Normal map: dane, nie kolor – bez korekcji sRGB (linear = true).
+            normal = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
+            {
+                name = "MarsGroundNormal",
+                hideFlags = HideFlags.HideAndDontSave,
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 4
+            };
+            normal.SetPixels32(normals);
+            normal.Apply(true, true);
         }
 
         private static void DestroySafe(Object obj)

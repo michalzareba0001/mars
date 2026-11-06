@@ -7,9 +7,10 @@
         <!-- Pomarańczowa mgiełka w czasie burzy piaskowej (pod panelami) -->
         <ui:VisualElement name="storm-overlay" class="storm-overlay" picking-mode="Ignore" />
 
-        <!-- Cele etapu: lewa strona pod paskiem -->
+        <!-- Bieżąca misja: lewa strona pod paskiem (tytuł, podpowiedź, cele) -->
         <ui:VisualElement name="objectives" class="objectives panel" picking-mode="Ignore">
-            <ui:Label name="objectives-title" text="Cele etapu" class="objectives__title" picking-mode="Ignore" />
+            <ui:Label name="objectives-title" text="Misja" class="objectives__title" picking-mode="Ignore" />
+            <ui:Label name="objectives-hint" class="objectives__hint" picking-mode="Ignore" />
             <ui:VisualElement name="objectives-list" picking-mode="Ignore" />
         </ui:VisualElement>
 
@@ -65,6 +66,20 @@
 
         <!-- Informacja o module pod kursorem -->
         <ui:Label name="hover-info" class="hover-info hidden" picking-mode="Ignore" />
+
+        <!-- Panel budynku: poziom i ulepszenie (klik w budynek albo w segment na liście w panelu bazy) -->
+        <ui:VisualElement name="building-panel" class="building-panel panel hidden">
+            <ui:VisualElement class="building-panel__header">
+                <ui:VisualElement class="building-panel__titles">
+                    <ui:Label name="building-title" class="building-panel__title" />
+                    <ui:Label name="building-level" class="building-panel__level" />
+                </ui:VisualElement>
+                <ui:Button name="building-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
+            </ui:VisualElement>
+            <ui:Label name="building-status" class="building-panel__status" />
+            <ui:Label name="building-next" class="building-panel__next" />
+            <ui:Button name="building-upgrade" text="Ulepsz" class="btn btn--primary building-panel__upgrade" />
+        </ui:VisualElement>
 
         <!-- Panel bazy: co robi załoga (klik w segment bazy) -->
         <ui:VisualElement name="base-screen" class="base-screen hidden">

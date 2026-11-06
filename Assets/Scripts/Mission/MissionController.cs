@@ -17,139 +17,162 @@ namespace MarsColony.Mission
         Defeat
     }
 
-    /// <summary>Jeden cel etapu, np. „Kwatery dla 6 osób” – spełniony albo nie, z opisem postępu.</summary>
+    /// <summary>Jeden cel misji – spełniony albo nie, z opisem postępu.</summary>
     public struct MissionObjective
     {
         public string Label;
         public bool Met;
         public string Progress;
+        public bool Optional;
     }
 
     /// <summary>
-    /// Koniec etapu 1 (GDD):
-    ///  - odliczanie do dostawy; ok. 40 soli przed terminem okazuje się, czy start się opóźni,
-    ///  - w dniu dostawy: wszystkie cele spełnione → statek ląduje na lądowisku → wygrana;
-    ///    czegoś brakuje → misja przerwana → porażka,
-    ///  - porażka wcześniej, jeśli zginie cała załoga.
+    /// Łańcuch misji (GDD): misje idą po kolei, pierwsze są samouczkiem. Misja kończy się,
+    /// gdy spełnione są wszystkie cele obowiązkowe – wtedy zaczyna się następna.
+    /// Gra trwa dalej po ostatniej misji; porażka tylko, gdy zginie cała załoga.
     /// </summary>
     public class MissionController : MonoBehaviour
     {
         [SerializeField] private MissionSettings settings;
-        [SerializeField] private ColonySettings colony;
         [SerializeField] private SolClock clock;
         [SerializeField] private ResourceManager resources;
         [SerializeField] private ModuleSimulation modules;
         [SerializeField] private CrewManager crew;
         [SerializeField] private BuildingPlacer placer;
-        [Tooltip("Rakieta – jej wygląd posłuży jako statek z dostawą")]
-        [SerializeField] private Rocket rocket;
-        [Tooltip("Moduł lądowiska (tam ląduje dostawa)")]
-        [SerializeField] private ModuleDefinition landingPadModule;
+        [SerializeField] private DeliveryManager deliveries;
 
+        /// <summary>Koniec gry (porażka).</summary>
         public event Action Ended;
+        /// <summary>Zaczęła się nowa misja.</summary>
+        public event Action<MissionDefinition> MissionStarted;
 
-        /// <summary>Sol przylotu dostawy (może się przesunąć przez opóźnienie).</summary>
-        public int DeliverySol { get; private set; }
-        public bool IsDelayed { get; private set; }
+        public MissionDefinition Current => index < settings.Missions.Count ? settings.Missions[index] : null;
+        /// <summary>Numer bieżącej misji (1 = pierwsza).</summary>
+        public int CurrentNumber => index + 1;
+        public int MissionCount => settings.Missions.Count;
+        public DeliveryManager Deliveries => deliveries;
+
         public bool IsOver => Outcome != MissionOutcome.None;
         public MissionOutcome Outcome { get; private set; }
         public string EndTitle { get; private set; } = "";
         public string EndReason { get; private set; } = "";
 
-        private bool delayDecided;
-        private bool deliveryInProgress;
-        private GameObject deliveryShip;
-        private Vector3 deliveryTarget;
-        private float deliveryStartTime;
+        private int index;
+        private bool announced;
         private readonly List<MissionObjective> objectives = new List<MissionObjective>();
-
-        private void Awake()
-        {
-            DeliverySol = colony.DeliverySol;
-        }
 
         private void Update()
         {
             if (IsOver) return;
 
-            if (deliveryInProgress)
-            {
-                UpdateDeliveryLanding();
-                return;
-            }
-
-            // Cała załoga zginęła
             if (crew.Members.Count > 0 && crew.AliveCount == 0)
             {
                 End(MissionOutcome.Defeat, "Misja zakończona", "Cała załoga zginęła.");
                 return;
             }
 
-            DecideDelay();
+            // Misje zaczynają się po lądowaniu (gdy załoga jest na Marsie).
+            if (crew.Members.Count == 0 || Current == null) return;
 
-            if (clock.TotalSols >= DeliverySol) ArriveDelivery();
+            if (!announced)
+            {
+                announced = true;
+                MessageLog.Post($"Nowa misja: {Current.Title}. {Current.Hint}", 12f, true);
+                MissionStarted?.Invoke(Current);
+            }
+
+            if (AllRequiredMet()) CompleteCurrent();
         }
 
         // ---------- Cele ----------
 
-        /// <summary>Aktualny stan celów etapu (do panelu „Cele etapu” i ekranu końca).</summary>
+        /// <summary>Stan celów bieżącej misji (do panelu misji).</summary>
         public IReadOnlyList<MissionObjective> EvaluateObjectives()
         {
             objectives.Clear();
+            MissionDefinition mission = Current;
+            if (mission == null) return objectives;
 
-            // Kwatery liczymy bez rakiety – według GDD jest w niej za ciasno na stałe mieszkanie.
-            int quarters = 0;
-            foreach (ModuleRuntime module in modules.Modules)
-            {
-                if (module.IsBroken || module.GetComponent<Rocket>() != null) continue;
-                quarters += module.Definition.QuartersCapacity;
-            }
-
-            objectives.Add(new MissionObjective
-            {
-                Label = $"Kwatery dla {settings.RequiredQuarters} osób (poza rakietą)",
-                Met = quarters >= settings.RequiredQuarters,
-                Progress = $"{quarters}/{settings.RequiredQuarters}"
-            });
-
-            foreach (ModuleDefinition required in settings.RequiredModules)
-            {
-                if (required == null) continue;
-                // Cel = moduł zbudowany i sprawny (bez awarii). Chwilowy brak prądu (np. noc w burzy)
-                // nie przekreśla celu – inaczej wynik zależałby od godziny przylotu dostawy.
-                string state = "brak";
-                bool met = false;
-                foreach (ModuleRuntime module in modules.Modules)
-                {
-                    if (module.Definition != required) continue;
-                    if (!module.IsBroken)
-                    {
-                        met = true;
-                        state = module.HasInputs ? "działa" : "gotowy (brak prądu)";
-                        if (module.HasInputs) break;
-                        continue;
-                    }
-
-                    if (!met) state = "awaria";
-                }
-
-                if (!met && state == "brak" && HasConstructionSite(required)) state = "w budowie";
-                objectives.Add(new MissionObjective { Label = required.DisplayName, Met = met, Progress = state });
-            }
-
-            if (settings.FoodResource != null)
-            {
-                float food = resources.GetAmount(settings.FoodResource);
-                objectives.Add(new MissionObjective
-                {
-                    Label = $"Zapas: {settings.FoodResource.DisplayName.ToLowerInvariant()}",
-                    Met = food >= settings.RequiredFood,
-                    Progress = $"{TextFormat.Number(food)}/{TextFormat.Number(settings.RequiredFood)} {settings.FoodResource.Unit}"
-                });
-            }
-
+            foreach (ObjectiveSpec spec in mission.Objectives) objectives.Add(Evaluate(spec));
             return objectives;
         }
+
+        private MissionObjective Evaluate(ObjectiveSpec spec)
+        {
+            var result = new MissionObjective { Optional = spec.optional };
+            switch (spec.type)
+            {
+                case ObjectiveType.BuildModule:
+                    EvaluateBuild(spec, ref result);
+                    break;
+                case ObjectiveType.ResourceAtLeast:
+                    float amount = spec.resource != null ? resources.GetAmount(spec.resource) : 0f;
+                    result.Met = amount >= spec.amount;
+                    result.Label = Label(spec, spec.resource != null ? $"Zapas: {spec.resource.DisplayName.ToLowerInvariant()}" : "Zapas");
+                    string unit = spec.resource != null ? spec.resource.Unit : "";
+                    result.Progress = $"{TextFormat.Number(amount)}/{TextFormat.Number(spec.amount)} {unit}";
+                    break;
+                case ObjectiveType.BedsAtLeast:
+                    int beds = crew.GetBedCount();
+                    int bedsNeeded = Mathf.Max(1, spec.count);
+                    result.Met = beds >= bedsNeeded;
+                    result.Label = Label(spec, $"Łóżka dla {bedsNeeded} osób");
+                    result.Progress = $"{beds}/{bedsNeeded}";
+                    break;
+                case ObjectiveType.DeliveryArrived:
+                    int number = Mathf.Max(1, spec.deliveryNumber);
+                    result.Met = deliveries.DeliveriesArrived >= number;
+                    result.Label = Label(spec, $"Dostawa nr {number}");
+                    int sols = Mathf.Max(0, deliveries.NextDeliverySol - clock.CurrentSol);
+                    result.Progress = result.Met ? "wylądowała" : deliveries.ShipInProgress ? "ląduje!" : $"za {TextFormat.Sols(sols)}";
+                    break;
+            }
+
+            return result;
+        }
+
+        private void EvaluateBuild(ObjectiveSpec spec, ref MissionObjective result)
+        {
+            int needed = Mathf.Max(1, spec.count);
+            string name = spec.module != null ? spec.module.DisplayName : "?";
+            if (spec.minLevel > 1) name += $" (poziom {spec.minLevel})";
+            result.Label = Label(spec, needed > 1 ? $"{name} ×{needed}" : name);
+
+            int built = 0, disconnected = 0, broken = 0, lowLevel = 0;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module.Definition != spec.module) continue;
+                if (spec.mustBeConnected && module.IsDisconnected)
+                {
+                    disconnected++;
+                    continue;
+                }
+
+                if (spec.mustWork && module.IsBroken)
+                {
+                    broken++;
+                    continue;
+                }
+
+                if (module.Level < spec.minLevel)
+                {
+                    lowLevel++;
+                    continue;
+                }
+
+                built++;
+            }
+
+            result.Met = built >= needed;
+            if (result.Met) result.Progress = "gotowe";
+            else if (broken > 0) result.Progress = "do naprawy";
+            else if (lowLevel > 0) result.Progress = "do ulepszenia";
+            else if (disconnected > 0) result.Progress = "podłącz do bazy";
+            else if (HasConstructionSite(spec.module)) result.Progress = "w budowie";
+            else result.Progress = $"{built}/{needed}";
+        }
+
+        private static string Label(ObjectiveSpec spec, string fallback) => string.IsNullOrEmpty(spec.label) ? fallback : spec.label;
 
         private static bool HasConstructionSite(ModuleDefinition definition)
         {
@@ -161,90 +184,30 @@ namespace MarsColony.Mission
             return false;
         }
 
-        private bool AllObjectivesMet(out string missing)
+        private bool AllRequiredMet()
         {
-            var missingList = new List<string>();
             foreach (MissionObjective objective in EvaluateObjectives())
             {
-                if (!objective.Met) missingList.Add($"{objective.Label} ({objective.Progress})");
+                if (!objective.Optional && !objective.Met) return false;
             }
 
-            missing = string.Join(", ", missingList);
-            return missingList.Count == 0;
+            return true;
         }
 
-        // ---------- Dostawa ----------
-
-        /// <summary>Do testów: dostawa przyleci za podaną liczbę soli (bez losowania opóźnienia).</summary>
-        public void ForceDeliveryIn(int sols)
+        private void CompleteCurrent()
         {
-            DeliverySol = clock.CurrentSol + Mathf.Max(1, sols);
-            delayDecided = true;
-            MessageLog.Post($"(test) Dostawa przyleci w solu {DeliverySol}.", 5f);
-        }
-
-        private void DecideDelay()
-        {
-            if (delayDecided || clock.CurrentSol < DeliverySol - settings.DelayDecisionSolsBefore) return;
-            delayDecided = true;
-
-            if (UnityEngine.Random.value < settings.DelayChance)
+            string done = Current.Title;
+            index++;
+            if (Current == null)
             {
-                int delay = UnityEngine.Random.Range(settings.DelaySols.x, settings.DelaySols.y + 1);
-                DeliverySol += delay;
-                IsDelayed = true;
-                MessageLog.Post($"Start dostawy z Ziemi przesunięty o {TextFormat.Sols(delay)} (problem z rakietą). " +
-                                $"Nowy termin: sol {DeliverySol}. Racjonujcie zapasy.", 14f);
-            }
-            else
-            {
-                MessageLog.Post($"Dostawa wystartowała z Ziemi zgodnie z planem. Przylot: sol {DeliverySol}.", 10f);
-            }
-        }
-
-        private void ArriveDelivery()
-        {
-            if (!AllObjectivesMet(out string missing))
-            {
-                End(MissionOutcome.Defeat, "Misja przerwana",
-                    $"W dniu dostawy stacja nie była gotowa na przyjęcie drugiej ekipy. Zabrakło: {missing}.");
+                MessageLog.Post($"Misja wykonana: {done}! To była ostatnia misja – rozbudowuj bazę dalej.", 10f, true);
                 return;
             }
 
-            // Wszystko gotowe – statek z dostawą ląduje na lądowisku.
-            ModuleRuntime pad = FindLandingPad();
-            deliveryTarget = pad != null ? pad.transform.position : rocket.transform.position + Vector3.right * 10f;
-            deliveryShip = Instantiate(rocket.transform.Find("Visual").gameObject, deliveryTarget + Vector3.up * 70f, Quaternion.identity);
-            deliveryShip.name = "Statek z dostawą";
-            deliveryStartTime = Time.unscaledTime;
-            deliveryInProgress = true;
-            clock.Freeze();
-            placer.CancelPlacement();
-            placer.Locked = true;
-            MessageLog.Post("Statek z drugą ekipą podchodzi do lądowania!", 0f);
-        }
-
-        private ModuleRuntime FindLandingPad()
-        {
-            foreach (ModuleRuntime module in modules.Modules)
-            {
-                if (module.Definition == landingPadModule) return module;
-            }
-
-            return null;
-        }
-
-        private void UpdateDeliveryLanding()
-        {
-            float t = Mathf.Clamp01((Time.unscaledTime - deliveryStartTime) / settings.DeliveryDescentSeconds);
-            float eased = 1f - (1f - t) * (1f - t) * (1f - t);
-            deliveryShip.transform.position = deliveryTarget + Vector3.up * (70f * (1f - eased));
-            if (t < 1f) return;
-
-            deliveryInProgress = false;
-            int alive = crew.AliveCount;
-            End(MissionOutcome.Victory, "Etap 1 zakończony sukcesem!",
-                $"Dostawa wylądowała. Stacja jest gotowa na przyjęcie drugiej ekipy. Przeżyło {alive} z {crew.Members.Count} astronautów.");
+            // Jeden komunikat: co zrobione i co dalej (dwa po sobie zasłaniałyby się nawzajem).
+            announced = true;
+            MessageLog.Post($"Misja wykonana: {done}! Następna: {Current.Title}. {Current.Hint}", 14f, true);
+            MissionStarted?.Invoke(Current);
         }
 
         // ---------- Koniec ----------
@@ -270,7 +233,8 @@ namespace MarsColony.Mission
                 if (module.Definition != null && module.GetComponent<Rocket>() == null) built++;
             }
 
-            return $"Sol {clock.CurrentSol} · załoga: {crew.AliveCount}/{crew.Members.Count} · zbudowane moduły: {built}";
+            return $"Sol {clock.CurrentSol} · misje: {index}/{MissionCount} · dostawy: {deliveries.DeliveriesArrived} · " +
+                   $"zbudowane moduły: {built}";
         }
 
         /// <summary>Od nowa: ładuje scenę jeszcze raz.</summary>

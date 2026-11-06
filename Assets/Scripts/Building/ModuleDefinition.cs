@@ -34,6 +34,35 @@ namespace MarsColony.Building
     }
 
     /// <summary>
+    /// Kolejny poziom modułu (ulepszenie): koszt, praca załogi i efekty na tym poziomie
+    /// (wartości dla tego poziomu, nie przyrosty: np. produkcja ×1,6 na poziomie 3).
+    /// </summary>
+    [Serializable]
+    public struct ModuleLevel
+    {
+        [Tooltip("Koszt ulepszenia (materiały, części)")]
+        public List<ResourceAmount> cost;
+        [Tooltip("Ile godzin pracy załogi trwa ulepszenie")]
+        [Min(0f)] public float buildHours;
+        [Tooltip("Mnożnik produkcji (1 = jak poziom 1)")]
+        [Min(0f)] public float productionMultiplier;
+        [Tooltip("Mnożnik magazynu (bateria)")]
+        [Min(0f)] public float storageMultiplier;
+        [Tooltip("Dodatkowe łóżka (sypialnia)")]
+        [Min(0)] public int extraBeds;
+        [Tooltip("Mnożnik szybkości czynności w segmencie (kuchnia, prysznice, relaks)")]
+        [Min(0f)] public float activityMultiplier;
+        [Tooltip("Mnożnik szansy na awarię (0.5 = o połowę rzadziej)")]
+        [Min(0f)] public float breakdownMultiplier;
+
+        // Nieustawione pole (0) traktujemy jak „bez zmian”.
+        public float Production => productionMultiplier > 0f ? productionMultiplier : 1f;
+        public float Storage => storageMultiplier > 0f ? storageMultiplier : 1f;
+        public float Activity => activityMultiplier > 0f ? activityMultiplier : 1f;
+        public float Breakdown => breakdownMultiplier > 0f ? breakdownMultiplier : 1f;
+    }
+
+    /// <summary>
     /// Opis jednego typu modułu (dane do balansu, bez kodu).
     /// Nowy moduł: prawy klik w Project → Create → Mars Colony → Moduł.
     /// Koszt, produkcja, zużycie i magazyn są w sekcji „Zasoby” – balans zmieniasz bez kodu.
@@ -103,6 +132,10 @@ namespace MarsColony.Building
         [Tooltip("Dopuszczalna nierówność pola (m). 0 = jak dla bazy (płasko). Budynki na zewnątrz mogą stać na zboczu")]
         [SerializeField, Min(0f)] private float maxHeightDifference;
 
+        [Header("Poziomy")]
+        [Tooltip("Ulepszenia: element 0 = poziom 2, element 1 = poziom 3 …")]
+        [SerializeField] private List<ModuleLevel> upgrades = new List<ModuleLevel>();
+
         [Header("Czynności w segmencie")]
         [Tooltip("Co astronauci mogą tu robić (spać, jeść, myć się, odpoczywać)")]
         [SerializeField] private List<ActivityOffer> activities = new List<ActivityOffer>();
@@ -126,6 +159,15 @@ namespace MarsColony.Building
         public bool CanBreakDown => canBreakDown;
         public IReadOnlyList<ActivityOffer> Activities => activities;
         public TerrainPreference TerrainPreference => terrainPreference;
+        public IReadOnlyList<ModuleLevel> Upgrades => upgrades;
+        public int MaxLevel => 1 + upgrades.Count;
+
+        /// <summary>Dane poziomu (1 = podstawowy – same jedynki).</summary>
+        public ModuleLevel GetLevel(int level)
+        {
+            if (level <= 1 || upgrades.Count == 0) return default;
+            return upgrades[Mathf.Min(level - 2, upgrades.Count - 1)];
+        }
         public float MinTerrainEfficiency => minTerrainEfficiency;
         public float MaxHeightDifference => maxHeightDifference;
 
@@ -160,9 +202,12 @@ namespace MarsColony.Building
         }
 
         /// <summary>Rejestruje produkcję, zużycie i magazyn modułu w menedżerze zasobów.</summary>
-        public int RegisterFlow(ResourceManager resources)
+        public int RegisterFlow(ResourceManager resources, int level = 1)
         {
-            return resources.AddFlow(displayName, production, consumption, storage);
+            float storageMultiplier = GetLevel(level).Storage;
+            var scaledStorage = new List<ResourceAmount>();
+            foreach (ResourceAmount a in storage) scaledStorage.Add(new ResourceAmount(a.Resource, a.Amount * storageMultiplier));
+            return resources.AddFlow(displayName, production, consumption, scaledStorage);
         }
     }
 }

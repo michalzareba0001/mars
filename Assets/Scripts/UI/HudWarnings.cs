@@ -97,11 +97,11 @@ namespace MarsColony.UI
                     until <= 1 ? Severity.Danger : Severity.Warning);
             }
 
-            // Dostawa – przypomnienie o celach na ostatniej prostej
+            // Dostawa – przypomnienie na ostatniej prostej
             if (mission != null && !mission.IsOver)
             {
-                int toDelivery = mission.DeliverySol - clock.CurrentSol;
-                if (toDelivery <= 10) Add($"Dostawa za {TextFormat.Sols(Mathf.Max(0, toDelivery))} – sprawdź cele etapu", Severity.Info);
+                int toDelivery = mission.Deliveries.NextDeliverySol - clock.CurrentSol;
+                if (toDelivery <= 10) Add($"Dostawa za {TextFormat.Sols(Mathf.Max(0, toDelivery))}", Severity.Info);
             }
 
             // Zasoby

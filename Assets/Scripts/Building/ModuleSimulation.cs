@@ -85,6 +85,15 @@ namespace MarsColony.Building
             }
         }
 
+        /// <summary>Moduł wszedł na wyższy poziom: magazyn (np. bateria) rośnie – rejestrujemy przepływ od nowa.</summary>
+        internal void OnLevelChanged(ModuleRuntime module)
+        {
+            resources.RemoveFlow(module.FlowId);
+            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level));
+            Tick();
+            MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: ulepszono do poziomu {module.Level}.", 5f);
+        }
+
         /// <summary>Przelicza od razu, kto ma zasilanie (np. po położeniu kabla).</summary>
         public void Recalculate() => Tick();
 

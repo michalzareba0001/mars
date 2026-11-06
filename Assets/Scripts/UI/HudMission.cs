@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 namespace MarsColony.UI
 {
     /// <summary>
-    /// Panel „Cele etapu” (lewa strona), pomarańczowa mgiełka w czasie burzy
-    /// i ekran końca etapu (wygrana / porażka) z przyciskiem „Zagraj ponownie”.
+    /// Panel bieżącej misji (lewa strona: tytuł, podpowiedź, cele), pomarańczowa mgiełka w czasie burzy
+    /// i ekran końca gry z przyciskiem „Zagraj ponownie”.
     /// </summary>
     public class HudMission
     {
@@ -16,6 +16,7 @@ namespace MarsColony.UI
         private readonly MissionController mission;
         private readonly EventManager events;
         private readonly Label objectivesTitle;
+        private readonly Label objectivesHint;
         private readonly VisualElement objectivesList;
         private readonly VisualElement stormOverlay;
         private readonly VisualElement endScreen;
@@ -30,6 +31,7 @@ namespace MarsColony.UI
             this.mission = mission;
             this.events = events;
             objectivesTitle = root.Q<Label>("objectives-title");
+            objectivesHint = root.Q<Label>("objectives-hint");
             objectivesList = root.Q("objectives-list");
             stormOverlay = root.Q("storm-overlay");
             endScreen = root.Q("end-screen");
@@ -56,7 +58,17 @@ namespace MarsColony.UI
 
         public void Refresh()
         {
-            objectivesTitle.text = $"Cele etapu – do sola {mission.DeliverySol}{(mission.IsDelayed ? " (opóźnienie)" : "")}";
+            MissionDefinition current = mission.Current;
+            if (current == null)
+            {
+                objectivesTitle.text = "Wszystkie misje wykonane";
+                objectivesHint.text = $"Rozbudowuj bazę. Następna dostawa: sol {mission.Deliveries.NextDeliverySol}.";
+            }
+            else
+            {
+                objectivesTitle.text = $"Misja {mission.CurrentNumber}/{mission.MissionCount} · {current.Title}";
+                objectivesHint.text = current.Hint;
+            }
 
             IReadOnlyList<MissionObjective> objectives = mission.EvaluateObjectives();
             string signature = "";
@@ -80,7 +92,9 @@ namespace MarsColony.UI
                 dot.AddToClassList("objective__dot");
                 row.Add(dot);
 
-                var label = new Label(objective.Label) { pickingMode = PickingMode.Ignore };
+                if (objective.Optional) row.AddToClassList("objective--optional");
+                string text = objective.Optional ? objective.Label + " (opcjonalnie)" : objective.Label;
+                var label = new Label(text) { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("objective__label");
                 row.Add(label);
 

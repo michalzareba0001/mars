@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fac983a8e39f601c4a62b816b186c44f, type: 3}
   m_Name: MissionSettings
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionSettings
-  requiredQuarters: 6
-  requiredModules:
-  - {fileID: 11400000, guid: 87f56599367e34ea7a7dd22e096a4637, type: 2}
-  - {fileID: 11400000, guid: 1e09bf9c1694ebed19a797fe74f5cb5c, type: 2}
-  - {fileID: 11400000, guid: a60e5513c46f7c522b202c2b2ab637c4, type: 2}
-  foodResource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
-  requiredFood: 200
-  delayDecisionSolsBefore: 40
-  delayChance: 0.3
-  delaySols: {x: 20, y: 40}
-  deliveryDescentSeconds: 6
+  missions:
+  - {fileID: 11400000, guid: 9e3fc9da8f403c066b59ec3215538fd6, type: 2}
+  - {fileID: 11400000, guid: f0b534f624b439cf5901bc3c1684b7e7, type: 2}
+  - {fileID: 11400000, guid: 2e731cc0d23175ca6b7a5f77717a8a34, type: 2}
+  - {fileID: 11400000, guid: 16cc8c30cbc5bfcada9873783a2e4e61, type: 2}
+  - {fileID: 11400000, guid: eab3f6e63727f807aac2eb6a1657aa00, type: 2}
+  - {fileID: 11400000, guid: 3363c2d4a1beb0e798e24e4dbb20053c, type: 2}
+  - {fileID: 11400000, guid: 8275efa9a6c8cbef896652d05823b178, type: 2}
+  - {fileID: 11400000, guid: 98cec132e04130431877bfe853c83e66, type: 2}
+  - {fileID: 11400000, guid: 5724d0133c7dd78159442db1470adb87, type: 2}
+  - {fileID: 11400000, guid: 0180fb5aa88b3d90fb7c1aff74c794f1, type: 2}

@@ -52,6 +52,7 @@ namespace MarsColony.UI
         private HudBuildMenu buildMenu;
         private HudMission missionView;
         private HudBasePanel basePanel;
+        private HudBuildingPanel buildingPanel;
         private Label toast;
         private float toastHideTime;
         private float nextRefreshTime;
@@ -63,19 +64,20 @@ namespace MarsColony.UI
             // Puste miejsca interfejsu przepuszczają kliknięcia do świata gry.
             root.pickingMode = PickingMode.Ignore;
 
-            topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.DeliverySol : colony.DeliverySol);
+            topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.Deliveries.NextDeliverySol : colony.DeliverySol);
             warnings = new HudWarnings(root, resources, modules, crew, clock, cameraController, events, mission);
             crewPanel = new HudCrewPanel(root, crew, cameraController);
             buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules);
             missionView = new HudMission(root, mission, events);
             basePanel = new HudBasePanel(root, crew, modules);
+            buildingPanel = new HudBuildingPanel(root, crew, resources, clock, mission != null ? mission.Deliveries : null);
 
             root.Q<Button>("rotate-left").clicked += cameraController.RotateLeft;
             root.Q<Button>("rotate-right").clicked += cameraController.RotateRight;
 
             toast = root.Q<Label>("toast");
             MessageLog.Posted += ShowToast;
-            if (!string.IsNullOrEmpty(MessageLog.Last)) ShowToast(MessageLog.Last, 6f);
+            if (!string.IsNullOrEmpty(MessageLog.Last)) ShowToast(MessageLog.Last, 6f, false);
 
             panel = root.panel;
             UiHitTest.RegisterPanel(panel);
@@ -86,6 +88,7 @@ namespace MarsColony.UI
             MessageLog.Posted -= ShowToast;
             missionView?.Unsubscribe();
             basePanel?.Unsubscribe();
+            buildingPanel?.Unsubscribe();
             // Panel zapamiętany przy włączeniu – przy zamykaniu gry dokument UI może już nie istnieć.
             if (panel != null) UiHitTest.UnregisterPanel(panel);
             panel = null;
@@ -96,11 +99,25 @@ namespace MarsColony.UI
             // Pasek akcji reaguje od razu (kursor przy budowie), reszta – kilka razy na sekundę.
             buildMenu.Refresh();
             missionView.UpdateStormOverlay();
-            if (basePanel.IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) basePanel.Close();
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (buildingPanel.IsOpen) buildingPanel.Close();
+                else if (basePanel.IsOpen) basePanel.Close();
+            }
 
             if (toast.ClassListContains("hidden") == false && Time.unscaledTime > toastHideTime)
             {
-                toast.AddToClassList("hidden");
+                toastImportant = false;
+                while (toastQueue.Count > 0 && toastQueue.Peek().expires < Time.unscaledTime) toastQueue.Dequeue();
+                if (toastQueue.Count > 0)
+                {
+                    (string message, float seconds, bool important, float expires) next = toastQueue.Dequeue();
+                    ShowToast(next.message, next.seconds > 0f ? next.seconds : 6f, next.important);
+                }
+                else
+                {
+                    toast.AddToClassList("hidden");
+                }
             }
 
             if (Time.unscaledTime < nextRefreshTime) return;
@@ -110,10 +127,35 @@ namespace MarsColony.UI
             crewPanel.Refresh();
             missionView.Refresh();
             basePanel.Refresh();
+            buildingPanel.Refresh();
         }
 
-        private void ShowToast(string message, float seconds)
+        /// <summary>Komunikaty czekające, aż zniknie ważny komunikat.</summary>
+        private readonly Queue<(string message, float seconds, bool important, float expires)> toastQueue =
+            new Queue<(string, float, bool, float)>();
+        private bool toastImportant;
+        private float toastShownTime;
+        /// <summary>Gdy coś czeka w kolejce, ważny komunikat wisi najwyżej tyle sekund.</summary>
+        private const float MinImportantSeconds = 5f;
+        /// <summary>Ile komunikatów najwyżej czeka (starsze odpadają – są już nieaktualne).</summary>
+        private const int MaxQueuedToasts = 3;
+
+        private void ShowToast(string message, float seconds, bool important)
         {
+            // Ważny komunikat jeszcze wisi – nowy czeka w kolejce.
+            if (toastImportant && Time.unscaledTime < toastHideTime)
+            {
+                // Zwykły komunikat w kolejce traci ważność po swoim czasie (np. „statek podchodzi do lądowania”
+                // nie ma sensu, gdy statek już wylądował). Ważne czekają, aż przyjdzie ich kolej.
+                float expires = important ? float.MaxValue : Time.unscaledTime + (seconds > 0f ? seconds : 6f);
+                toastQueue.Enqueue((message, seconds, important, expires));
+                while (toastQueue.Count > MaxQueuedToasts) toastQueue.Dequeue();
+                toastHideTime = Mathf.Min(toastHideTime, toastShownTime + MinImportantSeconds);
+                return;
+            }
+
+            toastImportant = important;
+            toastShownTime = Time.unscaledTime;
             toast.text = message;
             toast.EnableInClassList("hidden", string.IsNullOrEmpty(message));
             toastHideTime = seconds > 0f ? Time.unscaledTime + seconds : float.MaxValue;

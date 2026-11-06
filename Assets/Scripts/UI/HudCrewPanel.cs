@@ -40,11 +40,12 @@ namespace MarsColony.UI
 
         public void Refresh()
         {
-            // Załoga pojawia się dopiero po lądowaniu – karty tworzymy, gdy już jest.
-            if (cards.Count == 0 && crew.Members.Count > 0)
-            {
-                foreach (Astronaut a in crew.Members) cards.Add(CreateCard(a));
-            }
+            // Załoga pojawia się po lądowaniu, a z dostawami przylatują nowi – dokładamy brakujące karty.
+            for (int i = cards.Count; i < crew.Members.Count; i++) cards.Add(CreateCard(crew.Members[i]));
+
+            // Przy większej załodze karty są kompaktowe (imię i zadanie), żeby zmieściły się na ekranie.
+            bool compact = cards.Count > 3;
+            foreach (Card card in cards) card.Root.EnableInClassList("crew-card--compact", compact);
 
             foreach (Card card in cards) RefreshCard(card);
         }

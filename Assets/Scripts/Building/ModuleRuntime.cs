@@ -48,6 +48,24 @@ namespace MarsColony.Building
         public bool IsDisconnected { get; private set; }
         /// <summary>Wydajność w tym miejscu terenu (1 = 100%, np. panele na wzgórzu 1.4).</summary>
         public float TerrainEfficiency { get; private set; } = 1f;
+        /// <summary>Poziom modułu (1 = podstawowy).</summary>
+        public int Level { get; private set; } = 1;
+        /// <summary>Ile osób może tu spać (sypialnia; wyższy poziom = więcej łóżek).</summary>
+        public int QuartersCapacity => Definition.QuartersCapacity > 0 ? Definition.QuartersCapacity + LevelData.extraBeds : 0;
+        /// <summary>Dane obecnego poziomu.</summary>
+        public ModuleLevel LevelData => Definition.GetLevel(Level);
+        /// <summary>Szybkość czynności w segmencie (kuchnia poziomu 2 – szybsze posiłki).</summary>
+        public float ActivityMultiplier => LevelData.Activity;
+        /// <summary>Mnożnik szansy na awarię na obecnym poziomie.</summary>
+        public float BreakdownMultiplier => LevelData.Breakdown;
+
+        public bool CanUpgradeFurther => Level < Definition.MaxLevel;
+        /// <summary>Trwa ulepszanie (załoga pracuje, moduł działa dalej).</summary>
+        public bool IsUpgrading => UpgradeHoursLeft > 0f;
+        public float UpgradeHoursLeft { get; private set; }
+        public float UpgradeProgress01 => upgradeHoursTotal > 0f ? 1f - UpgradeHoursLeft / upgradeHoursTotal : 0f;
+        private float upgradeHoursTotal;
+
         /// <summary>Rakieta i segmenty dokowane – jedna połączona baza (prąd i woda płyną w środku).</summary>
         public bool IsBaseSegment => GetComponent<Rocket>() != null || Definition.Placement == ModulePlacement.Docked;
 
@@ -103,9 +121,10 @@ namespace MarsColony.Building
         public float GetProductionMultiplier(SolClock clock)
         {
             if (!HasInputs || IsBroken || !HasCare || !IsReady) return 0f;
-            if (!Definition.NeedsSunlight) return TerrainEfficiency;
+            float level = LevelData.Production;
+            if (!Definition.NeedsSunlight) return TerrainEfficiency * level;
             float solarFactor = simulation != null ? simulation.SolarFactor : 1f;
-            return clock.SolarMultiplier * solarFactor * DustEfficiency * TerrainEfficiency;
+            return clock.SolarMultiplier * solarFactor * DustEfficiency * TerrainEfficiency * level;
         }
 
         /// <summary>Sprawność paneli przy obecnym zapyleniu (1 = czyste).</summary>
@@ -117,6 +136,8 @@ namespace MarsColony.Building
             string care = NeedsCareAtAll ? $" · opieka {Mathf.RoundToInt(CareHours / CareCapacity * 100f)}%" : "";
             string dust = Dust > 0f ? $" · zapylone (moc {Mathf.RoundToInt(DustEfficiency * 100f)}%)" : "";
             if (Definition.TerrainPreference != TerrainPreference.None) dust += $" · teren {Mathf.RoundToInt(TerrainEfficiency * 100f)}%";
+            if (Definition.MaxLevel > 1) dust += $" · poz. {Level}";
+            if (IsUpgrading) dust += $" · ulepszanie {Mathf.FloorToInt(UpgradeProgress01 * 100f)}%";
             switch (GetState(clock))
             {
                 case ModuleState.Broken:
@@ -148,6 +169,41 @@ namespace MarsColony.Building
             };
             return $"niepodłączony – poprowadź {what} do bazy";
         }
+
+        // ---------- Ulepszenia ----------
+
+        /// <summary>Zaczyna ulepszanie do następnego poziomu (koszt płaci wołający).</summary>
+        public void StartUpgrade()
+        {
+            if (!CanUpgradeFurther || IsUpgrading) return;
+            float hours = Definition.GetLevel(Level + 1).buildHours;
+            if (hours <= 0f)
+            {
+                FinishUpgrade();
+                return;
+            }
+
+            UpgradeHoursLeft = hours;
+            upgradeHoursTotal = hours;
+        }
+
+        /// <summary>Praca astronauty przy ulepszeniu (godziny już z bonusami).</summary>
+        public void AddUpgradeWork(float hours)
+        {
+            if (!IsUpgrading) return;
+            UpgradeHoursLeft = Mathf.Max(0f, UpgradeHoursLeft - hours);
+            if (UpgradeHoursLeft <= 0f) FinishUpgrade();
+        }
+
+        private void FinishUpgrade()
+        {
+            UpgradeHoursLeft = 0f;
+            Level++;
+            if (simulation != null) simulation.OnLevelChanged(this);
+        }
+
+        /// <summary>Nowy numer przepływu zasobów (po zmianie poziomu magazyn jest większy).</summary>
+        internal void SetFlowId(int flowId) => FlowId = flowId;
 
         // ---------- Praca załogi ----------
 

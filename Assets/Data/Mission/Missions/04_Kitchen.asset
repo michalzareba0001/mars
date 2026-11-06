@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 04_Kitchen
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Kuchnia i higiena
+  hint: "Dobuduj kuchni\u0119 \u2013 posi\u0142ki w kuchni s\u0105 szybsze i lepsze ni\u017C racje w rakiecie. Prysznice poprawi\u0105 higien\u0119 i morale."
+  objectives:
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: 4101893eae7b370aeaaf70e7cad02368, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+  - type: 0
+    label: 
+    optional: 1
+    module: {fileID: 11400000, guid: 27910ce50a5b62ee8951993e3d93251e, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1

@@ -43,14 +43,26 @@ Gra zaczyna się od dwóch zrzutów zasobów i lądowania rakiety, która przez 
 
 Propozycja do rozważenia: rakieta nie wraca na Ziemię, więc jej puste zbiorniki paliwa można później przerobić na magazyn wody albo tlenu. To daje graczowi pierwszą decyzję o recyklingu.
 
-### Zawartość kapsuł (propozycja)
+### Zawartość kapsuł
+
+Zapasy starczają 3 osobom na pierwsze ok. 180 soli (pół roku), jeśli rakieta ma prąd (odzyskuje część tlenu i wody).
 
 | Kapsuła | Zawartość |
 | --- | --- |
-| A · Przetrwanie | Jedzenie, woda, butle tlenu, apteczka, części zamienne |
-| B · Budowa | Panele słoneczne w paczkach, ekstraktor wody, generator tlenu, materiały na habitat |
+| A · Przetrwanie | 230 kg tlenu, 1000 L wody, 870 kg jedzenia |
+| B · Budowa | 14 t materiałów budowlanych |
 
-Utrata kapsuły A oznacza walkę o życie od pierwszego dnia, utrata kapsuły B – brak czym budować. Dlatego kapsuła może się uszkodzić przy lądowaniu (tylko na wyższym poziomie trudności), co od razu uczy mechaniki odzysku znanej później z dostaw.
+Kuchnia i prysznice zużywają dodatkową wodę, więc ekstraktor i tak jest potrzebny.
+
+### Samouczek – pierwsze misje
+
+Gra prowadzi gracza łańcuchem misji (panel w lewym górnym rogu: tytuł, podpowiedź, cele):
+
+1. Prąd dla bazy – panele słoneczne podłączone kablem (bateria opcjonalnie).
+2. Woda – ekstraktor w dolinie, podłączony kablem i rurą.
+3. Sypialnia.
+4. Kuchnia i higiena – kuchnia (prysznice opcjonalnie).
+5. Pierwsza dostawa – przetrwać do sola 180.
 
 ## Zasoby i produkcja
 
@@ -147,6 +159,22 @@ Rakieta ma 4 złącza. Każdy dobudowany segment podpina się do wolnego złącz
 - Przy stawianiu instalacji teren pokazuje kolorową mapę wydajności, a pasek akcji – procent w wybranym miejscu.
 - Instalacje na zewnątrz mogą stać na łagodnych zboczach, segmenty bazy – tylko na płaskim.
 
+### Poziomy budynków
+
+Klik w budynek (albo w segment na liście w panelu bazy) otwiera panel budynku z przyciskiem „Ulepsz”.
+Ulepszenie kosztuje materiały i części, a potem załoga pracuje przy nim jak przy budowie (budynek działa dalej).
+Poziomy 2 i 3:
+
+| Budynek | Co daje wyższy poziom |
+| --- | --- |
+| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
+| Bateria | Magazyn ×1,5 / ×2 |
+| Sypialnia | 6 / 8 łóżek |
+| Kuchnia, prysznice, pokój relaksu | Czynności ×1,3 / ×1,6 szybciej |
+| Lądowisko | Mniejsza szansa na twarde lądowanie i katastrofę (tabela w „Dostawy z Ziemi”) |
+
+Każde ulepszenie zmniejsza też szansę na awarię (−25% / −50%).
+
 ## Zagrożenia i zdarzenia
 
 Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wyprzedzeniem, żeby gracz zdążył się przygotować; bez ostrzeżenia przychodzą tylko awarie i trzęsienia ziemi.
@@ -172,16 +200,32 @@ Dostawa przylatuje co ok. 180 soli i przywozi zamówiony ładunek oraz nowych lu
 - Każdy ładunek ma limit masy, a każda rzecz swoją wagę: jedzenie, części, moduły w paczkach, materiały, sprzęt.
 - Ludzie też zajmują masę, więc więcej osób oznacza mniej ładunku.
 
-### Co może pójść nie tak
+### Przebieg lądowania (prototyp)
 
-| Wynik | Co się dzieje | Reakcja gracza |
+Każda dostawa przywozi zapasy (jedzenie, wodę, tlen, materiały, części), a od drugiej dostawy także 3 nowych
+astronautów. Ładunek trafia do kontenera obok statku – załoga go rozładowuje.
+
+| Wynik | Co się dzieje |
+| --- | --- |
+| Normalne | Cały ładunek, statek odlatuje po 2 solach |
+| Twarde | 30–50% ładunku zniszczone, statek przechylony |
+| Katastrofa | 70–90% ładunku zniszczone, każdy przybysz ginie z szansą 50%, spadek morale, lądowisko uszkodzone (naprawa), wrak stoi kilka soli |
+| Opóźnienie | Ok. 40 soli przed terminem: szansa na przesunięcie startu o 10–30 soli |
+
+Scenariusz: 1. dostawa ląduje twardo (nie ma jeszcze lądowiska), 2. normalnie, 3. katastrofa. Od 4. dostawy wynik jest
+losowany, a szanse zależą od lądowiska:
+
+| Lądowisko | Twarde | Katastrofa |
 | --- | --- | --- |
-| Udane lądowanie | Cały ładunek na lądowisku | Rozładunek |
-| Twarde lądowanie | Część ładunku zniszczona, reszta rozrzucona po okolicy | Łazik i ludzie zbierają, co się da, zanim przyjdzie burza |
-| Opóźnienie | Komunikat np. „start przesunięty o 40 soli” przez burzę słoneczną albo problem na Ziemi | Racjonowanie zapasów |
-| Rozbicie | Odzyskana tylko niewielka część ładunku | Plan awaryjny, samowystarczalność |
+| Brak / uszkodzone | 50% | 15% |
+| Poziom 1 | 20% | 5% |
+| Poziom 2 | 10% | 2% |
+| Poziom 3 | 4% | 0,5% |
 
-Szansę na udane lądowanie zwiększa przygotowane lądowisko (utwardzona płyta, radiolatarnia). Przygotowanie go jest jednym z celów pierwszego etapu.
+Misje po dostawach: postaw lądowisko → łóżka dla 6 osób → łóżka dla 9 osób (+ szklarnia) → napraw lądowisko →
+ulepsz lądowisko do poziomu 2. Później gra trwa dalej: rozbudowa i kolejne dostawy co 180 soli.
+
+Na później: zamawianie ładunku z limitem masy, rozrzucony ładunek i łazik do jego zbierania.
 
 ## Etapy gry
 
@@ -193,9 +237,8 @@ Gra dzieli się na trzy etapy rozdzielone progami: dostawą drugiej ekipy i samo
 - **Próg: własne zasoby.**
 - **Etap 3 · Kolonia**: coraz więcej osób, nowe technologie, większe kryzysy.
 
-**Wygrana w etapie 1:** w dniu dostawy stacja ma kwatery dla 6 osób, własną produkcję tlenu i wody, zapas jedzenia dla powiększonej załogi i przygotowane lądowisko.
-
-**Porażka:** ginie cała załoga albo w dniu dostawy stacja nie jest gotowa i misja zostaje przerwana.
+**W prototypie:** gra jest ciągła – łańcuch misji (samouczek, lądowisko, łóżka, naprawy) i dostawy co 180 soli,
+bez ekranu wygranej. **Porażka:** ginie cała załoga.
 
 ## Interfejs i sterowanie
 

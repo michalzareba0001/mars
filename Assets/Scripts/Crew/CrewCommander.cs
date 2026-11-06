@@ -64,9 +64,9 @@ namespace MarsColony.Crew
                 if (IsClick(leftPressPosition, position) && !placer.IsBusy)
                 {
                     Astronaut hit = AstronautAt(position);
-                    // Klik w bazę (bez zaznaczonego astronauty) = panel „Co robi załoga”.
-                    if (hit == null && crew.Selected == null && IsBaseSegmentAt(position)) crew.RequestBasePanel();
-                    else crew.Select(hit); // klik w pusty teren odznacza
+                    // Bez zaznaczonego astronauty: klik w bazę = panel „Co robi załoga”, w budynek = panel budynku.
+                    if (hit == null && crew.Selected == null && OpenPanelAt(position)) return;
+                    crew.Select(hit); // klik w pusty teren odznacza
                 }
             }
 
@@ -124,9 +124,9 @@ namespace MarsColony.Crew
             {
                 Command(crew.Selected, position);
             }
-            else if (IsBaseSegmentAt(position))
+            else
             {
-                crew.RequestBasePanel();
+                OpenPanelAt(position);
             }
         }
 
@@ -146,6 +146,7 @@ namespace MarsColony.Crew
                 if (capsule != null && capsule.PackagesLeft > 0) task = crew.GetUnloadTask(capsule);
                 else if (site != null) task = crew.GetBuildTask(site);
                 else if (module != null && module.IsBroken) task = crew.GetRepairTask(module, false);
+                else if (module != null && module.IsUpgrading) task = crew.GetUpgradeTask(module);
                 else if (module != null && module.Dust > 0f) task = crew.GetRepairTask(module, true);
                 else if (module != null && module.Definition.Activities.Count > 0) task = OrderActivity(astronaut, module);
                 else if (module != null && module.NeedsCareAtAll) task = crew.GetTendTask(module);
@@ -191,15 +192,21 @@ namespace MarsColony.Crew
             return best;
         }
 
-        /// <summary>Czy pod kursorem jest segment bazy (rakieta albo dokowany moduł).</summary>
-        private bool IsBaseSegmentAt(Vector2 screenPosition)
+        /// <summary>
+        /// Klik w budynek bez zaznaczonego astronauty: segment bazy → panel „Co robi załoga”,
+        /// budynek na zewnątrz → panel budynku (poziom, ulepszenie). Zwraca true, gdy coś otworzył.
+        /// </summary>
+        private bool OpenPanelAt(Vector2 screenPosition)
         {
             Ray ray = cam.ScreenPointToRay(screenPosition);
             if (!crew.Grid.TryGetCell(ray, out Vector2Int cell)) return false;
             if (!(crew.Grid.GetOccupant(cell) is Component occupant)) return false;
             var module = occupant.GetComponent<ModuleRuntime>();
             if (module == null) return false;
-            return module.GetComponent<Rocket>() != null || module.Definition.Placement == ModulePlacement.Docked;
+
+            if (module.IsBaseSegment) crew.RequestBasePanel();
+            else crew.RequestBuildingPanel(module);
+            return true;
         }
 
         private Astronaut AstronautAt(Vector2 screenPosition)

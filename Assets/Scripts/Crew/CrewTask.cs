@@ -38,6 +38,23 @@ namespace MarsColony.Crew
 
         public abstract Vector3 GetWorkPosition(Vector3 from);
 
+        /// <summary>Pomocnik dla zadań przy obiekcie na siatce: środek jego obszaru.</summary>
+        protected static bool Target(bool exists, RectInt area, BuildGrid grid, out Vector3 point)
+        {
+            point = exists ? grid.AreaCenter(area) : default;
+            return exists;
+        }
+
+        /// <summary>
+        /// Środek obiektu, przy którym astronauta pracuje (żeby się do niego odwrócić i majsterkować).
+        /// False = nie ma takiego (np. zwykłe przejście).
+        /// </summary>
+        public virtual bool TryGetWorkTarget(out Vector3 point)
+        {
+            point = default;
+            return false;
+        }
+
         /// <summary>Praca na miejscu. workHours = godziny pracy już z bonusami.</summary>
         public abstract void DoWork(Astronaut astronaut, float workHours);
     }
@@ -78,7 +95,34 @@ namespace MarsColony.Crew
         public override int MaxWorkers => 3;
         public override string Progress => site != null ? $"{Mathf.FloorToInt(site.Progress01 * 100f)}%" : "";
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(site.Area, from);
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(site != null, site != null ? site.Area : default, grid, out point);
         public override void DoWork(Astronaut astronaut, float workHours) => site.AddWork(workHours);
+    }
+
+    /// <summary>Ulepszenie modułu do następnego poziomu (praca jak przy budowie).</summary>
+    public class UpgradeTask : CrewTask
+    {
+        private readonly ModuleRuntime module;
+        private readonly BuildGrid grid;
+
+        public UpgradeTask(ModuleRuntime module, BuildGrid grid)
+        {
+            this.module = module;
+            this.grid = grid;
+        }
+
+        public ModuleRuntime Module => module;
+        public override TaskType Type => TaskType.Build;
+        public override string Title => $"Ulepszanie: {module.Definition.DisplayName} → poz. {module.Level + 1}";
+        public override bool IsValid => module != null;
+        public override bool IsComplete => module == null || !module.IsUpgrading;
+        public override float BasePriority => 45f;
+        public override int MaxWorkers => 3;
+        public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
+        public override string Progress => module != null ? $"{Mathf.FloorToInt(module.UpgradeProgress01 * 100f)}%" : "";
+        public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(module != null, module != null ? module.Area : default, grid, out point);
+        public override void DoWork(Astronaut astronaut, float workHours) => module.AddUpgradeWork(workHours);
     }
 
     /// <summary>Upraw: opieka nad modułem, który jej potrzebuje (szklarnia).</summary>
@@ -103,6 +147,7 @@ namespace MarsColony.Crew
         public override string Progress => module != null ? $"{Mathf.RoundToInt(module.CareHours / module.CareCapacity * 100f)}%" : "";
         public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(module != null, module != null ? module.Area : default, grid, out point);
         public override void DoWork(Astronaut astronaut, float workHours) => module.AddCare(workHours);
     }
 
@@ -155,7 +200,8 @@ namespace MarsColony.Crew
             ResourceDefinition required = offer.activity.RequiredResource;
             if (required != null && crew.IsShortage(required)) return;
 
-            float quality = offer.Quality;
+            // Ulepszony segment (np. kuchnia poziomu 2) – czynność idzie szybciej.
+            float quality = offer.Quality * place.ActivityMultiplier;
             astronaut.RestoreNeed(Need, offer.activity.RestorePerHour * quality * workHours);
             astronaut.ChangeMorale(offer.activity.MoralePerHour * quality * workHours);
         }
@@ -196,6 +242,7 @@ namespace MarsColony.Crew
         public override bool IsDoneFor(Astronaut astronaut) => IsComplete || astronaut.CarriedPackage != null;
 
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(capsule.Area, from, 0.5f);
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(capsule != null, capsule != null ? capsule.Area : default, grid, out point);
 
         public override void DoWork(Astronaut astronaut, float workHours)
         {
@@ -277,6 +324,7 @@ namespace MarsColony.Crew
             : $"{Mathf.FloorToInt(module.RepairProgress01 * 100f)}%{(crew.HasSpareParts ? "" : ", bez części – wolniej")}";
 
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(module != null, module != null ? module.Area : default, grid, out point);
 
         public override void DoWork(Astronaut astronaut, float workHours)
         {

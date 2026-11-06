@@ -13,7 +13,7 @@ namespace MarsColony.DevTools
     /// Skróty do testowania (tylko w edytorze i w buildach deweloperskich – w zwykłym buildzie nic nie robią):
     ///  F1 – burza piaskowa za pół sola,
     ///  F2 – awaria losowego modułu,
-    ///  F3 – dostawa za 1 sol (sprawdzenie wygranej / porażki),
+    ///  F3 – dostawa za 1 sol,
     ///  F4 – +10 t materiałów i +200 kg jedzenia.
     /// </summary>
     public class DebugCheats : MonoBehaviour
@@ -39,7 +39,7 @@ namespace MarsColony.DevTools
             }
 
             if (keyboard.f2Key.wasPressedThisFrame) events.ForceRandomBreakdown();
-            if (keyboard.f3Key.wasPressedThisFrame) mission.ForceDeliveryIn(1);
+            if (keyboard.f3Key.wasPressedThisFrame) mission.Deliveries.ForceDeliveryIn(1);
 
             if (keyboard.f4Key.wasPressedThisFrame)
             {

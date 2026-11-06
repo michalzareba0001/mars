@@ -36,6 +36,8 @@ namespace MarsColony.Crew
         public event Action<string> Announcement;
         /// <summary>Gracz kliknął segment bazy – pokaż panel „Co robi załoga”.</summary>
         public event Action BasePanelRequested;
+        /// <summary>Gracz kliknął budynek – pokaż panel budynku (poziom, ulepszenie).</summary>
+        public event Action<ModuleRuntime> BuildingPanelRequested;
 
         public CrewSettings Settings => settings;
         public SolClock Clock => clock;
@@ -57,6 +59,7 @@ namespace MarsColony.Crew
         private readonly Dictionary<SupplyCapsule, UnloadTask> unloadTasks = new Dictionary<SupplyCapsule, UnloadTask>();
         private readonly Dictionary<ModuleRuntime, RepairTask> repairTasks = new Dictionary<ModuleRuntime, RepairTask>();
         private readonly Dictionary<ModuleRuntime, RepairTask> cleanTasks = new Dictionary<ModuleRuntime, RepairTask>();
+        private readonly Dictionary<ModuleRuntime, UpgradeTask> upgradeTasks = new Dictionary<ModuleRuntime, UpgradeTask>();
 
         private void Start()
         {
@@ -90,17 +93,46 @@ namespace MarsColony.Crew
             {
                 CrewSettings.CrewMember member = settings.Roster[i];
                 Vector2Int cell = corners[i % corners.Length];
-                Vector3 position = grid.AreaCenter(new RectInt(cell, Vector2Int.one));
-                if (NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) position = hit.position;
-
-                GameObject go = Instantiate(settings.AstronautPrefab, position, Quaternion.identity, crewParent);
-                var astronaut = go.GetComponent<Astronaut>();
-                astronaut.Init(this, member.name, member.specialization, settings.StartMorale, markerMaterial);
-                members.Add(astronaut);
-
-                // Każdy żywy astronauta oddycha, pije i je.
-                consumptionFlows[astronaut] = resources.AddFlow(member.name, null, settings.ConsumptionPerPerson, null);
+                AddMember(member, grid.AreaCenter(new RectInt(cell, Vector2Int.one)));
             }
+        }
+
+        /// <summary>Nowy członek załogi (np. przylot z dostawą) w podanym miejscu.</summary>
+        public Astronaut AddMember(CrewSettings.CrewMember member, Vector3 position)
+        {
+            if (NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) position = hit.position;
+
+            GameObject go = Instantiate(settings.AstronautPrefab, position, Quaternion.identity, crewParent);
+            var astronaut = go.GetComponent<Astronaut>();
+            astronaut.Init(this, member.name, member.specialization, settings.StartMorale, markerMaterial);
+            members.Add(astronaut);
+
+            // Każdy żywy astronauta oddycha, pije i je.
+            consumptionFlows[astronaut] = resources.AddFlow(member.name, null, settings.ConsumptionPerPerson, null);
+            return astronaut;
+        }
+
+        /// <summary>Jednorazowy spadek morale całej załogi (np. katastrofa statku), łagodzony przez lekarza.</summary>
+        public void MoraleShock(float amount)
+        {
+            float multiplier = GetMoraleLossMultiplier();
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead) a.ChangeMorale(-amount * multiplier);
+            }
+        }
+
+        /// <summary>Ile łóżek jest w bazie poza rakietą (sprawne sypialnie).</summary>
+        public int GetBedCount()
+        {
+            int beds = 0;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module.IsBroken || module.GetComponent<Rocket>() != null) continue;
+                beds += module.QuartersCapacity;
+            }
+
+            return beds;
         }
 
         public void Select(Astronaut astronaut)
@@ -133,6 +165,7 @@ namespace MarsColony.Crew
         }
 
         public void RequestBasePanel() => BasePanelRequested?.Invoke();
+        public void RequestBuildingPanel(ModuleRuntime module) => BuildingPanelRequested?.Invoke(module);
 
         // ---------- Ładunek z kapsuł ----------
 
@@ -186,6 +219,7 @@ namespace MarsColony.Crew
             {
                 if (module.IsBroken && !repairTasks.ContainsKey(module)) GetRepairTask(module, false);
                 if (module.Dust > 0f && !cleanTasks.ContainsKey(module)) GetRepairTask(module, true);
+                if (module.IsUpgrading && !upgradeTasks.ContainsKey(module)) GetUpgradeTask(module);
 
                 if (module.WantsCare && !tendTasks.ContainsKey(module))
                 {
@@ -203,6 +237,7 @@ namespace MarsColony.Crew
                 board.RemoveAt(i);
                 if (task is BuildTask build && build.Site != null) buildTasks.Remove(build.Site);
                 if (task is TendTask tend && tend.Module != null) tendTasks.Remove(tend.Module);
+                if (task is UpgradeTask upgrade && upgrade.Module != null) upgradeTasks.Remove(upgrade.Module);
                 if (task is UnloadTask unload && unload.Capsule != null) unloadTasks.Remove(unload.Capsule);
                 if (task is RepairTask repair && repair.Module != null)
                 {
@@ -260,6 +295,18 @@ namespace MarsColony.Crew
             {
                 task = new BuildTask(site, grid);
                 buildTasks[site] = task;
+                board.Add(task);
+            }
+
+            return task;
+        }
+
+        public CrewTask GetUpgradeTask(ModuleRuntime module)
+        {
+            if (!upgradeTasks.TryGetValue(module, out UpgradeTask task))
+            {
+                task = new UpgradeTask(module, grid);
+                upgradeTasks[module] = task;
                 board.Add(task);
             }
 
@@ -361,7 +408,7 @@ namespace MarsColony.Crew
             bool isRocket = module.GetComponent<Rocket>() != null;
             if (!isRocket && !module.IsOperational) return false;
 
-            int capacity = module.Definition.QuartersCapacity;
+            int capacity = module.QuartersCapacity;
             if (need == NeedType.Sleep && capacity > 0 && !isRocket)
             {
                 int sleepers = 0;

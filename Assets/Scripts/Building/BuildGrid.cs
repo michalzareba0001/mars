@@ -108,8 +108,12 @@ namespace MarsColony.Building
             return new Vector3(x, ground.GetHeight(x, z), z);
         }
 
+        /// <summary>Ktoś zajął obszar (budynek, kapsuła) – np. kamienie w tym miejscu znikają.</summary>
+        public event System.Action<RectInt> AreaOccupied;
+
         public void Occupy(RectInt area, Object owner)
         {
+            if (owner != null) AreaOccupied?.Invoke(area);
             foreach (Vector2Int cell in area.allPositionsWithin)
             {
                 if (InBounds(cell)) occupants[Index(cell)] = owner;

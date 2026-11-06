@@ -30,5 +30,23 @@ namespace MarsColony.Landing
         public IReadOnlyList<ResourceAmount> Cargo => cargo;
         public int PackageCount => packageCount;
         public float PickupHours => pickupHours;
+
+        /// <summary>
+        /// Kapsuła tworzona w trakcie gry (np. kontener z dostawy – ładunek zależy od przebiegu lądowania).
+        /// Żyje tylko w pamięci, nie jest zapisywana jako plik.
+        /// </summary>
+        public static CapsuleDefinition CreateRuntime(string name, Color color, GameObject prefab,
+            IEnumerable<ResourceAmount> cargo, int packageCount, float pickupHours)
+        {
+            var definition = CreateInstance<CapsuleDefinition>();
+            definition.name = name;
+            definition.displayName = name;
+            definition.color = color;
+            definition.prefab = prefab;
+            definition.cargo = new List<ResourceAmount>(cargo);
+            definition.packageCount = Mathf.Max(1, packageCount);
+            definition.pickupHours = pickupHours;
+            return definition;
+        }
     }
 }

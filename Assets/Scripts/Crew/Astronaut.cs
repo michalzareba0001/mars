@@ -43,6 +43,11 @@ namespace MarsColony.Crew
         /// <summary>Paczka z kapsuły, którą astronauta niesie do rakiety (null = ręce wolne).</summary>
         public CargoPackage CarriedPackage { get; private set; }
 
+        /// <summary>Pracuje rękami przy obiekcie (budowa, naprawa, ulepszanie, uprawa) – do animacji majsterkowania.</summary>
+        public bool IsWorkingWithHands => phase == Phase.Working && CurrentTask != null && !IsInside
+                                          && (CurrentTask.Type == TaskType.Build || CurrentTask.Type == TaskType.Repair
+                                              || CurrentTask.Type == TaskType.Tend);
+
         /// <summary>Opis dla gracza, np. „Budowa: Habitat (45%)”.</summary>
         public string StatusText
         {
@@ -93,12 +98,13 @@ namespace MarsColony.Crew
             renderers = GetComponentsInChildren<Renderer>();
             name = "Astronauta: " + displayName;
 
-            // Kolor pasa na skafandrze = kolor specjalizacji (materiał nr 2 w modelu).
+            // Kolor specjalizacji: paski na ramionach i piersi (części modelu o nazwie „Accent…”).
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", specialization != null ? specialization.Color : Color.white);
             foreach (Renderer r in renderers)
             {
-                if (r.sharedMaterials.Length > 2) r.SetPropertyBlock(block, 2);
+                if (r.name.StartsWith("Accent")) r.SetPropertyBlock(block);
+                else if (r.sharedMaterials.Length > 2) r.SetPropertyBlock(block, 2); // stary model: materiał nr 2
             }
 
             selectionMarker = SelectionMarker.Create(transform, markerMaterial);
@@ -537,7 +543,19 @@ namespace MarsColony.Crew
             agent.ResetPath();
 
             // Czynności odbywają się w środku bazy.
-            if (CurrentTask is ActivityTask activity) EnterPlace(activity);
+            if (CurrentTask is ActivityTask activity)
+            {
+                EnterPlace(activity);
+                return;
+            }
+
+            // Przy pracy odwraca się przodem do obiektu (budynku, kapsuły).
+            if (CurrentTask.TryGetWorkTarget(out Vector3 target))
+            {
+                Vector3 look = target - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look);
+            }
         }
 
         /// <summary>

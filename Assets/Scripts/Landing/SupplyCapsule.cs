@@ -41,6 +41,7 @@ namespace MarsColony.Landing
         private float fallDuration;
         private float startHeight;
         private Transform parachute;
+        private BuildGrid removeFromGrid;
 
         /// <summary>Zaczyna spadanie (czas niezależny od pauzy – gra stoi, a animacja leci).</summary>
         public void BeginFall(CapsuleDefinition definition, RectInt area, Vector3 landingPoint,
@@ -67,6 +68,9 @@ namespace MarsColony.Landing
             parachute = transform.Find("Parachute");
             transform.position = landingPosition + Vector3.up * startHeight;
         }
+
+        /// <summary>Kontener z dostawy: gdy zostanie opróżniony, znika i zwalnia pola.</summary>
+        public void RemoveWhenEmpty(BuildGrid grid) => removeFromGrid = grid;
 
         private void Update()
         {
@@ -104,7 +108,16 @@ namespace MarsColony.Landing
             }
 
             PackagesLeft--;
-            if (PackagesLeft == 0) ActiveCapsules.Remove(this);
+            if (PackagesLeft == 0)
+            {
+                ActiveCapsules.Remove(this);
+                if (removeFromGrid != null)
+                {
+                    removeFromGrid.Release(Area);
+                    Destroy(gameObject);
+                }
+            }
+
             return new CargoPackage(Definition.DisplayName, items);
         }
 

@@ -17,6 +17,6 @@ MonoBehaviour:
   prefab: {fileID: 8586478436291203727, guid: f42b3b7ef5c19a337b692469f64b1fbf, type: 3}
   cargo:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-    amount: 12
+    amount: 14
   packageCount: 8
   pickupHours: 0.5

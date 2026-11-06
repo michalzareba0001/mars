@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+using MarsColony.Building;
+using MarsColony.ResourceSystem;
+using UnityEngine;
+
+namespace MarsColony.Mission
+{
+    public enum ObjectiveType
+    {
+        /// <summary>Zbudowany moduł (gotowy, nie plac budowy); opcjonalnie podłączony do bazy.</summary>
+        BuildModule,
+        /// <summary>Zapas zasobu co najmniej tyle.</summary>
+        ResourceAtLeast,
+        /// <summary>Wylądowała dostawa o danym numerze (1 = pierwsza).</summary>
+        DeliveryArrived,
+        /// <summary>Łóżka w sprawnych sypialniach (poza rakietą) dla co najmniej „count” osób.</summary>
+        BedsAtLeast
+    }
+
+    /// <summary>Jeden cel misji (dane).</summary>
+    [Serializable]
+    public struct ObjectiveSpec
+    {
+        public ObjectiveType type;
+        [Tooltip("Własny opis celu (pusty = opis automatyczny)")]
+        public string label;
+        [Tooltip("Cel dodatkowy – nie blokuje zakończenia misji")]
+        public bool optional;
+
+        [Header("BuildModule / BedsAtLeast (count)")]
+        public ModuleDefinition module;
+        [Min(1)] public int count;
+        [Tooltip("Moduł musi być podłączony do bazy (kabel/rura/tory)")]
+        public bool mustBeConnected;
+        [Tooltip("Moduł musi być sprawny (bez awarii) – np. naprawione lądowisko")]
+        public bool mustWork;
+        [Tooltip("Najniższy wymagany poziom modułu (0/1 = dowolny)")]
+        [Min(0)] public int minLevel;
+
+        [Header("ResourceAtLeast")]
+        public ResourceDefinition resource;
+        [Min(0f)] public float amount;
+
+        [Header("DeliveryArrived")]
+        [Min(1)] public int deliveryNumber;
+    }
+
+    /// <summary>
+    /// Misja w łańcuchu misji: tytuł, podpowiedź dla gracza i cele. Misje idą po kolei
+    /// (lista w MissionSettings); pierwsze tworzą samouczek.
+    /// Nowa: prawy klik w Project → Create → Mars Colony → Misja.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Mission", menuName = "Mars Colony/Misja")]
+    public class MissionDefinition : ScriptableObject
+    {
+        [SerializeField] private string title = "Misja";
+        [Tooltip("Podpowiedź: co zrobić i jak (pokazywana pod tytułem)")]
+        [SerializeField, TextArea(2, 5)] private string hint;
+        [SerializeField] private List<ObjectiveSpec> objectives = new List<ObjectiveSpec>();
+
+        public string Title => title;
+        public string Hint => hint;
+        public IReadOnlyList<ObjectiveSpec> Objectives => objectives;
+    }
+}

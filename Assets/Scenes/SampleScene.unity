@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 524210e5f2cf8d3b4880afdf528bd0a3, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -562,6 +562,56 @@ MonoBehaviour:
   nightAmbient: 0.45
   stormColor: {r: 0.95, g: 0.55, b: 0.3, a: 1}
   stormLight: 0.4
+--- !u!1 &534553251
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 534553253}
+  - component: {fileID: 534553252}
+  m_Layer: 0
+  m_Name: Rocks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &534553252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534553251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 334c60fd908b56dbb84114b51f2c96e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.World.RockScatter
+  ground: {fileID: 678690442}
+  grid: {fileID: 678690447}
+  rockMaterial: {fileID: 2100000, guid: 4e29b4193ce1ab24ba8d6401fcc51855, type: 2}
+  rockCount: 420
+  seed: 5
+  clearRadius: 17
+--- !u!4 &534553253
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534553251}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &678690441
 GameObject:
   m_ObjectHideFlags: 0
@@ -617,9 +667,14 @@ MonoBehaviour:
   valleyHalfWidth: 6
   valleyMeander: 6
   groundColor: {r: 0.76, g: 0.42, b: 0.24, a: 1}
+  darkSandColor: {r: 0.52, g: 0.27, b: 0.15, a: 1}
+  pebbleColor: {r: 0.42, g: 0.3, b: 0.25, a: 1}
   lineColor: {r: 0.52, g: 0.25, b: 0.13, a: 1}
-  pixelsPerCell: 32
-  lineWidthPixels: 1
+  textureCells: 8
+  textureSize: 512
+  pebbleCount: 260
+  gridLineStrength: 0.18
+  bumpStrength: 1.2
 --- !u!23 &678690443
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -803,6 +858,7 @@ GameObject:
   m_Component:
   - component: {fileID: 833009633}
   - component: {fileID: 833009632}
+  - component: {fileID: 833009634}
   m_Layer: 0
   m_Name: Mission
   m_TagString: Untagged
@@ -823,14 +879,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionController
   settings: {fileID: 11400000, guid: b6fe2f3b433e0c2db91c6570b6cd23bd, type: 2}
-  colony: {fileID: 11400000, guid: 3d73618bbcb9fbf8c9b619cd5f9bd3c1, type: 2}
   clock: {fileID: 1335167118}
   resources: {fileID: 1335167117}
   modules: {fileID: 1335167120}
   crew: {fileID: 1800168850}
   placer: {fileID: 134058394}
-  rocket: {fileID: 1183802651}
-  landingPadModule: {fileID: 11400000, guid: a60e5513c46f7c522b202c2b2ab637c4, type: 2}
+  deliveries: {fileID: 833009634}
 --- !u!4 &833009633
 Transform:
   m_ObjectHideFlags: 0
@@ -846,6 +900,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &833009634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 833009631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25b5a0cd0d5a6b1ebac1766b7e1b3ae8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.DeliveryManager
+  settings: {fileID: 11400000, guid: dcee5b0866521a3dab53b8ca5fcb7725, type: 2}
+  colony: {fileID: 11400000, guid: 3d73618bbcb9fbf8c9b619cd5f9bd3c1, type: 2}
+  clock: {fileID: 1335167118}
+  modules: {fileID: 1335167120}
+  grid: {fileID: 678690447}
+  crew: {fileID: 1800168850}
+  rocket: {fileID: 1183802651}
+  landingPadModule: {fileID: 11400000, guid: a60e5513c46f7c522b202c2b2ab637c4, type: 2}
+  containersParent: {fileID: 1550624336}
 --- !u!1 &902394094
 GameObject:
   m_ObjectHideFlags: 0
@@ -1241,6 +1316,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1550624335
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1550624336}
+  m_Layer: 0
+  m_Name: DeliveryContainers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1550624336
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550624335}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1561843461
 GameObject:
   m_ObjectHideFlags: 0
@@ -1555,3 +1661,5 @@ SceneRoots:
   - {fileID: 165750039}
   - {fileID: 833009633}
   - {fileID: 1561843465}
+  - {fileID: 1550624336}
+  - {fileID: 534553253}

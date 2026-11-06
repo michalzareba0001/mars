@@ -10,7 +10,8 @@ namespace MarsColony.UI
     /// <summary>
     /// Panel „Baza – co robi załoga” (klik w segment bazy): kafelki z awatarem, bieżącą czynnością
     /// (śpi, je posiłek, bierze prysznic...) i paskami potrzeb, plus lista segmentów z liczbą osób.
-    /// Klik w kafelek = zaznacz astronautę (panel się zamyka). Zamknięcie: ×, klik w tło albo Esc.
+    /// Klik w kafelek = zaznacz astronautę (panel się zamyka), klik w segment = panel budynku (ulepszenie).
+    /// Zamknięcie: ×, klik w tło albo Esc.
     /// </summary>
     public class HudBasePanel
     {
@@ -76,10 +77,7 @@ namespace MarsColony.UI
         {
             if (!IsOpen) return;
 
-            if (tiles.Count == 0 && crew.Members.Count > 0)
-            {
-                foreach (Astronaut a in crew.Members) tiles.Add(CreateTile(a));
-            }
+            for (int i = tiles.Count; i < crew.Members.Count; i++) tiles.Add(CreateTile(crew.Members[i]));
 
             int inside = 0;
             foreach (Tile tile in tiles)
@@ -232,6 +230,13 @@ namespace MarsColony.UI
                 chip.AddToClassList("base-segment");
                 chip.EnableInClassList("base-segment--busy", people > 0);
                 chip.EnableInClassList("base-segment--off", state.Length > 0);
+                if (module.Level > 1) chip.text += $" · poz. {module.Level}";
+                ModuleRuntime target = module;
+                chip.RegisterCallback<ClickEvent>(_ =>
+                {
+                    Close();
+                    crew.RequestBuildingPanel(target);
+                });
                 segmentsContainer.Add(chip);
             }
         }

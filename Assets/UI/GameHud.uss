@@ -788,3 +788,87 @@ Button:disabled {
     border-color: var(--info);
     min-height: 84px;
 }
+
+/* Podpowiedź misji (samouczek) */
+.objectives__hint {
+    font-size: 14px;
+    color: var(--text-dim);
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.objective--optional .objective__label {
+    -unity-font-style: italic;
+}
+
+/* Kompaktowe karty załogi (więcej niż 3 osoby): tylko imię, specjalizacja i zadanie */
+.crew-card--compact {
+    width: 340px;
+    margin-top: 4px;
+    padding: 4px 10px;
+}
+
+.crew-card--compact .stat {
+    display: none;
+}
+
+.crew-card--compact .crew-card__header {
+    margin-bottom: 0;
+}
+
+.crew-card--compact .crew-card__task {
+    margin-top: 0;
+    font-size: 13px;
+}
+
+/* ---------- Panel budynku (poziom, ulepszenie) ---------- */
+.building-panel {
+    position: absolute;
+    right: 12px;
+    bottom: 120px;
+    width: 470px;
+    padding: 14px 16px;
+}
+
+.building-panel__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.building-panel__titles {
+    flex-shrink: 1;
+}
+
+.building-panel__title {
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.building-panel__level {
+    font-size: 15px;
+    color: var(--accent);
+}
+
+.building-panel__status {
+    margin-top: 6px;
+    font-size: 15px;
+    color: var(--text-dim);
+    white-space: normal;
+}
+
+.building-panel__next {
+    margin-top: 8px;
+    font-size: 15px;
+    white-space: normal;
+}
+
+.building-panel__upgrade {
+    margin-top: 10px;
+    height: 48px;
+}
+
+/* Segmenty w panelu bazy da się kliknąć (otwiera panel budynku) */
+.base-segment:hover {
+    background-color: var(--card-hover);
+}
