@@ -20,3 +20,7 @@ MonoBehaviour:
     amount: 14
   packageCount: 8
   pickupHours: 0.5
+  salvageYield:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 2
+  salvageHours: 8

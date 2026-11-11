@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using UnityEngine;
 
@@ -36,6 +37,15 @@ namespace MarsColony.Crew
         /// <summary>Np. „45%” – postęp do pokazania przy zadaniu.</summary>
         public virtual string Progress => "";
 
+        /// <summary>
+        /// Czy praca odbywa się w środku bazy: astronauta wchodzi najbliższym wejściem (GetWorkPosition),
+        /// znika i przechodzi korytarzem pod segment (GetInsidePosition), np. sen albo praca w szklarni.
+        /// </summary>
+        public virtual bool WorksInside => false;
+
+        /// <summary>Miejsce pod segmentem, w którym astronauta „jest” w środku (stąd wyjdzie).</summary>
+        public virtual Vector3 GetInsidePosition(Vector3 from) => GetWorkPosition(from);
+
         public abstract Vector3 GetWorkPosition(Vector3 from);
 
         /// <summary>Pomocnik dla zadań przy obiekcie na siatce: środek jego obszaru.</summary>
@@ -54,6 +64,11 @@ namespace MarsColony.Crew
             point = default;
             return false;
         }
+
+        /// <summary>
+        /// Czy astronauta powinien przejść bliżej pracy (np. układając kabel, idzie wzdłuż trasy).
+        /// </summary>
+        public virtual bool NeedsReposition(Vector3 from) => false;
 
         /// <summary>Praca na miejscu. workHours = godziny pracy już z bonusami.</summary>
         public abstract void DoWork(Astronaut astronaut, float workHours);
@@ -88,7 +103,7 @@ namespace MarsColony.Crew
 
         public ConstructionSite Site => site;
         public override TaskType Type => TaskType.Build;
-        public override string Title => $"Budowa: {site.Definition.DisplayName}";
+        public override string Title => site != null ? $"Budowa: {site.Definition.DisplayName}" : "Budowa";
         public override bool IsValid => site != null;
         public override bool IsComplete => site == null || site.IsComplete;
         public override float BasePriority => 50f;
@@ -97,6 +112,105 @@ namespace MarsColony.Crew
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(site.Area, from);
         public override bool TryGetWorkTarget(out Vector3 point) => Target(site != null, site != null ? site.Area : default, grid, out point);
         public override void DoWork(Astronaut astronaut, float workHours) => site.AddWork(workHours);
+    }
+
+    /// <summary>Układanie kabla, rury albo torów: astronauta idzie wzdłuż trasy, pole po polu.</summary>
+    public class LinkBuildTask : CrewTask
+    {
+        /// <summary>Gdy układanie odjedzie dalej niż tyle metrów, astronauta przechodzi bliżej.</summary>
+        private const float RepositionDistance = 4f;
+
+        private readonly NetworkLink link;
+
+        public LinkBuildTask(NetworkLink link) => this.link = link;
+
+        public NetworkLink Link => link;
+        public override TaskType Type => TaskType.Build;
+        public override string Title => $"Układanie: {link.Definition.DisplayName}";
+        public override bool IsValid => link != null;
+        public override bool IsComplete => link == null || link.IsBuilt || link.IsDismantling;
+        public override float BasePriority => 49f;
+        public override int MaxWorkers => 2;
+        public override string Progress => link != null ? $"{Mathf.FloorToInt(link.Progress01 * 100f)}%" : "";
+        public override Vector3 GetWorkPosition(Vector3 from) => link.HeadPoint;
+
+        public override bool TryGetWorkTarget(out Vector3 point)
+        {
+            point = link != null ? link.PointAhead(2f) : default;
+            return link != null;
+        }
+
+        public override bool NeedsReposition(Vector3 from)
+        {
+            Vector3 head = link.HeadPoint;
+            head.y = from.y;
+            return Vector3.Distance(from, head) > RepositionDistance;
+        }
+
+        public override void DoWork(Astronaut astronaut, float workHours) => link.AddWork(workHours);
+    }
+
+    /// <summary>Rozbiórka kabla, rury albo torów: astronauta zwija trasę od końca, pole po polu.</summary>
+    public class LinkDismantleTask : CrewTask
+    {
+        private const float RepositionDistance = 4f;
+
+        private readonly NetworkLink link;
+
+        public LinkDismantleTask(NetworkLink link) => this.link = link;
+
+        public NetworkLink Link => link;
+        public override TaskType Type => TaskType.Build;
+        public override string Title => link != null ? $"Rozbiórka: {link.Definition.DisplayName}" : "Rozbiórka";
+        public override bool IsValid => link != null;
+        public override bool IsComplete => link == null || link.Progress01 <= 0f;
+        public override float BasePriority => 46f;
+        public override int MaxWorkers => 2;
+        public override string Progress => link != null ? $"{Mathf.FloorToInt((1f - link.Progress01) * 100f)}%" : "";
+        public override Vector3 GetWorkPosition(Vector3 from) => link.HeadPoint;
+
+        public override bool TryGetWorkTarget(out Vector3 point)
+        {
+            point = link != null ? link.PointBehind(2f) : default;
+            return link != null;
+        }
+
+        public override bool NeedsReposition(Vector3 from)
+        {
+            Vector3 head = link.HeadPoint;
+            head.y = from.y;
+            return Vector3.Distance(from, head) > RepositionDistance;
+        }
+
+        public override void DoWork(Astronaut astronaut, float workHours) => link.AddDismantleWork(workHours);
+    }
+
+    /// <summary>
+    /// Rozbiórka na materiały: wrak, pusta kapsuła (najniższy priorytet – gdy nie ma innej pracy)
+    /// albo budynek, który gracz kazał rozebrać (wyższy priorytet).
+    /// </summary>
+    public class SalvageTask : CrewTask
+    {
+        private readonly Salvageable target;
+        private readonly BuildGrid grid;
+
+        public SalvageTask(Salvageable target, BuildGrid grid)
+        {
+            this.target = target;
+            this.grid = grid;
+        }
+
+        public Salvageable Salvage => target;
+        public override TaskType Type => TaskType.Build;
+        public override string Title => target != null ? $"Rozbiórka: {target.DisplayName}" : "Rozbiórka";
+        public override bool IsValid => target != null;
+        public override bool IsComplete => target == null || target.IsDone;
+        public override float BasePriority => target != null ? target.Priority : 20f;
+        public override int MaxWorkers => 3;
+        public override string Progress => target != null ? $"{Mathf.FloorToInt(target.Progress01 * 100f)}%" : "";
+        public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(target.Area, from);
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(target != null, target != null ? target.Area : default, grid, out point);
+        public override void DoWork(Astronaut astronaut, float workHours) => target.AddWork(workHours);
     }
 
     /// <summary>Ulepszenie modułu do następnego poziomu (praca jak przy budowie).</summary>
@@ -113,7 +227,7 @@ namespace MarsColony.Crew
 
         public ModuleRuntime Module => module;
         public override TaskType Type => TaskType.Build;
-        public override string Title => $"Ulepszanie: {module.Definition.DisplayName} → poz. {module.Level + 1}";
+        public override string Title => module != null ? $"Ulepszanie: {module.Definition.DisplayName} → poz. {module.Level + 1}" : "Ulepszanie";
         public override bool IsValid => module != null;
         public override bool IsComplete => module == null || !module.IsUpgrading;
         public override float BasePriority => 45f;
@@ -139,7 +253,7 @@ namespace MarsColony.Crew
 
         public ModuleRuntime Module => module;
         public override TaskType Type => TaskType.Tend;
-        public override string Title => $"Uprawa: {module.Definition.DisplayName}";
+        public override string Title => module != null ? $"Uprawa: {module.Definition.DisplayName}" : "Uprawa";
         public override bool IsValid => module != null;
         public override bool IsComplete => module == null || module.IsCareFull;
         // Szklarnia bez opieki przestaje rosnąć – to pilniejsze niż budowa.
@@ -149,6 +263,60 @@ namespace MarsColony.Crew
         public override Vector3 GetWorkPosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
         public override bool TryGetWorkTarget(out Vector3 point) => Target(module != null, module != null ? module.Area : default, grid, out point);
         public override void DoWork(Astronaut astronaut, float workHours) => module.AddCare(workHours);
+    }
+
+    /// <summary>
+    /// Stała praca w budynku z obsługą (szklarnia, warsztat) – tylko dla przydzielonych osób.
+    /// Nie kończy się sama: astronauta pracuje, dopóki nie zawołają go potrzeby albo gracz go nie odwoła.
+    /// Co klatkę melduje się w budynku – produkcja zależy od tego, ile osób jest na miejscu.
+    /// W segmencie bazy praca jest w środku (astronauta znika jak przy śnie), w budynku na zewnątrz – obok.
+    /// </summary>
+    public class StaffTask : CrewTask
+    {
+        private readonly ModuleRuntime module;
+        private readonly BuildGrid grid;
+        private readonly CrewManager crew;
+
+        public StaffTask(ModuleRuntime module, BuildGrid grid, CrewManager crew)
+        {
+            this.module = module;
+            this.grid = grid;
+            this.crew = crew;
+        }
+
+        public ModuleRuntime Module => module;
+        public override TaskType Type => module != null ? module.Definition.StaffTaskType : TaskType.Tend;
+        public override string Title => module != null ? $"Praca: {module.Definition.DisplayName}" : "Praca";
+        public override bool IsValid => module != null;
+        public override bool IsComplete => module == null;
+        /// <summary>Kończy się dla astronauty, którego odwołano z tego budynku.</summary>
+        public override bool IsDoneFor(Astronaut astronaut) => module == null || astronaut.Workplace != module;
+        public override int MaxWorkers => module != null ? Mathf.Max(1, module.Definition.MaxWorkers) : 1;
+        public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
+        /// <summary>Praca w środku budynku (segment bazy albo hala na zewnątrz – szklarnia, warsztat).</summary>
+        public override bool WorksInside => module != null;
+        public override string Progress => module != null ? $"obsada {module.StaffPresent}/{module.Definition.MaxWorkers}" : "";
+
+        /// <summary>Segment bazy: najbliższe wejście do bazy (dalej korytarzem); budynek na zewnątrz: jego drzwi.</summary>
+        public override Vector3 GetWorkPosition(Vector3 from) =>
+            module.IsBaseSegment ? crew.GetBaseEntrance(from, module) : grid.GetApproachPoint(module.Area, from);
+
+        /// <summary>Czy to miejsce jest w bazie (przejście korytarzem bez wychodzenia na zewnątrz).</summary>
+        public bool IsInBase => module != null && module.IsBaseSegment;
+
+        public override Vector3 GetInsidePosition(Vector3 from) => grid.GetApproachPoint(module.Area, from);
+
+        public override bool TryGetWorkTarget(out Vector3 point) => Target(module != null, module != null ? module.Area : default, grid, out point);
+
+        public override void DoWork(Astronaut astronaut, float workHours)
+        {
+            if (crew.Clock.DeltaSols <= 0f) return; // pauza – meldunek zostaje z ostatniej klatki
+            // Wydajność = specjalizacja (botanik w szklarni ×1,3) × morale, bez zmęczenia –
+            // produkcja ma być stabilna i przewidywalna: tyle osób przydzielonych i pracujących, tyle plonów.
+            // Morale też się liczy: przygnębiony pracownik daje mniej plonów (zmienia się powoli, więc plony są stabilne).
+            float efficiency = (astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(Type) : 1f) * astronaut.MoraleFactor;
+            module.ReportStaffWork(astronaut, efficiency, crew.Clock.TotalSols);
+        }
     }
 
     /// <summary>
@@ -179,10 +347,13 @@ namespace MarsColony.Crew
         /// <summary>Np. „je posiłek”.</summary>
         public string ActivityLabel => offer.Label;
         public override TaskType Type => TaskType.Rest;
-        public override string Title => $"{Capitalize(offer.Label)} · {place.Definition.DisplayName}";
+        public override string Title => place != null ? $"{Capitalize(offer.Label)} · {place.Definition.DisplayName}" : Capitalize(offer.Label);
         public override bool IsValid => place != null;
-        public override bool IsComplete => elapsedHours >= crew.Settings.MinActivityHours && owner.GetNeed(Need) >= 98f;
+        // Bez potrzebnego zasobu (np. brak jedzenia) czynność się kończy – inaczej załoga utknęłaby przy stole.
+        public override bool IsComplete => crew.IsShortage(offer.activity.RequiredResource)
+                                           || (elapsedHours >= crew.Settings.MinActivityHours && owner.GetNeed(Need) >= 98f);
         public override bool IsOutdoor => false;
+        public override bool WorksInside => true;
         /// <summary>
         /// Segmenty bazy są połączone – wystarczy dojść do najbliższego wejścia, dalej astronauta
         /// przechodzi w środku, bez skafandra.
@@ -190,7 +361,7 @@ namespace MarsColony.Crew
         public override Vector3 GetWorkPosition(Vector3 from) => crew.GetBaseEntrance(from, place);
 
         /// <summary>Punkt przy samym segmencie – stąd astronauta wyjdzie, gdy skończy.</summary>
-        public Vector3 GetPlacePosition(Vector3 from) => grid.GetApproachPoint(place.Area, from);
+        public override Vector3 GetInsidePosition(Vector3 from) => grid.GetApproachPoint(place.Area, from);
 
         public override void DoWork(Astronaut astronaut, float workHours)
         {
@@ -204,6 +375,7 @@ namespace MarsColony.Crew
             float quality = offer.Quality * place.ActivityMultiplier;
             astronaut.RestoreNeed(Need, offer.activity.RestorePerHour * quality * workHours);
             astronaut.ChangeMorale(offer.activity.MoralePerHour * quality * workHours);
+            if (offer.activity.HealthPerHour > 0f) astronaut.RestoreHealth(offer.activity.HealthPerHour * quality * workHours);
         }
 
         private static string Capitalize(string text) =>
@@ -221,12 +393,14 @@ namespace MarsColony.Crew
     {
         private readonly SupplyCapsule capsule;
         private readonly BuildGrid grid;
+        private readonly CrewManager crew;
         private readonly Dictionary<Astronaut, float> pickupProgress = new Dictionary<Astronaut, float>();
 
-        public UnloadTask(SupplyCapsule capsule, BuildGrid grid)
+        public UnloadTask(SupplyCapsule capsule, BuildGrid grid, CrewManager crew)
         {
             this.capsule = capsule;
             this.grid = grid;
+            this.crew = crew;
         }
 
         public SupplyCapsule Capsule => capsule;
@@ -234,8 +408,8 @@ namespace MarsColony.Crew
         public override string Title => $"Rozładunek: {capsule.Definition.DisplayName}";
         public override bool IsValid => capsule != null;
         public override bool IsComplete => capsule == null || capsule.PackagesLeft <= 0;
-        // Zapasy z kapsuł są potrzebne od razu – ważniejsze niż budowa.
-        public override float BasePriority => 70f;
+        // Budowa zlecona przez gracza ma pierwszeństwo – chyba że zapasy zaraz się skończą.
+        public override float BasePriority => crew.SuppliesCritical ? 70f : 46f;
         public override int MaxWorkers => 3;
         public override string Progress => capsule != null ? $"zostało {capsule.PackagesLeft}" : "";
 
@@ -312,7 +486,7 @@ namespace MarsColony.Crew
         public ModuleRuntime Module => module;
         public bool IsCleaning => cleaning;
         public override TaskType Type => TaskType.Repair;
-        public override string Title => $"{(cleaning ? "Czyszczenie" : "Naprawa")}: {module.Definition.DisplayName}";
+        public override string Title => $"{(cleaning ? "Czyszczenie" : "Naprawa")}: {(module != null ? module.Definition.DisplayName : "moduł")}";
         public override bool IsValid => module != null;
         public override bool IsComplete => module == null || (cleaning ? module.Dust <= 0f : !module.IsBroken);
         // Awaria to pilna sprawa, kurz może poczekać.

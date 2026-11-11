@@ -16,6 +16,14 @@ MonoBehaviour:
   description: Woda z lodu w gruncie.
   footprint: {x: 2, y: 2}
   placement: 1
+  category: 1
+  requirements:
+  - module: {fileID: 11400000, guid: 207925a9b0eae81058f23bde7526f7c6, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
   prefab: {fileID: 4413145415633274168, guid: 647007ba38296f094a15d85e36b7c9df, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -32,8 +40,21 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 10
   careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
   canBreakDown: 1
   terrainPreference: 2
   minTerrainEfficiency: 0
@@ -50,6 +71,8 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -61,4 +84,6 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
   activities: []

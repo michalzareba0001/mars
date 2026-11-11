@@ -57,7 +57,8 @@ namespace MarsColony.Networks
                 GameObject current = queue.Dequeue();
                 foreach (NetworkLink link in links)
                 {
-                    if (link.Definition.Transport != type) continue;
+                    // Działa dopiero ułożone połączenie.
+                    if (link.Definition.Transport != type || !link.IsWorking) continue;
                     GameObject other = link.Other(current);
                     if (other == null || visited.Contains(other)) continue;
                     if (IsBaseNode(other)) return true;
@@ -98,6 +99,8 @@ namespace MarsColony.Networks
         /// <summary>Czy ten budynek w ogóle korzysta z tego rodzaju połączenia (baza – zawsze).</summary>
         public static bool CanConnect(GameObject building, LinkDefinition definition)
         {
+            // Budynek w rozbiórce – nic się do niego nie podłączy.
+            if (building.GetComponent<Salvageable>() != null) return false;
             if (IsBaseNode(building)) return true;
             var placed = building.GetComponent<PlacedBuilding>();
             return placed != null && placed.Definition != null && placed.Definition.UsesTransport(definition.Transport);
@@ -121,15 +124,46 @@ namespace MarsColony.Networks
             return GridPathfinder.TryFindPath(grid, GetArea(a), GetArea(b), slope, path);
         }
 
-        /// <summary>Punkty linii: od środka budynku A, przez pola trasy, do środka budynku B (nad terenem).</summary>
+        /// <summary>Co ile metrów próbkujemy teren pod połączeniem.</summary>
+        private const float SampleStep = 0.25f;
+
+        /// <summary>
+        /// Punkty linii: od brzegu budynku A, przez pola trasy, do brzegu budynku B – gęsto (co 25 cm),
+        /// każdy punkt na faktycznej powierzchni terenu + lift. Połączenie leży na gruncie i nie chowa się w zboczach.
+        /// </summary>
         public Vector3[] BuildPolyline(GameObject a, GameObject b, IReadOnlyList<Vector2Int> path, float lift)
         {
-            var result = new List<Vector3>(path.Count + 2);
-            result.Add(EdgePoint(GetArea(a), path[0], lift));
-            // Punkt w każdym polu – linia idzie za rzeźbą terenu (nie chowa się w zboczach).
-            foreach (Vector2Int cell in path) result.Add(grid.CellCenterWorld(cell) + Vector3.up * lift);
-            result.Add(EdgePoint(GetArea(b), path[path.Count - 1], lift));
+            var coarse = new List<Vector3>(path.Count + 2) { EdgePoint(GetArea(a), path[0], 0f) };
+            foreach (Vector2Int cell in path) coarse.Add(grid.CellCenterWorld(cell));
+            coarse.Add(EdgePoint(GetArea(b), path[path.Count - 1], 0f));
+
+            var result = new List<Vector3>();
+            for (int i = 1; i < coarse.Count; i++)
+            {
+                Vector3 from = coarse[i - 1], to = coarse[i];
+                float length = Vector2.Distance(new Vector2(from.x, from.z), new Vector2(to.x, to.z));
+                int steps = Mathf.Max(1, Mathf.CeilToInt(length / SampleStep));
+                for (int s = i == 1 ? 0 : 1; s <= steps; s++)
+                {
+                    Vector3 p = Vector3.Lerp(from, to, s / (float)steps);
+                    p.y = GroundUnder(p.x, p.z) + lift;
+                    result.Add(p);
+                }
+            }
+
             return result.ToArray();
+        }
+
+        /// <summary>Najwyższy punkt terenu w małym promieniu – grubsza rura nie zahaczy o krawędź trójkąta.</summary>
+        private float GroundUnder(float x, float z)
+        {
+            const float r = 0.12f;
+            float h = grid.SurfaceHeight(x, z);
+            h = Mathf.Max(h, grid.SurfaceHeight(x + r, z));
+            h = Mathf.Max(h, grid.SurfaceHeight(x - r, z));
+            h = Mathf.Max(h, grid.SurfaceHeight(x, z + r));
+            h = Mathf.Max(h, grid.SurfaceHeight(x, z - r));
+            return h;
         }
 
         /// <summary>Punkt na brzegu budynku najbliżej pierwszego/ostatniego pola trasy.</summary>
@@ -158,22 +192,77 @@ namespace MarsColony.Networks
             var go = new GameObject(definition.DisplayName);
             go.transform.SetParent(linksParent, false);
             var link = go.AddComponent<NetworkLink>();
-            link.Init(definition, a, b, path, BuildPolyline(a, b, path, definition.Lift), cost);
+            link.Init(definition, a, b, path, BuildPolyline(a, b, path, definition.Lift), cost, this);
             links.Add(link);
             OnChanged();
             return link;
         }
 
-        /// <summary>Rozbiera połączenie i zwraca część kosztu.</summary>
-        public void RemoveLink(NetworkLink link)
+        /// <summary>Wszystkie połączenia, które dochodzą do budynku.</summary>
+        public List<NetworkLink> LinksOf(GameObject building)
         {
-            if (link == null || !links.Remove(link)) return;
+            var result = new List<NetworkLink>();
+            foreach (NetworkLink link in links)
+            {
+                if (link.A == building || link.B == building) result.Add(link);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Zleca rozbiórkę połączenia: od razu przestaje działać, a załoga zwija je pole po polu
+        /// i odzyskuje część kosztu. Jeszcze nieukończone połączenie znika od razu (pełny zwrot).
+        /// </summary>
+        public void OrderDismantle(NetworkLink link)
+        {
+            if (link == null || !links.Contains(link) || link.IsDismantling) return;
+            if (!link.IsBuilt)
+            {
+                RemoveLink(link);
+                return;
+            }
+
+            link.BeginDismantle();
+            OnChanged();
+        }
+
+        /// <summary>Załoga zwinęła całe połączenie – zwrot części kosztu i usunięcie.</summary>
+        internal void OnLinkDismantled(NetworkLink link)
+        {
+            if (!links.Remove(link)) return;
             if (link.Definition.CostResource != null)
             {
                 resources.Add(link.Definition.CostResource, link.PaidCost * link.Definition.RefundOnRemove);
             }
 
+            UI.MessageLog.Post($"Rozebrano: {link.Definition.DisplayName} {GetName(link.A)} – {GetName(link.B)}.", 4f);
             Destroy(link.gameObject);
+            OnChanged();
+        }
+
+        /// <summary>Rozbiera połączenie od razu i zwraca część kosztu (np. razem z rozbieranym budynkiem).</summary>
+        public void RemoveLink(NetworkLink link)
+        {
+            if (link == null || !links.Remove(link)) return;
+            if (link.Definition.CostResource != null)
+            {
+                // Jeszcze nieułożone: pełny zwrot.
+                float refund = link.IsBuilt || link.IsDismantling ? link.Definition.RefundOnRemove : 1f;
+                resources.Add(link.Definition.CostResource, link.PaidCost * refund);
+            }
+
+            Destroy(link.gameObject);
+            OnChanged();
+        }
+
+        /// <summary>Cyklon rozerwał połączenie – przeliczamy, kto stracił zasilanie/wodę.</summary>
+        internal void OnLinkDamaged(NetworkLink link) => OnChanged();
+
+        /// <summary>Załoga skończyła układać połączenie – od teraz działa.</summary>
+        internal void OnLinkBuilt(NetworkLink link)
+        {
+            UI.MessageLog.Post($"Gotowe: {link.Definition.DisplayName} {GetName(link.A)} – {GetName(link.B)}.", 4f);
             OnChanged();
         }
 

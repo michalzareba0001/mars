@@ -14,11 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Simulation.ColonySettings
   secondsPerSol: 30
   fastSpeedMultiplier: 3
-  crewSize: 3
-  consumptionPerPerson:
-  - resource: {fileID: 11400000, guid: 533f4621f9937a127a8b36b05b9b7828, type: 2}
-    amount: 0.85
-  - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
-    amount: 4
-  - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
-    amount: 1.6
+  startHour: 7
+  missionName: ARES-1
+  deliverySol: 30

@@ -112,6 +112,17 @@ namespace MarsColony.Mission
                     string unit = spec.resource != null ? spec.resource.Unit : "";
                     result.Progress = $"{TextFormat.Number(amount)}/{TextFormat.Number(spec.amount)} {unit}";
                     break;
+                case ObjectiveType.WreckSalvaged:
+                    Salvageable wreck = null;
+                    foreach (Salvageable item in Salvageable.Active)
+                    {
+                        if (item.IsWreck) wreck = item;
+                    }
+
+                    result.Met = wreck == null;
+                    result.Label = Label(spec, "Wrak rozebrany");
+                    result.Progress = wreck == null ? "gotowe" : $"{Mathf.FloorToInt(wreck.Progress01 * 100f)}%";
+                    break;
                 case ObjectiveType.BedsAtLeast:
                     int beds = crew.GetBedCount();
                     int bedsNeeded = Mathf.Max(1, spec.count);

@@ -19,6 +19,7 @@ namespace MarsColony.UI
             public VisualElement HealthFill, FatigueFill, MoraleFill;
             public Label HealthValue, FatigueValue, MoraleValue;
             public Label Task;
+            public Label Role;
         }
 
         private static readonly Color HealthColor = new Color(0.43f, 0.86f, 0.51f);
@@ -61,13 +62,10 @@ namespace MarsColony.UI
             var name = new Label(astronaut.DisplayName);
             name.AddToClassList("crew-card__name");
             header.Add(name);
-            if (astronaut.Specialization != null)
-            {
-                var spec = new Label(astronaut.Specialization.DisplayName);
-                spec.AddToClassList("crew-card__spec");
-                spec.style.color = astronaut.Specialization.Color;
-                header.Add(spec);
-            }
+            // Rola: specjalizacja albo „Dziecko · dorasta X%” (odświeżana – dziecko dorasta).
+            card.Role = new Label();
+            card.Role.AddToClassList("crew-card__spec");
+            header.Add(card.Role);
 
             card.Root.Add(header);
             card.Root.Add(CreateStat("Zdrowie", HealthColor, out card.HealthFill, out card.HealthValue));
@@ -115,6 +113,9 @@ namespace MarsColony.UI
             SetStat(card.FatigueFill, card.FatigueValue, a.Fatigue, a.Fatigue > 80f ? BadColor : FatigueColor);
             SetStat(card.MoraleFill, card.MoraleValue, a.Morale, a.Morale < 30f ? BadColor : MoraleColor);
             card.Task.text = a.StatusText;
+            card.Role.text = a.RoleText;
+            card.Role.style.color = a.RoleColor;
+            card.Root.style.borderLeftColor = a.RoleColor;
         }
 
         private static void SetStat(VisualElement fill, Label value, float amount, Color color)

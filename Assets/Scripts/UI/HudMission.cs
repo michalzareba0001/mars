@@ -62,7 +62,7 @@ namespace MarsColony.UI
             if (current == null)
             {
                 objectivesTitle.text = "Wszystkie misje wykonane";
-                objectivesHint.text = $"Rozbudowuj bazę. Następna dostawa: sol {mission.Deliveries.NextDeliverySol}.";
+                objectivesHint.text = $"Rozbudowuj bazę. Następny statek: sol {mission.Deliveries.NextDeliverySol}.";
             }
             else
             {

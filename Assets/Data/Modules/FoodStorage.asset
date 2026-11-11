@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: FoodStorage
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Magazyn jedzenia
+  description: "Na zewn\u0105trz. Ch\u0142odzona spi\u017Carnia: +400 kg jedzenia (rakieta mie\u015Bci tylko 300 kg)."
+  footprint: {x: 4, y: 4}
+  placement: 1
+  category: 2
+  requirements:
+  - module: {fileID: 11400000, guid: 4101893eae7b370aeaaf70e7cad02368, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 6503382048884106891, guid: d9888c01fb27a4784aa44acd9c94c47e, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 1.5
+  production: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 2
+  storage:
+  - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+    amount: 400
+  priority: 45
+  productionDelaySols: 0
+  needsSunlight: 0
+  buildHours: 10
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0.3
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 1
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 6
+    productionMultiplier: 0
+    storageMultiplier: 1.5
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 2
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 10
+    productionMultiplier: 0
+    storageMultiplier: 2
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  activities: []

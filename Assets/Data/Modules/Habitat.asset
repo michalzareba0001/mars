@@ -16,6 +16,12 @@ MonoBehaviour:
   description: "Kwatery dla 6 os\xF3b, wy\u017Csze morale."
   footprint: {x: 4, y: 4}
   placement: 0
+  category: 3
+  requirements: []
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
   prefab: {fileID: 7373084276691501267, guid: 9807713fb4b1eb9a6993ab7d111c82a2, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -30,5 +36,48 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 24
   careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
   quartersCapacity: 6
   quartersMoralePerSol: 2
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 1.5
+    buildHours: 8
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 2
+    activityMultiplier: 0
+    breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 2.5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 12
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 4
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  activities: []

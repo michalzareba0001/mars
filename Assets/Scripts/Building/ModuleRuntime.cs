@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace MarsColony.Building
         MissingInput,
         /// <summary>Ma zasilanie, ale nikt się nim nie zajmuje (szklarnia bez opieki).</summary>
         NoCare,
+        /// <summary>Za mało przydzielonych osób na miejscu (szklarnia, warsztat).</summary>
+        NoStaff,
         /// <summary>Zepsuty – stoi, dopóki ktoś go nie naprawi.</summary>
         Broken
     }
@@ -59,6 +62,31 @@ namespace MarsColony.Building
         /// <summary>Mnożnik szansy na awarię na obecnym poziomie.</summary>
         public float BreakdownMultiplier => LevelData.Breakdown;
 
+        // Efekty specjalne z poprawką na poziom (kino poz. 3 daje więcej morale niż poz. 1).
+        public float MoraleAuraPerSol => Definition.MoraleAuraPerSol * LevelData.Effect;
+        public float HealingBonus => Definition.HealingBonus * LevelData.Effect;
+        public float ChildGrowthBonus => Definition.ChildGrowthBonus * LevelData.Effect;
+        public float StormWarningBonusSols => Definition.StormWarningBonusSols * LevelData.Effect;
+        public float StormShortenSols => Definition.StormShortenSols * LevelData.Effect;
+        public int RoverCapacity => Definition.RoverCapacity > 0 ? Definition.RoverCapacity + LevelData.extraVehicles : 0;
+        public int RobotCapacity => Definition.RobotCapacity > 0 ? Definition.RobotCapacity + LevelData.extraVehicles : 0;
+        public int TransportCapacity => Definition.TransportCapacity > 0 ? Definition.TransportCapacity + LevelData.extraVehicles : 0;
+        /// <summary>Tempo składania pojazdów (obsada × poziom).</summary>
+        public float VehicleBuildSpeed => StaffProductionFactor * LevelData.Production;
+
+        /// <summary>
+        /// Wygląd poziomu: prefab ma wyłączone części „Level2”, „Level3”... (anteny, klimatyzatory, światła).
+        /// Włączamy wszystkie do obecnego poziomu.
+        /// </summary>
+        public void ApplyLevelVisual()
+        {
+            foreach (Transform child in transform)
+            {
+                if (!child.name.StartsWith("Level") || !int.TryParse(child.name.Substring(5), out int level)) continue;
+                child.gameObject.SetActive(level <= Level);
+            }
+        }
+
         public bool CanUpgradeFurther => Level < Definition.MaxLevel;
         /// <summary>Trwa ulepszanie (załoga pracuje, moduł działa dalej).</summary>
         public bool IsUpgrading => UpgradeHoursLeft > 0f;
@@ -90,6 +118,68 @@ namespace MarsColony.Building
         /// <summary>Czy moduł faktycznie pracuje (ma zasilanie i nie jest zepsuty).</summary>
         public bool IsOperational => HasInputs && !IsBroken;
 
+        // ---------- Obsługa ----------
+
+        /// <summary>
+        /// Obsada = przydzieleni, którzy pracowali tu w ciągu ostatniego sola. Sen, posiłki i prysznic
+        /// nie wyłączają budynku (inaczej szklarnia stałaby całą noc), ale trzeba przychodzić do pracy.
+        /// </summary>
+        private const double StaffTimeoutSols = 1.0;
+
+        /// <summary>Kto ostatnio pracował na miejscu: kiedy (w solach) i z jaką wydajnością (bonusy, zmęczenie).</summary>
+        private readonly Dictionary<Object, (double time, float efficiency)> staffWork = new Dictionary<Object, (double, float)>();
+        private readonly List<Object> staffExpired = new List<Object>();
+
+        /// <summary>Ilu przydzielonych pracowało tu w ciągu ostatniego sola.</summary>
+        public int StaffPresent { get; private set; }
+        /// <summary>Suma wydajności osób na miejscu / maks. obsada (1 = pełna obsada bez bonusów).</summary>
+        public float StaffEfficiency { get; private set; }
+        /// <summary>Czy na miejscu jest minimalna obsada (albo budynek jej nie potrzebuje).</summary>
+        public bool IsStaffed => !Definition.NeedsStaff || StaffPresent >= Definition.MinWorkers;
+        /// <summary>Mnożnik produkcji od obsady (1 dla budynków bez obsługi).</summary>
+        public float StaffProductionFactor => Definition.NeedsStaff ? StaffEfficiency : 1f;
+        /// <summary>Mnożnik zużycia od obsady: liczy się liczba osób, nie ich bonusy (1 dla budynków bez obsługi).</summary>
+        public float StaffConsumptionFactor => Definition.NeedsStaff ? (float)StaffPresent / Definition.MaxWorkers : 1f;
+
+        /// <summary>
+        /// Meldunek z pracy przydzielonego astronauty (co klatkę, gdy pracuje na miejscu).
+        /// efficiency = szybkość jego pracy (1 = normalnie, botanik w szklarni 1,3, zmęczony mniej).
+        /// </summary>
+        public void ReportStaffWork(Object worker, float efficiency, double now)
+        {
+            if (worker == null || !Definition.NeedsStaff) return;
+            staffWork[worker] = (now, Mathf.Max(0f, efficiency));
+        }
+
+        /// <summary>Liczy obsadę na podstawie meldunków (woła ModuleSimulation co klatkę).</summary>
+        internal void UpdateStaff(double now)
+        {
+            if (!Definition.NeedsStaff) return;
+            staffExpired.Clear();
+            int present = 0;
+            float efficiency = 0f;
+            foreach (KeyValuePair<Object, (double time, float efficiency)> pair in staffWork)
+            {
+                // Zwolniony z przydziału (albo martwy) przestaje się liczyć od razu.
+                bool stillAssigned = !(pair.Key is MarsColony.Crew.Astronaut astronaut) || (!astronaut.IsDead && astronaut.Workplace == this);
+                if (pair.Key == null || !stillAssigned || now - pair.Value.time > StaffTimeoutSols)
+                {
+                    staffExpired.Add(pair.Key);
+                    continue;
+                }
+
+                present++;
+                efficiency += pair.Value.efficiency;
+            }
+
+            foreach (Object key in staffExpired) staffWork.Remove(key);
+            StaffPresent = Mathf.Min(present, Definition.MaxWorkers);
+            StaffEfficiency = efficiency / Definition.MaxWorkers;
+        }
+
+        /// <summary>Symulacja, do której należy moduł (zegar, mnożniki).</summary>
+        public ModuleSimulation Simulation => simulation;
+
         private ShortageIndicator indicator;
         private ModuleSimulation simulation;
         private float repairHoursTotal;
@@ -102,6 +192,7 @@ namespace MarsColony.Building
             simulation = owner;
             CareHours = CareCapacity; // świeżo zbudowany moduł ma zapas opieki na sol
             indicator = ShortageIndicator.Create(transform, indicatorMaterial);
+            ApplyLevelVisual();
         }
 
         public ModuleState GetState(SolClock clock)
@@ -109,6 +200,7 @@ namespace MarsColony.Building
             if (IsBroken) return ModuleState.Broken;
             if (!HasInputs) return ModuleState.MissingInput;
             if (!HasCare) return ModuleState.NoCare;
+            if (!IsStaffed) return ModuleState.NoStaff;
             if (!IsReady) return ModuleState.Growing;
             if (Definition.NeedsSunlight && clock.Daylight <= 0f) return ModuleState.NoSunlight;
             return ModuleState.Working;
@@ -120,8 +212,8 @@ namespace MarsColony.Building
         /// </summary>
         public float GetProductionMultiplier(SolClock clock)
         {
-            if (!HasInputs || IsBroken || !HasCare || !IsReady) return 0f;
-            float level = LevelData.Production;
+            if (!HasInputs || IsBroken || !HasCare || !IsStaffed || !IsReady) return 0f;
+            float level = LevelData.Production * StaffProductionFactor;
             if (!Definition.NeedsSunlight) return TerrainEfficiency * level;
             float solarFactor = simulation != null ? simulation.SolarFactor : 1f;
             return clock.SolarMultiplier * solarFactor * DustEfficiency * TerrainEfficiency * level;
@@ -134,6 +226,7 @@ namespace MarsColony.Building
         public string GetStatusText(SolClock clock)
         {
             string care = NeedsCareAtAll ? $" · opieka {Mathf.RoundToInt(CareHours / CareCapacity * 100f)}%" : "";
+            if (Definition.NeedsStaff) care += $" · obsada {StaffPresent}/{Definition.MaxWorkers}, wydajność {Mathf.RoundToInt(StaffEfficiency * 100f)}%";
             string dust = Dust > 0f ? $" · zapylone (moc {Mathf.RoundToInt(DustEfficiency * 100f)}%)" : "";
             if (Definition.TerrainPreference != TerrainPreference.None) dust += $" · teren {Mathf.RoundToInt(TerrainEfficiency * 100f)}%";
             if (Definition.MaxLevel > 1) dust += $" · poz. {Level}";
@@ -143,10 +236,15 @@ namespace MarsColony.Building
                 case ModuleState.Broken:
                     return $"awaria – potrzebna naprawa ({RepairHoursLeft:0.#} h pracy)";
                 case ModuleState.MissingInput:
-                    if (IsDisconnected) return DisconnectedLabel(MissingResource);
+                    if (IsDisconnected)
+                        return string.IsNullOrEmpty(missingLinks) ? DisconnectedLabel(MissingResource) : $"niepodłączony – poprowadź {missingLinks} do bazy";
                     return MissingResource != null ? MissingResource.ShortageLabel : "stoi";
                 case ModuleState.NoCare:
                     return "brak opieki – uprawa stoi";
+                case ModuleState.NoStaff:
+                    return StaffPresent > 0
+                        ? $"za mało obsługi na miejscu ({StaffPresent}/{Definition.MinWorkers}) – stoi"
+                        : $"brak obsługi – przydziel astronautę (min. {Definition.MinWorkers})";
                 case ModuleState.Growing:
                     return $"uprawa rośnie ({Mathf.FloorToInt(WorkedSols)}/{Mathf.CeilToInt(Definition.ProductionDelaySols)} soli){care}";
                 case ModuleState.NoSunlight:
@@ -199,6 +297,7 @@ namespace MarsColony.Building
         {
             UpgradeHoursLeft = 0f;
             Level++;
+            ApplyLevelVisual();
             if (simulation != null) simulation.OnLevelChanged(this);
         }
 
@@ -258,6 +357,11 @@ namespace MarsColony.Building
             RefreshIndicator();
         }
 
+        /// <summary>Np. „kabel i rurę” – czego brakuje, żeby budynek był podłączony do bazy.</summary>
+        private string missingLinks = "";
+
+        internal void SetMissingLinks(string links) => missingLinks = links ?? "";
+
         internal void SetTerrainEfficiency(float efficiency) => TerrainEfficiency = Mathf.Max(0f, efficiency);
 
         internal void AdvanceTime(float deltaSols)
@@ -270,7 +374,14 @@ namespace MarsColony.Building
                 CareHours = Mathf.Max(0f, CareHours - Definition.CareHoursPerSol * deltaSols);
             }
 
-            if (HasCare) WorkedSols += deltaSols;
+            // Uprawa rośnie tylko, gdy ktoś się nią zajmuje.
+            if (HasCare && IsStaffed) WorkedSols += deltaSols;
+        }
+
+        private void OnDestroy()
+        {
+            // Znacznik braku nad modułem jest osobnym obiektem – sprzątamy go razem z modułem.
+            if (indicator != null) Destroy(indicator.gameObject);
         }
 
         private void RefreshIndicator()

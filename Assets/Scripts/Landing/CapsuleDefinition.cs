@@ -24,6 +24,14 @@ namespace MarsColony.Landing
         [Tooltip("Ile godzin trwa wyjęcie jednej paczki z kapsuły")]
         [SerializeField, Min(0f)] private float pickupHours = 0.5f;
 
+        [Header("Rozbiórka pustej kapsuły")]
+        [Tooltip("Co zostaje z pustej kapsuły po rozbiórce")]
+        [SerializeField] private List<ResourceAmount> salvageYield = new List<ResourceAmount>();
+        [Tooltip("Ile godzin pracy trwa rozbiórka")]
+        [SerializeField, Min(0.1f)] private float salvageHours = 8f;
+
+        public IReadOnlyList<ResourceAmount> SalvageYield => salvageYield;
+        public float SalvageHours => salvageHours;
         public string DisplayName => displayName;
         public Color Color => color;
         public GameObject Prefab => prefab;
@@ -35,17 +43,19 @@ namespace MarsColony.Landing
         /// Kapsuła tworzona w trakcie gry (np. kontener z dostawy – ładunek zależy od przebiegu lądowania).
         /// Żyje tylko w pamięci, nie jest zapisywana jako plik.
         /// </summary>
-        public static CapsuleDefinition CreateRuntime(string name, Color color, GameObject prefab,
-            IEnumerable<ResourceAmount> cargo, int packageCount, float pickupHours)
+        public static CapsuleDefinition CreateRuntime(string name, CapsuleDefinition look,
+            IEnumerable<ResourceAmount> cargo, int packageCount)
         {
             var definition = CreateInstance<CapsuleDefinition>();
             definition.name = name;
             definition.displayName = name;
-            definition.color = color;
-            definition.prefab = prefab;
+            definition.color = look.color;
+            definition.prefab = look.prefab;
             definition.cargo = new List<ResourceAmount>(cargo);
             definition.packageCount = Mathf.Max(1, packageCount);
-            definition.pickupHours = pickupHours;
+            definition.pickupHours = look.pickupHours;
+            definition.salvageYield = new List<ResourceAmount>(look.salvageYield);
+            definition.salvageHours = look.salvageHours;
             return definition;
         }
     }

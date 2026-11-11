@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aabbdf00046013459a8cf3ad04670894, type: 3}
   m_Name: DeliverySettings
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.DeliverySettings
-  intervalSols: 180
+  intervalSols: 90
   cargo:
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
     amount: 700
@@ -26,7 +26,7 @@ MonoBehaviour:
     amount: 8
   cargoPackages: 10
   containerLook: {fileID: 11400000, guid: 36453147a6761b556a89aceb35b19329, type: 2}
-  newcomersFromDelivery: 2
+  newcomersFromDelivery: 1
   newcomersPerDelivery: 3
   newcomers:
   - name: Tomasz Nowak
@@ -47,7 +47,7 @@ MonoBehaviour:
     specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
   - name: Leo Martin
     specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
-  scriptedOutcomes: 010000000000000002000000i
+  scriptedOutcomes: 0200000000000000i
   withoutPad:
     hard: 0.5
     catastrophe: 0.15
@@ -61,10 +61,18 @@ MonoBehaviour:
   hardCargoLoss: {x: 0.3, y: 0.5}
   catastropheCargoLoss: {x: 0.7, y: 0.9}
   catastropheDeathChance: 0.5
+  catastropheMinDeaths: 1
+  catastropheMinSurvivors: 1
   catastropheMoraleLoss: 10
   padRepairHours: 30
-  wreckSols: 8
+  wreckYield:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 25
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 8
+  wreckSalvageHours: 60
   delayDecisionSolsBefore: 40
+  delaysFromDelivery: 2
   delayChance: 0.3
   delaySols: {x: 10, y: 30}
   descentSeconds: 6

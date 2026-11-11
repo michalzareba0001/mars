@@ -17,9 +17,10 @@ namespace MarsColony.CameraControl
     /// Rig obraca się tylko wokół osi Y, a kamera (dziecko) jest odsunięta i pochylona.
     ///
     /// Sterowanie:
-    ///  - dotyk: przeciągnięcie 1 palcem = przesuwanie, 2 palce = przybliżanie (i przesuwanie),
-    ///           przyciski na ekranie = obrót o 90°;
-    ///  - mysz: przeciągnięcie lewym lub środkowym przyciskiem, kółko = przybliżanie,
+    ///  - dotyk: przeciągnięcie 1 palcem = przesuwanie, 2 palce = przybliżanie, przesuwanie
+    ///           i obrót (kręcenie palcami wokół siebie);
+    ///  - mysz: przeciągnięcie lewym przyciskiem = przesuwanie, kółko = przybliżanie,
+    ///          przeciągnięcie środkowym albo lewym i prawym naraz = obrót,
     ///          kursor przy krawędzi ekranu = przesuwanie;
     ///  - klawiatura: WASD / strzałki = przesuwanie, Q / E = obrót o 90°.
     /// </summary>
@@ -61,12 +62,16 @@ namespace MarsColony.CameraControl
         [Header("Obrót")]
         [Tooltip("Czas animacji obrotu o 90° (sekundy)")]
         [SerializeField, Min(0.01f)] private float rotationDuration = 0.25f;
+        [Tooltip("Obrót myszą: ile stopni na przeciągnięcie przez całą szerokość ekranu")]
+        [SerializeField, Min(1f)] private float mouseRotateDegrees = 270f;
+        [Tooltip("Obrót palcami zaczyna się dopiero po skręceniu o tyle stopni (żeby nie kręcić przy przybliżaniu)")]
+        [SerializeField, Range(0f, 30f)] private float twistThreshold = 8f;
 
         /// <summary>
         /// Czy gracz właśnie przeciąga widok. Przyda się w kroku 2: po przeciągnięciu
         /// puszczenie przycisku nie powinno liczyć się jako kliknięcie w pole siatki.
         /// </summary>
-        public bool IsDragging => mouseDragging || touchDragging;
+        public bool IsDragging => mouseDragging || touchDragging || mouseRotating;
 
         /// <summary>
         /// Gdy true, przeciąganie jednym palcem nie przesuwa kamery
@@ -86,6 +91,10 @@ namespace MarsColony.CameraControl
         private bool mousePressBlockedByUI;
         private Vector2 mousePressPosition;
         private Vector3 mouseDragAnchor;
+        private bool mouseRotating;
+        /// <summary>Po obrocie czekamy na puszczenie wszystkich przycisków (lewy nie może nagle przesuwać).</summary>
+        private bool mouseWaitForRelease;
+        private float mouseRotateLastX;
 
         // Dotyk
         private int lastTouchCount;
@@ -96,6 +105,9 @@ namespace MarsColony.CameraControl
         private float pinchStartDistance;
         private float pinchStartZoom;
         private Vector3 pinchAnchor;
+        private float twistLastAngle;
+        private float twistAccumulated;
+        private bool twistActive;
 
 
         private float DragThresholdPixels => Screen.dpi > 0f ? Screen.dpi * dragThresholdInches : 10f;
@@ -258,6 +270,7 @@ namespace MarsColony.CameraControl
                 // Szczypanie: zoom wg zmiany odległości palców, a punkt między palcami zostaje pod nimi.
                 float currentDistance = Mathf.Max(Vector2.Distance(p0, p1), 1f);
                 zoom = Mathf.Clamp(pinchStartZoom * pinchStartDistance / currentDistance, minZoom, maxZoom);
+                ApplyTwist(p0, p1);
                 ApplyCameraTransform();
                 DragTowards(pinchAnchor, (p0 + p1) * 0.5f);
             }
@@ -296,7 +309,36 @@ namespace MarsColony.CameraControl
                 pinchStartDistance = Mathf.Max(Vector2.Distance(p0, p1), 1f);
                 pinchStartZoom = zoom;
                 TryGetGroundPoint((p0 + p1) * 0.5f, out pinchAnchor);
+                twistLastAngle = TwistAngle(p0, p1);
+                twistAccumulated = 0f;
+                twistActive = false;
             }
+        }
+
+        /// <summary>Obrót dwoma palcami: widok kręci się razem z palcami.</summary>
+        private void ApplyTwist(Vector2 p0, Vector2 p1)
+        {
+            float angle = TwistAngle(p0, p1);
+            float delta = Mathf.DeltaAngle(twistLastAngle, angle);
+            twistLastAngle = angle;
+
+            if (!twistActive)
+            {
+                twistAccumulated += delta;
+                if (Mathf.Abs(twistAccumulated) < twistThreshold) return;
+                twistActive = true;
+            }
+
+            SetYaw(currentYaw + delta);
+        }
+
+        private static float TwistAngle(Vector2 p0, Vector2 p1) => Mathf.Atan2(p1.y - p0.y, p1.x - p0.x) * Mathf.Rad2Deg;
+
+        /// <summary>Płynny obrót gestem: od razu, bez animacji o 90°.</summary>
+        private void SetYaw(float yaw)
+        {
+            currentYaw = yaw;
+            targetYaw = yaw;
         }
 
         // ---------- Mysz ----------
@@ -307,20 +349,46 @@ namespace MarsColony.CameraControl
             if (mouse == null) return;
 
             Vector2 position = mouse.position.ReadValue();
-            bool pressedThisFrame = mouse.leftButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame;
-            bool isPressed = mouse.leftButton.isPressed || mouse.middleButton.isPressed;
+            bool wantsRotate = mouse.middleButton.isPressed || (mouse.leftButton.isPressed && mouse.rightButton.isPressed);
+
+            if (wantsRotate && !mouseRotating && !mouseWaitForRelease)
+            {
+                // Obrót zaczęty na przycisku interfejsu się nie liczy.
+                mouseWaitForRelease = true;
+                mouseRotating = !IsOverUI(position);
+                mouseRotateLastX = position.x;
+                mousePressed = false;
+                mouseDragging = false;
+            }
+
+            if (mouseRotating)
+            {
+                if (wantsRotate)
+                {
+                    SetYaw(currentYaw + (position.x - mouseRotateLastX) / Mathf.Max(1f, Screen.width) * mouseRotateDegrees);
+                    mouseRotateLastX = position.x;
+                }
+                else
+                {
+                    mouseRotating = false;
+                }
+            }
+
+            if (mouseWaitForRelease && !mouse.leftButton.isPressed && !mouse.rightButton.isPressed && !mouse.middleButton.isPressed)
+            {
+                mouseWaitForRelease = false;
+            }
+
+            bool pressedThisFrame = mouse.leftButton.wasPressedThisFrame && !mouseWaitForRelease;
+            bool isPressed = mouse.leftButton.isPressed;
 
             if (pressedThisFrame && !mousePressed)
             {
                 mousePressed = true;
                 mousePressPosition = position;
                 mousePressBlockedByUI = IsOverUI(position);
-                // Środkowy przycisk przesuwa od razu, lewy dopiero po przekroczeniu progu (żeby klik był klikiem).
-                mouseDragging = mouse.middleButton.wasPressedThisFrame && !mousePressBlockedByUI;
-                if (mouseDragging)
-                {
-                    TryGetGroundPoint(position, out mouseDragAnchor);
-                }
+                // Lewy przesuwa dopiero po przekroczeniu progu (żeby klik był klikiem).
+                mouseDragging = false;
             }
 
             if (mousePressed && !isPressed)

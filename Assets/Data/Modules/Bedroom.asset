@@ -16,6 +16,12 @@ MonoBehaviour:
   description: "Kwatery dla 4 os\xF3b: koje, szafki, ma\u0142e okna."
   footprint: {x: 4, y: 4}
   placement: 0
+  category: 3
+  requirements: []
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
   prefab: {fileID: 381487993558985563, guid: 3fb7ae0e908efa970b530fe664fac0de, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -30,8 +36,21 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 14
   careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
   quartersCapacity: 4
   quartersMoralePerSol: 1
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
   canBreakDown: 1
   terrainPreference: 0
   minTerrainEfficiency: 0
@@ -46,6 +65,8 @@ MonoBehaviour:
     extraBeds: 2
     activityMultiplier: 0
     breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -57,6 +78,8 @@ MonoBehaviour:
     extraBeds: 4
     activityMultiplier: 0
     breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
   activities:
   - activity: {fileID: 11400000, guid: 71b30f8981c63dcfbaa80d6fb4d771d1, type: 2}
     quality: 1

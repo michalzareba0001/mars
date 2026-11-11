@@ -16,6 +16,14 @@ MonoBehaviour:
   description: "Wydobywa rud\u0119 metali ziem rzadkich. Tylko w kraterze. Potrzebuje kabla (pr\u0105d) i tor\xF3w do bazy."
   footprint: {x: 3, y: 3}
   placement: 1
+  category: 4
+  requirements:
+  - module: {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
+    minLevel: 2
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
   prefab: {fileID: 4395453464067805858, guid: 0263dccfb88c679af942a87f90db7106, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -32,8 +40,21 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 16
   careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
   canBreakDown: 1
   terrainPreference: 3
   minTerrainEfficiency: 0.3
@@ -50,6 +71,8 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -61,4 +84,6 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
   activities: []

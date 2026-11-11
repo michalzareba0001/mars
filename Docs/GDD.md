@@ -4,7 +4,7 @@ Nov 5, 2026 · @Michał
 
 ## Koncepcja
 
-Trzech astronautów ląduje na Marsie i ma 180 soli (marsjańskich dni), żeby z rakiety i dwóch zrzutów zasobów zbudować stację gotową na przyjęcie kolejnej ekipy. To symulator przetrwania i budowy kolonii, nie gra wojenna: przeciwnikiem jest planeta, kurczące się zapasy i niepewne dostawy z Ziemi.
+Trzech astronautów pierwszej misji ląduje na Marsie z zapasami na ok. 45 soli (marsjańskich dni). Za 30 soli przylatuje druga misja, ale jej lądowanie kończy się katastrofą – od tej chwili kolonia musi sama produkować tlen, wodę i jedzenie, a kolejne dostawy przylatują co 90 soli. To symulator przetrwania i budowy kolonii, nie gra wojenna: przeciwnikiem jest planeta, kurczące się zapasy i niepewne dostawy z Ziemi.
 
 | Założenie | Decyzja |
 | --- | --- |
@@ -45,24 +45,34 @@ Propozycja do rozważenia: rakieta nie wraca na Ziemię, więc jej puste zbiorni
 
 ### Zawartość kapsuł
 
-Zapasy starczają 3 osobom na pierwsze ok. 180 soli (pół roku), jeśli rakieta ma prąd (odzyskuje część tlenu i wody).
+Zapasy starczają 3 osobom na ok. 45 soli, jeśli rakieta ma prąd (odzyskuje część tlenu i wody). Bez prądu tlen kończy się po ok. 18 solach – dlatego energia jest najważniejszym zasobem: bez niej nie działa nic, co produkuje tlen, wodę i jedzenie, a burza piaskowa (panele bez mocy) to realne zagrożenie.
 
 | Kapsuła | Zawartość |
 | --- | --- |
-| A · Przetrwanie | 230 kg tlenu, 1000 L wody, 870 kg jedzenia |
+| A · Przetrwanie | 50 kg tlenu, 300 L wody, 220 kg jedzenia (3 osoby × 45 soli przy działającej rakiecie) |
 | B · Budowa | 14 t materiałów budowlanych |
 
 Kuchnia i prysznice zużywają dodatkową wodę, więc ekstraktor i tak jest potrzebny.
 
-### Samouczek – pierwsze misje
+### Scenariusz i misje
 
-Gra prowadzi gracza łańcuchem misji (panel w lewym górnym rogu: tytuł, podpowiedź, cele):
+Jesteśmy pierwszą misją na Marsie. Po miesiącu (sol 30) ma przylecieć druga misja (3 osoby), ale jej statek się rozbija.
+Udaje się odzyskać tylko część zasobów (kontener z resztkami ładunku, wrak do rozbiórki), a część nowej załogi ginie (zawsze co najmniej jedna osoba, co najmniej jedna przeżywa). Następna dostawa przylatuje za 90 soli (sol 120) – czy wyląduje bez problemów, zależy od szczęścia i od lądowiska. Kolejne dostawy co 90 soli.
+Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 
-1. Prąd dla bazy – panele słoneczne podłączone kablem (bateria opcjonalnie).
+Łańcuch misji (panel w lewym górnym rogu: tytuł, podpowiedź, cele):
+
+1. Prąd dla bazy – panele podłączone kablem (bateria opcjonalnie).
 2. Woda – ekstraktor w dolinie, podłączony kablem i rurą.
 3. Sypialnia.
 4. Kuchnia i higiena – kuchnia (prysznice opcjonalnie).
-5. Pierwsza dostawa – przetrwać do sola 180.
+5. Przygotowania na drugą misję – łóżka dla 6 osób i generator tlenu (oba opcjonalne), przylot statku.
+6. Katastrofa – rozebrać wrak na materiały.
+7. Trzy miesiące samotności – szklarnia i generator tlenu.
+8. Lądowisko – gotowe na przylot pierwszej dostawy.
+9. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
+
+Wrak (25 t materiałów, 8 części) i puste kapsuły (po 2 t) załoga rozbiera, gdy nie ma pilniejszej pracy albo gdy wskaże je gracz.
 
 ## Zasoby i produkcja
 
@@ -107,7 +117,11 @@ Pierwsza ekipa to trzy z tych pięciu specjalizacji; dwie pozostałe mogą przyl
 
 - **Zdrowie:** spada przy wypadkach, promieniowaniu i niedoborach. Zero oznacza śmierć.
 - **Zmęczenie:** rośnie z każdą godziną pracy. Zmęczona osoba pracuje wolniej i częściej popełnia błędy.
-- **Morale:** zależy od warunków mieszkania, jedzenia, śmierci w załodze i sukcesów bazy. Niskie morale obniża wydajność.
+- **Morale:** zależy od warunków mieszkania, jedzenia, śmierci w załodze i sukcesów bazy. Morale wpływa na tempo każdej pracy
+  (budowa, naprawy, szklarnia, warsztat): od 60 w górę normalnie (do +10% przy 100), poniżej 60 coraz wolniej, aż do połowy
+  tempa przy 0. Karta astronauty pokazuje wtedy „niskie morale (praca −X%)”.
+  Morale podnoszą budynki socjalne – działają na całą kolonię, gdy są sprawne i mają prąd (pokój relaksu +1/sol,
+  siłownia +0,5/sol, kino +2/sol, szkoła +1,5/sol).
 
 ### Potrzeby i życie w bazie
 
@@ -121,7 +135,29 @@ sypialnia (śpi, 4 łóżka), kuchnia (je posiłek, zużywa jedzenie), prysznice
 - Segmenty bazy są połączone – w środku astronauta przechodzi bez skafandra; na zewnątrz wychodzi najbliższym wejściem.
 - Klik w bazę pokazuje panel „co robi załoga”: kafelki z awatarem, bieżącą czynnością i paskami potrzeb.
 
+Załoga sama dzieli się pracą: najpierw zadania, którymi nikt się nie zajmuje; przy jednym zadaniu samodzielnie pracują najwyżej 2 osoby (3 przy większej załodze), więcej tylko na polecenie gracza.
+
 Gracz przydziela zadania ręcznie albo ustawia priorytety (np. „naprawy najpierw”), a postacie same biorą się za kolejne prace.
+
+### Narodziny i dzieci
+
+Gdy kolonia ma co najmniej **10 mieszkańców**, zaczynają się rodzić dzieci: średnio jedno na 40 soli, ale tylko wtedy, gdy
+średnie morale jest co najmniej 40 i niczego nie brakuje (tlen, woda, jedzenie). Narodziny podnoszą morale wszystkich o 5.
+- Dziecko je, śpi, myje się i bawi w bazie (zużywa połowę racji), ale nie pracuje: nie bierze zadań, nie da się go przydzielić
+  do budynku, a rozkaz gracza może je tylko przeprowadzić albo wysłać do kuchni, sypialni itp.
+- Po ok. **360 solach** (rok marsjański to ok. 670 soli, ale gra skraca dorastanie) dziecko staje się dorosłym członkiem kolonii
+  z losową specjalizacją i pełną racją. **Szkoła przyspiesza dorastanie o 50%.**
+- Karta postaci pokazuje „Dziecko · dorasta X%”; panel bazy liczy dzieci osobno.
+- Dzieci liczą się do liczby mieszkańców (odblokowania: hodowla ryb od 6, kino od 8, szkoła od 12).
+
+### Obsługa budynków
+
+Niektóre budynki działają tylko z przydzieloną obsługą: **szklarnia 1–3 osoby**, **warsztat 1–2 osoby** (później kolejne).
+Gracz przydziela ludzi w panelu budynku (albo zaznacza astronautę i klika budynek). Przydzielony pracuje w budynku
+cały dzień i przerywa tylko na potrzeby (sen, jedzenie...) – wtedy produkcja spada. Produkcja i zużycie rosną z liczbą osób
+na miejscu (szklarnia: 1 z 3 = 1/3 plonów), a specjalizacja daje bonus (botanik w szklarni +30%, inżynier w warsztacie +25%).
+Poniżej minimum budynek stoi. Zepsuty budynek przydzieleni naprawiają sami. Astronauci bez przydziału zajmują się budową
+i resztą prac.
 
 ## Budowa
 
@@ -132,15 +168,91 @@ Baza to połączone segmenty (wnętrze, bez skafandra), a na zewnątrz stoją in
 Rakieta ma 4 złącza. Każdy dobudowany segment podpina się do wolnego złącza i sam wnosi 3 nowe złącza, więc baza rośnie
 łańcuchem w dowolną stronę. W środku płyną prąd i woda – segmentów nie trzeba łączyć kablami. Segmenty mają okna.
 
+**Segmenty bazy wokół rakiety to tylko budynki mieszkalne**: sypialnia, kuchnia, prysznice, pokój relaksu, siłownia,
+ambulatorium. Każdego typu można mieć tylko jeden – wyjątkiem są sypialnie (4 łóżka, na poziomie 2: 6, na poziomie 3: 8).
+Budynki produkcyjne i magazyny (szklarnia, warsztat, generator tlenu, recykler wody, magazyny) stoją osobno na zewnątrz
+i łączy się je z bazą kablem/rurą. Ludzie chodzą do nich do pracy (pracują w środku hali) i wracają do bazy jeść, spać
+i odpoczywać. Kto w chwili burzy jest w hali, zostaje i pracuje; na zewnątrz nikt nie wyjdzie.
+
 | Segment | Co daje |
 | --- | --- |
 | Sypialnia | Sen dla 4 osób, kwatery do celu etapu |
 | Kuchnia | Posiłki (zużywa jedzenie) |
 | Prysznice | Higiena (zużywa wodę) |
-| Pokój relaksu | Rozrywka |
-| Generator tlenu | Tlen z wody, duże zużycie energii |
-| Szklarnia | Jedzenie po kilkudziesięciu solach, wymaga opieki |
-| Warsztat | Z rudy robi materiały budowlane i części zamienne |
+| Pokój relaksu | Rozrywka; duża kopuła 6×6 pól |
+| Generator tlenu | Tlen z wody, duże zużycie energii (na zewnątrz: kabel + rura) |
+| Szklarnia | Na zewnątrz (kabel + rura). Stałe plony (bez czekania na zbiory; w szklarni widać, jak rośliny rosną i są zbierane). Jeden pracownik = 7,4/sol, czyli jedzenie dla 4 osób z zapasem +1/sol; wymaga obsługi (1–3 osoby; jedna osoba wyżywi ok. 4 astronautów). Większa od innych segmentów: 4×8 pól (długi przeszklony tunel) |
+| Warsztat | Na zewnątrz (kabel; rudę dowożą łaziki). Z rudy robi materiały budowlane i części zamienne, wymaga obsługi (1–2 osoby). Duży: 4×8 pól (hala z bramą, biuro z oknami) |
+
+Nowe segmenty (rozbudowa):
+
+| Segment | Co daje |
+| --- | --- |
+| Siłownia | Trening: rozrywka, morale i trochę zdrowia (mięśnie słabną przy niskiej grawitacji) |
+| Ambulatorium | Obsługa 1 osoba (lekarz +40%); cała załoga leczy się szybciej (do ×2,5 z pełną obsadą) |
+| Magazyn rudy | +12 t miejsca na rudę (baza bez magazynu mieści 4 t) |
+| Magazyn jedzenia | Chłodzona spiżarnia: +400 kg jedzenia (rakieta mieści 300 kg) |
+| Hodowla ryb (na zewnątrz, 6×6) | 12 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców. Później: kurnik i hodowla zwierząt pod szklanymi kopułami, gdy baza urośnie |
+| Recykler wody | Woda z prądu (odzysk z pryszniców i kuchni), odciąża ekstraktor |
+| Kino (4×4) | Wieczorny seans: rozrywka; +2 morale/sol dla całej kolonii; jedno na kolonię, od 8 mieszkańców |
+| Szkoła | +1,5 morale/sol; dzieci dorastają o 50% szybciej; jedna na kolonię, od 12 mieszkańców |
+
+### Menu budowy i odblokowywanie
+
+Menu ma zakładki: **Energia, Życie, Żywność, Załoga, Produkcja, Logistyka, Sieci**. Budynek odblokowuje się, gdy stoją
+wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po odblokowaniu gra ogłasza „Odblokowano: …”):
+
+| Budynek | Wymaga |
+| --- | --- |
+| Panele, Sypialnia | – (od początku) |
+| Bateria, Ekstraktor wody, Lądowisko | Panele |
+| Generator tlenu, Szklarnia | Ekstraktor wody |
+| Kuchnia | Sypialnia |
+| Prysznice | Sypialnia + Ekstraktor wody |
+| Pokój relaksu | Sypialnia + Prysznice + Kuchnia |
+| Siłownia | Sypialnia + Prysznice |
+| Ambulatorium | Sypialnia + Kuchnia |
+| Recykler wody | Prysznice + Ekstraktor wody |
+| Warsztat | Sypialnia + Panele |
+| Magazyn rudy, Garaż łazików | Warsztat |
+| Magazyn jedzenia | Kuchnia |
+| Zbiornik tlenu | Ekstraktor wody |
+| Fabryka robotów | Garaż łazików |
+| Hodowla ryb | Szklarnia + ekstraktor wody + co najmniej 6 mieszkańców |
+| Wieża ciśnień | Ekstraktor wody |
+| Kino | Pokój relaksu + co najmniej 8 mieszkańców |
+| Szkoła | Sypialnia + Kuchnia + co najmniej 12 mieszkańców |
+| Stacja meteo | Panele + Bateria |
+| Kopalnia | Warsztat na poziomie 2 |
+
+### Łaziki i złoża rudy
+
+Na początku rudę zbierają łaziki, a kopalnia w kraterze przychodzi później (warsztat poz. 2).
+- Po wylądowaniu na mapie pojawia się kilka złóż rudy na powierzchni (po 4–8 t). Złoża się wyczerpują.
+- Łazik buduje się w warsztacie (panel warsztatu → „Zbuduj łazik”): koszt płacony od razu, składanie idzie tylko z obsługą
+  warsztatu. Limit: 3 łaziki na warsztat, garaż łazików dodaje 2.
+- Łazik sam jeździ do najbliższego złoża (rozkładają się po różnych złożach), ładuje rudę, wraca do warsztatu lub garażu
+  i oddaje ją do magazynu. Zużywa prąd w czasie jazdy; bez prądu staje, w burzę wraca do bazy, przy pełnym magazynie rudy czeka.
+
+### Magazyny
+
+Jedzenie, woda, tlen, ruda i energia mają ograniczone miejsce: rakieta mieści 300 kg jedzenia, 500 L wody, 120 kg tlenu i 4 t rudy.
+Więcej wody zmieści **wieża ciśnień** (+800 L), stojąca osobno i połączona z bazą rurą.
+Co się nie zmieści (rozładunek dostawy, łazik z rudą), przepada – gra mówi, ile przepadło i jaki magazyn zbudować.
+Dostawa co 90 soli przywozi więcej, niż zmieści sama rakieta, więc magazyny trzeba postawić wcześniej.
+
+### Łaziki transportowe
+
+Fabryka robotów buduje też łaziki transportowe (do 2 na fabrykę). Gdy astronauta albo robot ma iść dalej niż ok. 25 m
+(np. na daleką budowę), wolny łazik podjeżdża, zabiera go – i innych czekających w tym samym miejscu, jadących w to samo
+miejsce (do 3 pasażerów) – i wysadza przy celu, po czym wraca do fabryki. Bez wolnego łazika idzie się pieszo.
+W burzę łaziki nie jeżdżą. Gracz nic nie musi klikać.
+
+### Roboty
+
+Fabryka robotów (po garażu łazików) składa roboty, gdy ma obsługę. Robot sam bierze z tablicy zadań budowę, ulepszenie,
+układanie kabli i rur, naprawy i czyszczenie paneli. **Pracuje także w czasie burzy piaskowej** (ludzie wtedy siedzą w bazie),
+nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (80%). Limit: 4 roboty na fabrykę.
 
 ### Instalacje na zewnątrz i sieci
 
@@ -149,31 +261,61 @@ Rakieta ma 4 złącza. Każdy dobudowany segment podpina się do wolnego złącz
 | Panele słoneczne | Wzniesienia (do 150%, w dolinie ~60%) | Kabel |
 | Bateria | Dowolny | Kabel (węzeł: panele → bateria → baza) |
 | Ekstraktor wody | Dno doliny (do 150%, na równinie 40%) | Kabel (prąd) + rura (woda) |
-| Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory (ruda, wagonik) |
-| Lądowisko | Płaski teren | – |
+| Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory (ruda, wagonik); dostępna od warsztatu poz. 2 |
+| Lądowisko | Płaski teren | –; płyta 10×10 pól |
+| Stacja meteo | Dowolny | Kabel; prognoza burzy o 3 sole wcześniej i burza krótsza o 1 sol (min. 1 sol) |
+| Garaż łazików | Dowolny | Kabel (ładowanie); +2 łaziki, baza dla łazików |
+| Zbiornik tlenu | Dowolny | Rura (tlen płynie rurami); +150 kg tlenu (rakieta mieści 120 kg) |
+| Wieża ciśnień | Dowolny (2×2) | Rura; +800 L wody (rakieta mieści 500 L) |
+| Fabryka robotów | Płaski teren | Kabel; obsługa 1–2 osoby, składa roboty (do 4 na fabrykę) |
 
 - Instalacja niepodłączona do bazy stoi („niepodłączony – poprowadź kabel do bazy”), a bateria bez kabla nie daje magazynu.
 - Połączenie można prowadzić przez inne budynki tego samego rodzaju sieci (np. panel → panel → bateria → baza).
-- Kładzenie: „klik źródło → klik cel”, trasa sama omija budynki; koszt = materiały za każde pole trasy.
-  Wybranie dwóch połączonych już budynków pozwala połączenie rozebrać (zwrot połowy kosztu).
+- Kładzenie: „klik źródło → klik cel”, trasa sama omija budynki; koszt = materiały za każde pole trasy, a załoga układa je pole po polu (działa po ułożeniu całości).
+  Wybranie dwóch połączonych już budynków pozwala zlecić rozbiórkę połączenia (zwrot połowy kosztu).
 - Przy stawianiu instalacji teren pokazuje kolorową mapę wydajności, a pasek akcji – procent w wybranym miejscu.
 - Instalacje na zewnątrz mogą stać na łagodnych zboczach, segmenty bazy – tylko na płaskim.
+- Kable i rury leżą na powierzchni (kabel na gruncie, rura na podporach) i podążają za rzeźbą terenu.
+- Mapa ma 192×192 pola (złoża rudy, kratery i wzgórza rozsiane szerzej).
+
+### Rozbiórka
+
+- Panel budynku ma przycisk „Rozbierz” (drugie kliknięcie potwierdza). Budynek od razu przestaje działać, a załoga go rozbiera
+  (połowa czasu budowy) i odzyskuje 50% kosztu budowy i opłaconych ulepszeń; po rozbiórce pola są wolne.
+- Połączenia rozbieranego budynku znikają od razu z takim samym zwrotem.
+- Panel budynku pokazuje też jego kable, rury i tory – każde można rozebrać osobno (załoga zwija je pole po polu, zwrot 50%;
+  nieukończone połączenie znika od razu z pełnym zwrotem).
+- Nie da się rozebrać rakiety, segmentu, do którego podpięte są dalsze segmenty, ani lądowiska ze statkiem.
 
 ### Poziomy budynków
 
-Klik w budynek (albo w segment na liście w panelu bazy) otwiera panel budynku z przyciskiem „Ulepsz”.
-Ulepszenie kosztuje materiały i części, a potem załoga pracuje przy nim jak przy budowie (budynek działa dalej).
-Poziomy 2 i 3:
+Każdy budynek (poza rakietą) ma co najmniej **3 poziomy**; dane pozwalają dodać kolejne.
+Klik w budynek (albo w segment na liście w panelu bazy) otwiera panel budynku z przyciskiem „Ulepsz” i opisem, co da
+następny poziom. Ulepszenie kosztuje materiały i części, a potem załoga (albo robot) pracuje przy nim jak przy budowie
+(budynek działa dalej). Poziomy 2 i 3:
 
 | Budynek | Co daje wyższy poziom |
 | --- | --- |
-| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
-| Bateria | Magazyn ×1,5 / ×2 |
-| Sypialnia | 6 / 8 łóżek |
-| Kuchnia, prysznice, pokój relaksu | Czynności ×1,3 / ×1,6 szybciej |
+| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
+| Bateria, magazyn rudy, magazyn jedzenia, zbiornik tlenu, wieża ciśnień | Magazyn ×1,5 / ×2 |
+| Sypialnia / habitat | 6 / 8 łóżek (habitat 8 / 10) |
+| Kuchnia, prysznice | Czynności ×1,3 / ×1,6 szybciej |
+| Pokój relaksu, kino | Czynności ×1,3 / ×1,6 szybciej, morale kolonii ×1,25 / ×1,5 |
+| Siłownia | Czynności ×1,3 / ×1,6 szybciej, morale kolonii ×1,5 / ×2 |
+| Szkoła | Morale kolonii i tempo dorastania dzieci ×1,25 / ×1,5 |
+| Ambulatorium | Leczenie ×1,3 / ×1,6 |
+| Stacja meteo | Prognoza 4 / 5 soli wcześniej, burza krótsza o 1,3 / 1,7 sola |
+| Garaż łazików | +1 / +2 łaziki |
+| Fabryka robotów | +1 / +2 roboty i łaziki transportowe, składanie ×1,3 / ×1,6 szybciej |
 | Lądowisko | Mniejsza szansa na twarde lądowanie i katastrofę (tabela w „Dostawy z Ziemi”) |
 
 Każde ulepszenie zmniejsza też szansę na awarię (−25% / −50%).
+
+**Wygląd poziomów.** Ulepszony budynek wygląda inaczej – na dachu przybywa wyposażenia (dopasowanego do kształtu dachu):
+- poziom 2: maszt anteny z lampą ostrzegawczą i klimatyzator,
+- poziom 3: dodatkowo antena satelitarna, mały panel słoneczny, drugi klimatyzator i lampy na narożnikach.
+Instalacje bez dachu (panele, lądowisko, kopalnia, ekstraktor, hodowla ryb) dostają lampy na narożnikach, skrzynki
+przyłączeniowe i maszt na krawędzi. Później można zamienić to na osobne modele poziomów dla wybranych budynków.
 
 ## Zagrożenia i zdarzenia
 
@@ -181,18 +323,19 @@ Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wypr
 
 | Zdarzenie | Ostrzeżenie | Skutki | Jak się przygotować |
 | --- | --- | --- | --- |
-| Burza piaskowa | 2–3 sole | Panele tracą większość mocy na kilka soli, zakaz wyjść, zapylone panele po burzy | Naładowana bateria, zapasy pod dachem, czyszczenie paneli |
+| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu, zakaz wyjść i budowy na zewnątrz, zapylone panele po burzy | Naładowana bateria, zapasy pod dachem, czyszczenie paneli |
+| Cyklon piaskowy | 2–3 sole (stacja meteo +3) | Co 3–6 miesięcy (90–180 soli) zamiast zwykłej burzy; trwa 5–7 soli (meteo nie skróci poniżej 5): panele bez prądu, zakaz wyjść, ok. 35% budynków się psuje (dłuższa naprawa), ok. 35% kabli, rur i torów zostaje rozerwanych w połowie – trzeba je ułożyć ponownie; po cyklonie panele całkiem zasypane | Pełne baterie, części zamienne, roboty (naprawiają mimo cyklonu) |
 | Trzęsienie ziemi | Brak | Uszkodzone moduły i korytarze, wycieki wody lub tlenu | Części zamienne, inżynier w gotowości |
 | Burza słoneczna | 1 sol | Promieniowanie dla osób na zewnątrz, opóźnienie dostawy | Schron, praca wewnątrz |
 | Awaria sprzętu | Brak | Moduł przestaje działać do naprawy | Regularna konserwacja zmniejsza szansę |
 | Meteoryt | Brak (rzadko) | Krater, zniszczenie pojedynczego obiektu | Rozproszenie instalacji |
 | Choroba / wypadek | Brak | Osoba wyłączona z pracy na kilka soli | Lekarz w załodze, apteczki |
 
-Pierwsza burza piaskowa jest wpisana na sztywno w okolicach połowy pierwszego etapu, żeby każdy gracz sprawdził, czy baza ma zapas energii. Kolejne zdarzenia są losowane, a ich częstotliwość zależy od poziomu trudności.
+Pierwsza burza piaskowa jest wpisana na sztywno ok. sola 35 (zaraz po przylocie drugiej misji), żeby każdy gracz wcześnie sprawdził, czy baza ma zapas energii; potem burze wracają średnio 2 razy w miesiącu, a co 3–6 miesięcy zamiast burzy przychodzi cyklon (nie wcześniej niż 3 sole po poprzedniej burzy). Kolejne zdarzenia są losowane, a ich częstotliwość zależy od poziomu trudności.
 
 ## Dostawy z Ziemi
 
-Dostawa przylatuje co ok. 180 soli i przywozi zamówiony ładunek oraz nowych ludzi. Gracz sam decyduje, co ma być na pokładzie, ale nigdy nie ma pewności, że dotrze całe i na czas.
+Dostawa przylatuje co ok. 90 soli i przywozi zamówiony ładunek oraz nowych ludzi. Gracz sam decyduje, co ma być na pokładzie, ale nigdy nie ma pewności, że dotrze całe i na czas.
 
 ### Zamawianie
 
@@ -202,18 +345,17 @@ Dostawa przylatuje co ok. 180 soli i przywozi zamówiony ładunek oraz nowych lu
 
 ### Przebieg lądowania (prototyp)
 
-Każda dostawa przywozi zapasy (jedzenie, wodę, tlen, materiały, części), a od drugiej dostawy także 3 nowych
-astronautów. Ładunek trafia do kontenera obok statku – załoga go rozładowuje.
+Każdy statek przywozi zapasy (jedzenie, wodę, tlen, materiały, części) i 3 nowych astronautów. Ładunek trafia do kontenera obok statku – załoga go rozładowuje.
 
 | Wynik | Co się dzieje |
 | --- | --- |
 | Normalne | Cały ładunek, statek odlatuje po 2 solach |
 | Twarde | 30–50% ładunku zniszczone, statek przechylony |
-| Katastrofa | 70–90% ładunku zniszczone, każdy przybysz ginie z szansą 50%, spadek morale, lądowisko uszkodzone (naprawa), wrak stoi kilka soli |
+| Katastrofa | 70–90% ładunku zniszczone, każdy przybysz ginie z szansą 50%, spadek morale, lądowisko uszkodzone (naprawa), wrak zostaje do rozbiórki |
 | Opóźnienie | Ok. 40 soli przed terminem: szansa na przesunięcie startu o 10–30 soli |
 
-Scenariusz: 1. dostawa ląduje twardo (nie ma jeszcze lądowiska), 2. normalnie, 3. katastrofa. Od 4. dostawy wynik jest
-losowany, a szanse zależą od lądowiska:
+Scenariusz: statek drugiej misji się rozbija, pierwsza dostawa ląduje normalnie, jeśli stoi lądowisko. Pozostałe lądowania są
+losowane, a szanse zależą od lądowiska:
 
 | Lądowisko | Twarde | Katastrofa |
 | --- | --- | --- |
@@ -222,22 +364,19 @@ losowany, a szanse zależą od lądowiska:
 | Poziom 2 | 10% | 2% |
 | Poziom 3 | 4% | 0,5% |
 
-Misje po dostawach: postaw lądowisko → łóżka dla 6 osób → łóżka dla 9 osób (+ szklarnia) → napraw lądowisko →
-ulepsz lądowisko do poziomu 2. Później gra trwa dalej: rozbudowa i kolejne dostawy co 180 soli.
-
 Na później: zamawianie ładunku z limitem masy, rozrzucony ładunek i łazik do jego zbierania.
 
 ## Etapy gry
 
 Gra dzieli się na trzy etapy rozdzielone progami: dostawą drugiej ekipy i samowystarczalnością bazy. Prototyp obejmuje tylko etap 1.
 
-- **Etap 1 · Lądowanie** (sole 0–180, 3 osoby): rakieta jako centrum bazy, cel: stacja gotowa na drugą ekipę. Kroki: zrzuty i lądowanie (sol 0) → rozpakowanie kapsuł (sole 1–5) → moduły przy rakiecie (od sola ok. 5) → wyprowadzka do habitatu → pierwsza burza piaskowa (ok. połowa etapu) → dostawa i 3 osoby (sol 180).
+- **Etap 1 · Lądowanie** (sole 0–120, 3 osoby): rakieta jako centrum bazy, cel: stacja gotowa na drugą ekipę. Kroki: zrzuty i lądowanie (sol 0) → rozpakowanie kapsuł (sole 1–5) → moduły przy rakiecie (od sola ok. 5) → wyprowadzka do habitatu → pierwsza burza piaskowa (ok. sol 35, potem 2 razy w miesiącu) → katastrofa drugiej misji (sol 30) → pierwsza dostawa (sol 120).
 - **Próg: dostawa i 3 osoby.**
 - **Etap 2 · Rozbudowa** (6 osób): instalacje wolnostojące, cel: samowystarczalność.
 - **Próg: własne zasoby.**
 - **Etap 3 · Kolonia**: coraz więcej osób, nowe technologie, większe kryzysy.
 
-**W prototypie:** gra jest ciągła – łańcuch misji (samouczek, lądowisko, łóżka, naprawy) i dostawy co 180 soli,
+**W prototypie:** gra jest ciągła – łańcuch misji (samouczek, lądowisko, łóżka, naprawy) i dostawy co 90 soli,
 bez ekranu wygranej. **Porażka:** ginie cała załoga.
 
 ## Interfejs i sterowanie
@@ -253,6 +392,8 @@ Sterowanie projektujemy najpierw pod dotyk, a mysz i klawiaturę dokładamy jako
 
 ### Sterowanie
 
+Obrót kamery: mysz – przeciągnięcie środkowym albo lewym i prawym przyciskiem naraz; dotyk – kręcenie dwoma palcami.
+
 | Akcja | Dotyk | PC |
 | --- | --- | --- |
 | Przesuwanie kamery | Przeciągnięcie jednym palcem | Przeciągnięcie, WASD, krawędź ekranu |
@@ -267,7 +408,7 @@ Przyciski mają co najmniej 44 px, żeby dało się w nie trafić palcem, a pauz
 
 ## Zakres prototypu (MVP)
 
-Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 180 soli od lądowania do dostawy wciąga. Wszystko, co nie służy temu pytaniu, czeka na później.
+Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 120 soli – od lądowania, przez katastrofę drugiej misji, do pierwszej dostawy – wciąga. Wszystko, co nie służy temu pytaniu, czeka na później.
 
 **W prototypie:**
 
@@ -290,7 +431,8 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 180 soli 
 - Trzęsienia ziemi, burze słoneczne, meteoryty, choroby
 - Badania i drzewko technologii
 - Druga ekipa i kolejne etapy kolonii
-- Grafika docelowa, dźwięk, muzyka
+- Grafika docelowa; nagrane dźwięki i muzyka (na razie są generowane z kodu: efekty na zdarzenia, wiatr w burzy,
+  spokojny kosmiczny ambient w tle – przycisk ♫ albo klawisz M wycisza muzykę)
 - Wersja WWW (build Unity Web); kod od początku piszemy zgodnie z jej ograniczeniami: bez własnych wątków, bez zapisu plików przez System.IO (zapis przez PlayerPrefs), bez natywnych pluginów, z umiarkowanym zużyciem pamięci
 
 ## Plan prototypu w Unity

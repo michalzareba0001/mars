@@ -56,6 +56,29 @@ namespace MarsColony.Building
         public IReadOnlyList<Connector> Connectors => connectors;
 
         private readonly List<Connector> connectors = new List<Connector>();
+        /// <summary>Złącze segmentu-gospodarza, do którego ten jest podpięty (null dla rakiety).</summary>
+        private Connector attachedVia;
+        private bool retired;
+
+        /// <summary>Segment, do którego ten jest podpięty (null dla rakiety).</summary>
+        public BaseSegment Host => attachedVia != null ? attachedVia.Owner : null;
+
+        /// <summary>
+        /// Czy do tego segmentu jest podpięty dalej inny segment. Takiego nie można rozebrać,
+        /// bo dalsza część bazy straciłaby połączenie.
+        /// </summary>
+        public bool HasAttachedSegments
+        {
+            get
+            {
+                foreach (Connector c in connectors)
+                {
+                    if (c.Attached != null && c.Attached != Host) return true;
+                }
+
+                return false;
+            }
+        }
 
         /// <summary>
         /// Tworzy złącza segmentu. attachedVia = złącze innego segmentu, do którego ten jest podpięty
@@ -73,6 +96,7 @@ namespace MarsColony.Building
             AddConnector(grid, new Vector2Int(midX, area.yMin - 1), Vector2Int.down);
             AddConnector(grid, new Vector2Int(area.xMin - 1, midZ), Vector2Int.left);
 
+            this.attachedVia = attachedVia;
             if (attachedVia != null)
             {
                 // Złącze tego segmentu zwrócone w stronę gospodarza jest zajęte – tamtędy wchodzi korytarz.
@@ -87,9 +111,30 @@ namespace MarsColony.Building
             RefreshAllMarkers();
         }
 
+        /// <summary>
+        /// Rozbiórka: segment przestaje oferować wolne złącza (nic nowego się do niego nie podepnie).
+        /// Złącze gospodarza zwalnia się dopiero, gdy segment zniknie.
+        /// </summary>
+        public void Retire()
+        {
+            if (retired) return;
+            retired = true;
+            AllSegments.Remove(this);
+            foreach (Connector c in connectors)
+            {
+                if (c.Marker != null) c.Marker.enabled = false;
+            }
+        }
+
         private void OnDestroy()
         {
             AllSegments.Remove(this);
+            // Zwalniamy złącze gospodarza – można tam podpiąć nowy segment.
+            if (attachedVia != null && attachedVia.Attached == this)
+            {
+                attachedVia.Attached = null;
+                RefreshAllMarkers();
+            }
         }
 
         // ---------- Wyszukiwanie złączy ----------

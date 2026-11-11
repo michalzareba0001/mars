@@ -15,6 +15,28 @@ namespace MarsColony.Building
         Freestanding
     }
 
+    /// <summary>Zakładka w menu budowy.</summary>
+    public enum BuildCategory
+    {
+        Energy,
+        LifeSupport,
+        Food,
+        Crew,
+        Production,
+        Logistics
+    }
+
+    /// <summary>Budynek, który musi już stać (i działać), żeby odblokować ten – np. prysznice wymagają sypialni.</summary>
+    [Serializable]
+    public struct ModuleRequirement
+    {
+        public ModuleDefinition module;
+        [Tooltip("Minimalny poziom wymaganego budynku (1 = wystarczy, że stoi)")]
+        [Min(1)] public int minLevel;
+
+        public int MinLevel => Mathf.Max(1, minLevel);
+    }
+
     /// <summary>
     /// Czynność dostępna w segmencie, np. sypialnia → „śpi”. Jakość &lt; 1 = wolniej i gorzej
     /// (np. rakieta: „je racje” zamiast posiłku w kuchni).
@@ -54,12 +76,17 @@ namespace MarsColony.Building
         [Min(0f)] public float activityMultiplier;
         [Tooltip("Mnożnik szansy na awarię (0.5 = o połowę rzadziej)")]
         [Min(0f)] public float breakdownMultiplier;
+        [Tooltip("Mnożnik efektów specjalnych: morale (kino, siłownia...), leczenie, dorastanie dzieci, stacja meteo")]
+        [Min(0f)] public float effectMultiplier;
+        [Tooltip("Dodatkowe miejsca na pojazdy (garaż: łaziki, fabryka: roboty i łaziki transportowe)")]
+        [Min(0)] public int extraVehicles;
 
         // Nieustawione pole (0) traktujemy jak „bez zmian”.
         public float Production => productionMultiplier > 0f ? productionMultiplier : 1f;
         public float Storage => storageMultiplier > 0f ? storageMultiplier : 1f;
         public float Activity => activityMultiplier > 0f ? activityMultiplier : 1f;
         public float Breakdown => breakdownMultiplier > 0f ? breakdownMultiplier : 1f;
+        public float Effect => effectMultiplier > 0f ? effectMultiplier : 1f;
     }
 
     /// <summary>
@@ -80,6 +107,22 @@ namespace MarsColony.Building
         [SerializeField] private Vector2Int footprint = new Vector2Int(2, 2);
 
         [SerializeField] private ModulePlacement placement = ModulePlacement.Docked;
+
+        [Header("Menu budowy")]
+        [Tooltip("Zakładka w menu budowy")]
+        [SerializeField] private BuildCategory category = BuildCategory.Crew;
+        [Tooltip("Budynki, które muszą już stać, żeby ten był dostępny (puste = od razu dostępny)")]
+        [SerializeField] private List<ModuleRequirement> requirements = new List<ModuleRequirement>();
+        [Tooltip("Ile takich budynków można mieć (0 = bez limitu). Np. kuchnia, prysznice: 1; sypialnie: bez limitu")]
+        [SerializeField, Min(0)] private int maxCount;
+        [Tooltip("Ilu mieszkańców musi mieć baza, żeby budynek się odblokował (0 = bez wymagania). Np. hodowla ryb: 6")]
+        [SerializeField, Min(0)] private int minPopulation;
+
+        [Header("Połączenia (budynki na zewnątrz)")]
+        [Tooltip("Włącz, żeby samemu wybrać, jakich połączeń wymaga budynek (zamiast liczyć z zasobów). " +
+                 "Np. warsztat: tylko kabel – rudę dowożą łaziki, bez torów")]
+        [SerializeField] private bool overrideConnections;
+        [SerializeField] private List<TransportType> requiredConnections = new List<TransportType>();
 
         [Tooltip("Model modułu. Punkt zaczepienia (pivot) = środek podstawy")]
         [SerializeField] private GameObject prefab;
@@ -111,14 +154,49 @@ namespace MarsColony.Building
         [Tooltip("Ile godzin pracy astronauty potrzeba, żeby zbudować moduł (0 = od razu gotowy)")]
         [SerializeField, Min(0f)] private float buildHours = 8f;
 
-        [Tooltip("Ile godzin opieki na sol potrzebuje moduł (szklarnia). Bez opieki nie produkuje")]
+        [Tooltip("Ile godzin opieki na sol potrzebuje moduł (stary system – teraz szklarnia ma stałą obsługę). Bez opieki nie produkuje")]
         [SerializeField, Min(0f)] private float careHoursPerSol;
+
+        [Header("Obsługa (przydział załogi)")]
+        [Tooltip("Ile osób najwyżej może tu pracować (0 = budynek nie potrzebuje obsługi). " +
+                 "Produkcja rośnie z liczbą osób na miejscu: 1 z 3 = 1/3 produkcji")]
+        [SerializeField, Min(0)] private int maxWorkers;
+        [Tooltip("Ile osób musi być na miejscu, żeby budynek w ogóle działał")]
+        [SerializeField, Min(1)] private int minWorkers = 1;
+        [Tooltip("Rodzaj pracy – decyduje o bonusie specjalizacji (Tend = uprawa: botanik, Repair = technika: inżynier)")]
+        [SerializeField] private TaskType staffTaskType = TaskType.Tend;
 
         [Tooltip("Ile osób może tu mieszkać i odpoczywać (0 = to nie są kwatery)")]
         [SerializeField, Min(0)] private int quartersCapacity;
 
         [Tooltip("Zmiana morale na sol u osób mieszkających tutaj (np. ciasna rakieta −3, habitat +2)")]
         [SerializeField] private float quartersMoralePerSol;
+
+        [Header("Efekty specjalne")]
+        [Tooltip("Ambulatorium: o ile szybciej leczy się cała załoga przy pełnej obsadzie (1.5 = +150%)")]
+        [SerializeField, Min(0f)] private float healingBonus;
+        [Tooltip("Stacja meteo: o ile soli wcześniej przychodzi prognoza burzy, gdy budynek działa")]
+        [SerializeField, Min(0f)] private float stormWarningBonusSols;
+        [Tooltip("Budynek socjalny: o ile rośnie morale WSZYSTKICH mieszkańców na sol, dopóki budynek działa (kino, szkoła, pokój relaksu)")]
+        [SerializeField] private float moraleAuraPerSol;
+        [Tooltip("Szkoła: o ile szybciej dorastają dzieci (0.5 = o 50% szybciej)")]
+        [SerializeField, Min(0f)] private float childGrowthBonus;
+        [Tooltip("Stacja meteo: o ile soli krótsza jest burza piaskowa, gdy budynek działa (burza trwa min. 1 sol)")]
+        [SerializeField, Min(0f)] private float stormShortenSols;
+
+        [Header("Łaziki")]
+        [Tooltip("Czy w tym budynku można zbudować łazik (warsztat)")]
+        [SerializeField] private bool buildsRovers;
+        [Tooltip("Ile łazików obsługuje budynek (warsztat 3, garaż +2). Suma po wszystkich budynkach = limit łazików")]
+        [SerializeField, Min(0)] private int roverCapacity;
+
+        [Header("Roboty")]
+        [Tooltip("Czy w tym budynku można zbudować robota (fabryka robotów)")]
+        [SerializeField] private bool buildsRobots;
+        [Tooltip("Ile robotów obsługuje budynek (fabryka 4). Suma po wszystkich budynkach = limit robotów")]
+        [SerializeField, Min(0)] private int robotCapacity;
+        [Tooltip("Ile łazików transportowych obsługuje budynek (fabryka robotów 2) – budowane są w nim")]
+        [SerializeField, Min(0)] private int transportCapacity;
 
         [Header("Zdarzenia")]
         [Tooltip("Czy moduł może się zepsuć (losowe awarie)")]
@@ -144,6 +222,12 @@ namespace MarsColony.Building
         public string Description => description;
         public Vector2Int Footprint => new Vector2Int(Mathf.Max(1, footprint.x), Mathf.Max(1, footprint.y));
         public ModulePlacement Placement => placement;
+        public BuildCategory Category => category;
+        public IReadOnlyList<ModuleRequirement> Requirements => requirements;
+        public int MaxCount => maxCount;
+        public int MinPopulation => minPopulation;
+        public bool OverrideConnections => overrideConnections;
+        public IReadOnlyList<TransportType> RequiredConnections => requiredConnections;
         public GameObject Prefab => prefab;
         public IReadOnlyList<ResourceAmount> Cost => cost;
         public IReadOnlyList<ResourceAmount> Production => production;
@@ -154,9 +238,24 @@ namespace MarsColony.Building
         public bool NeedsSunlight => needsSunlight;
         public float BuildHours => buildHours;
         public float CareHoursPerSol => careHoursPerSol;
+        /// <summary>Czy budynek potrzebuje przydzielonej obsługi (szklarnia, warsztat).</summary>
+        public bool NeedsStaff => maxWorkers > 0;
+        public int MaxWorkers => maxWorkers;
+        public int MinWorkers => Mathf.Clamp(minWorkers, 1, Mathf.Max(1, maxWorkers));
+        public TaskType StaffTaskType => staffTaskType;
         public int QuartersCapacity => quartersCapacity;
         public float QuartersMoralePerSol => quartersMoralePerSol;
         public bool CanBreakDown => canBreakDown;
+        public bool BuildsRovers => buildsRovers;
+        public bool BuildsRobots => buildsRobots;
+        public int RobotCapacity => robotCapacity;
+        public int TransportCapacity => transportCapacity;
+        public float HealingBonus => healingBonus;
+        public float StormWarningBonusSols => stormWarningBonusSols;
+        public float StormShortenSols => stormShortenSols;
+        public float MoraleAuraPerSol => moraleAuraPerSol;
+        public float ChildGrowthBonus => childGrowthBonus;
+        public int RoverCapacity => roverCapacity;
         public IReadOnlyList<ActivityOffer> Activities => activities;
         public TerrainPreference TerrainPreference => terrainPreference;
         public IReadOnlyList<ModuleLevel> Upgrades => upgrades;
@@ -175,6 +274,7 @@ namespace MarsColony.Building
         public bool UsesTransport(TransportType type)
         {
             if (type == TransportType.None) return false;
+            if (overrideConnections) return requiredConnections.Contains(type);
             return HasTransport(production, type) || HasTransport(consumption, type) || HasTransport(storage, type);
         }
 

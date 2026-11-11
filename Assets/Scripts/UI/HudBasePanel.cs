@@ -20,6 +20,8 @@ namespace MarsColony.UI
             public Astronaut Astronaut;
             public VisualElement Root;
             public Label Activity;
+            public Label Role;
+            public Label Avatar;
             public readonly List<(VisualElement fill, Label value)> Stats = new List<(VisualElement, Label)>();
         }
 
@@ -88,7 +90,7 @@ namespace MarsColony.UI
 
             summary.text = crew.Members.Count == 0
                 ? "Załoga jeszcze nie wylądowała."
-                : $"W bazie: {inside} z {crew.AliveCount} osób";
+                : $"W bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "");
             RefreshSegments();
         }
 
@@ -105,7 +107,7 @@ namespace MarsColony.UI
             // Awatar: kółko w kolorze specjalizacji z inicjałami.
             var avatar = new Label(Initials(astronaut.DisplayName));
             avatar.AddToClassList("base-tile__avatar");
-            if (astronaut.Specialization != null) avatar.style.backgroundColor = astronaut.Specialization.Color;
+            tile.Avatar = avatar;
             header.Add(avatar);
 
             var titles = new VisualElement();
@@ -113,13 +115,9 @@ namespace MarsColony.UI
             var name = new Label(astronaut.DisplayName);
             name.AddToClassList("base-tile__name");
             titles.Add(name);
-            if (astronaut.Specialization != null)
-            {
-                var spec = new Label(astronaut.Specialization.DisplayName);
-                spec.AddToClassList("base-tile__spec");
-                spec.style.color = astronaut.Specialization.Color;
-                titles.Add(spec);
-            }
+            tile.Role = new Label();
+            tile.Role.AddToClassList("base-tile__spec");
+            titles.Add(tile.Role);
 
             tile.Activity = new Label();
             tile.Activity.AddToClassList("base-tile__activity");
@@ -171,6 +169,9 @@ namespace MarsColony.UI
             tile.Root.EnableInClassList("base-tile--dead", a.IsDead);
             tile.Root.EnableInClassList("base-tile--inside", a.IsInside);
             tile.Activity.text = DescribeActivity(a);
+            tile.Role.text = a.RoleText;
+            tile.Role.style.color = a.RoleColor;
+            tile.Avatar.style.backgroundColor = a.RoleColor;
 
             float[] values =
             {

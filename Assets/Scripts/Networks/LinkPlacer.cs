@@ -15,7 +15,8 @@ namespace MarsColony.Networks
     ///  - mysz: klik w budynek = źródło, najechanie na drugi = podgląd trasy, klik = połącz;
     ///          prawy przycisk / Esc = cofnij wybór źródła albo wyjdź z narzędzia;
     ///  - dotyk: stuknij źródło, stuknij cel (podgląd), przycisk „Połącz” zatwierdza.
-    /// Wybranie dwóch budynków, które już są połączone tym rodzajem sieci, pozwala połączenie rozebrać.
+    /// Wybranie dwóch budynków, które już są połączone tym rodzajem sieci, pozwala połączenie rozebrać
+    /// (załoga zwija je pole po polu; nieukończone znika od razu z pełnym zwrotem).
     /// </summary>
     [DefaultExecutionOrder(-49)]
     public class LinkPlacer : MonoBehaviour
@@ -35,7 +36,8 @@ namespace MarsColony.Networks
         public bool IsActive => current != null;
         public LinkDefinition Current => current;
         public string StatusMessage { get; private set; } = "";
-        public bool CanConfirm => IsActive && target != null && (existing != null || (routeFound && affordable && targetAllowed));
+        public bool CanConfirm => IsActive && target != null
+                                  && ((existing != null && !existing.IsDismantling) || (existing == null && routeFound && affordable && targetAllowed));
         public string ConfirmText => existing != null ? "Rozbierz" : "Połącz";
 
         private LinkDefinition current;
@@ -117,13 +119,17 @@ namespace MarsColony.Networks
             if (!CanConfirm) return;
             if (existing != null)
             {
-                networks.RemoveLink(existing);
-                MessageLog.Post($"Rozebrano: {current.DisplayName} {NetworkManager.GetName(source)} – {NetworkManager.GetName(target)}", 4f);
+                bool wasBuilt = existing.IsBuilt;
+                networks.OrderDismantle(existing);
+                string names = $"{current.DisplayName} {NetworkManager.GetName(source)} – {NetworkManager.GetName(target)}";
+                MessageLog.Post(wasBuilt
+                    ? $"Zlecono rozbiórkę: {names} – załoga zwinie połączenie (zwrot {Mathf.RoundToInt(current.RefundOnRemove * 100f)}%)."
+                    : $"Anulowano: {names} (pełny zwrot).", 4f);
             }
             else if (networks.CreateLink(current, source, target, path) != null)
             {
-                MessageLog.Post($"Położono: {current.DisplayName} {NetworkManager.GetName(source)} – {NetworkManager.GetName(target)} " +
-                                $"({path.Count} pól)", 4f);
+                MessageLog.Post($"Zlecono: {current.DisplayName} {NetworkManager.GetName(source)} – {NetworkManager.GetName(target)} " +
+                                $"({path.Count} pól) – załoga zaraz zacznie układać.", 4f);
             }
 
             // Zostajemy w narzędziu – od razu można łączyć dalej (np. kolejne panele).
@@ -158,7 +164,8 @@ namespace MarsColony.Networks
             // Najechanie na budynek przy wybranym źródle = podgląd trasy.
             if (source != null && !overUI) SetTarget(BuildingUnder(position));
 
-            if (mouse.rightButton.wasPressedThisFrame) Back();
+            // Prawy z wciśniętym lewym to obrót kamery, nie cofnięcie.
+            if (mouse.rightButton.wasPressedThisFrame && !mouse.leftButton.isPressed) Back();
 
             if (mouse.leftButton.wasPressedThisFrame)
             {
@@ -330,6 +337,8 @@ namespace MarsColony.Networks
             if (target == null) return $"{name} od: {from} – wskaż budynek docelowy";
 
             string to = NetworkManager.GetName(target);
+            if (existing != null && existing.IsDismantling) return $"{from} – {to}: połączenie w rozbiórce.";
+            if (existing != null && !existing.IsBuilt) return $"{from} – {to}: połączenie w budowie. Anulować? (pełny zwrot)";
             if (existing != null) return $"{from} – {to}: już połączone. Rozebrać? (zwrot {Mathf.RoundToInt(current.RefundOnRemove * 100f)}%)";
             if (!NetworkManager.CanConnect(target, current)) return $"{to} nie korzysta z tego połączenia";
             if (!targetAllowed) return "Oba budynki są w bazie – w środku są już połączone";
@@ -339,7 +348,8 @@ namespace MarsColony.Networks
                 ? $"{TextFormat.Number(networks.GetCost(current, path.Count))} {current.CostResource.Unit}"
                 : "za darmo";
             string end = affordable ? (usingTouch ? "stuknij „Połącz”" : "kliknij, aby połączyć") : "brakuje materiałów";
-            return $"{from} – {to}: {path.Count} pól, koszt {cost} – {end}";
+            string work = TextFormat.Number(path.Count * current.BuildHoursPerCell);
+            return $"{from} – {to}: {path.Count} pól, koszt {cost}, praca {work} h – {end}";
         }
 
         private void ClearSelection()

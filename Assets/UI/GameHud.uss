@@ -138,6 +138,15 @@ Button:disabled {
     background-color: var(--accent);
 }
 
+/* Przycisk muzyki: odstęp od prędkości, przygaszony, gdy muzyka wyciszona */
+.music-btn {
+    margin-left: 10px;
+}
+
+.music-btn--muted {
+    opacity: 0.4;
+}
+
 .resources {
     flex-grow: 1;
     flex-direction: row;
@@ -422,6 +431,39 @@ Button:disabled {
     margin: 0 4px 8px 4px;
 }
 
+/* Zakładki kategorii w menu budowy (co najmniej 44 px wysokości – palec) */
+.build-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.build-tab {
+    height: 44px;
+    padding: 0 14px;
+    margin: 0 6px 6px 0;
+    font-size: 16px;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    color: var(--text-dim);
+}
+
+.build-tab:hover {
+    background-color: var(--card-hover);
+}
+
+.build-tab--active {
+    background-color: var(--accent);
+    color: rgb(30, 18, 10);
+    -unity-font-style: bold;
+}
+
+/* Kropka „coś nowego” na zakładce */
+.build-tab--new {
+    border-bottom-width: 3px;
+    border-color: var(--good);
+}
+
 .build-cards {
     flex-direction: row;
     flex-wrap: wrap;
@@ -445,6 +487,23 @@ Button:disabled {
 
 .module-card--unaffordable {
     opacity: 0.45;
+}
+
+/* Zablokowany: brakuje wymaganych budynków */
+.module-card--locked {
+    opacity: 0.4;
+    border-color: var(--text-dim);
+}
+
+.module-card--new {
+    border-color: var(--good);
+}
+
+.module-card__requires {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--warn);
+    white-space: normal;
 }
 
 .module-card__header {
@@ -866,6 +925,87 @@ Button:disabled {
 .building-panel__upgrade {
     margin-top: 10px;
     height: 48px;
+}
+
+/* Obsługa budynku (szklarnia, warsztat) – przycisk na każdego astronautę, wciśnięty = przydzielony */
+.building-panel__staff {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-color: var(--panel-border);
+}
+
+.building-panel__section {
+    font-size: 15px;
+    color: var(--text-dim);
+    white-space: normal;
+}
+
+.building-panel__rovers {
+    margin-top: 4px;
+    font-size: 15px;
+    white-space: normal;
+}
+
+.building-staff__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.building-staff__person {
+    height: 44px;
+    margin: 3px 6px 3px 0;
+    padding: 0 12px;
+    font-size: 15px;
+}
+
+.building-staff__person--assigned {
+    background-color: var(--accent);
+    color: rgb(30, 18, 10);
+    -unity-font-style: bold;
+}
+
+/* Połączenia budynku (kable, rury, tory) – każde z przyciskiem rozbiórki */
+.building-panel__links {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-color: var(--panel-border);
+}
+
+.building-link {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.building-link__label {
+    flex-shrink: 1;
+    font-size: 15px;
+    white-space: normal;
+}
+
+.building-link__button {
+    min-width: 120px;
+    height: 44px;
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+/* Rozbiórka całego budynku – czerwona, a przy potwierdzeniu pełny czerwony przycisk */
+.building-panel__demolish {
+    margin-top: 10px;
+    height: 48px;
+    color: var(--danger);
+    white-space: normal;
+}
+
+.building-panel__demolish--confirm {
+    background-color: var(--danger);
+    color: rgb(30, 12, 10);
+    -unity-font-style: bold;
 }
 
 /* Segmenty w panelu bazy da się kliknąć (otwiera panel budynku) */

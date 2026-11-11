@@ -15,8 +15,8 @@ MonoBehaviour:
   displayName: Woda
   unit: L
   startingAmount: 60
-  hasCapacity: 0
-  baseCapacity: 0
+  hasCapacity: 1
+  baseCapacity: 500
   color: {r: 0.35, g: 0.6, b: 1, a: 1}
   shortageLabel: brak wody
   transport: 2

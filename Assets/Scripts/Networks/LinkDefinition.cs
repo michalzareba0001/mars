@@ -19,8 +19,12 @@ namespace MarsColony.Networks
         [SerializeField] private ResourceDefinition costResource;
         [Tooltip("Koszt jednego pola trasy")]
         [SerializeField, Min(0f)] private float costPerCell = 0.01f;
+        [Tooltip("Ile godzin pracy załogi zajmuje ułożenie jednego pola")]
+        [SerializeField, Min(0.01f)] private float buildHoursPerCell = 0.2f;
         [Tooltip("Jaką część kosztu odzyskujemy przy rozebraniu")]
         [SerializeField, Range(0f, 1f)] private float refundOnRemove = 0.5f;
+        [Tooltip("Rozbiórka trwa tyle razy czas ułożenia (0.5 = dwa razy szybciej niż układanie)")]
+        [SerializeField, Min(0.05f)] private float dismantleHoursFactor = 0.5f;
 
         [Header("Wygląd")]
         [SerializeField] private Material material;
@@ -34,7 +38,9 @@ namespace MarsColony.Networks
         public TransportType Transport => transport;
         public ResourceDefinition CostResource => costResource;
         public float CostPerCell => costPerCell;
+        public float BuildHoursPerCell => buildHoursPerCell;
         public float RefundOnRemove => refundOnRemove;
+        public float DismantleHoursFactor => dismantleHoursFactor;
         public Material Material => material;
         public float Width => width;
         public float Lift => lift;

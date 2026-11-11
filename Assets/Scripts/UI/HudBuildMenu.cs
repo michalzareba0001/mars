@@ -1,3 +1,4 @@
+using MarsColony.Audio;
 using System.Collections.Generic;
 using System.Text;
 using MarsColony.Building;
@@ -9,8 +10,10 @@ using UnityEngine.UIElements;
 namespace MarsColony.UI
 {
     /// <summary>
-    /// Prawy dolny róg: przycisk „Budowa”, karty połączeń (kabel, rura, tory) i karty modułów
-    /// (koszt, efekty, czas budowy, najlepszy teren).
+    /// Prawy dolny róg: przycisk „Budowa”, zakładki kategorii (Energia, Życie, Żywność, Załoga, Produkcja,
+    /// Logistyka, Sieci), karty modułów (koszt, efekty, czas budowy, najlepszy teren) i połączeń.
+    /// Budynek bez wymaganych budynków jest zablokowany: karta szara z opisem „Wymaga: …”;
+    /// gdy wymagania zostaną spełnione, gra ogłasza „Odblokowano: …”.
     /// Dół, środek: pasek akcji w trybie budowy („Zbuduj” / „Anuluj”), przy łączeniu („Połącz”)
     /// i przy lądowaniu („Wyląduj tutaj”),
     /// a poza nimi – informacja o module pod kursorem.
@@ -28,11 +31,32 @@ namespace MarsColony.UI
         private readonly Button confirmButton;
         private readonly Button cancelButton;
         private readonly Label hoverInfo;
-        private readonly List<(ModuleDefinition module, VisualElement card)> cards = new List<(ModuleDefinition, VisualElement)>();
+        private readonly ModuleSimulation simulation;
+        private readonly List<(ModuleDefinition module, VisualElement card, Label requires)> cards = new List<(ModuleDefinition, VisualElement, Label)>();
+        private readonly List<VisualElement> linkCards = new List<VisualElement>();
+        private readonly Dictionary<string, Button> tabs = new Dictionary<string, Button>();
+        /// <summary>Co było odblokowane przy ostatnim odświeżeniu (null = jeszcze nie sprawdzaliśmy).</summary>
+        private HashSet<ModuleDefinition> unlocked;
+        private string currentTab;
+
+        /// <summary>Zakładki: klucz, napis. „Sieci” to kable, rury i tory.</summary>
+        private static readonly (string key, string label)[] TabList =
+        {
+            (nameof(BuildCategory.Energy), "Energia"),
+            (nameof(BuildCategory.LifeSupport), "Życie"),
+            (nameof(BuildCategory.Food), "Żywność"),
+            (nameof(BuildCategory.Crew), "Załoga"),
+            (nameof(BuildCategory.Production), "Produkcja"),
+            (nameof(BuildCategory.Logistics), "Logistyka"),
+            (LinksTab, "Sieci")
+        };
+
+        private const string LinksTab = "Links";
 
         public HudBuildMenu(VisualElement root, BuildingPlacer placer, LinkPlacer links, LandingSequence landing,
-            IEnumerable<LinkDefinition> linkTypes, IEnumerable<ModuleDefinition> modules)
+            IEnumerable<LinkDefinition> linkTypes, IEnumerable<ModuleDefinition> modules, ModuleSimulation simulation)
         {
+            this.simulation = simulation;
             this.placer = placer;
             this.links = links;
             this.landing = landing;
@@ -51,21 +75,59 @@ namespace MarsColony.UI
             cancelButton.clicked += OnCancel;
 
             VisualElement container = root.Q("build-cards");
+            foreach (ModuleDefinition module in modules)
+            {
+                if (module == null) continue;
+                (VisualElement card, Label requires) = CreateCard(module);
+                container.Add(card);
+                cards.Add((module, card, requires));
+            }
+
             if (links != null)
             {
                 foreach (LinkDefinition link in linkTypes)
                 {
-                    if (link != null) container.Add(CreateLinkCard(link));
+                    if (link == null) continue;
+                    VisualElement card = CreateLinkCard(link);
+                    container.Add(card);
+                    linkCards.Add(card);
                 }
             }
 
-            foreach (ModuleDefinition module in modules)
+            VisualElement tabBar = root.Q("build-tabs");
+            foreach ((string key, string label) in TabList)
             {
-                if (module == null) continue;
-                VisualElement card = CreateCard(module);
-                container.Add(card);
-                cards.Add((module, card));
+                var tab = new Button { text = label };
+                tab.AddToClassList("build-tab");
+                string captured = key;
+                tab.clicked += () => ShowTab(captured);
+                tabBar.Add(tab);
+                tabs[key] = tab;
             }
+
+            ShowTab(TabList[0].key);
+        }
+
+        /// <summary>Pokazuje karty jednej kategorii.</summary>
+        private void ShowTab(string key)
+        {
+            currentTab = key;
+            foreach (KeyValuePair<string, Button> tab in tabs) tab.Value.EnableInClassList("build-tab--active", tab.Key == key);
+            foreach ((ModuleDefinition module, VisualElement card, Label _) in cards)
+                card.EnableInClassList("hidden", module.Category.ToString() != key);
+            foreach (VisualElement card in linkCards) card.EnableInClassList("hidden", key != LinksTab);
+        }
+
+        private bool IsUnlocked(ModuleDefinition module, out string missing)
+        {
+            missing = "";
+            return simulation == null || simulation.MeetsRequirements(module, out missing);
+        }
+
+        private bool IsAtLimit(ModuleDefinition module, out string reason)
+        {
+            reason = "";
+            return simulation != null && !simulation.CanBuildMore(module, out reason);
         }
 
         private void SetMenuOpen(bool open)
@@ -75,7 +137,7 @@ namespace MarsColony.UI
             toggle.EnableInClassList("build-toggle--open", open);
         }
 
-        private VisualElement CreateCard(ModuleDefinition module)
+        private (VisualElement card, Label requires) CreateCard(ModuleDefinition module)
         {
             var card = new VisualElement();
             card.AddToClassList("module-card");
@@ -99,13 +161,32 @@ namespace MarsColony.UI
             effects.AddToClassList("module-card__effects");
             card.Add(effects);
 
+            var requires = new Label();
+            requires.AddToClassList("module-card__requires");
+            card.Add(requires);
+
             card.RegisterCallback<ClickEvent>(_ =>
             {
+                if (!IsUnlocked(module, out string missing))
+                {
+                    MessageLog.Post($"{module.DisplayName}: najpierw zbuduj – {missing}.", 4f);
+                    GameSounds.Play(GameSound.Deny);
+                    return;
+                }
+
+                if (IsAtLimit(module, out string limit))
+                {
+                    MessageLog.Post($"{module.DisplayName}: {limit}.", 4f);
+                    GameSounds.Play(GameSound.Deny);
+                    return;
+                }
+
+                card.RemoveFromClassList("module-card--new");
                 if (links != null) links.Cancel();
                 placer.StartPlacing(module);
                 SetMenuOpen(false);
             });
-            return card;
+            return (card, requires);
         }
 
         private VisualElement CreateLinkCard(LinkDefinition link)
@@ -126,7 +207,7 @@ namespace MarsColony.UI
             header.Add(cost);
             card.Add(header);
 
-            var tag = new Label("Połączenie · klik źródło → klik cel");
+            var tag = new Label($"Klik źródło → klik cel · praca {TextFormat.Number(link.BuildHoursPerCell * 10f)} h / 10 pól");
             tag.AddToClassList("module-card__tag");
             card.Add(tag);
 
@@ -154,6 +235,7 @@ namespace MarsColony.UI
             if (module.NeedsSunlight) extras.Add("tylko w dzień");
             if (module.ProductionDelaySols > 0f) extras.Add($"plony po {TextFormat.Sols((int)module.ProductionDelaySols)}");
             if (module.CareHoursPerSol > 0f) extras.Add($"opieka {TextFormat.Number(module.CareHoursPerSol)} h/sol");
+            if (module.NeedsStaff) extras.Add($"obsługa {module.MinWorkers}–{module.MaxWorkers} os.");
             if (module.QuartersCapacity > 0) extras.Add($"kwatery dla {module.QuartersCapacity} os.");
             if (module.TerrainPreference != TerrainPreference.None) extras.Add(TerrainEfficiency.Describe(module.TerrainPreference));
             var needs = new List<string>();
@@ -190,10 +272,7 @@ namespace MarsColony.UI
             bool linking = links != null && links.IsActive;
             if (placer.Locked || placer.IsPlacing || linking) SetMenuOpen(false);
 
-            foreach ((ModuleDefinition module, VisualElement card) in cards)
-            {
-                card.EnableInClassList("module-card--unaffordable", !placer.CanAfford(module));
-            }
+            RefreshLocks();
 
             bool landingChoice = landing != null && landing.IsChoosingSite;
             if (landingChoice)
@@ -217,6 +296,45 @@ namespace MarsColony.UI
             bool showHover = !landingChoice && !placer.IsPlacing && !linking && !string.IsNullOrEmpty(placer.StatusMessage);
             hoverInfo.EnableInClassList("hidden", !showHover);
             if (showHover) hoverInfo.text = placer.StatusMessage;
+        }
+
+        /// <summary>Zablokowane / dostępne karty i ogłoszenie nowo odblokowanych budynków.</summary>
+        private void RefreshLocks()
+        {
+            var nowUnlocked = new HashSet<ModuleDefinition>();
+            var tabsWithNew = new HashSet<string>();
+            foreach ((ModuleDefinition module, VisualElement card, Label requires) in cards)
+            {
+                bool open = IsUnlocked(module, out string missing);
+                string limit = "";
+                bool atLimit = open && IsAtLimit(module, out limit);
+                if (open) nowUnlocked.Add(module);
+                card.EnableInClassList("module-card--locked", !open || atLimit);
+                card.EnableInClassList("module-card--unaffordable", open && !atLimit && !placer.CanAfford(module));
+                requires.EnableInClassList("hidden", open && !atLimit);
+                if (!open) requires.text = $"Wymaga: {missing}";
+                else if (atLimit) requires.text = $"Zbudowano – {limit}";
+
+                // Nowo odblokowany (nie przy pierwszym sprawdzeniu – wtedy to stan startowy).
+                if (open && unlocked != null && !unlocked.Contains(module))
+                {
+                    MessageLog.Post($"Odblokowano budynek: {module.DisplayName} (zakładka {TabLabel(module.Category.ToString())}).", 6f);
+                    card.AddToClassList("module-card--new");
+                    tabsWithNew.Add(module.Category.ToString());
+                }
+            }
+
+            foreach (string key in tabsWithNew)
+                if (tabs.TryGetValue(key, out Button tab)) tab.AddToClassList("build-tab--new");
+            if (currentTab != null && tabs.TryGetValue(currentTab, out Button shown)) shown.RemoveFromClassList("build-tab--new");
+            unlocked = nowUnlocked;
+        }
+
+        private static string TabLabel(string key)
+        {
+            foreach ((string k, string label) in TabList)
+                if (k == key) return label;
+            return key;
         }
 
         private void ShowActionBar(string title, string status, string confirmText, bool canConfirm, bool canCancel)

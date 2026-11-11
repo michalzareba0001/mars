@@ -1,0 +1,265 @@
+using MarsColony.Audio;
+using System.Collections.Generic;
+using MarsColony.Building;
+using MarsColony.Crew;
+using MarsColony.ResourceSystem;
+using MarsColony.Simulation;
+using MarsColony.UI;
+using UnityEngine;
+
+namespace MarsColony.Vehicles
+{
+    /// <summary>
+    /// Łaziki i złoża rudy:
+    ///  - po wylądowaniu rakiety rozmieszcza złoża rudy na powierzchni (losowo, ale zawsze tak samo dla ziarna),
+    ///  - limit łazików = suma „roverCapacity” zbudowanych budynków (warsztat 3, garaż +2),
+    ///  - budowa łazika: gracz zleca ją w panelu warsztatu (płaci od razu), a warsztat składa łazik,
+    ///    gdy ma obsługę – szybciej z pełną obsadą (jak produkcja),
+    ///  - podpowiada łazikom bazę (najbliższy warsztat/garaż) i złoże (najbliższe, na które jedzie najmniej łazików).
+    /// Liczby: RoverSettings.
+    /// </summary>
+    public class RoverManager : MonoBehaviour
+    {
+        [SerializeField] private RoverSettings settings;
+        [SerializeField] private SolClock clock;
+        [SerializeField] private ResourceManager resources;
+        [SerializeField] private ModuleSimulation modules;
+        [SerializeField] private BuildGrid grid;
+        [SerializeField] private CrewManager crew;
+        [SerializeField] private Rocket rocket;
+        [Tooltip("Model złoża rudy (kupka skał)")]
+        [SerializeField] private GameObject depositPrefab;
+        [Tooltip("Rodzic łazików i złóż (porządek w Hierarchy)")]
+        [SerializeField] private Transform parent;
+
+        public RoverSettings Settings => settings;
+        public SolClock Clock => clock;
+        public ResourceManager Resources => resources;
+        public BuildGrid Grid => grid;
+        public bool OutdoorBanned => crew != null && crew.OutdoorBanned;
+        public IReadOnlyList<Rover> Rovers => rovers;
+
+        private readonly List<Rover> rovers = new List<Rover>();
+        /// <summary>Budowa łazika w warsztacie: ile godzin pracy już zrobiono.</summary>
+        private readonly Dictionary<ModuleRuntime, float> builds = new Dictionary<ModuleRuntime, float>();
+        private readonly List<ModuleRuntime> finished = new List<ModuleRuntime>();
+        private bool depositsSpawned;
+        private int nextNumber = 1;
+
+        /// <summary>Ile łazików może być w sumie (warsztaty i garaże).</summary>
+        public int Capacity
+        {
+            get
+            {
+                int total = 0;
+                foreach (ModuleRuntime module in modules.Modules)
+                {
+                    if (module != null) total += module.RoverCapacity;
+                }
+
+                return total;
+            }
+        }
+
+        /// <summary>Łaziki istniejące + w budowie.</summary>
+        public int CountWithBuilds => rovers.Count + builds.Count;
+
+        private void Update()
+        {
+            if (!depositsSpawned && rocket != null && rocket.gameObject.activeInHierarchy)
+            {
+                depositsSpawned = true;
+                SpawnDeposits();
+            }
+
+            AdvanceBuilds();
+        }
+
+        // ---------- Budowa łazików ----------
+
+        public bool IsBuilding(ModuleRuntime workshop) => workshop != null && builds.ContainsKey(workshop);
+
+        public float BuildProgress01(ModuleRuntime workshop) =>
+            workshop != null && builds.TryGetValue(workshop, out float done) ? Mathf.Clamp01(done / settings.BuildHours) : 0f;
+
+        /// <summary>Czy można zlecić łazik w tym warsztacie (reason = dlaczego nie).</summary>
+        public bool CanOrder(ModuleRuntime workshop, out string reason)
+        {
+            reason = "";
+            if (workshop == null || !workshop.Definition.BuildsRovers) return false;
+            if (IsBuilding(workshop))
+            {
+                reason = "Ten warsztat już składa łazik.";
+                return false;
+            }
+
+            if (CountWithBuilds >= Capacity)
+            {
+                reason = $"Limit łazików: {Capacity} – zbuduj kolejny warsztat albo garaż, albo ulepsz garaż.";
+                return false;
+            }
+
+            if (!resources.CanAfford(settings.Cost))
+            {
+                reason = $"Brakuje: {resources.DescribeMissing(settings.Cost)}.";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Zleca łazik (płaci od razu). Zwraca false, gdy się nie da.</summary>
+        public bool Order(ModuleRuntime workshop)
+        {
+            if (!CanOrder(workshop, out string reason))
+            {
+                if (!string.IsNullOrEmpty(reason)) MessageLog.Post(reason, 4f);
+                return false;
+            }
+
+            if (!resources.TrySpend(settings.Cost)) return false;
+            builds[workshop] = 0f;
+            MessageLog.Post($"{workshop.Definition.DisplayName}: składanie łazika – potrzebna obsługa warsztatu.", 5f);
+            return true;
+        }
+
+        private void AdvanceBuilds()
+        {
+            if (builds.Count == 0) return;
+            float hours = clock.DeltaSols * 24f;
+            finished.Clear();
+            var keys = new List<ModuleRuntime>(builds.Keys);
+            foreach (ModuleRuntime workshop in keys)
+            {
+                if (workshop == null)
+                {
+                    // Warsztat rozebrany w trakcie – zwracamy koszt.
+                    builds.Remove(workshop);
+                    foreach (ResourceAmount a in settings.Cost) resources.Add(a.Resource, a.Amount);
+                    MessageLog.Post("Warsztat rozebrany – składanie łazika przerwane, materiały wróciły do magazynu.", 5f);
+                    continue;
+                }
+
+                // Warsztat składa łazik tylko wtedy, gdy działa i ma obsługę (więcej osób = szybciej).
+                if (!workshop.IsOperational || !workshop.IsStaffed) continue;
+                builds[workshop] += hours * Mathf.Max(0.1f, workshop.VehicleBuildSpeed);
+                if (builds[workshop] >= settings.BuildHours) finished.Add(workshop);
+            }
+
+            foreach (ModuleRuntime workshop in finished)
+            {
+                builds.Remove(workshop);
+                SpawnRover(workshop);
+            }
+        }
+
+        private void SpawnRover(ModuleRuntime workshop)
+        {
+            if (settings.Prefab == null) return;
+            Vector3 position = grid.GetApproachPoint(workshop.Area, grid.AreaCenter(workshop.Area) + Vector3.forward * 10f, 1.2f);
+            if (UnityEngine.AI.NavMesh.SamplePosition(position, out UnityEngine.AI.NavMeshHit hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+                position = hit.position;
+
+            GameObject go = Instantiate(settings.Prefab, position, Quaternion.identity, parent);
+            var rover = go.GetComponent<Rover>();
+            if (rover == null) rover = go.AddComponent<Rover>();
+            rover.Init(this, $"Łazik {nextNumber++}", workshop);
+            rovers.Add(rover);
+            MessageLog.Post($"{rover.DisplayName} gotowy – rusza po rudę.", 6f);
+            GameSounds.Play(GameSound.Complete);
+        }
+
+        // ---------- Podpowiedzi dla łazików ----------
+
+        /// <summary>Najbliższy budynek, który obsługuje łaziki (warsztat, garaż).</summary>
+        public ModuleRuntime FindHome(Vector3 from)
+        {
+            ModuleRuntime best = null;
+            float bestDistance = float.MaxValue;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module == null || module.Definition.RoverCapacity <= 0) continue;
+                float distance = Vector3.Distance(from, module.transform.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = module;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Złoże dla łazika: blisko i takie, na które jedzie najmniej innych łazików.</summary>
+        public OreDeposit PickDeposit(Vector3 from)
+        {
+            OreDeposit best = null;
+            float bestScore = float.MaxValue;
+            foreach (OreDeposit deposit in OreDeposit.Active)
+            {
+                if (deposit == null || deposit.IsEmpty) continue;
+                float score = Vector3.Distance(from, deposit.transform.position) + deposit.Claims * 20f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = deposit;
+                }
+            }
+
+            return best;
+        }
+
+        internal void OnDelivered(Rover rover, float tons)
+        {
+            // Miejsce na statystyki (np. „łaziki przywiozły już 12 t”).
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Rover rover in rovers)
+            {
+                if (rover != null) Destroy(rover.gameObject);
+            }
+        }
+
+        // ---------- Złoża ----------
+
+        /// <summary>Rozmieszcza złoża w pierścieniu wokół rakiety, na w miarę płaskim, wolnym terenie, z odstępami.</summary>
+        private void SpawnDeposits()
+        {
+            if (depositPrefab == null || settings.DepositCount <= 0) return;
+            var random = new System.Random(settings.Seed);
+            RectInt rocketArea = rocket.Footprint;
+            Vector2 center = rocketArea.center;
+            var placed = new List<Vector2>();
+            int attempts = settings.DepositCount * 60;
+            while (placed.Count < settings.DepositCount && attempts-- > 0)
+            {
+                double angle = random.NextDouble() * Mathf.PI * 2f;
+                float distance = Mathf.Lerp(settings.DepositDistance.x, settings.DepositDistance.y, (float)random.NextDouble());
+                var cell = new Vector2Int(
+                    Mathf.RoundToInt(center.x + Mathf.Cos((float)angle) * distance),
+                    Mathf.RoundToInt(center.y + Mathf.Sin((float)angle) * distance));
+                var area = new RectInt(cell.x - 1, cell.y - 1, 2, 2);
+                if (!grid.CanPlace(area, 1.5f)) continue;
+
+                bool tooClose = false;
+                foreach (Vector2 other in placed)
+                {
+                    if (Vector2.Distance(other, area.center) < 6f) tooClose = true;
+                }
+
+                if (tooClose) continue;
+
+                float tons = Mathf.Lerp(settings.DepositTons.x, settings.DepositTons.y, (float)random.NextDouble());
+                GameObject go = Instantiate(depositPrefab, grid.AreaCenter(area),
+                    Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f), parent);
+                go.name = "Złoże rudy";
+                var deposit = go.AddComponent<OreDeposit>();
+                deposit.Init(area, tons, grid);
+                NavObstacle.AddFor(go, grid, area);
+                placed.Add(area.center);
+            }
+        }
+    }
+}

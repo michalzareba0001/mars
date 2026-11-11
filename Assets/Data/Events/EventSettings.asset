@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47e93dd10654e35578d0c240c9d3c77e, type: 3}
   m_Name: EventSettings
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Events.EventSettings
-  firstStormSol: 90
+  firstStormSol: 35
   stormWarningSols: {x: 2, y: 3}
-  stormDurationSols: {x: 3, y: 5}
-  stormIntervalSols: {x: 35, y: 60}
-  stormSolarFactor: 0.1
+  stormDurationSols: {x: 2, y: 5}
+  stormIntervalSols: {x: 10, y: 16}
+  stormSolarFactor: 0
   dustAfterStorm: 0.6
   cleanHours: 3
   breakdownChancePerSol: 0.02

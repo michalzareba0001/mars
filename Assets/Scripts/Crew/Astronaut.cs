@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.Vehicles;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -13,7 +14,7 @@ namespace MarsColony.Crew
     /// Szybkość pracy = bonus specjalizacji × zmęczenie (zmęczony wolniej) × morale (przygnębiony wolniej).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class Astronaut : MonoBehaviour
+    public class Astronaut : MonoBehaviour, IRidePassenger
     {
         private enum Phase
         {
@@ -39,6 +40,11 @@ namespace MarsColony.Crew
         /// <summary>Czy jest w środku kwatery (niewidoczny).</summary>
         public bool IsInside { get; private set; }
         public CrewTask CurrentTask { get; private set; }
+        /// <summary>
+        /// Budynek, do którego gracz przydzielił astronautę (szklarnia, warsztat) albo null.
+        /// Przydzielony pracuje tam zamiast budować; przerywa tylko na potrzeby i rozkazy gracza.
+        /// </summary>
+        public ModuleRuntime Workplace { get; private set; }
         public IReadOnlyList<CrewTask> Queue => queue;
         /// <summary>Paczka z kapsuły, którą astronauta niesie do rakiety (null = ręce wolne).</summary>
         public CargoPackage CarriedPackage { get; private set; }
@@ -57,7 +63,9 @@ namespace MarsColony.Crew
                 if (CurrentTask == null) return "czeka na zadanie";
                 string progress = string.IsNullOrEmpty(CurrentTask.Progress) ? "" : $" ({CurrentTask.Progress})";
                 string walking = phase == Phase.Moving && CurrentTask.Type != TaskType.Move ? "idzie → " : "";
-                return walking + CurrentTask.Title + progress;
+                float factor = MoraleFactor;
+                string morale = factor < 0.95f ? $" · niskie morale (praca −{Mathf.RoundToInt((1f - factor) * 100f)}%)" : "";
+                return walking + CurrentTask.Title + progress + morale;
             }
         }
 
@@ -67,6 +75,10 @@ namespace MarsColony.Crew
 
         private GameObject crate;
         private float nextWorkCheck;
+        private float nextRebalanceCheck;
+        private float nextRepositionCheck;
+        /// <summary>Co ile sekund astronauta sprawdza, czy nie przejść do zadania, którym nikt się nie zajmuje.</summary>
+        private const float RebalanceInterval = 1f;
         /// <summary>Od tej wartości pilną czynność można przerwać dla innej krytycznej potrzeby.</summary>
         private const float SatisfiedEnough = 70f;
         /// <summary>Ile godzin pracy na miejscu ma „starczyć” przy planowaniu wyjścia na zewnątrz.</summary>
@@ -98,14 +110,7 @@ namespace MarsColony.Crew
             renderers = GetComponentsInChildren<Renderer>();
             name = "Astronauta: " + displayName;
 
-            // Kolor specjalizacji: paski na ramionach i piersi (części modelu o nazwie „Accent…”).
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", specialization != null ? specialization.Color : Color.white);
-            foreach (Renderer r in renderers)
-            {
-                if (r.name.StartsWith("Accent")) r.SetPropertyBlock(block);
-                else if (r.sharedMaterials.Length > 2) r.SetPropertyBlock(block, 2); // stary model: materiał nr 2
-            }
+            ApplySpecializationColor();
 
             selectionMarker = SelectionMarker.Create(transform, markerMaterial);
 
@@ -118,6 +123,59 @@ namespace MarsColony.Crew
             crate.transform.localScale = new Vector3(0.5f, 0.45f, 0.35f);
             if (renderers.Length > 0) crate.GetComponent<Renderer>().sharedMaterial = renderers[0].sharedMaterials[0];
             crate.SetActive(false);
+        }
+
+        /// <summary>Kolor specjalizacji: paski na ramionach i piersi (części modelu o nazwie „Accent…”).</summary>
+        private void ApplySpecializationColor()
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", Specialization != null ? Specialization.Color : Color.white);
+            foreach (Renderer r in renderers)
+            {
+                if (r.name.StartsWith("Accent")) r.SetPropertyBlock(block);
+                else if (r.sharedMaterials.Length > 2) r.SetPropertyBlock(block, 2); // stary model: materiał nr 2
+            }
+        }
+
+        // ---------- Dzieci ----------
+
+        /// <summary>Dziecko urodzone w kolonii: nie pracuje, tylko je, śpi, myje się i bawi.</summary>
+        public bool IsChild { get; private set; }
+        /// <summary>Ile soli „dorastania” już minęło (szkoła liczy szybciej).</summary>
+        public float GrowthSols { get; private set; }
+
+        /// <summary>Specjalizacja albo „Dziecko (dorasta 40%)” – do kart załogi.</summary>
+        public string RoleText => IsChild
+            ? $"Dziecko · dorasta {Mathf.FloorToInt(GrowthSols / crew.Settings.ChildGrowSols * 100f)}%"
+            : Specialization != null ? Specialization.DisplayName : "";
+
+        public Color RoleColor => !IsChild && Specialization != null ? Specialization.Color : new Color(0.75f, 0.85f, 1f);
+
+        /// <summary>Robi z nowego astronauty dziecko (mniejszy model).</summary>
+        internal void MakeChild(float scale)
+        {
+            IsChild = true;
+            GrowthSols = 0f;
+            transform.localScale = Vector3.one * scale;
+            agent.speed = baseSpeed * 0.8f;
+        }
+
+        /// <summary>Dorastanie; zwraca true, gdy właśnie dorosło.</summary>
+        internal bool Grow(float sols)
+        {
+            if (!IsChild || IsDead) return false;
+            GrowthSols += sols;
+            return GrowthSols >= crew.Settings.ChildGrowSols;
+        }
+
+        /// <summary>Dorosły członek kolonii z wylosowaną specjalizacją – od teraz pracuje jak inni.</summary>
+        internal void GrowUp(SpecializationDefinition specialization)
+        {
+            IsChild = false;
+            Specialization = specialization;
+            transform.localScale = Vector3.one;
+            agent.speed = baseSpeed * (CarriedPackage != null ? CarrySpeedFactor : 1f);
+            ApplySpecializationColor();
         }
 
         /// <summary>Bierze paczkę z kapsuły.</summary>
@@ -146,6 +204,28 @@ namespace MarsColony.Crew
             if (IsDead || task == null) return;
             DropCurrentTask();
             StartTask(task, true);
+        }
+
+        /// <summary>
+        /// Zmiana przydziału (woła CrewManager). Bieżącą pracę z tablicy (np. budowę) astronauta porzuca
+        /// od razu i idzie do nowego budynku; czynność w bazie i rozkaz gracza dokończy.
+        /// </summary>
+        internal void SetWorkplace(ModuleRuntime workplace)
+        {
+            if (Workplace == workplace) return;
+            Workplace = workplace;
+            if (IsDead || CurrentTask == null) return;
+
+            if (CurrentTask is StaffTask)
+            {
+                DropCurrentTask();
+                return;
+            }
+
+            if (workplace != null && !(CurrentTask is ActivityTask) && !orderedByPlayer && CarriedPackage == null)
+            {
+                DropCurrentTask();
+            }
         }
 
         /// <summary>Dodaj zadanie na koniec własnej kolejki.</summary>
@@ -180,9 +260,18 @@ namespace MarsColony.Crew
             switch (phase)
             {
                 case Phase.Moving:
+                    if (ride != null) break; // czeka na łazik albo jedzie
                     if (HasArrived()) BeginWork();
                     break;
                 case Phase.Working:
+                    // Praca „w ruchu” (układanie kabla): gdy odjechała za daleko, przechodzi bliżej.
+                    if (Time.time >= nextRepositionCheck && CurrentTask.NeedsReposition(transform.position))
+                    {
+                        nextRepositionCheck = Time.time + 2f;
+                        WalkToWork();
+                        break;
+                    }
+
                     float work = CurrentTask.Type == TaskType.Rest ? hours : hours * GetWorkSpeed(CurrentTask.Type);
                     CurrentTask.DoWork(this, work);
                     break;
@@ -230,7 +319,8 @@ namespace MarsColony.Crew
                 // Z paczką w rękach najpierw ją odnosi, potrzeby później.
                 bool canInterrupt = exhausted || (!orderedByPlayer && CarriedPackage == null);
                 NeedType urgent = GetMostUrgentNeed(out float value);
-                bool outside = CurrentTask != null && CurrentTask.IsOutdoor;
+                // W hali na zewnątrz (szklarnia, warsztat) astronauta jest pod dachem – jak w bazie.
+                bool outside = CurrentTask != null && CurrentTask.IsOutdoor && !IsInside;
                 float critical = outside ? s.OutdoorCriticalNeed : s.CriticalNeed;
                 bool tired = !outside && Fatigue >= s.TiredThreshold;
                 if (canInterrupt && (exhausted || tired || value < critical))
@@ -273,8 +363,23 @@ namespace MarsColony.Crew
                 }
             }
 
+            // Podział pracy: pracujący sam z siebie przechodzi do zadania, którym nikt się nie zajmuje.
+            if (CurrentTask != null && !orderedByPlayer && CarriedPackage == null && CurrentActivity == null
+                && Time.time >= nextRebalanceCheck)
+            {
+                nextRebalanceCheck = Time.time + RebalanceInterval;
+                CrewTask better = crew.FindBetterTaskFor(this);
+                if (better != null && !TryPrepareFor(better))
+                {
+                    DropCurrentTask();
+                    StartTask(better, false);
+                    return;
+                }
+            }
+
             // Burza piaskowa: zakaz wyjść – przerywa pracę na zewnątrz i wraca do bazy.
-            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.IsOutdoor)
+            // (Kto już jest w środku hali – szklarni, warsztatu – zostaje i pracuje dalej.)
+            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.IsOutdoor && !IsInside)
             {
                 DropCurrentTask();
                 CrewTask shelter = crew.CreateIdleActivity(this);
@@ -388,9 +493,18 @@ namespace MarsColony.Crew
         {
             float specialization = Specialization != null ? Specialization.GetMultiplier(type) : 1f;
             float fatigueFactor = Mathf.Lerp(1f, 0.5f, Fatigue / 100f);
-            float moraleFactor = Mathf.Lerp(0.6f, 1.1f, Morale / 100f);
-            return specialization * fatigueFactor * moraleFactor;
+            return specialization * fatigueFactor * MoraleFactor;
         }
+
+        /// <summary>Wpływ morale na pracę (budowa, naprawy, szklarnia, warsztat...).</summary>
+        public float MoraleFactor => MoraleWorkFactor(Morale);
+
+        /// <summary>
+        /// Morale 60+ – pracuje normalnie (do +10% przy 100); poniżej 60 coraz gorzej, aż do połowy tempa przy 0.
+        /// </summary>
+        public static float MoraleWorkFactor(float morale) => morale >= 60f
+            ? Mathf.Lerp(1f, 1.1f, (morale - 60f) / 40f)
+            : Mathf.Lerp(0.5f, 1f, morale / 60f);
 
         // ---------- Statystyki ----------
 
@@ -434,6 +548,13 @@ namespace MarsColony.Crew
             {
                 Health = Mathf.Min(100f, Health + s.HealthRegenPerRestHour * crew.GetHealingMultiplier() * hours);
             }
+        }
+
+        /// <summary>Leczenie poza snem (np. trening w siłowni). Nie działa, gdy załoga traci zdrowie przez braki.</summary>
+        public void RestoreHealth(float amount)
+        {
+            if (amount <= 0f || crew.GetHealthLossPerHour() > 0f) return;
+            Health = Mathf.Min(100f, Health + amount);
         }
 
         /// <summary>Jednorazowa zmiana morale (np. śmierć kolegi).</summary>
@@ -502,19 +623,43 @@ namespace MarsColony.Crew
             orderedByPlayer = fromPlayer;
             urgentActivity = false;
 
-            // Już w bazie i kolejna czynność też w bazie – przechodzi korytarzem, bez wychodzenia.
-            if (wasInside && task is ActivityTask)
+            // Już w bazie i kolejna praca też w bazie – przechodzi korytarzem, bez wychodzenia.
+            // (Z hali na zewnątrz, np. szklarni, do bazy trzeba przejść po terenie.)
+            if (wasInside && insideBase && InBase(task))
             {
-                EnterPlace((ActivityTask)task);
+                EnterPlace(task);
                 return;
             }
 
             SetInside(false);
+            WalkToWork();
+        }
 
-            Vector3 target = task.GetWorkPosition(transform.position);
+        /// <summary>Idzie do miejsca pracy bieżącego zadania.</summary>
+        private void WalkToWork()
+        {
+            Vector3 target = CurrentTask.GetWorkPosition(transform.position);
             if (NavMesh.SamplePosition(target, out NavMeshHit hit, 3f, NavMesh.AllAreas))
             {
                 target = hit.position;
+            }
+
+            // Daleko? Jeśli jest wolny łazik transportowy – czeka na niego zamiast iść pieszo.
+            if (ride == null && Time.time >= noRideUntil && crew.Transport != null && CarriedPackage == null)
+            {
+                RideRequest request = crew.Transport.RequestRide(this, target);
+                if (request != null)
+                {
+                    ride = request;
+                    if (agent.isOnNavMesh)
+                    {
+                        agent.isStopped = true;
+                        agent.ResetPath();
+                    }
+
+                    phase = Phase.Moving;
+                    return;
+                }
             }
 
             if (!agent.isOnNavMesh || !agent.SetDestination(target))
@@ -542,10 +687,10 @@ namespace MarsColony.Crew
             agent.isStopped = true;
             agent.ResetPath();
 
-            // Czynności odbywają się w środku bazy.
-            if (CurrentTask is ActivityTask activity)
+            // Czynności i praca w segmentach odbywają się w środku bazy.
+            if (CurrentTask.WorksInside)
             {
-                EnterPlace(activity);
+                EnterPlace(CurrentTask);
                 return;
             }
 
@@ -562,18 +707,27 @@ namespace MarsColony.Crew
         /// Wchodzi do bazy i przechodzi w środku do segmentu czynności. Niewidoczny przenosi się
         /// pod ten segment – stamtąd wyjdzie, gdy skończy.
         /// </summary>
-        private void EnterPlace(ActivityTask activity)
+        private void EnterPlace(CrewTask task)
         {
             SetInside(true);
-            Vector3 target = activity.GetPlacePosition(transform.position);
+            insideBase = InBase(task);
+            Vector3 target = task.GetInsidePosition(transform.position);
             if (NavMesh.SamplePosition(target, out NavMeshHit hit, 3f, NavMesh.AllAreas)) agent.Warp(hit.position);
             agent.isStopped = true;
             agent.ResetPath();
             phase = Phase.Working;
         }
 
+        /// <summary>Czy w środku jest w bazie (rakieta + segmenty), a nie w hali na zewnątrz.</summary>
+        private bool insideBase;
+
+        private static bool InBase(CrewTask task) => task is ActivityTask || (task is StaffTask staff && staff.IsInBase);
+
         private void FinishCurrentTask()
         {
+            finishing = true;
+            CancelRide();
+            finishing = false;
             CurrentTask?.Workers.Remove(this);
             CurrentTask = null;
             orderedByPlayer = false;
@@ -594,6 +748,58 @@ namespace MarsColony.Crew
         {
             queue.Remove(task);
             if (CurrentTask == task) FinishCurrentTask();
+        }
+
+        // ---------- Podwózka łazikiem transportowym ----------
+
+        private RideRequest ride;
+        private float noRideUntil;
+        private bool riding;
+        private bool finishing;
+
+        /// <summary>Czy jedzie łazikiem (albo na niego czeka).</summary>
+        public bool IsRiding => riding;
+
+        Transform IRidePassenger.Transform => transform;
+
+        void IRidePassenger.BoardRide()
+        {
+            riding = true;
+            foreach (Renderer r in renderers) r.enabled = false;
+            if (crate != null) crate.SetActive(false);
+            if (selectionMarker != null) selectionMarker.Hidden = true;
+            if (agent.isOnNavMesh) agent.ResetPath();
+            agent.enabled = false; // łazik przesuwa astronautę
+        }
+
+        void IRidePassenger.LeaveRide(Vector3 at)
+        {
+            riding = false;
+            ride = null;
+            noRideUntil = Time.time + 3f;
+            agent.enabled = true;
+            agent.Warp(at);
+            foreach (Renderer r in renderers) r.enabled = !IsInside;
+            if (crate != null) crate.SetActive(!IsInside && CarriedPackage != null);
+            if (selectionMarker != null) selectionMarker.Hidden = IsInside;
+            if (!finishing && !IsDead && CurrentTask != null) WalkToWork(); // ostatni odcinek pieszo
+        }
+
+        void IRidePassenger.RideCancelled()
+        {
+            ride = null;
+            noRideUntil = Time.time + 10f;
+            if (!finishing && !IsDead && CurrentTask != null && phase == Phase.Moving) WalkToWork();
+        }
+
+        /// <summary>Rezygnuje z podwózki (inne zadanie); siedzący wysiada tam, gdzie jest łazik.</summary>
+        private void CancelRide()
+        {
+            if (ride == null) return;
+            RideRequest request = ride;
+            ride = null;
+            if (crew.Transport != null) crew.Transport.Cancel(request);
+            if (riding) ((IRidePassenger)this).LeaveRide(transform.position);
         }
 
         private void SetInside(bool inside)

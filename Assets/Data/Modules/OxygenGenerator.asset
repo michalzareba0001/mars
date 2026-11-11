@@ -15,7 +15,15 @@ MonoBehaviour:
   displayName: Generator tlenu
   description: "Tlen z wody, du\u017Ce zu\u017Cycie energii."
   footprint: {x: 3, y: 3}
-  placement: 0
+  placement: 1
+  category: 1
+  requirements:
+  - module: {fileID: 11400000, guid: 1e09bf9c1694ebed19a797fe74f5cb5c, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
   prefab: {fileID: 4783380860627047663, guid: 324e873189f2109e79c5b7cdcba23770, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -34,12 +42,25 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 12
   careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
   canBreakDown: 1
   terrainPreference: 0
   minTerrainEfficiency: 0
-  maxHeightDifference: 0
+  maxHeightDifference: 0.3
   upgrades:
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -52,6 +73,8 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -63,4 +86,6 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
   activities: []

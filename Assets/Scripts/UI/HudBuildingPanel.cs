@@ -3,8 +3,10 @@ using System.Text;
 using MarsColony.Building;
 using MarsColony.Crew;
 using MarsColony.Mission;
+using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
+using MarsColony.Vehicles;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -14,6 +16,8 @@ namespace MarsColony.UI
     /// Panel budynku (klik w budynek albo w segment na liście w panelu bazy): poziom, stan,
     /// co da następny poziom, koszt i przycisk „Ulepsz”. Ulepszenie opłaca się od razu,
     /// a potem załoga pracuje przy nim jak przy budowie (budynek działa dalej).
+    /// Niżej: połączenia budynku (kable, rury, tory) z przyciskiem rozbiórki każdego z nich
+    /// i przycisk „Rozbierz” dla całego budynku (wymaga drugiego kliknięcia jako potwierdzenia).
     /// </summary>
     public class HudBuildingPanel
     {
@@ -23,6 +27,35 @@ namespace MarsColony.UI
         private readonly Label status;
         private readonly Label next;
         private readonly Button upgradeButton;
+        private readonly Button demolishButton;
+        private readonly VisualElement linksContainer;
+        private readonly VisualElement staffSection;
+        private readonly Label staffTitle;
+        private readonly VisualElement staffList;
+        /// <summary>Przyciski załogi w sekcji „Obsługa” (przebudowa tylko, gdy zmieni się skład załogi).</summary>
+        private readonly List<(Astronaut astronaut, Button button)> staffRows = new List<(Astronaut, Button)>();
+        private readonly NetworkManager networks;
+        private readonly RoverManager rovers;
+        private readonly RobotManager robots;
+        private readonly TransportManager transports;
+        private readonly VisualElement transportSection;
+        private readonly Label transportTitle;
+        private readonly Label transportList;
+        private readonly Button transportButton;
+        private readonly VisualElement robotSection;
+        private readonly Label robotTitle;
+        private readonly Label robotList;
+        private readonly Button robotButton;
+        private readonly VisualElement roverSection;
+        private readonly Label roverTitle;
+        private readonly Label roverList;
+        private readonly Button roverButton;
+        private readonly BuildingDemolisher demolisher;
+        /// <summary>Wiersze połączeń – przebudowujemy je tylko, gdy zmieni się lista (żeby kliknięcie nie ginęło).</summary>
+        private readonly List<(NetworkLink link, Label label, Button button)> linkRows = new List<(NetworkLink, Label, Button)>();
+        /// <summary>Do kiedy drugie kliknięcie „Rozbierz” potwierdza rozbiórkę.</summary>
+        private float demolishConfirmUntil;
+        private const float DemolishConfirmSeconds = 3f;
         private readonly CrewManager crew;
         private readonly ResourceManager resources;
         private readonly SolClock clock;
@@ -32,8 +65,14 @@ namespace MarsColony.UI
         public bool IsOpen => !panel.ClassListContains("hidden");
 
         public HudBuildingPanel(VisualElement root, CrewManager crew, ResourceManager resources, SolClock clock,
-            DeliveryManager deliveries)
+            DeliveryManager deliveries, NetworkManager networks, BuildingDemolisher demolisher, RoverManager rovers,
+            RobotManager robots, TransportManager transports)
         {
+            this.robots = robots;
+            this.transports = transports;
+            this.rovers = rovers;
+            this.networks = networks;
+            this.demolisher = demolisher;
             this.crew = crew;
             this.resources = resources;
             this.clock = clock;
@@ -44,8 +83,29 @@ namespace MarsColony.UI
             status = root.Q<Label>("building-status");
             next = root.Q<Label>("building-next");
             upgradeButton = root.Q<Button>("building-upgrade");
+            demolishButton = root.Q<Button>("building-demolish");
+            linksContainer = root.Q("building-links");
+            staffSection = root.Q("building-staff");
+            staffTitle = root.Q<Label>("building-staff-title");
+            staffList = root.Q("building-staff-list");
+            roverSection = root.Q("building-rovers");
+            roverTitle = root.Q<Label>("building-rovers-title");
+            roverList = root.Q<Label>("building-rovers-list");
+            roverButton = root.Q<Button>("building-rovers-build");
+            roverButton.clicked += OrderRover;
+            robotSection = root.Q("building-robots");
+            robotTitle = root.Q<Label>("building-robots-title");
+            robotList = root.Q<Label>("building-robots-list");
+            robotButton = root.Q<Button>("building-robots-build");
+            robotButton.clicked += OrderRobot;
+            transportSection = root.Q("building-transports");
+            transportTitle = root.Q<Label>("building-transports-title");
+            transportList = root.Q<Label>("building-transports-list");
+            transportButton = root.Q<Button>("building-transports-build");
+            transportButton.clicked += OrderTransport;
             root.Q<Button>("building-close").clicked += Close;
             upgradeButton.clicked += Upgrade;
+            demolishButton.clicked += Demolish;
             crew.BuildingPanelRequested += Open;
         }
 
@@ -53,6 +113,7 @@ namespace MarsColony.UI
 
         public void Open(ModuleRuntime target)
         {
+            if (target != module) demolishConfirmUntil = 0f;
             module = target;
             panel.RemoveFromClassList("hidden");
             Refresh();
@@ -62,6 +123,9 @@ namespace MarsColony.UI
         {
             panel.AddToClassList("hidden");
             module = null;
+            demolishConfirmUntil = 0f;
+            ClearLinkRows();
+            ClearStaffRows();
         }
 
         public void Refresh()
@@ -77,7 +141,17 @@ namespace MarsColony.UI
             title.text = def.DisplayName;
             level.text = def.MaxLevel > 1 ? $"Poziom {module.Level}/{def.MaxLevel}" : "Bez ulepszeń";
             status.text = module.GetStatusText(clock);
+            RefreshStaff();
+            RefreshRovers();
+            RefreshRobots();
+            RefreshTransports();
+            RefreshLinks();
+            RefreshDemolish();
+            RefreshUpgrade(def);
+        }
 
+        private void RefreshUpgrade(ModuleDefinition def)
+        {
             if (!module.CanUpgradeFurther)
             {
                 next.text = def.MaxLevel > 1 ? "Najwyższy poziom." : "";
@@ -113,6 +187,323 @@ namespace MarsColony.UI
             Refresh();
         }
 
+        // ---------- Rozbiórka budynku ----------
+
+        private void RefreshDemolish()
+        {
+            if (demolisher == null)
+            {
+                demolishButton.AddToClassList("hidden");
+                return;
+            }
+
+            bool allowed = demolisher.CanDemolish(module, out string reason);
+            // Rakieta – w ogóle nie pokazujemy przycisku.
+            bool isRocket = module.GetComponent<Rocket>() != null;
+            demolishButton.EnableInClassList("hidden", isRocket);
+            demolishButton.SetEnabled(allowed);
+            demolishButton.tooltip = reason;
+
+            bool confirming = allowed && Time.unscaledTime < demolishConfirmUntil;
+            demolishButton.EnableInClassList("building-panel__demolish--confirm", confirming);
+            if (!allowed) demolishButton.text = "Nie można rozebrać";
+            else if (confirming) demolishButton.text = "Na pewno? Kliknij ponownie";
+            else demolishButton.text = $"Rozbierz (zwrot: {BuildingDemolisher.FormatAmounts(demolisher.GetRefund(module))})";
+
+            // Powód blokady pokazujemy pod spodem – na dotyku nie ma podpowiedzi po najechaniu.
+            if (!allowed && !string.IsNullOrEmpty(reason)) status.text += $"\n{reason}";
+        }
+
+        private void Demolish()
+        {
+            if (module == null || demolisher == null) return;
+            if (Time.unscaledTime >= demolishConfirmUntil)
+            {
+                // Pierwsze kliknięcie – prosimy o potwierdzenie.
+                demolishConfirmUntil = Time.unscaledTime + DemolishConfirmSeconds;
+                Refresh();
+                return;
+            }
+
+            demolishConfirmUntil = 0f;
+            if (demolisher.Demolish(module)) Close();
+            else Refresh();
+        }
+
+        // ---------- Obsługa (przydział załogi) ----------
+
+        private void RefreshStaff()
+        {
+            ModuleDefinition def = module.Definition;
+            if (!def.NeedsStaff)
+            {
+                staffSection.AddToClassList("hidden");
+                return;
+            }
+
+            staffSection.RemoveFromClassList("hidden");
+            int assigned = crew.CountAssigned(module);
+            staffTitle.text = $"Obsługa: {assigned}/{def.MaxWorkers} przydzielonych · na miejscu {module.StaffPresent} · " +
+                              $"min. {def.MinWorkers}, żeby działało. Kliknij osobę, żeby ją przydzielić lub zwolnić. " +
+                              "Nieprzydzieleni budują.";
+
+            var alive = new List<Astronaut>();
+            foreach (Astronaut a in crew.Members)
+            {
+                if (!a.IsDead && !a.IsChild) alive.Add(a); // dzieci nie pracują
+            }
+
+            bool same = alive.Count == staffRows.Count;
+            for (int i = 0; same && i < alive.Count; i++) same = staffRows[i].astronaut == alive[i];
+            if (!same) RebuildStaffRows(alive);
+
+            foreach ((Astronaut astronaut, Button button) in staffRows)
+            {
+                bool here = astronaut.Workplace == module;
+                string spec = astronaut.Specialization != null ? $" · {astronaut.Specialization.DisplayName}" : "";
+                string elsewhere = !here && astronaut.Workplace != null ? $" ({astronaut.Workplace.Definition.DisplayName})" : "";
+                button.text = astronaut.DisplayName + spec + elsewhere;
+                button.EnableInClassList("building-staff__person--assigned", here);
+                // Pełna obsada – nowych osób już nie dodamy (przydzielonych można zwolnić).
+                button.SetEnabled(here || assigned < def.MaxWorkers);
+            }
+        }
+
+        private void RebuildStaffRows(List<Astronaut> alive)
+        {
+            ClearStaffRows();
+            foreach (Astronaut astronaut in alive)
+            {
+                var button = new Button();
+                button.AddToClassList("btn");
+                button.AddToClassList("building-staff__person");
+                Astronaut captured = astronaut;
+                button.clicked += () => ToggleStaff(captured);
+                staffList.Add(button);
+                staffRows.Add((astronaut, button));
+            }
+        }
+
+        private void ClearStaffRows()
+        {
+            staffRows.Clear();
+            staffList.Clear();
+        }
+
+        private void ToggleStaff(Astronaut astronaut)
+        {
+            if (module == null || astronaut == null) return;
+            string name = module.Definition.DisplayName;
+            if (astronaut.Workplace == module)
+            {
+                crew.AssignWorkplace(astronaut, null);
+                MessageLog.Post($"{astronaut.DisplayName} zwolniony z pracy: {name} – wraca do budowania.", 4f);
+            }
+            else if (crew.AssignWorkplace(astronaut, module))
+            {
+                MessageLog.Post($"{astronaut.DisplayName} przydzielony do pracy: {name}.", 4f);
+            }
+
+            Refresh();
+        }
+
+        // ---------- Łaziki (warsztat) ----------
+
+        private void RefreshRovers()
+        {
+            bool show = rovers != null && module.Definition.BuildsRovers;
+            roverSection.EnableInClassList("hidden", !show);
+            if (!show) return;
+
+            roverTitle.text = $"Łaziki: {rovers.Rovers.Count}/{rovers.Capacity} · zbierają rudę ze złóż na powierzchni i wożą ją do bazy";
+            var lines = new StringBuilder();
+            foreach (Rover rover in rovers.Rovers)
+            {
+                if (rover == null) continue;
+                if (lines.Length > 0) lines.Append('\n');
+                lines.Append($"{rover.DisplayName}: {rover.StatusText}");
+            }
+
+            roverList.text = lines.Length > 0 ? lines.ToString() : "Brak łazików – zbuduj pierwszy.";
+
+            if (rovers.IsBuilding(module))
+            {
+                string why = module.IsStaffed ? "" : " – czeka na obsługę warsztatu";
+                roverButton.text = $"Składanie łazika {Mathf.FloorToInt(rovers.BuildProgress01(module) * 100f)}%{why}";
+                roverButton.SetEnabled(false);
+                return;
+            }
+
+            bool can = rovers.CanOrder(module, out string reason);
+            roverButton.text = can || string.IsNullOrEmpty(reason)
+                ? $"Zbuduj łazik ({BuildingDemolisher.FormatAmounts(rovers.Settings.Cost)} · {TextFormat.Number(rovers.Settings.BuildHours)} h pracy)"
+                : reason;
+            roverButton.SetEnabled(can);
+        }
+
+        private void OrderRover()
+        {
+            if (module == null || rovers == null) return;
+            rovers.Order(module);
+            Refresh();
+        }
+
+        // ---------- Roboty (fabryka robotów) ----------
+
+        private void RefreshRobots()
+        {
+            bool show = robots != null && module.Definition.BuildsRobots;
+            robotSection.EnableInClassList("hidden", !show);
+            if (!show) return;
+
+            robotTitle.text = $"Roboty: {robots.Robots.Count}/{robots.Capacity} · budują i naprawiają, także w czasie burzy";
+            var lines = new StringBuilder();
+            foreach (Robot robot in robots.Robots)
+            {
+                if (robot == null) continue;
+                if (lines.Length > 0) lines.Append('\n');
+                lines.Append($"{robot.DisplayName}: {robot.StatusText}");
+            }
+
+            robotList.text = lines.Length > 0 ? lines.ToString() : "Brak robotów – zbuduj pierwszego.";
+
+            if (robots.IsBuilding(module))
+            {
+                string why = module.IsStaffed ? "" : " – czeka na obsługę fabryki";
+                robotButton.text = $"Składanie robota {Mathf.FloorToInt(robots.BuildProgress01(module) * 100f)}%{why}";
+                robotButton.SetEnabled(false);
+                return;
+            }
+
+            bool can = robots.CanOrder(module, out string reason);
+            robotButton.text = can || string.IsNullOrEmpty(reason)
+                ? $"Zbuduj robota ({BuildingDemolisher.FormatAmounts(robots.Settings.Cost)} · {TextFormat.Number(robots.Settings.BuildHours)} h pracy)"
+                : reason;
+            robotButton.SetEnabled(can);
+        }
+
+        private void OrderRobot()
+        {
+            if (module == null || robots == null) return;
+            robots.Order(module);
+            Refresh();
+        }
+
+        // ---------- Łaziki transportowe (fabryka robotów) ----------
+
+        private void RefreshTransports()
+        {
+            bool show = transports != null && module.Definition.TransportCapacity > 0;
+            transportSection.EnableInClassList("hidden", !show);
+            if (!show) return;
+
+            transportTitle.text = $"Łaziki transportowe: {transports.Rovers.Count}/{transports.Capacity} · same podwożą ludzi i roboty na dalekie budowy";
+            var lines = new StringBuilder();
+            foreach (TransportRover rover in transports.Rovers)
+            {
+                if (rover == null) continue;
+                if (lines.Length > 0) lines.Append('\n');
+                lines.Append($"{rover.DisplayName}: {rover.StatusText}");
+            }
+
+            transportList.text = lines.Length > 0 ? lines.ToString() : "Brak łazików transportowych.";
+
+            if (transports.IsBuilding(module))
+            {
+                string why = module.IsStaffed ? "" : " – czeka na obsługę fabryki";
+                transportButton.text = $"Składanie łazika {Mathf.FloorToInt(transports.BuildProgress01(module) * 100f)}%{why}";
+                transportButton.SetEnabled(false);
+                return;
+            }
+
+            bool can = transports.CanOrder(module, out string reason);
+            transportButton.text = can || string.IsNullOrEmpty(reason)
+                ? $"Zbuduj łazik transportowy ({BuildingDemolisher.FormatAmounts(transports.Settings.Cost)} · {TextFormat.Number(transports.Settings.BuildHours)} h)"
+                : reason;
+            transportButton.SetEnabled(can);
+        }
+
+        private void OrderTransport()
+        {
+            if (module == null || transports == null) return;
+            transports.Order(module);
+            Refresh();
+        }
+
+        // ---------- Połączenia budynku ----------
+
+        private void RefreshLinks()
+        {
+            List<NetworkLink> links = networks != null ? networks.LinksOf(module.gameObject) : new List<NetworkLink>();
+
+            bool same = links.Count == linkRows.Count;
+            for (int i = 0; same && i < links.Count; i++) same = linkRows[i].link == links[i];
+            if (!same) RebuildLinkRows(links);
+
+            foreach ((NetworkLink link, Label label, Button button) in linkRows)
+            {
+                if (link == null) continue;
+                string other = NetworkManager.GetName(link.Other(module.gameObject));
+                string state = link.IsDismantling ? $" · rozbiórka {Mathf.FloorToInt((1f - link.Progress01) * 100f)}%"
+                    : !link.IsBuilt ? $" · układanie {Mathf.FloorToInt(link.Progress01 * 100f)}%"
+                    : "";
+                label.text = $"{link.Definition.DisplayName} → {other}{state}";
+
+                if (link.IsDismantling)
+                {
+                    button.text = "W rozbiórce";
+                    button.SetEnabled(false);
+                }
+                else
+                {
+                    button.text = link.IsBuilt ? "Rozbierz" : "Anuluj";
+                    button.SetEnabled(true);
+                }
+            }
+        }
+
+        private void RebuildLinkRows(List<NetworkLink> links)
+        {
+            ClearLinkRows();
+            foreach (NetworkLink link in links)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("building-link");
+                var label = new Label();
+                label.AddToClassList("building-link__label");
+                var button = new Button { text = "Rozbierz" };
+                button.AddToClassList("btn");
+                button.AddToClassList("building-link__button");
+                NetworkLink captured = link;
+                button.clicked += () => DismantleLink(captured);
+                row.Add(label);
+                row.Add(button);
+                linksContainer.Add(row);
+                linkRows.Add((link, label, button));
+            }
+
+            linksContainer.EnableInClassList("hidden", links.Count == 0);
+        }
+
+        private void ClearLinkRows()
+        {
+            linkRows.Clear();
+            linksContainer.Clear();
+            linksContainer.AddToClassList("hidden");
+        }
+
+        private void DismantleLink(NetworkLink link)
+        {
+            if (link == null || networks == null) return;
+            bool wasBuilt = link.IsBuilt;
+            string names = $"{link.Definition.DisplayName} {NetworkManager.GetName(link.A)} – {NetworkManager.GetName(link.B)}";
+            networks.OrderDismantle(link);
+            MessageLog.Post(wasBuilt
+                ? $"Zlecono rozbiórkę: {names} – załoga zwinie połączenie (zwrot {Mathf.RoundToInt(link.Definition.RefundOnRemove * 100f)}%)."
+                : $"Anulowano: {names} (pełny zwrot).", 4f);
+            Refresh();
+        }
+
         /// <summary>Np. „produkcja ×1,3 · awarie −25%”.</summary>
         private string DescribeEffects(ModuleRuntime target, ModuleLevel nextLevel)
         {
@@ -122,6 +513,25 @@ namespace MarsColony.UI
             if (!Mathf.Approximately(nextLevel.Storage, current.Storage)) parts.Add($"magazyn ×{TextFormat.Number(nextLevel.Storage)}");
             if (nextLevel.extraBeds != current.extraBeds) parts.Add($"łóżka: {target.Definition.QuartersCapacity + nextLevel.extraBeds}");
             if (!Mathf.Approximately(nextLevel.Activity, current.Activity)) parts.Add($"czynności ×{TextFormat.Number(nextLevel.Activity)} szybciej");
+            ModuleDefinition def = target.Definition;
+            if (!Mathf.Approximately(nextLevel.Effect, current.Effect))
+            {
+                float e = nextLevel.Effect;
+                if (def.MoraleAuraPerSol > 0f) parts.Add($"morale kolonii +{TextFormat.Number(def.MoraleAuraPerSol * e)}/sol");
+                if (def.HealingBonus > 0f) parts.Add($"leczenie +{Mathf.RoundToInt(def.HealingBonus * e * 100f)}%");
+                if (def.ChildGrowthBonus > 0f) parts.Add($"dzieci dorastają +{Mathf.RoundToInt(def.ChildGrowthBonus * e * 100f)}% szybciej");
+                if (def.StormWarningBonusSols > 0f) parts.Add($"prognoza {TextFormat.Number(def.StormWarningBonusSols * e)} sola wcześniej");
+                if (def.StormShortenSols > 0f) parts.Add($"burza krótsza o {TextFormat.Number(def.StormShortenSols * e)} sola");
+            }
+
+            if (nextLevel.extraVehicles != current.extraVehicles)
+            {
+                int extra = nextLevel.extraVehicles;
+                if (def.RoverCapacity > 0) parts.Add($"łaziki: {def.RoverCapacity + extra}");
+                if (def.RobotCapacity > 0) parts.Add($"roboty: {def.RobotCapacity + extra}");
+                if (def.TransportCapacity > 0) parts.Add($"łaziki transportowe: {def.TransportCapacity + extra}");
+            }
+
             if (nextLevel.Breakdown < current.Breakdown - 0.001f) parts.Add($"awarie −{Mathf.RoundToInt((1f - nextLevel.Breakdown) * 100f)}%");
             if (deliveries != null && target.Definition == deliveries.LandingPadModule)
             {

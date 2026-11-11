@@ -59,6 +59,19 @@ namespace MarsColony.EditorTools
 
         private static void Build(BuildTarget target, string path)
         {
+            // URP dobiera shadery i zasoby według AKTYWNEJ platformy edytora, a nie tej z opcji builda.
+            // Build na inną platformę dostałby zasoby od niewłaściwego renderera (czarny obraz w grze).
+            // Po przełączeniu edytor przeładowuje skrypty, dlatego sam build trzeba uruchomić ponownie.
+            if (EditorUserBuildSettings.activeBuildTarget != target)
+            {
+                string message = $"BŁĄD {target}: aktywna platforma to {EditorUserBuildSettings.activeBuildTarget}. " +
+                                 "Przełączam platformę – po zakończeniu uruchom build jeszcze raz.";
+                File.WriteAllText(ResultFile, message + "\n");
+                Debug.LogError("Mars Colony: " + message);
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target);
+                return;
+            }
+
             // Zapisujemy otwarte sceny – inaczej Unity pyta o zapis w okienku i build czeka.
             EditorSceneManager.SaveOpenScenes();
             Directory.CreateDirectory(Path.GetDirectoryName(path));

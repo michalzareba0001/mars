@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.SpecializationDefinition
   displayName: Lekarz
   color: {r: 0.95, g: 0.3, b: 0.3, a: 1}
-  bonuses: []
+  bonuses:
+  - task: 6
+    multiplier: 1.4
   crewHealingMultiplier: 1.4
   crewMoraleLossMultiplier: 0.75

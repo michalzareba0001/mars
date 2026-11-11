@@ -1,3 +1,4 @@
+using MarsColony.Audio;
 using System;
 using MarsColony.CameraControl;
 using MarsColony.ResourceSystem;
@@ -157,6 +158,20 @@ namespace MarsColony.Building
                 return;
             }
 
+            if (modules != null && !modules.CanBuildMore(module, out string limit))
+            {
+                SetTransientStatus($"{module.DisplayName}: {limit}");
+                GameSounds.Play(GameSound.Deny);
+                return;
+            }
+
+            if (modules != null && !modules.MeetsRequirements(module, out string missing))
+            {
+                SetTransientStatus($"{module.DisplayName}: najpierw zbuduj – {missing}");
+                GameSounds.Play(GameSound.Deny);
+                return;
+            }
+
             CancelPlacement();
             current = module;
             CreateGhost(module);
@@ -184,6 +199,7 @@ namespace MarsColony.Building
             if (resources != null && !resources.TrySpend(module.Cost))
             {
                 SetStatus($"{module.DisplayName}: brakuje {resources.DescribeMissing(module.Cost)}");
+                GameSounds.Play(GameSound.Deny);
                 return;
             }
             Vector3 position = grid.AreaCenter(targetArea);
@@ -210,6 +226,7 @@ namespace MarsColony.Building
             }
 
             ClearPlacement();
+            GameSounds.Play(GameSound.Place);
             SetTransientStatus(site != null && !site.IsComplete
                 ? $"Plac budowy: {module.DisplayName} – czeka na załogę"
                 : $"Postawiono: {module.DisplayName}");
@@ -334,7 +351,8 @@ namespace MarsColony.Building
                 if (IsPlacing) SetTarget(cell);
             }
 
-            if (mouse.rightButton.wasPressedThisFrame && IsPlacing)
+            // Prawy z wciśniętym lewym to obrót kamery, nie anulowanie.
+            if (mouse.rightButton.wasPressedThisFrame && !mouse.leftButton.isPressed && IsPlacing)
             {
                 CancelPlacement();
             }

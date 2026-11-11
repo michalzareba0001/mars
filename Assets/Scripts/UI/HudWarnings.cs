@@ -88,12 +88,14 @@ namespace MarsColony.UI
             if (events != null && events.IsStormActive)
             {
                 int left = Mathf.Max(1, Mathf.CeilToInt(events.StormSolsLeft));
-                Add($"Burza piaskowa – jeszcze ok. {TextFormat.Sols(left)}. Wyjścia zabronione.", Severity.Danger);
+                string name = events.IsCyclone ? "Cyklon piaskowy" : "Burza piaskowa";
+                Add($"{name} – jeszcze ok. {TextFormat.Sols(left)}. Wyjścia zabronione.", Severity.Danger);
             }
             else if (events != null && events.IsStormForecast)
             {
                 int until = Mathf.Max(0, Mathf.CeilToInt(events.SolsUntilStorm));
-                Add(until > 0 ? $"Burza piaskowa za {TextFormat.Sols(until)} – naładuj baterie" : "Burza piaskowa nadciąga!",
+                string name = events.IsCyclone ? "Cyklon piaskowy" : "Burza piaskowa";
+                Add(until > 0 ? $"{name} za {TextFormat.Sols(until)} – naładuj baterie" : $"{name} nadciąga!",
                     until <= 1 ? Severity.Danger : Severity.Warning);
             }
 
@@ -101,7 +103,7 @@ namespace MarsColony.UI
             if (mission != null && !mission.IsOver)
             {
                 int toDelivery = mission.Deliveries.NextDeliverySol - clock.CurrentSol;
-                if (toDelivery <= 10) Add($"Dostawa za {TextFormat.Sols(Mathf.Max(0, toDelivery))}", Severity.Info);
+                if (toDelivery <= 10) Add($"Statek z Ziemi za {TextFormat.Sols(Mathf.Max(0, toDelivery))}", Severity.Info);
             }
 
             // Zasoby
@@ -147,6 +149,10 @@ namespace MarsColony.UI
                 else if (state == ModuleState.NoCare)
                 {
                     Add($"{module.Definition.DisplayName}: brak opieki", Severity.Warning, module.transform.position);
+                }
+                else if (state == ModuleState.NoStaff)
+                {
+                    Add($"{module.Definition.DisplayName}: {module.GetStatusText(clock)}", Severity.Warning, module.transform.position);
                 }
             }
 

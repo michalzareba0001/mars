@@ -106,7 +106,7 @@ namespace MarsColony.UI
         {
             solLabel.text = clock.FormatTime();
             int solsToDelivery = Mathf.Max(0, deliverySol() - clock.CurrentSol);
-            deliveryLabel.text = solsToDelivery > 0 ? $"dostawa za {TextFormat.Sols(solsToDelivery)}" : "dostawa dziś!";
+            deliveryLabel.text = solsToDelivery > 0 ? $"statek za {TextFormat.Sols(solsToDelivery)}" : "statek dziś!";
 
             foreach (KeyValuePair<GameSpeed, Button> pair in speedButtons)
             {

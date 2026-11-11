@@ -16,8 +16,10 @@ MonoBehaviour:
   description: "Pr\u0105d: panele \u2192 bateria \u2192 baza i do budynk\xF3w na zewn\u0105trz (ekstraktor, kopalnia)."
   transport: 1
   costResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-  costPerCell: 0.01
+  costPerCell: 0.02
+  buildHoursPerCell: 0.15
   refundOnRemove: 0.5
+  dismantleHoursFactor: 0.5
   material: {fileID: 2100000, guid: 3200a58456a73456ab38fe1d45813d2b, type: 2}
-  width: 0.07
-  lift: 0.1
+  width: 0.06
+  lift: 0.035

@@ -44,6 +44,8 @@ namespace MarsColony.Building
 
         public IReadOnlyList<ModuleRuntime> Modules => modules;
         public SolClock Clock => clock;
+        /// <summary>Ilu mieszkańców ma baza (żywi astronauci) – ustawia CrewManager; odblokowuje np. hodowlę ryb.</summary>
+        public int Population { get; set; }
 
         /// <summary>
         /// Ile słońca dociera do paneli (1 = normalnie, np. 0.1 w czasie burzy piaskowej).
@@ -62,12 +64,26 @@ namespace MarsColony.Building
             return module;
         }
 
+        /// <summary>
+        /// Wyłącza moduł na stałe (rozbiórka): znika z rozdziału zasobów, jego produkcja, zużycie
+        /// i magazyn przestają się liczyć. Komponent ModuleRuntime jest niszczony.
+        /// </summary>
+        public void RemoveModule(ModuleRuntime module)
+        {
+            if (module == null || !modules.Remove(module)) return;
+            resources.RemoveFlow(module.FlowId);
+            Destroy(module);
+            Tick();
+        }
+
         private void Update()
         {
             float deltaSols = clock.DeltaSols;
 
+            double now = clock.TotalSols;
             foreach (ModuleRuntime module in modules)
             {
+                module.UpdateStaff(now);
                 module.AdvanceTime(deltaSols);
             }
 
@@ -80,8 +96,9 @@ namespace MarsColony.Building
 
             foreach (ModuleRuntime module in modules)
             {
-                // Zepsuty moduł nic nie produkuje i nic nie zużywa.
-                resources.SetFlowState(module.FlowId, module.IsOperational, module.GetProductionMultiplier(clock));
+                // Zepsuty moduł (albo bez obsady) nic nie produkuje i nic nie zużywa.
+                resources.SetFlowState(module.FlowId, module.IsOperational && module.IsStaffed,
+                    module.GetProductionMultiplier(clock), module.StaffConsumptionFactor);
             }
         }
 
@@ -94,6 +111,133 @@ namespace MarsColony.Building
             MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: ulepszono do poziomu {module.Level}.", 5f);
         }
 
+        // ---------- Efekty specjalne ----------
+
+        /// <summary>O ile soli wcześniej gracz dostaje prognozę burzy (największa premia z działających stacji meteo).</summary>
+        public float GetStormWarningBonus()
+        {
+            float bonus = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module != null && module.IsOperational) bonus = Mathf.Max(bonus, module.StormWarningBonusSols);
+            }
+
+            return bonus;
+        }
+
+        /// <summary>O ile soli krótsza jest burza (największa premia z działających stacji meteo).</summary>
+        public float GetStormShortenBonus()
+        {
+            float bonus = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module != null && module.IsOperational) bonus = Mathf.Max(bonus, module.StormShortenSols);
+            }
+
+            return bonus;
+        }
+
+        /// <summary>Premia do morale wszystkich mieszkańców (na sol) z działających budynków socjalnych.</summary>
+        public float GetMoraleAura()
+        {
+            float bonus = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module == null || module.Definition.MoraleAuraPerSol == 0f || !module.IsOperational || !module.IsStaffed) continue;
+                bonus += module.MoraleAuraPerSol;
+            }
+
+            return bonus;
+        }
+
+        /// <summary>Premia do tempa dorastania dzieci (szkoła).</summary>
+        public float GetChildGrowthBonus()
+        {
+            float bonus = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module != null && module.IsOperational) bonus = Mathf.Max(bonus, module.ChildGrowthBonus);
+            }
+
+            return bonus;
+        }
+
+        /// <summary>Premia do leczenia załogi z budynków medycznych (suma: premia × wydajność obsady).</summary>
+        public float GetHealingBonus()
+        {
+            float bonus = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module == null || module.Definition.HealingBonus <= 0f || !module.IsOperational || !module.IsStaffed) continue;
+                bonus += module.HealingBonus * (module.Definition.NeedsStaff ? Mathf.Min(1.5f, module.StaffEfficiency) : 1f);
+            }
+
+            return bonus;
+        }
+
+        // ---------- Odblokowywanie budynków ----------
+
+        /// <summary>Czy stoi (zbudowany, nie w rozbiórce) moduł tego typu na co najmniej podanym poziomie.</summary>
+        public bool HasBuilt(ModuleDefinition definition, int minLevel = 1)
+        {
+            if (definition == null) return true;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module != null && module.Definition == definition && module.Level >= minLevel) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Ile budynków tego typu stoi albo jest w budowie.</summary>
+        public int CountOf(ModuleDefinition definition)
+        {
+            int count = 0;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module != null && module.Definition == definition) count++;
+            }
+
+            foreach (ConstructionSite site in ConstructionSite.Active)
+            {
+                if (site != null && site.Definition == definition) count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>Czy można postawić jeszcze jeden taki budynek (limit sztuk, np. jedna kuchnia).</summary>
+        public bool CanBuildMore(ModuleDefinition definition, out string reason)
+        {
+            reason = "";
+            if (definition == null || definition.MaxCount <= 0 || CountOf(definition) < definition.MaxCount) return true;
+            reason = definition.MaxCount == 1 ? "już stoi (można mieć tylko jeden)" : $"limit {definition.MaxCount} szt.";
+            return false;
+        }
+
+        /// <summary>
+        /// Czy wszystkie wymagane budynki już stoją. missing = czego brakuje, np. „Sypialnia, Warsztat poz. 2”.
+        /// </summary>
+        public bool MeetsRequirements(ModuleDefinition definition, out string missing)
+        {
+            missing = "";
+            if (definition == null) return false;
+            var parts = new List<string>();
+            foreach (ModuleRequirement requirement in definition.Requirements)
+            {
+                if (requirement.module == null || HasBuilt(requirement.module, requirement.MinLevel)) continue;
+                parts.Add(requirement.MinLevel > 1
+                    ? $"{requirement.module.DisplayName} poz. {requirement.MinLevel}"
+                    : requirement.module.DisplayName);
+            }
+
+            if (definition.MinPopulation > 0 && Population < definition.MinPopulation)
+                parts.Add($"{definition.MinPopulation} mieszkańców (teraz {Population})");
+
+            missing = string.Join(", ", parts);
+            return parts.Count == 0;
+        }
+
         /// <summary>Przelicza od razu, kto ma zasilanie (np. po położeniu kabla).</summary>
         public void Recalculate() => Tick();
 
@@ -104,10 +248,45 @@ namespace MarsColony.Building
         {
             if (networks == null || module.IsBaseSegment) return null;
             ModuleDefinition def = module.Definition;
+            if (def.OverrideConnections)
+            {
+                foreach (TransportType type in def.RequiredConnections)
+                {
+                    if (type == TransportType.None || networks.IsConnectedToBase(module.gameObject, type)) continue;
+                    return ResourceFor(def, type);
+                }
+
+                return null;
+            }
+
             ResourceDefinition missing = FindDisconnected(module, def.Consumption);
             if (missing == null) missing = FindDisconnected(module, def.Production);
             if (missing == null) missing = FindDisconnected(module, def.Storage);
             return missing;
+        }
+
+        /// <summary>Wszystkie brakujące połączenia, np. „kabel i rurę” (do komunikatu dla gracza).</summary>
+        private string DescribeMissingLinks(ModuleRuntime module)
+        {
+            var parts = new List<string>();
+            foreach (TransportType type in new[] { TransportType.Cable, TransportType.Pipe, TransportType.Rail })
+            {
+                if (!module.Definition.UsesTransport(type) || networks.IsConnectedToBase(module.gameObject, type)) continue;
+                parts.Add(type switch { TransportType.Cable => "kabel", TransportType.Pipe => "rurę", _ => "tory" });
+            }
+
+            return string.Join(" i ", parts);
+        }
+
+        /// <summary>Zasób danego rodzaju połączenia (do opisu „poprowadź kabel/rurę”) – z modułu albo dowolny.</summary>
+        private ResourceDefinition ResourceFor(ModuleDefinition def, TransportType type)
+        {
+            foreach (IReadOnlyList<ResourceAmount> list in new[] { def.Consumption, def.Production, def.Storage })
+                foreach (ResourceAmount a in list)
+                    if (a.Resource != null && a.Resource.Transport == type) return a.Resource;
+            foreach (ResourceDefinition r in resources.Resources)
+                if (r != null && r.Transport == type) return r;
+            return null;
         }
 
         private ResourceDefinition FindDisconnected(ModuleRuntime module, IReadOnlyList<ResourceAmount> items)
@@ -142,6 +321,7 @@ namespace MarsColony.Building
                 if (cut != null)
                 {
                     module.SetInputs(false, cut, true);
+                    module.SetMissingLinks(DescribeMissingLinks(module));
                     continue;
                 }
 
@@ -160,12 +340,20 @@ namespace MarsColony.Building
             sorted.Sort((a, b) => b.Definition.Priority.CompareTo(a.Definition.Priority));
             foreach (ModuleRuntime module in sorted)
             {
+                // Bez obsady budynek stoi, ale „ma zasilanie” – gracz widzi „brak obsługi”, nie „brak prądu”.
+                if (!module.IsStaffed)
+                {
+                    module.SetInputs(true, null);
+                    continue;
+                }
+
+                float scale = module.StaffConsumptionFactor;
                 ResourceDefinition missing = null;
                 foreach (ResourceAmount need in module.Definition.Consumption)
                 {
                     if (need.Resource == null) continue;
                     pool.TryGetValue(need.Resource, out float available);
-                    if (available < need.Amount * interval)
+                    if (available < need.Amount * interval * scale)
                     {
                         missing = need.Resource;
                         break;
@@ -180,7 +368,7 @@ namespace MarsColony.Building
 
                 foreach (ResourceAmount need in module.Definition.Consumption)
                 {
-                    if (need.Resource != null) pool[need.Resource] -= need.Amount * interval;
+                    if (need.Resource != null) pool[need.Resource] -= need.Amount * interval * scale;
                 }
 
                 module.SetInputs(true, null);

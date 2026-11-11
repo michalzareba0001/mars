@@ -32,11 +32,14 @@ namespace MarsColony.Crew
         [SerializeField] private float moralePerHour;
         [Tooltip("Zasób potrzebny do czynności (np. jedzenie, woda). Gdy go brak – czynność nic nie daje")]
         [SerializeField] private ResourceDefinition requiredResource;
+        [Tooltip("Ile zdrowia wraca na godzinę czynności (np. trening w siłowni); 0 = nie leczy")]
+        [SerializeField, Min(0f)] private float healthPerHour;
 
         public string DisplayName => displayName;
         public NeedType Need => need;
         public float RestorePerHour => restorePerHour;
         public float MoralePerHour => moralePerHour;
         public ResourceDefinition RequiredResource => requiredResource;
+        public float HealthPerHour => healthPerHour;
     }
 }

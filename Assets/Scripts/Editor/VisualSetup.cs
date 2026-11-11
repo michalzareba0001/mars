@@ -17,7 +17,7 @@ namespace MarsColony.EditorTools
     {
         private const string TextureFolder = "Assets/Textures";
         private const string Materials = "Assets/Materials/Modules";
-        private const int Size = 512;
+        internal const int Size = 512;
         /// <summary>Ile metrów obejmuje jeden kafel tekstury.</summary>
         private const float TileMeters = 2f;
 
@@ -109,7 +109,7 @@ namespace MarsColony.EditorTools
 
         // ---------- Materiały ----------
 
-        private static void Steel(string name, Texture2D albedo, Texture2D normal, Color color, float metallic,
+        internal static void Steel(string name, Texture2D albedo, Texture2D normal, Color color, float metallic,
             float smoothness, float bump)
         {
             var material = Load<Material>($"{Materials}/{name}.mat");
@@ -166,7 +166,7 @@ namespace MarsColony.EditorTools
         }
 
         /// <summary>Płyty stalowe 1 × 0,5 m (na kaflu 2 m: 2 × 4 płyty) ze spoinami, nitami i lekkim szczotkowaniem.</summary>
-        private static Color[] SteelPanels(out float[] height)
+        internal static Color[] SteelPanels(out float[] height)
         {
             height = new float[Size * Size];
             var pixels = new Color[Size * Size];
@@ -229,7 +229,7 @@ namespace MarsColony.EditorTools
             return false;
         }
 
-        private static Color[] NormalFromHeight(float[] height, float strength)
+        internal static Color[] NormalFromHeight(float[] height, float strength)
         {
             var pixels = new Color[Size * Size];
             for (int y = 0; y < Size; y++)
@@ -249,7 +249,7 @@ namespace MarsColony.EditorTools
         }
 
         /// <summary>Zapisuje PNG i ustawia import (normal mapa, rozmiar 512, kompresja).</summary>
-        private static Texture2D SaveTexture(string name, Color[] pixels, bool isNormal)
+        internal static Texture2D SaveTexture(string name, Color[] pixels, bool isNormal)
         {
             string path = $"{TextureFolder}/{name}.png";
             var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false, isNormal);

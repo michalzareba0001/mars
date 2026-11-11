@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: Storage
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Magazyn rudy
+  description: "Na zewn\u0105trz. Miejsce na rud\u0119 z \u0142azik\xF3w i kopalni (+12 t)."
+  footprint: {x: 4, y: 4}
+  placement: 1
+  category: 5
+  requirements:
+  - module: {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 1
+  requiredConnections: 01000000i
+  prefab: {fileID: 437703773460804835, guid: 80483c9cc3f157fc1beb0a3feef9d544, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 1.5
+  production: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 1
+  storage:
+  - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+    amount: 12
+  priority: 45
+  productionDelaySols: 0
+  needsSunlight: 0
+  buildHours: 10
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0.3
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 1
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 6
+    productionMultiplier: 0
+    storageMultiplier: 1.5
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 2
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 10
+    productionMultiplier: 0
+    storageMultiplier: 2
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  activities: []

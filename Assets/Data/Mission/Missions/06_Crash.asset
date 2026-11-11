@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 06_Crash
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Katastrofa
+  hint: "Statek drugiej misji rozbi\u0142 si\u0119! Ratujcie, co si\u0119 da: roz\u0142adujcie kontener i rozbierzcie wrak oraz puste kapsu\u0142y na materia\u0142y (zaznacz astronaut\u0119 i wska\u017C wrak, \u017Ceby zrobi\u0142 to od razu)."
+  objectives:
+  - type: 4
+    label: 
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1

@@ -1,0 +1,350 @@
+using MarsColony.Building;
+using MarsColony.Crew;
+using MarsColony.ResourceSystem;
+using MarsColony.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace MarsColony.EditorTools
+{
+    /// <summary>
+    /// Nowe budynki: siłownia, ambulatorium, magazyn, recykler wody, stacja meteo, garaż łazików.
+    /// Tworzy (albo aktualizuje) definicje modułów w Assets/Data/Modules, czynność „trening”,
+    /// bonus lekarza do pracy medycznej i dopisuje budynki do menu budowy (GameHud na scenie).
+    /// Modele: Mars Colony → Modele → Wszystkie moduły (uruchamiane tu najpierw).
+    /// Menu: Mars Colony → Dane: nowe budynki. Można uruchomić ponownie – liczby zmieniasz potem w Inspektorze.
+    /// </summary>
+    public static class NewBuildingsSetup
+    {
+        private const string Folder = "Assets/Data/Modules";
+
+        private static ResourceDefinition Materials => Res("Materials");
+        private static ResourceDefinition Parts => Res("SpareParts");
+        private static ResourceDefinition Energy => Res("Energy");
+        private static ResourceDefinition Water => Res("Water");
+        private static ResourceDefinition Ore => Res("Ore");
+
+        [MenuItem("Mars Colony/Dane: nowe budynki")]
+        public static void Run()
+        {
+            ModuleModels.RunAll();
+
+            ActivityDefinition training = Training();
+            ActivityDefinition movie = Activity("Movie", "ogląda film", NeedType.Fun, 60f, 1.2f, 0f);
+
+            Module("Gym", "Siłownia", "Segment bazy. Trening: rozrywka, morale i zdrowie (na Marsie mięśnie szybko słabną).",
+                new Vector2Int(4, 4), ModulePlacement.Docked, 12f,
+                cost: new[] { (Materials, 2f) }, consumption: new[] { (Energy, 3f) },
+                configure: so =>
+                {
+                    SerializedProperty list = so.FindProperty("activities");
+                    list.arraySize = 1;
+                    SerializedProperty offer = list.GetArrayElementAtIndex(0);
+                    so.FindProperty("moraleAuraPerSol").floatValue = 0.5f;
+                    offer.FindPropertyRelative("activity").objectReferenceValue = training;
+                    offer.FindPropertyRelative("quality").floatValue = 1f;
+                    offer.FindPropertyRelative("label").stringValue = "";
+                });
+
+            Module("MedBay", "Ambulatorium", "Segment bazy. Z obsługą (1 osoba, najlepiej lekarz) cała załoga leczy się dużo szybciej.",
+                new Vector2Int(4, 4), ModulePlacement.Docked, 14f,
+                cost: new[] { (Materials, 2.5f), (Parts, 1f) }, consumption: new[] { (Energy, 4f) },
+                configure: so =>
+                {
+                    so.FindProperty("maxWorkers").intValue = 1;
+                    so.FindProperty("minWorkers").intValue = 1;
+                    so.FindProperty("staffTaskType").enumValueIndex = (int)TaskType.Medical;
+                    so.FindProperty("healingBonus").floatValue = 1.5f;
+                });
+
+            Module("Storage", "Magazyn rudy", "Segment bazy. Miejsce na rudę z łazików i kopalni (+12 t).",
+                new Vector2Int(4, 4), ModulePlacement.Docked, 10f,
+                cost: new[] { (Materials, 1.5f) }, consumption: new[] { (Energy, 1f) }, storage: new[] { (Ore, 12f) });
+
+            Module("WaterRecycler", "Recykler wody", "Segment bazy. Odzyskuje wodę z pryszniców i kuchni – mniej pracy dla ekstraktora.",
+                new Vector2Int(3, 3), ModulePlacement.Docked, 10f,
+                cost: new[] { (Materials, 1.5f), (Parts, 1f) }, consumption: new[] { (Energy, 5f) }, production: new[] { (Water, 3f) });
+
+            Module("WeatherStation", "Stacja meteo", "Na zewnątrz. Prognoza burzy piaskowej o 3 sole wcześniej i burza krótsza o 1 sol. Potrzebuje kabla.",
+                new Vector2Int(2, 2), ModulePlacement.Freestanding, 6f,
+                cost: new[] { (Materials, 0.8f), (Parts, 1f) }, consumption: new[] { (Energy, 1f) },
+                configure: so =>
+                {
+                    so.FindProperty("stormWarningBonusSols").floatValue = 3f;
+                    so.FindProperty("stormShortenSols").floatValue = 1f;
+                    so.FindProperty("maxHeightDifference").floatValue = 0.6f;
+                });
+
+            Module("RoverGarage", "Garaż łazików", "Na zewnątrz. +2 do limitu łazików, łaziki mogą tu mieć bazę. Potrzebuje kabla (ładowanie).",
+                new Vector2Int(3, 3), ModulePlacement.Freestanding, 10f,
+                cost: new[] { (Materials, 2f) }, consumption: new[] { (Energy, 2f) },
+                configure: so =>
+                {
+                    so.FindProperty("roverCapacity").intValue = 2;
+                    so.FindProperty("maxHeightDifference").floatValue = 0.4f;
+                });
+
+            Module("FoodStorage", "Magazyn jedzenia", "Segment bazy. Chłodzona spiżarnia: +400 kg jedzenia (rakieta mieści tylko 300 kg).",
+                new Vector2Int(4, 4), ModulePlacement.Docked, 10f,
+                cost: new[] { (Materials, 1.5f) }, consumption: new[] { (Energy, 2f) }, storage: new[] { (Res("Food"), 400f) });
+
+            Module("OxygenTank", "Zbiornik tlenu", "Na zewnątrz. +150 kg tlenu (rakieta mieści 120 kg). Podłącz rurą do bazy.",
+                new Vector2Int(2, 2), ModulePlacement.Freestanding, 8f,
+                cost: new[] { (Materials, 1.2f), (Parts, 1f) }, storage: new[] { (Res("Oxygen"), 150f) },
+                configure: so => so.FindProperty("maxHeightDifference").floatValue = 0.4f);
+
+            Module("RobotFactory", "Fabryka robotów", "Na zewnątrz. Składa roboty (budują i naprawiają, także w burzy; do 4) " +
+                                                     "i łaziki transportowe (podwożą ludzi i roboty na dalekie budowy; do 2). " +
+                                                     "Obsługa 1–2 osoby (inżynier +25%). Potrzebuje kabla.",
+                new Vector2Int(4, 4), ModulePlacement.Freestanding, 16f,
+                cost: new[] { (Materials, 3f), (Parts, 3f) }, consumption: new[] { (Energy, 6f) },
+                configure: so =>
+                {
+                    so.FindProperty("maxWorkers").intValue = 2;
+                    so.FindProperty("minWorkers").intValue = 1;
+                    so.FindProperty("staffTaskType").enumValueIndex = (int)TaskType.Repair;
+                    so.FindProperty("buildsRobots").boolValue = true;
+                    so.FindProperty("robotCapacity").intValue = 4;
+                    so.FindProperty("transportCapacity").intValue = 2;
+                    so.FindProperty("maxHeightDifference").floatValue = 0.3f;
+                });
+
+            Module("FishFarm", "Hodowla ryb", "Na zewnątrz – kabel i rura. Baseny z rybami: dużo jedzenia (12/sol na pracownika), " +
+                                              "ale zużywa dużo wody (40/sol – potrzebne ok. 2 ekstraktory). Dla bazy od 6 mieszkańców.",
+                new Vector2Int(6, 6), ModulePlacement.Freestanding, 18f,
+                cost: new[] { (Materials, 4f), (Parts, 2f) },
+                consumption: new[] { (Water, 40f), (Energy, 15f) }, production: new[] { (Res("Food"), 24f) },
+                configure: so =>
+                {
+                    so.FindProperty("maxWorkers").intValue = 2;
+                    so.FindProperty("minWorkers").intValue = 1;
+                    so.FindProperty("staffTaskType").enumValueIndex = (int)TaskType.Tend;
+                    so.FindProperty("minPopulation").intValue = 6;
+                    so.FindProperty("maxHeightDifference").floatValue = 0.3f;
+                });
+
+            Module("WaterTower", "Wieża ciśnień", "Na zewnątrz – podłącz rurą. Magazyn wody: +800 L (rakieta mieści 500 L).",
+                new Vector2Int(2, 2), ModulePlacement.Freestanding, 8f,
+                cost: new[] { (Materials, 1.5f) }, storage: new[] { (Water, 800f) },
+                configure: so => so.FindProperty("maxHeightDifference").floatValue = 0.5f);
+
+            Module("Cinema", "Kino", "Segment bazy. Seanse filmowe: rozrywka, a całe miasteczko ma lepsze morale (+2/sol dla wszystkich). " +
+                                     "Od 8 mieszkańców.",
+                new Vector2Int(4, 4), ModulePlacement.Docked, 14f,
+                cost: new[] { (Materials, 3f), (Parts, 1f) }, consumption: new[] { (Energy, 4f) },
+                configure: so =>
+                {
+                    so.FindProperty("moraleAuraPerSol").floatValue = 2f;
+                    so.FindProperty("minPopulation").intValue = 8;
+                    so.FindProperty("maxCount").intValue = 1;
+                    SerializedProperty list = so.FindProperty("activities");
+                    list.arraySize = 1;
+                    SerializedProperty offer = list.GetArrayElementAtIndex(0);
+                    offer.FindPropertyRelative("activity").objectReferenceValue = movie;
+                    offer.FindPropertyRelative("quality").floatValue = 1f;
+                    offer.FindPropertyRelative("label").stringValue = "";
+                });
+
+            Module("School", "Szkoła", "Segment bazy. Lepsze morale dla wszystkich (+1,5/sol), a dzieci dorastają o 50% szybciej. " +
+                                       "Od 12 mieszkańców.",
+                new Vector2Int(4, 4), ModulePlacement.Docked, 16f,
+                cost: new[] { (Materials, 3f), (Parts, 1f) }, consumption: new[] { (Energy, 3f) },
+                configure: so =>
+                {
+                    so.FindProperty("moraleAuraPerSol").floatValue = 1.5f;
+                    so.FindProperty("childGrowthBonus").floatValue = 0.5f;
+                    so.FindProperty("minPopulation").intValue = 12;
+                    so.FindProperty("maxCount").intValue = 1;
+                });
+
+            Capacities();
+            DoctorBonus();
+            BuildMenuDataSetup.Run();
+            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: nowe budynki gotowe.");
+        }
+
+        // ---------- Pomocnicze ----------
+
+        private static void Module(string file, string displayName, string description, Vector2Int footprint,
+            ModulePlacement placement, float buildHours, (ResourceDefinition, float)[] cost,
+            (ResourceDefinition, float)[] consumption = null, (ResourceDefinition, float)[] production = null,
+            (ResourceDefinition, float)[] storage = null, System.Action<SerializedObject> configure = null)
+        {
+            string path = $"{Folder}/{file}.asset";
+            var definition = AssetDatabase.LoadAssetAtPath<ModuleDefinition>(path);
+            if (definition == null)
+            {
+                definition = ScriptableObject.CreateInstance<ModuleDefinition>();
+                AssetDatabase.CreateAsset(definition, path);
+            }
+
+            var so = new SerializedObject(definition);
+            so.FindProperty("displayName").stringValue = displayName;
+            so.FindProperty("description").stringValue = description;
+            so.FindProperty("footprint").vector2IntValue = footprint;
+            so.FindProperty("placement").enumValueIndex = (int)placement;
+            so.FindProperty("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Modules/{file}.prefab");
+            so.FindProperty("buildHours").floatValue = buildHours;
+            so.FindProperty("priority").intValue = 45;
+            SetAmounts(so.FindProperty("cost"), cost);
+            SetAmounts(so.FindProperty("consumption"), consumption);
+            SetAmounts(so.FindProperty("production"), production);
+            SetAmounts(so.FindProperty("storage"), storage);
+            configure?.Invoke(so);
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(definition);
+        }
+
+        private static void SetAmounts(SerializedProperty list, (ResourceDefinition resource, float amount)[] items)
+        {
+            items ??= new (ResourceDefinition, float)[0];
+            list.arraySize = items.Length;
+            for (int i = 0; i < items.Length; i++)
+            {
+                SerializedProperty item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("resource").objectReferenceValue = items[i].resource;
+                item.FindPropertyRelative("amount").floatValue = items[i].amount;
+            }
+        }
+
+        /// <summary>Czynność „trenuje”: zaspokaja rozrywkę, podnosi morale i trochę leczy.</summary>
+        private static ActivityDefinition Training()
+        {
+            const string path = "Assets/Data/Crew/Activities/Training.asset";
+            var activity = AssetDatabase.LoadAssetAtPath<ActivityDefinition>(path);
+            if (activity == null)
+            {
+                activity = ScriptableObject.CreateInstance<ActivityDefinition>();
+                AssetDatabase.CreateAsset(activity, path);
+            }
+
+            var so = new SerializedObject(activity);
+            so.FindProperty("displayName").stringValue = "trenuje";
+            so.FindProperty("need").enumValueIndex = (int)NeedType.Fun;
+            so.FindProperty("restorePerHour").floatValue = 45f;
+            so.FindProperty("moralePerHour").floatValue = 0.6f;
+            so.FindProperty("healthPerHour").floatValue = 1.5f;
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(activity);
+            return activity;
+        }
+
+        /// <summary>
+        /// Jedzenie i tlen mają ograniczone miejsce (spiżarnia i zbiorniki rakiety); nadmiar przepada.
+        /// Tlen płynie rurami – zbiornik tlenu na zewnątrz trzeba podłączyć rurą do bazy.
+        /// </summary>
+        private static void Capacities()
+        {
+            SetResource("Food", so =>
+            {
+                so.FindProperty("hasCapacity").boolValue = true;
+                so.FindProperty("baseCapacity").floatValue = 300f;
+            });
+            SetResource("Water", so =>
+            {
+                so.FindProperty("hasCapacity").boolValue = true;
+                so.FindProperty("baseCapacity").floatValue = 500f;
+            });
+            SetResource("Oxygen", so =>
+            {
+                so.FindProperty("hasCapacity").boolValue = true;
+                so.FindProperty("baseCapacity").floatValue = 120f;
+                so.FindProperty("transport").enumValueIndex = (int)TransportType.Pipe;
+            });
+
+            var pipe = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Data/Networks/Pipe.asset");
+            if (pipe != null)
+            {
+                var so = new SerializedObject(pipe);
+                so.FindProperty("description").stringValue = "Woda i tlen: ekstraktor wody, zbiornik tlenu ↔ baza.";
+                so.ApplyModifiedProperties();
+                EditorUtility.SetDirty(pipe);
+            }
+        }
+
+        private static void SetResource(string name, System.Action<SerializedObject> change)
+        {
+            ResourceDefinition resource = Res(name);
+            if (resource == null) return;
+            var so = new SerializedObject(resource);
+            change(so);
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(resource);
+        }
+
+        /// <summary>Czynność w segmencie (tworzy albo aktualizuje Assets/Data/Crew/Activities/&lt;plik&gt;.asset).</summary>
+        private static ActivityDefinition Activity(string file, string label, NeedType need, float restore, float morale, float health)
+        {
+            string path = $"Assets/Data/Crew/Activities/{file}.asset";
+            var activity = AssetDatabase.LoadAssetAtPath<ActivityDefinition>(path);
+            if (activity == null)
+            {
+                activity = ScriptableObject.CreateInstance<ActivityDefinition>();
+                AssetDatabase.CreateAsset(activity, path);
+            }
+
+            var so = new SerializedObject(activity);
+            so.FindProperty("displayName").stringValue = label;
+            so.FindProperty("need").enumValueIndex = (int)need;
+            so.FindProperty("restorePerHour").floatValue = restore;
+            so.FindProperty("moralePerHour").floatValue = morale;
+            so.FindProperty("healthPerHour").floatValue = health;
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(activity);
+            return activity;
+        }
+
+        /// <summary>Lekarz pracuje w ambulatorium o 40% wydajniej.</summary>
+        private static void DoctorBonus()
+        {
+            var doctor = AssetDatabase.LoadAssetAtPath<SpecializationDefinition>("Assets/Data/Crew/Doctor.asset");
+            if (doctor == null) return;
+            var so = new SerializedObject(doctor);
+            SerializedProperty bonuses = so.FindProperty("bonuses");
+            for (int i = 0; i < bonuses.arraySize; i++)
+            {
+                if (bonuses.GetArrayElementAtIndex(i).FindPropertyRelative("task").enumValueIndex == (int)TaskType.Medical) return;
+            }
+
+            bonuses.arraySize++;
+            SerializedProperty bonus = bonuses.GetArrayElementAtIndex(bonuses.arraySize - 1);
+            bonus.FindPropertyRelative("task").enumValueIndex = (int)TaskType.Medical;
+            bonus.FindPropertyRelative("multiplier").floatValue = 1.4f;
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(doctor);
+        }
+
+        /// <summary>Dopisuje moduły do listy w menu budowy (GameHud na otwartej scenie), jeśli ich tam nie ma.</summary>
+        private static void AddToBuildMenu(params string[] files)
+        {
+            var hud = Object.FindAnyObjectByType<GameHud>();
+            if (hud == null) return;
+            var so = new SerializedObject(hud);
+            SerializedProperty list = so.FindProperty("buildableModules");
+            foreach (string file in files)
+            {
+                ModuleDefinition definition = BuildMenuDataSetup.Load(file);
+                if (definition == null) continue;
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == definition) present = true;
+                }
+
+                if (present) continue;
+                list.arraySize++;
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = definition;
+            }
+
+            so.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+            EditorSceneManager.SaveScene(hud.gameObject.scene);
+        }
+
+        private static ResourceDefinition Res(string name) =>
+            AssetDatabase.LoadAssetAtPath<ResourceDefinition>($"Assets/Data/ResourceTypes/{name}.asset");
+    }
+}

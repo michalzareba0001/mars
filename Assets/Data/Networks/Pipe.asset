@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Pipe
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Networks.LinkDefinition
   displayName: Rura
-  description: Woda z ekstraktora do bazy.
+  description: "Woda i tlen: ekstraktor wody, zbiornik tlenu \u2194 baza."
   transport: 2
   costResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-  costPerCell: 0.02
+  costPerCell: 0.03
+  buildHoursPerCell: 0.25
   refundOnRemove: 0.5
+  dismantleHoursFactor: 0.5
   material: {fileID: 2100000, guid: ea80e503bd99a82e885b519d81701bc1, type: 2}
-  width: 0.2
-  lift: 0.18
+  width: 0.18
+  lift: 0.28

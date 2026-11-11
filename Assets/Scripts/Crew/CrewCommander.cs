@@ -16,7 +16,7 @@ namespace MarsColony.Crew
     ///  - Dotyk: stuknięcie w astronautę = zaznacz (ponownie = odznacz), stuknięcie w cel = rozkaz.
     ///  - Klik/stuknięcie w bazę bez zaznaczonego astronauty = panel „Co robi załoga”.
     /// Rozkaz zależy od celu: kapsuła → rozładuj, plac budowy → buduj, zepsuty moduł → napraw,
-    /// zapylone panele → wyczyść, szklarnia → upraw, segment z czynnościami → zrób tam coś dla siebie,
+    /// zapylone panele → wyczyść, wrak / pusta kapsuła → rozbierz, szklarnia → upraw, segment z czynnościami → zrób tam coś dla siebie,
     /// inny moduł albo teren → idź tam.
     /// Nie działa w trybie budowy (wtedy kliknięcia obsługuje BuildingPlacer).
     /// </summary>
@@ -51,6 +51,14 @@ namespace MarsColony.Crew
             Mouse mouse = Mouse.current;
             if (mouse == null || Touch.activeTouches.Count > 0) return;
             Vector2 position = mouse.position.ReadValue();
+
+            // Lewy i prawy naraz to obrót kamery – żaden z nich nie jest wtedy kliknięciem.
+            if (mouse.leftButton.isPressed && mouse.rightButton.isPressed)
+            {
+                leftPressed = false;
+                rightPressed = false;
+                return;
+            }
 
             if (mouse.leftButton.wasPressedThisFrame)
             {
@@ -140,10 +148,21 @@ namespace MarsColony.Crew
             CrewTask task = null;
             if (crew.Grid.GetOccupant(cell) is Component occupant)
             {
+                // Budynek z obsługą (szklarnia, warsztat) – rozkaz = przydział do pracy w nim.
+                var staffed = occupant.GetComponent<ModuleRuntime>();
+                if (staffed != null && staffed.Definition.NeedsStaff && !staffed.IsBroken
+                    && occupant.GetComponent<ConstructionSite>() == null)
+                {
+                    AssignTo(astronaut, staffed);
+                    return;
+                }
+
                 var site = occupant.GetComponent<ConstructionSite>();
                 var module = occupant.GetComponent<ModuleRuntime>();
                 var capsule = occupant.GetComponent<SupplyCapsule>();
+                var salvage = occupant.GetComponent<Salvageable>();
                 if (capsule != null && capsule.PackagesLeft > 0) task = crew.GetUnloadTask(capsule);
+                else if (salvage != null) task = crew.GetSalvageTask(salvage);
                 else if (site != null) task = crew.GetBuildTask(site);
                 else if (module != null && module.IsBroken) task = crew.GetRepairTask(module, false);
                 else if (module != null && module.IsUpgrading) task = crew.GetUpgradeTask(module);
@@ -164,7 +183,40 @@ namespace MarsColony.Crew
                 return;
             }
 
+            // Dzieci nie pracują – można je tylko przeprowadzić albo wysłać do jedzenia, spania, zabawy.
+            if (task != null && astronaut.IsChild && !(task is ActivityTask) && !(task is MoveTask))
+            {
+                MessageLog.Post($"{astronaut.DisplayName} jest dzieckiem – jeszcze nie pracuje.", 4f);
+                return;
+            }
+
             astronaut.OrderNow(task);
+        }
+
+        private void AssignTo(Astronaut astronaut, ModuleRuntime module)
+        {
+            string name = module.Definition.DisplayName;
+            if (astronaut.IsChild)
+            {
+                MessageLog.Post($"{astronaut.DisplayName} jest dzieckiem – jeszcze nie pracuje.", 4f);
+                return;
+            }
+
+            if (astronaut.Workplace == module)
+            {
+                MessageLog.Post($"{astronaut.DisplayName} już pracuje: {name}.", 3f);
+                return;
+            }
+
+            if (crew.AssignWorkplace(astronaut, module))
+            {
+                MessageLog.Post($"{astronaut.DisplayName} przydzielony do pracy: {name} " +
+                                $"({crew.CountAssigned(module)}/{module.Definition.MaxWorkers}).", 4f);
+            }
+            else
+            {
+                MessageLog.Post($"{name}: brak miejsc (maks. {module.Definition.MaxWorkers} os.). Zwolnij kogoś w panelu budynku.", 4f);
+            }
         }
 
         /// <summary>
@@ -194,7 +246,7 @@ namespace MarsColony.Crew
 
         /// <summary>
         /// Klik w budynek bez zaznaczonego astronauty: segment bazy → panel „Co robi załoga”,
-        /// budynek na zewnątrz → panel budynku (poziom, ulepszenie). Zwraca true, gdy coś otworzył.
+        /// budynek na zewnątrz albo segment z obsługą → panel budynku (poziom, ulepszenie, przydział). Zwraca true, gdy coś otworzył.
         /// </summary>
         private bool OpenPanelAt(Vector2 screenPosition)
         {
@@ -204,7 +256,8 @@ namespace MarsColony.Crew
             var module = occupant.GetComponent<ModuleRuntime>();
             if (module == null) return false;
 
-            if (module.IsBaseSegment) crew.RequestBasePanel();
+            // Segment z obsługą (szklarnia, warsztat) – od razu panel budynku z przydziałem załogi.
+            if (module.IsBaseSegment && !module.Definition.NeedsStaff) crew.RequestBasePanel();
             else crew.RequestBuildingPanel(module);
             return true;
         }

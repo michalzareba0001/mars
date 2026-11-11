@@ -25,6 +25,7 @@
                 <ui:Button name="speed-pause" text="II" class="speed-btn" />
                 <ui:Button name="speed-normal" text="×1" class="speed-btn" />
                 <ui:Button name="speed-fast" text="×3" class="speed-btn" />
+                <ui:Button name="music-toggle" text="♫" tooltip="Muzyka – włącz / wycisz (M)" class="speed-btn music-btn" />
             </ui:VisualElement>
             <ui:VisualElement name="resources" class="resources" />
         </ui:VisualElement>
@@ -35,20 +36,13 @@
         <!-- Ostrzeżenia: prawy górny róg -->
         <ui:VisualElement name="warnings" class="warnings" picking-mode="Ignore" />
 
-        <!-- Obrót kamery -->
-        <ui:VisualElement class="camera-controls" picking-mode="Ignore">
-            <ui:Button name="rotate-left" text="&lt;" tooltip="Obrót w lewo (Q)" class="round-btn" />
-            <ui:Label text="obrót" class="camera-controls__label" picking-mode="Ignore" />
-            <ui:Button name="rotate-right" text="&gt;" tooltip="Obrót w prawo (E)" class="round-btn" />
-        </ui:VisualElement>
-
         <!-- Karty załogi: lewy dolny róg -->
         <ui:VisualElement name="crew" class="crew" picking-mode="Ignore" />
 
         <!-- Menu budowy: prawy dolny róg -->
         <ui:VisualElement class="build-area" picking-mode="Ignore">
             <ui:VisualElement name="build-menu" class="build-menu panel hidden">
-                <ui:Label text="Moduły" class="build-menu__title" />
+                <ui:VisualElement name="build-tabs" class="build-tabs" />
                 <ui:VisualElement name="build-cards" class="build-cards" />
             </ui:VisualElement>
             <ui:Button name="build-toggle" text="Budowa" class="build-toggle" />
@@ -77,8 +71,29 @@
                 <ui:Button name="building-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
             </ui:VisualElement>
             <ui:Label name="building-status" class="building-panel__status" />
+            <ui:VisualElement name="building-staff" class="building-panel__staff hidden">
+                <ui:Label name="building-staff-title" class="building-panel__section" />
+                <ui:VisualElement name="building-staff-list" class="building-staff__list" />
+            </ui:VisualElement>
+            <ui:VisualElement name="building-rovers" class="building-panel__staff hidden">
+                <ui:Label name="building-rovers-title" class="building-panel__section" />
+                <ui:Label name="building-rovers-list" class="building-panel__rovers" />
+                <ui:Button name="building-rovers-build" text="Zbuduj łazik" class="btn building-panel__upgrade" />
+            </ui:VisualElement>
+            <ui:VisualElement name="building-robots" class="building-panel__staff hidden">
+                <ui:Label name="building-robots-title" class="building-panel__section" />
+                <ui:Label name="building-robots-list" class="building-panel__rovers" />
+                <ui:Button name="building-robots-build" text="Zbuduj robota" class="btn building-panel__upgrade" />
+            </ui:VisualElement>
+            <ui:VisualElement name="building-transports" class="building-panel__staff hidden">
+                <ui:Label name="building-transports-title" class="building-panel__section" />
+                <ui:Label name="building-transports-list" class="building-panel__rovers" />
+                <ui:Button name="building-transports-build" text="Zbuduj łazik transportowy" class="btn building-panel__upgrade" />
+            </ui:VisualElement>
             <ui:Label name="building-next" class="building-panel__next" />
             <ui:Button name="building-upgrade" text="Ulepsz" class="btn btn--primary building-panel__upgrade" />
+            <ui:VisualElement name="building-links" class="building-panel__links hidden" />
+            <ui:Button name="building-demolish" text="Rozbierz" class="btn building-panel__demolish" />
         </ui:VisualElement>
 
         <!-- Panel bazy: co robi załoga (klik w segment bazy) -->

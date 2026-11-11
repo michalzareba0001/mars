@@ -15,7 +15,9 @@ namespace MarsColony.Mission
         /// <summary>Wylądowała dostawa o danym numerze (1 = pierwsza).</summary>
         DeliveryArrived,
         /// <summary>Łóżka w sprawnych sypialniach (poza rakietą) dla co najmniej „count” osób.</summary>
-        BedsAtLeast
+        BedsAtLeast,
+        /// <summary>Po katastrofie: wrak rozebrany na materiały.</summary>
+        WreckSalvaged
     }
 
     /// <summary>Jeden cel misji (dane).</summary>

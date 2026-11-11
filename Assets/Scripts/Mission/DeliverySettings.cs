@@ -18,8 +18,9 @@ namespace MarsColony.Mission
     }
 
     /// <summary>
-    /// Dostawy z Ziemi: jak często przylatują, co wiozą, kto przylatuje i jak mogą wylądować.
-    /// Plik: Assets/Data/Mission/DeliverySettings.asset. Termin pierwszej dostawy jest w ColonySettings.
+    /// Statki z Ziemi: jak często przylatują, co wiozą, kto przylatuje i jak mogą wylądować.
+    /// Pierwszy to druga misja (termin w ColonySettings), kolejne to dostawy.
+    /// Plik: Assets/Data/Mission/DeliverySettings.asset.
     /// </summary>
     [CreateAssetMenu(fileName = "DeliverySettings", menuName = "Mars Colony/Ustawienia dostaw")]
     public class DeliverySettings : ScriptableObject
@@ -32,8 +33,8 @@ namespace MarsColony.Mission
             [Range(0f, 1f)] public float catastrophe;
         }
 
-        [Tooltip("Co ile soli przylatuje kolejna dostawa (180 ≈ 6 miesięcy)")]
-        [SerializeField, Min(10)] private int intervalSols = 180;
+        [Tooltip("Co ile soli przylatuje kolejna dostawa (90 ≈ 3 miesiące)")]
+        [SerializeField, Min(10)] private int intervalSols = 90;
 
         [Header("Ładunek")]
         [Tooltip("Co przywozi każda dostawa (przed stratami przy lądowaniu)")]
@@ -63,16 +64,24 @@ namespace MarsColony.Mission
         [SerializeField] private Vector2 catastropheCargoLoss = new Vector2(0.7f, 0.9f);
         [Tooltip("Szansa, że przybysz zginie w katastrofie")]
         [SerializeField, Range(0f, 1f)] private float catastropheDeathChance = 0.5f;
+        [Tooltip("W katastrofie ginie co najmniej tyle osób (scenariusz: „część załogi ginie”)")]
+        [SerializeField, Min(0)] private int catastropheMinDeaths = 1;
+        [Tooltip("W katastrofie przeżywa co najmniej tyle osób")]
+        [SerializeField, Min(0)] private int catastropheMinSurvivors = 1;
         [Tooltip("Spadek morale załogi po katastrofie (za każdą ofiarę dochodzi spadek jak po śmierci)")]
         [SerializeField, Min(0f)] private float catastropheMoraleLoss = 10f;
         [Tooltip("Ile godzin pracy trwa naprawa lądowiska po katastrofie")]
         [SerializeField, Min(1f)] private float padRepairHours = 30f;
-        [Tooltip("Ile soli stoi wrak po katastrofie")]
-        [SerializeField, Min(0f)] private float wreckSols = 8f;
+        [Tooltip("Co załoga odzyskuje, rozbierając wrak")]
+        [SerializeField] private List<ResourceAmount> wreckYield = new List<ResourceAmount>();
+        [Tooltip("Ile godzin pracy trwa rozbiórka wraku")]
+        [SerializeField, Min(1f)] private float wreckSalvageHours = 60f;
 
         [Header("Opóźnienia")]
         [Tooltip("Ile soli przed terminem okazuje się, czy start dostawy się opóźni")]
         [SerializeField, Min(1)] private int delayDecisionSolsBefore = 40;
+        [Tooltip("Od którego statku możliwe są opóźnienia (1 = od pierwszego)")]
+        [SerializeField, Min(1)] private int delaysFromDelivery = 2;
         [SerializeField, Range(0f, 1f)] private float delayChance = 0.3f;
         [Tooltip("O ile soli dostawa się opóźnia (min–max)")]
         [SerializeField] private Vector2Int delaySols = new Vector2Int(10, 30);
@@ -94,9 +103,13 @@ namespace MarsColony.Mission
         public Vector2 HardCargoLoss => hardCargoLoss;
         public Vector2 CatastropheCargoLoss => catastropheCargoLoss;
         public float CatastropheDeathChance => catastropheDeathChance;
+        public int CatastropheMinDeaths => catastropheMinDeaths;
+        public int CatastropheMinSurvivors => catastropheMinSurvivors;
         public float CatastropheMoraleLoss => catastropheMoraleLoss;
         public float PadRepairHours => padRepairHours;
-        public float WreckSols => wreckSols;
+        public IReadOnlyList<ResourceAmount> WreckYield => wreckYield;
+        public float WreckSalvageHours => wreckSalvageHours;
+        public int DelaysFromDelivery => delaysFromDelivery;
         public int DelayDecisionSolsBefore => delayDecisionSolsBefore;
         public float DelayChance => delayChance;
         public Vector2Int DelaySols => delaySols;

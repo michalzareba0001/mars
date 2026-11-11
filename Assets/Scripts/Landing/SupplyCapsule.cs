@@ -20,11 +20,14 @@ namespace MarsColony.Landing
 
     /// <summary>
     /// Kapsuła zaopatrzenia: spada na spadochronie, potem leży na ziemi, a astronauci
-    /// wynoszą z niej paczki (UnloadTask) i niosą do rakiety.
+    /// wynoszą z niej paczki (UnloadTask) i niosą do rakiety. Pustą kapsułę można rozebrać na materiały.
     /// </summary>
     public class SupplyCapsule : MonoBehaviour, IGridStatus
     {
         private static readonly List<SupplyCapsule> ActiveCapsules = new List<SupplyCapsule>();
+
+        /// <summary>Kapsuła właśnie została opróżniona (załoga przejmie ją do rozbiórki).</summary>
+        public static event System.Action<SupplyCapsule> Emptied;
 
         /// <summary>Kapsuły, które wylądowały i mają jeszcze ładunek.</summary>
         public static IReadOnlyList<SupplyCapsule> Active => ActiveCapsules;
@@ -41,7 +44,6 @@ namespace MarsColony.Landing
         private float fallDuration;
         private float startHeight;
         private Transform parachute;
-        private BuildGrid removeFromGrid;
 
         /// <summary>Zaczyna spadanie (czas niezależny od pauzy – gra stoi, a animacja leci).</summary>
         public void BeginFall(CapsuleDefinition definition, RectInt area, Vector3 landingPoint,
@@ -68,9 +70,6 @@ namespace MarsColony.Landing
             parachute = transform.Find("Parachute");
             transform.position = landingPosition + Vector3.up * startHeight;
         }
-
-        /// <summary>Kontener z dostawy: gdy zostanie opróżniony, znika i zwalnia pola.</summary>
-        public void RemoveWhenEmpty(BuildGrid grid) => removeFromGrid = grid;
 
         private void Update()
         {
@@ -111,11 +110,7 @@ namespace MarsColony.Landing
             if (PackagesLeft == 0)
             {
                 ActiveCapsules.Remove(this);
-                if (removeFromGrid != null)
-                {
-                    removeFromGrid.Release(Area);
-                    Destroy(gameObject);
-                }
+                Emptied?.Invoke(this);
             }
 
             return new CargoPackage(Definition.DisplayName, items);
@@ -124,9 +119,9 @@ namespace MarsColony.Landing
         public string GetStatusText()
         {
             if (!HasLanded) return "spada…";
-            return PackagesLeft > 0
-                ? $"ładunek: {PackagesLeft}/{Definition.PackageCount} paczek"
-                : "pusta";
+            if (PackagesLeft > 0) return $"ładunek: {PackagesLeft}/{Definition.PackageCount} paczek";
+            var salvage = GetComponent<Salvageable>();
+            return salvage != null ? "pusta – " + salvage.GetStatusText() : "pusta";
         }
 
         private void OnDestroy()

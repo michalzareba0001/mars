@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: Tlen
   unit: kg
   startingAmount: 20
-  hasCapacity: 0
-  baseCapacity: 0
+  hasCapacity: 1
+  baseCapacity: 120
   color: {r: 0.55, g: 0.85, b: 1, a: 1}
   shortageLabel: brak tlenu
+  transport: 2

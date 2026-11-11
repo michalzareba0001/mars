@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "L\u0105dowisko"
   description: "Utwardzona p\u0142yta z radiolatarni\u0105 dla statku z dostaw\u0105."
-  footprint: {x: 5, y: 5}
+  footprint: {x: 10, y: 10}
   placement: 1
+  category: 5
+  requirements:
+  - module: {fileID: 11400000, guid: 207925a9b0eae81058f23bde7526f7c6, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
   prefab: {fileID: 44874498200516480, guid: 4cc079eb90393ac288669ac9517b425d, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -28,8 +36,21 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 16
   careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
   canBreakDown: 0
   terrainPreference: 0
   minTerrainEfficiency: 0
@@ -46,6 +67,8 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0
+    effectMultiplier: 0
+    extraVehicles: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 5
@@ -57,4 +80,6 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0
+    effectMultiplier: 0
+    extraVehicles: 0
   activities: []

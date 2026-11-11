@@ -21,9 +21,9 @@ namespace MarsColony.World
     {
         [Header("Rozmiar mapy")]
         [Tooltip("Liczba pól w osi X")]
-        [SerializeField, Range(8, 160)] private int cellsX = 96;
+        [SerializeField, Range(8, 256)] private int cellsX = 192;
         [Tooltip("Liczba pól w osi Z")]
-        [SerializeField, Range(8, 160)] private int cellsZ = 96;
+        [SerializeField, Range(8, 256)] private int cellsZ = 192;
         [Tooltip("Rozmiar jednego pola w metrach (jednostkach Unity)")]
         [SerializeField, Min(0.1f)] private float cellSize = 1f;
 

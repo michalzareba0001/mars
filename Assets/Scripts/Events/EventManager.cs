@@ -1,3 +1,4 @@
+using MarsColony.Audio;
 using MarsColony.Building;
 using MarsColony.Crew;
 using MarsColony.Simulation;
@@ -8,7 +9,7 @@ namespace MarsColony.Events
 {
     /// <summary>
     /// Zdarzenia na Marsie:
-    ///  - Burza piaskowa: zapowiadana 2–3 sole wcześniej. W czasie burzy panele dają ułamek mocy,
+    ///  - Burza piaskowa: ok. 2 razy w miesiącu, zapowiadana 2–3 sole wcześniej, trwa 2–5 soli. Panele nie dają prądu,
     ///    a załoga nie wychodzi na zewnątrz. Po burzy panele są zapylone i trzeba je wyczyścić.
     ///    Pierwsza burza jest w stałym terminie (GDD), kolejne w losowych odstępach.
     ///  - Awarie: bez ostrzeżenia losowy moduł się psuje i stoi do naprawy.
@@ -26,6 +27,8 @@ namespace MarsColony.Events
         [SerializeField, Min(0.01f)] private float stormFadeSols = 0.15f;
 
         public bool IsStormActive { get; private set; }
+        /// <summary>Czy obecna (albo zapowiedziana) burza to cyklon piaskowy – dłuższy i niszczący.</summary>
+        public bool IsCyclone { get; private set; }
         /// <summary>Czy gracz już zna termin najbliższej burzy (prognoza).</summary>
         public bool IsStormForecast => !IsStormActive && forecastAnnounced;
         public float SolsUntilStorm => (float)(stormStart - clock.TotalSols);
@@ -34,6 +37,10 @@ namespace MarsColony.Events
         /// <summary>Siła burzy 0–1 do efektów wizualnych (narasta i cichnie płynnie).</summary>
         public float StormIntensity01 { get; private set; }
 
+        [Tooltip("Sieci – cyklon rozrywa kable, rury i tory")]
+        [SerializeField] private MarsColony.Networks.NetworkManager networks;
+
+        private double nextCycloneSol;
         private double stormStart;
         private double stormEnd;
         private float warningSols;
@@ -41,6 +48,7 @@ namespace MarsColony.Events
 
         private void Start()
         {
+            nextCycloneSol = Random.Range(settings.CycloneIntervalSols.x, settings.CycloneIntervalSols.y);
             ScheduleStorm(settings.FirstStormSol);
         }
 
@@ -63,6 +71,14 @@ namespace MarsColony.Events
             ScheduleStorm(clock.TotalSols + sols);
         }
 
+        /// <summary>Do testów: cyklon piaskowy za podaną liczbę soli.</summary>
+        public void ForceCycloneIn(float sols)
+        {
+            if (IsStormActive) return;
+            nextCycloneSol = clock.TotalSols + sols;
+            ScheduleStorm(clock.TotalSols + sols, true);
+        }
+
         /// <summary>Do testów: awaria losowego modułu, który może się zepsuć.</summary>
         public void ForceRandomBreakdown()
         {
@@ -76,14 +92,24 @@ namespace MarsColony.Events
             ModuleRuntime chosen = candidates[Random.Range(0, candidates.Count)];
             chosen.BreakDown(settings.RepairHours);
             MessageLog.Post($"Awaria: {chosen.Definition.DisplayName} przestał działać. Potrzebna naprawa.", 8f);
+            GameSounds.Play(GameSound.Alarm);
         }
 
         // ---------- Burza piaskowa ----------
 
-        private void ScheduleStorm(double start)
+        /// <summary>
+        /// Planuje następną burzę. Gdy przypada termin cyklonu (albo cyklon wypada przed tą burzą),
+        /// zamiast zwykłej burzy przychodzi cyklon – dłuższy i niszczący.
+        /// </summary>
+        private void ScheduleStorm(double start, bool forced = false)
         {
+            IsCyclone = nextCycloneSol <= start;
+            // Cyklon nie przychodzi zaraz po burzy (min. 3 sole przerwy), chyba że wymuszony do testów.
+            double earliest = clock != null ? clock.TotalSols + (forced ? 0.25 : 3.0) : start;
+            if (IsCyclone) start = System.Math.Max(nextCycloneSol, earliest);
             stormStart = start;
-            stormEnd = start + Random.Range(settings.StormDurationSols.x, settings.StormDurationSols.y);
+            Vector2 duration = IsCyclone ? settings.CycloneDurationSols : settings.StormDurationSols;
+            stormEnd = start + Random.Range(duration.x, duration.y);
             warningSols = Random.Range(settings.StormWarningSols.x, settings.StormWarningSols.y);
             forecastAnnounced = false;
         }
@@ -92,12 +118,19 @@ namespace MarsColony.Events
         {
             if (!IsStormActive)
             {
-                if (!forecastAnnounced && now >= stormStart - warningSols)
+                // Stacja meteo daje prognozę kilka soli wcześniej.
+                if (!forecastAnnounced && now >= stormStart - warningSols - modules.GetStormWarningBonus())
                 {
                     forecastAnnounced = true;
+                    GameSounds.Play(GameSound.Warning);
                     int sols = Mathf.Max(1, Mathf.CeilToInt(SolsUntilStorm));
-                    MessageLog.Post($"Prognoza: burza piaskowa za {TextFormat.Sols(sols)} (potrwa ok. {TextFormat.Sols(Mathf.RoundToInt(StormDurationSols))}). " +
-                                    "Naładuj baterie i zrób zapasy – w czasie burzy panele prawie nie działają.", 12f);
+                    float duration = Mathf.Max(MinDuration, StormDurationSols - modules.GetStormShortenBonus());
+                    if (IsCyclone)
+                        MessageLog.Post($"Prognoza: CYKLON PIASKOWY za {TextFormat.Sols(sols)} (potrwa ok. {TextFormat.Sols(Mathf.RoundToInt(duration))}). " +
+                                        "Naładuj baterie, zrób zapasy części – cyklon zniszczy część budynków i połączeń.", 14f, true);
+                    else
+                        MessageLog.Post($"Prognoza: burza piaskowa za {TextFormat.Sols(sols)} (potrwa ok. {TextFormat.Sols(Mathf.RoundToInt(duration))}). " +
+                                        "Naładuj baterie – w czasie burzy panele nie dają prądu, a budowa na zewnątrz stoi.", 12f);
                 }
 
                 if (now >= stormStart) BeginStorm();
@@ -111,9 +144,21 @@ namespace MarsColony.Events
         private void BeginStorm()
         {
             IsStormActive = true;
+            // Stacja meteo: burza krótsza (np. o 1 sol), ale nie krótsza niż minimum (burza 1 sol, cyklon 5 soli).
+            float shorten = modules.GetStormShortenBonus();
+            if (shorten > 0f) stormEnd = System.Math.Max(stormStart + MinDuration, stormEnd - shorten);
+            GameSounds.Play(GameSound.Alarm);
             modules.SolarFactor = settings.StormSolarFactor;
             crew.OutdoorBanned = true;
-            MessageLog.Post("Burza piaskowa! Panele prawie bez mocy, wyjścia na zewnątrz zabronione.", 10f);
+            if (IsCyclone)
+            {
+                CycloneDamage();
+                return;
+            }
+
+            MessageLog.Post(settings.StormSolarFactor <= 0f
+                ? "Burza piaskowa! Panele nie dają prądu, wyjścia i budowa na zewnątrz wstrzymane."
+                : "Burza piaskowa! Panele prawie bez mocy, wyjścia i budowa na zewnątrz wstrzymane.", 10f);
         }
 
         private void EndStorm(double now)
@@ -122,19 +167,60 @@ namespace MarsColony.Events
             modules.SolarFactor = 1f;
             crew.OutdoorBanned = false;
 
+            bool wasCyclone = IsCyclone;
             int dusty = 0;
             foreach (ModuleRuntime module in modules.Modules)
             {
                 if (!module.Definition.NeedsSunlight) continue;
-                module.AddDust(settings.DustAfterStorm, settings.CleanHours);
+                // Po cyklonie panele są całkiem zasypane.
+                module.AddDust(wasCyclone ? 1f : settings.DustAfterStorm, settings.CleanHours * (wasCyclone ? 2f : 1f));
                 dusty++;
             }
 
+            string what = wasCyclone ? "Cyklon" : "Burza";
             MessageLog.Post(dusty > 0
-                ? "Burza minęła. Panele są zapylone – trzeba je wyczyścić, żeby odzyskały moc."
-                : "Burza minęła.", 10f);
+                ? $"{what} minęła. Panele są zapylone – trzeba je wyczyścić, żeby odzyskały moc."
+                : $"{what} minęła.", 10f);
 
+            if (wasCyclone) nextCycloneSol = now + Random.Range(settings.CycloneIntervalSols.x, settings.CycloneIntervalSols.y);
             ScheduleStorm(now + Random.Range(settings.StormIntervalSols.x, settings.StormIntervalSols.y));
+        }
+
+        /// <summary>Najkrótsza możliwa burza (stacja meteo nie skróci poniżej): zwykła 1 sol, cyklon – minimum z ustawień.</summary>
+        private float MinDuration => IsCyclone ? settings.CycloneDurationSols.x : 1f;
+
+        // ---------- Cyklon ----------
+
+        /// <summary>Szkody cyklonu: część budynków się psuje, część połączeń zostaje rozerwana.</summary>
+        private void CycloneDamage()
+        {
+            var candidates = new System.Collections.Generic.List<ModuleRuntime>();
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module != null && module.Definition.CanBreakDown && !module.IsBroken) candidates.Add(module);
+            }
+
+            int broken = 0;
+            int toBreak = candidates.Count == 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(candidates.Count * settings.CycloneBreakdownFraction));
+            for (int i = 0; i < toBreak && candidates.Count > 0; i++)
+            {
+                int pick = Random.Range(0, candidates.Count);
+                candidates[pick].BreakDown(settings.RepairHours * 1.5f);
+                candidates.RemoveAt(pick);
+                broken++;
+            }
+
+            int torn = 0;
+            if (networks != null)
+            {
+                foreach (MarsColony.Networks.NetworkLink link in new System.Collections.Generic.List<MarsColony.Networks.NetworkLink>(networks.Links))
+                {
+                    if (Random.value < settings.CycloneLinkDamageChance && link.Damage(settings.CycloneLinkDamage)) torn++;
+                }
+            }
+
+            MessageLog.Post($"CYKLON PIASKOWY! Panele bez prądu, wyjścia zabronione. Zniszczenia: {broken} budynków do naprawy, " +
+                            $"{torn} rozerwanych połączeń (trzeba je ułożyć od nowa). Roboty mogą naprawiać mimo cyklonu.", 14f, true);
         }
 
         // ---------- Awarie ----------
@@ -154,6 +240,7 @@ namespace MarsColony.Events
 
                 module.BreakDown(settings.RepairHours);
                 MessageLog.Post($"Awaria: {module.Definition.DisplayName} przestał działać. Potrzebna naprawa.", 8f);
+                GameSounds.Play(GameSound.Alarm);
             }
         }
     }

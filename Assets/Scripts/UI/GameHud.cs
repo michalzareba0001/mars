@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MarsColony.Audio;
 using MarsColony.Building;
 using MarsColony.CameraControl;
 using MarsColony.Crew;
@@ -8,6 +9,7 @@ using MarsColony.Mission;
 using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
+using MarsColony.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -34,6 +36,18 @@ namespace MarsColony.UI
         [SerializeField] private IsometricCameraController cameraController;
         [SerializeField] private EventManager events;
         [SerializeField] private MissionController mission;
+        [Tooltip("Sieci – lista połączeń w panelu budynku i ich rozbiórka")]
+        [SerializeField] private NetworkManager networks;
+        [Tooltip("Rozbiórka budynków (przycisk „Rozbierz” w panelu budynku)")]
+        [SerializeField] private BuildingDemolisher demolisher;
+        [Tooltip("Łaziki – budowa i lista w panelu warsztatu")]
+        [SerializeField] private RoverManager rovers;
+        [Tooltip("Roboty – budowa i lista w panelu fabryki robotów")]
+        [SerializeField] private RobotManager robots;
+        [Tooltip("Łaziki transportowe – budowa i lista w panelu fabryki robotów")]
+        [SerializeField] private TransportManager transports;
+        [Tooltip("Dźwięk – przycisk muzyki na górnym pasku")]
+        [SerializeField] private AudioManager audioManager;
 
         [Header("Menu budowy")]
         [Tooltip("Połączenia w menu budowy (kabel, rura, tory)")]
@@ -54,6 +68,7 @@ namespace MarsColony.UI
         private HudBasePanel basePanel;
         private HudBuildingPanel buildingPanel;
         private Label toast;
+        private Button musicButton;
         private float toastHideTime;
         private float nextRefreshTime;
 
@@ -67,15 +82,24 @@ namespace MarsColony.UI
             topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.Deliveries.NextDeliverySol : colony.DeliverySol);
             warnings = new HudWarnings(root, resources, modules, crew, clock, cameraController, events, mission);
             crewPanel = new HudCrewPanel(root, crew, cameraController);
-            buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules);
+            buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules, modules);
             missionView = new HudMission(root, mission, events);
             basePanel = new HudBasePanel(root, crew, modules);
-            buildingPanel = new HudBuildingPanel(root, crew, resources, clock, mission != null ? mission.Deliveries : null);
+            buildingPanel = new HudBuildingPanel(root, crew, resources, clock, mission != null ? mission.Deliveries : null,
+                networks, demolisher, rovers, robots, transports);
 
-            root.Q<Button>("rotate-left").clicked += cameraController.RotateLeft;
-            root.Q<Button>("rotate-right").clicked += cameraController.RotateRight;
+            musicButton = root.Q<Button>("music-toggle");
+            if (musicButton != null)
+            {
+                musicButton.EnableInClassList("hidden", audioManager == null);
+                musicButton.clicked += () =>
+                {
+                    if (audioManager != null) audioManager.ToggleMusic();
+                };
+            }
 
             toast = root.Q<Label>("toast");
+            if (resources != null) resources.Overflowed += OnOverflow;
             MessageLog.Posted += ShowToast;
             if (!string.IsNullOrEmpty(MessageLog.Last)) ShowToast(MessageLog.Last, 6f, false);
 
@@ -83,8 +107,34 @@ namespace MarsColony.UI
             UiHitTest.RegisterPanel(panel);
         }
 
+        private readonly Dictionary<ResourceDefinition, float> overflowShownAt = new Dictionary<ResourceDefinition, float>();
+        private readonly Dictionary<ResourceDefinition, float> overflowLost = new Dictionary<ResourceDefinition, float>();
+
+        /// <summary>Pełny magazyn: zbieramy straty i co kilka sekund mówimy graczowi, co przepadło i co zbudować.</summary>
+        private void OnOverflow(ResourceDefinition resource, float lost)
+        {
+            overflowLost.TryGetValue(resource, out float total);
+            overflowLost[resource] = total + lost;
+            if (overflowShownAt.TryGetValue(resource, out float last) && Time.unscaledTime - last < 4f) return;
+            overflowShownAt[resource] = Time.unscaledTime;
+
+            string storage = null;
+            foreach (ModuleDefinition module in buildableModules)
+            {
+                if (module == null) continue;
+                foreach (ResourceAmount a in module.Storage)
+                    if (a.Resource == resource) storage = module.DisplayName;
+            }
+
+            string hint = storage != null ? $" Zbuduj: {storage}." : "";
+            MessageLog.Post($"Magazyn pełny: przepadło {TextFormat.Number(overflowLost[resource])} {resource.Unit} " +
+                            $"({resource.DisplayName.ToLowerInvariant()}).{hint}", 6f);
+            overflowLost[resource] = 0f;
+        }
+
         private void OnDisable()
         {
+            if (resources != null) resources.Overflowed -= OnOverflow;
             MessageLog.Posted -= ShowToast;
             missionView?.Unsubscribe();
             basePanel?.Unsubscribe();
@@ -123,6 +173,7 @@ namespace MarsColony.UI
             if (Time.unscaledTime < nextRefreshTime) return;
             nextRefreshTime = Time.unscaledTime + refreshInterval;
             topBar.Refresh();
+            if (musicButton != null && audioManager != null) musicButton.EnableInClassList("music-btn--muted", audioManager.MusicMuted);
             warnings.Refresh();
             crewPanel.Refresh();
             missionView.Refresh();

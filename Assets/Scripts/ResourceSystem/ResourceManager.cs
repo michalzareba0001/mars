@@ -25,6 +25,8 @@ namespace MarsColony.ResourceSystem
 
         /// <summary>Wywoływane, gdy zmieni się lista przepływów (nowy moduł itp.) albo coś wydamy.</summary>
         public event Action Changed;
+        /// <summary>Zasób nie zmieścił się w magazynie (np. rozładunek przy pełnej spiżarni): ile przepadło.</summary>
+        public event Action<ResourceDefinition, float> Overflowed;
 
         public IReadOnlyList<ResourceDefinition> Resources => resources;
 
@@ -46,6 +48,8 @@ namespace MarsColony.ResourceSystem
             public bool Active = true;
             /// <summary>Mnożnik produkcji (np. panele w nocy = 0, szklarnia przed plonami = 0).</summary>
             public float ProductionMultiplier = 1f;
+            /// <summary>Mnożnik zużycia (np. szklarnia z 1 z 3 osób zużywa 1/3 wody).</summary>
+            public float ConsumptionMultiplier = 1f;
         }
 
         private readonly Dictionary<ResourceDefinition, Stock> stocks = new Dictionary<ResourceDefinition, Stock>();
@@ -110,12 +114,14 @@ namespace MarsColony.ResourceSystem
         /// magazynu (np. bateria niepodłączona kablem do bazy).
         /// Można wołać co klatkę – sumy przeliczą się tylko, gdy coś się zmieni.
         /// </summary>
-        public void SetFlowState(int id, bool active, float productionMultiplier)
+        public void SetFlowState(int id, bool active, float productionMultiplier, float consumptionMultiplier = 1f)
         {
             if (!flows.TryGetValue(id, out Flow flow)) return;
-            if (flow.Active == active && Mathf.Approximately(flow.ProductionMultiplier, productionMultiplier)) return;
+            if (flow.Active == active && Mathf.Approximately(flow.ProductionMultiplier, productionMultiplier)
+                && Mathf.Approximately(flow.ConsumptionMultiplier, consumptionMultiplier)) return;
             flow.Active = active;
             flow.ProductionMultiplier = productionMultiplier;
+            flow.ConsumptionMultiplier = consumptionMultiplier;
             totalsDirty = true;
         }
 
@@ -134,7 +140,7 @@ namespace MarsColony.ResourceSystem
                 if (!flow.Active) continue;
                 foreach (ResourceAmount a in flow.Storage) if (TryGetStock(a.Resource, out Stock s)) s.Capacity += a.Amount;
                 foreach (ResourceAmount a in flow.Production) if (TryGetStock(a.Resource, out Stock s)) s.Production += a.Amount * flow.ProductionMultiplier;
-                foreach (ResourceAmount a in flow.Consumption) if (TryGetStock(a.Resource, out Stock s)) s.Consumption += a.Amount;
+                foreach (ResourceAmount a in flow.Consumption) if (TryGetStock(a.Resource, out Stock s)) s.Consumption += a.Amount * flow.ConsumptionMultiplier;
             }
 
             if (notify) Changed?.Invoke();
@@ -202,12 +208,19 @@ namespace MarsColony.ResourceSystem
             return true;
         }
 
-        /// <summary>Dodaje zasób jednorazowo (np. rozpakowanie kapsuły w kroku 6).</summary>
-        public void Add(ResourceDefinition resource, float amount)
+        /// <summary>
+        /// Dodaje zasób jednorazowo (np. rozpakowanie kapsuły). To, co nie zmieści się w magazynie, przepada
+        /// (zdarzenie Overflowed). Zwraca, ile faktycznie przyjęto.
+        /// </summary>
+        public float Add(ResourceDefinition resource, float amount)
         {
-            if (!TryGetStock(resource, out Stock s)) return;
+            if (!TryGetStock(resource, out Stock s)) return 0f;
+            float before = s.Amount;
             s.Amount = Mathf.Clamp(s.Amount + amount, 0f, GetCapacity(resource));
+            float accepted = s.Amount - before;
+            if (amount > 0f && amount - accepted > 0.01f) Overflowed?.Invoke(resource, amount - accepted);
             Changed?.Invoke();
+            return accepted;
         }
 
         // ---------- Pomocnicze ----------

@@ -16,7 +16,8 @@ MonoBehaviour:
   description: "Ruda z kopalni do bazy (warsztat). Je\u017Adzi nimi wagonik."
   transport: 3
   costResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-  costPerCell: 0.04
+  costPerCell: 0.06
+  buildHoursPerCell: 0.4
   refundOnRemove: 0.5
   material: {fileID: 2100000, guid: 2e1276c2dff9049b487e6ae319b840b7, type: 2}
   width: 0.06

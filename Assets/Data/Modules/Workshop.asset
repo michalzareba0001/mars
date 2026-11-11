@@ -13,9 +13,19 @@ MonoBehaviour:
   m_Name: Workshop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Warsztat
-  description: "Segment bazy. Przerabia rud\u0119 z kopalni na materia\u0142y budowlane i cz\u0119\u015Bci zamienne."
-  footprint: {x: 4, y: 4}
-  placement: 0
+  description: "Na zewn\u0105trz. Przerabia rud\u0119 z kopalni na materia\u0142y budowlane i cz\u0119\u015Bci zamienne. Potrzebuje obs\u0142ugi: 1\u20132 osoby (in\u017Cynier +25%)."
+  footprint: {x: 4, y: 8}
+  placement: 1
+  category: 4
+  requirements:
+  - module: {fileID: 11400000, guid: d25e873ecbf77baef82e5cd05bca351c, type: 2}
+    minLevel: 1
+  - module: {fileID: 11400000, guid: 207925a9b0eae81058f23bde7526f7c6, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 1
+  requiredConnections: 01000000i
   prefab: {fileID: 3788142657431757743, guid: e4267633edaf1ea47a90c30fc6f6d2c5, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -36,12 +46,25 @@ MonoBehaviour:
   needsSunlight: 0
   buildHours: 14
   careHoursPerSol: 0
+  maxWorkers: 2
+  minWorkers: 1
+  staffTaskType: 2
   quartersCapacity: 0
   quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 1
+  roverCapacity: 3
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
   canBreakDown: 1
   terrainPreference: 0
   minTerrainEfficiency: 0
-  maxHeightDifference: 0
+  maxHeightDifference: 0.3
   upgrades:
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
@@ -54,6 +77,8 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -65,4 +90,6 @@ MonoBehaviour:
     extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
   activities: []

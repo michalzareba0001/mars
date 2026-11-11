@@ -59,11 +59,11 @@ namespace MarsColony.EditorTools
             });
 
             // ---------- Połączenia ----------
-            CreateLink("Cable", "Kabel", TransportType.Cable, materials, 0.01f, "M_DarkMetal", 0.07f, 0.1f,
+            CreateLink("Cable", "Kabel", TransportType.Cable, materials, 0.02f, 0.15f, "M_DarkMetal", 0.06f, 0.035f,
                 "Prąd: panele → bateria → baza i do budynków na zewnątrz (ekstraktor, kopalnia).");
-            CreateLink("Pipe", "Rura", TransportType.Pipe, materials, 0.02f, "M_Metal", 0.2f, 0.18f,
-                "Woda z ekstraktora do bazy.");
-            CreateLink("Rail", "Tory", TransportType.Rail, materials, 0.04f, "M_Steel", 0.06f, 0.08f,
+            CreateLink("Pipe", "Rura", TransportType.Pipe, materials, 0.03f, 0.25f, "M_Metal", 0.18f, 0.28f,
+                "Woda i tlen: ekstraktor wody, zbiornik tlenu ↔ baza.");
+            CreateLink("Rail", "Tory", TransportType.Rail, materials, 0.06f, 0.4f, "M_Steel", 0.06f, 0.08f,
                 "Ruda z kopalni do bazy (warsztat). Jeździ nimi wagonik.");
 
             // ---------- Teren ----------
@@ -139,7 +139,7 @@ namespace MarsColony.EditorTools
         // ---------- Połączenia ----------
 
         private static void CreateLink(string file, string displayName, TransportType transport, ResourceDefinition costResource,
-            float costPerCell, string material, float width, float lift, string description)
+            float costPerCell, float hoursPerCell, string material, float width, float lift, string description)
         {
             LinkDefinition link = LoadOrCreate<LinkDefinition>($"{Networks}/{file}.asset");
             Set(link, so =>
@@ -149,6 +149,7 @@ namespace MarsColony.EditorTools
                 so.FindProperty("transport").enumValueIndex = (int)transport;
                 so.FindProperty("costResource").objectReferenceValue = costResource;
                 so.FindProperty("costPerCell").floatValue = costPerCell;
+                so.FindProperty("buildHoursPerCell").floatValue = hoursPerCell;
                 so.FindProperty("refundOnRemove").floatValue = 0.5f;
                 so.FindProperty("material").objectReferenceValue = Load<Material>($"{Materials}/{material}.mat");
                 so.FindProperty("width").floatValue = width;

@@ -14,7 +14,10 @@ namespace MarsColony.DevTools
     ///  F1 – burza piaskowa za pół sola,
     ///  F2 – awaria losowego modułu,
     ///  F3 – dostawa za 1 sol,
-    ///  F4 – +10 t materiałów i +200 kg jedzenia.
+    ///  F4 – +10 t materiałów i +200 kg jedzenia,
+    ///  F6 – cyklon piaskowy za pół sola,
+    ///  F7 – narodziny dziecka,
+    ///  F8 – dzieci starsze o 90 soli.
     /// </summary>
     public class DebugCheats : MonoBehaviour
     {
@@ -23,6 +26,7 @@ namespace MarsColony.DevTools
         [SerializeField] private ResourceManager resources;
         [SerializeField] private ResourceDefinition materials;
         [SerializeField] private ResourceDefinition food;
+        [SerializeField] private MarsColony.Crew.CrewManager crew;
 
         private void Update()
         {
@@ -39,7 +43,18 @@ namespace MarsColony.DevTools
             }
 
             if (keyboard.f2Key.wasPressedThisFrame) events.ForceRandomBreakdown();
+            if (keyboard.f6Key.wasPressedThisFrame)
+            {
+                events.ForceCycloneIn(0.5f);
+                MessageLog.Post("(test) Cyklon piaskowy za pół sola.", 4f);
+            }
             if (keyboard.f3Key.wasPressedThisFrame) mission.Deliveries.ForceDeliveryIn(1);
+            if (keyboard.f7Key.wasPressedThisFrame && crew != null && crew.Members.Count > 0) crew.SpawnChild();
+            if (keyboard.f8Key.wasPressedThisFrame && crew != null)
+            {
+                crew.AgeChildren(90f);
+                MessageLog.Post("(test) Dzieci starsze o 90 soli.", 4f);
+            }
 
             if (keyboard.f4Key.wasPressedThisFrame)
             {

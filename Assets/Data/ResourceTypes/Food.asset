@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: Jedzenie
   unit: kg
   startingAmount: 30
-  hasCapacity: 0
-  baseCapacity: 0
+  hasCapacity: 1
+  baseCapacity: 300
   color: {r: 0.55, g: 0.9, b: 0.45, a: 1}
   shortageLabel: brak jedzenia
+  transport: 0

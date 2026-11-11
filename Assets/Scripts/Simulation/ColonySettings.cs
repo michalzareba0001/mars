@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MarsColony.Simulation
 {
     /// <summary>
-    /// Ogólne liczby do balansu kolonii: tempo czasu (dane załogi są w CrewSettings).
+    /// Ogólne liczby do balansu kolonii: tempo czasu, misja, rozbiórka (dane załogi są w CrewSettings).
     /// Plik: Assets/Data/ColonySettings.asset.
     /// </summary>
     [CreateAssetMenu(fileName = "ColonySettings", menuName = "Mars Colony/Ustawienia kolonii")]
@@ -25,10 +25,18 @@ namespace MarsColony.Simulation
         [Tooltip("W którym solu przylatuje dostawa z Ziemi z drugą ekipą")]
         [SerializeField, Min(1)] private int deliverySol = 180;
 
+        [Header("Rozbiórka budynków")]
+        [Tooltip("Jaką część kosztu budowy (i opłaconych ulepszeń) odzyskujemy przy rozbiórce (0.5 = połowę)")]
+        [SerializeField, Range(0f, 1f)] private float demolishRefund = 0.5f;
+        [Tooltip("Rozbiórka trwa tyle razy czas budowy (0.5 = dwa razy krócej niż budowa)")]
+        [SerializeField, Min(0.05f)] private float demolishHoursFactor = 0.5f;
+
         public float SecondsPerSol => secondsPerSol;
         public float FastSpeedMultiplier => fastSpeedMultiplier;
         public float StartHour => startHour;
         public string MissionName => missionName;
         public int DeliverySol => deliverySol;
+        public float DemolishRefund => demolishRefund;
+        public float DemolishHoursFactor => demolishHoursFactor;
     }
 }

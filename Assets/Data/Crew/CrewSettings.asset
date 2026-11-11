@@ -48,6 +48,8 @@ MonoBehaviour:
   hygieneDecayPerHour: 3.5
   funDecayPerHour: 2.5
   criticalNeed: 25
+  outdoorCriticalNeed: 10
+  prepareBeforeOutdoorNeed: 50
   minActivityHours: 0.5
   unmetNeedMoralePerSol: 5
   metNeedsMoralePerSol: 2

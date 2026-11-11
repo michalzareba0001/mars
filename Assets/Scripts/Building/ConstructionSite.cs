@@ -1,3 +1,4 @@
+using MarsColony.Audio;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -76,6 +77,7 @@ namespace MarsColony.Building
             }
 
             if (modules != null) modules.AddModule(gameObject, Definition, Area);
+            GameSounds.Play(GameSound.Complete);
             Destroy(this);
         }
 

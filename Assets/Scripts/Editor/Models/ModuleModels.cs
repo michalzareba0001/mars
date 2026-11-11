@@ -1,0 +1,1519 @@
+using UnityEditor;
+using UnityEngine;
+using M = MarsColony.EditorTools.ModuleTextures;
+
+namespace MarsColony.EditorTools
+{
+    /// <summary>
+    /// Modele wszystkich modułów generowane z kodu (low-poly, ale z detalami).
+    /// Menu: Mars Colony → Modele → Wszystkie moduły (najpierw tekstury, potem modele).
+    ///
+    /// Każdy moduł ma inną sylwetkę, żeby dało się go rozpoznać z daleka:
+    ///  - sypialnia: miękki, pikowany moduł mieszkalny z okienkami,
+    ///  - prysznice: ośmiokątny zbiornik z bakami wody na dachu (bez okien),
+    ///  - kuchnia: dach jednospadowy, komin, wyciąg, skrzynie z żywnością,
+    ///  - warsztat (4×8): długa hala z dachem szedowym, brama w pasach ostrzegawczych, żuraw,
+    ///    a od strony bazy część biurowa z oknami,
+    ///  - pokój relaksu (6×6): duża kopuła z pasem panoramicznych okien i anteną satelitarną,
+    ///  - generator tlenu: zbiorniki O₂ i H₂, komin,
+    ///  - panele, bateria, ekstraktor wody, kopalnia, lądowisko – instalacje na zewnątrz.
+    ///
+    /// Układ: środek modelu = środek obszaru budynku, 1 pole = 1 m. Segmenty bazy mają korytarz do złącza
+    /// po stronie −Z (tam jest segment-gospodarz), więc detale „od frontu” są na +Z i po bokach.
+    /// Wynik: siatki w Assets/Models/Modules/&lt;Nazwa&gt;.asset i materiały w prefabach Assets/Prefabs/Modules.
+    /// </summary>
+    public static class ModuleModels
+    {
+        private const string MeshFolder = "Assets/Models/Modules";
+        private const string PrefabFolder = "Assets/Prefabs/Modules";
+
+        /// <summary>Wysokość osi korytarza między segmentami.</summary>
+        private const float CorridorY = 0.62f;
+
+        [MenuItem("Mars Colony/Modele/Wszystkie moduły")]
+        public static void RunAll()
+        {
+            ModuleTextures.Run();
+            Bedroom();
+            Showers();
+            Kitchen();
+            Workshop();
+            RelaxRoom();
+            OxygenGenerator();
+            SolarPanels();
+            Battery();
+            WaterExtractor();
+            Mine();
+            LandingPad();
+            GreenhouseModelSetup.Run();
+            Rover();
+            OreDeposit();
+            Gym();
+            MedBay();
+            Storage();
+            WaterRecycler();
+            WeatherStation();
+            RoverGarage();
+            FoodStorage();
+            OxygenTank();
+            RobotFactory();
+            Robot();
+            FishFarm();
+            TransportRoverModel();
+            WaterTower();
+            Cinema();
+            School();
+            // Zapis modeli usuwa dodatkowe części prefabów – wygląd poziomów dokładamy na końcu.
+            LevelVisualsSetup.Run();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: modele modułów gotowe.");
+        }
+
+        // =====================================================================
+        // Segmenty bazy
+        // =====================================================================
+
+        private static void Bedroom()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), soft = b.Mat(M.Insulation), dark = b.Mat(M.Dark);
+            int accent = b.Mat(M.Load("M_AccentBedroom")), steel = b.Mat(M.Steel);
+            const float h = 1.8f;
+
+            Plinth(b, h, h);
+            // Twardy pierścień na dole, nad nim miękka, pikowana powłoka i spłaszczona kopułka.
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.28f, 0f), new Vector3(3.6f, 0.56f, 3.6f), 0.75f);
+            b.ChamferBox(accent, new Vector3(0f, 0.74f, 0f), new Vector3(3.64f, 0.08f, 3.64f), 0.76f);
+            b.ChamferBox(soft, new Vector3(0f, 0.78f + 0.62f, 0f), new Vector3(3.5f, 1.24f, 3.5f), 0.74f);
+            b.Push(new Vector3(0f, 2.02f, 0f), Quaternion.Euler(0f, 22.5f, 0f), new Vector3(1.62f, 0.5f, 1.62f));
+            b.Dome(soft, Vector3.zero, 1f, 1f, 8, 3);
+            b.Pop();
+
+            // Okienka kajut: po trzy na bokach, większe od frontu.
+            foreach (float z in new[] { -0.75f, 0.05f, 0.85f })
+            {
+                Window(b, new Vector3(1.75f, 1.45f, z), 90f, 0.38f, 0.38f);
+                Window(b, new Vector3(-1.75f, 1.45f, z), -90f, 0.38f, 0.38f);
+            }
+
+            Window(b, new Vector3(0f, 1.4f, 1.75f), 0f, 0.95f, 0.45f);
+
+            // Właz na dachu i antena.
+            b.Cylinder(dark, new Vector3(0f, 2.45f, 0f), new Vector3(0f, 2.6f, 0f), 0.28f, 8);
+            b.Cylinder(steel, new Vector3(0.8f, 2.2f, -0.6f), new Vector3(0.8f, 2.95f, -0.6f), 0.03f, 4);
+            b.Box(steel, new Vector3(0.8f, 2.95f, -0.6f), new Vector3(0.08f, 0.08f, 0.08f));
+
+            Corridor(b, -1.75f);
+            Save("Bedroom", b);
+        }
+
+        private static void Showers()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark);
+            int accent = b.Mat(M.Load("M_AccentShowers"));
+            const float r = 1.72f;
+            float apothem = r * Mathf.Cos(Mathf.PI / 8f);
+
+            Plinth(b, 1.8f, 1.8f);
+            // Ośmiokątny zbiornik (bez okien – łazienka) ze stożkowym dachem.
+            b.Tube(panels, new Vector3(0f, 0.16f, 0f), new Vector3(0f, 1.85f, 0f), r, r, 8, false, false, 22.5f);
+            b.Tube(steel, new Vector3(0f, 1.85f, 0f), new Vector3(0f, 2.15f, 0f), r, 1.1f, 8, false, true, 22.5f);
+            foreach (float y in new[] { 0.55f, 1.55f })
+                b.Tube(accent, new Vector3(0f, y, 0f), new Vector3(0f, y + 0.08f, 0f), r + 0.03f, r + 0.03f, 8, false, false, 22.5f);
+
+            // Dwa poziome baki na wodę na siodłach.
+            foreach (float z in new[] { -0.38f, 0.38f })
+            {
+                b.Cylinder(steel, new Vector3(-0.8f, 2.48f, z), new Vector3(0.8f, 2.48f, z), 0.28f, 10);
+                b.Tube(accent, new Vector3(-0.82f, 2.48f, z), new Vector3(-0.72f, 2.48f, z), 0.3f, 0.3f, 10);
+                b.Tube(accent, new Vector3(0.72f, 2.48f, z), new Vector3(0.82f, 2.48f, z), 0.3f, 0.3f, 10);
+                foreach (float x in new[] { -0.5f, 0.5f })
+                    b.Box(dark, new Vector3(x, 2.2f, z), new Vector3(0.1f, 0.14f, 0.42f));
+            }
+
+            // Rury z baków w dół, po boku zbiornika.
+            b.Cylinder(dark, new Vector3(0.82f, 2.48f, 0.38f), new Vector3(apothem + 0.06f, 2.3f, 0.38f), 0.05f, 6);
+            b.Cylinder(dark, new Vector3(apothem + 0.06f, 2.3f, 0.38f), new Vector3(apothem + 0.06f, 0.2f, 0.38f), 0.05f, 6);
+            b.Cylinder(dark, new Vector3(apothem + 0.06f, 2.0f, -0.38f), new Vector3(apothem + 0.06f, 0.2f, -0.38f), 0.05f, 6);
+            b.Cylinder(dark, new Vector3(0.82f, 2.48f, -0.38f), new Vector3(apothem + 0.06f, 2.0f, -0.38f), 0.05f, 6);
+
+            // Kratka wentylacji pary od frontu i kominki na dachu.
+            b.Box(dark, new Vector3(0f, 1.05f, apothem + 0.02f), new Vector3(0.9f, 0.45f, 0.04f));
+            for (int i = 0; i < 4; i++)
+                b.Box(steel, new Vector3(0f, 0.88f + i * 0.11f, apothem + 0.05f), new Vector3(0.86f, 0.03f, 0.03f));
+            foreach (float x in new[] { -0.55f, 0.55f })
+            {
+                b.Cylinder(steel, new Vector3(x, 2.0f, 0.9f), new Vector3(x, 2.45f, 0.9f), 0.08f, 6);
+                b.Tube(dark, new Vector3(x, 2.45f, 0.9f), new Vector3(x, 2.55f, 0.9f), 0.14f, 0.02f, 6);
+            }
+
+            Corridor(b, -apothem);
+            Save("Showers", b);
+        }
+
+        private static void Kitchen()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int accent = b.Mat(M.Load("M_AccentKitchen"));
+            const float hx = 1.5f, hz = 1.8f, wallTop = 1.7f, ridge = 2.3f;
+
+            Plinth(b, 1.8f, 1.8f);
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + (wallTop - 0.16f) / 2f, 0f), new Vector3(hx * 2f, wallTop - 0.16f, hz * 2f), 0.3f);
+            b.ChamferBox(accent, new Vector3(0f, 0.6f, 0f), new Vector3(hx * 2f + 0.04f, 0.09f, hz * 2f + 0.04f), 0.31f);
+
+            // Dach jednospadowy (wyżej od strony bazy), z okapem.
+            float ex = hx + 0.12f, ez = hz + 0.12f;
+            var fl = new Vector3(-ex, wallTop, ez);
+            var fr = new Vector3(ex, wallTop, ez);
+            var br = new Vector3(ex, ridge, -ez);
+            var bl = new Vector3(-ex, ridge, -ez);
+            var blLow = new Vector3(-ex, wallTop, -ez);
+            var brLow = new Vector3(ex, wallTop, -ez);
+            b.Quad(metal, new Vector3(0f, 1f, 0.3f), fl, fr, br, bl);
+            b.Polygon(panels, Vector3.left, fl, blLow, bl);
+            b.Polygon(panels, Vector3.right, fr, brLow, br);
+            b.Quad(panels, Vector3.back, blLow, brLow, br, bl);
+            b.Quad(dark, Vector3.down, fl, fr, brLow, blLow);
+
+            // Komin z daszkiem i okap wyciągu.
+            b.Cylinder(steel, new Vector3(1.0f, 1.9f, -1.1f), new Vector3(1.0f, 3.0f, -1.1f), 0.15f, 8);
+            b.Tube(dark, new Vector3(1.0f, 3.0f, -1.1f), new Vector3(1.0f, 3.18f, -1.1f), 0.26f, 0.02f, 8);
+            b.Box(dark, new Vector3(-0.6f, RoofY(-0.4f, hz, wallTop, ridge) + 0.12f, -0.4f), new Vector3(0.8f, 0.3f, 0.6f));
+            b.Cylinder(steel, new Vector3(-0.6f, RoofY(-0.4f, hz, wallTop, ridge) + 0.27f, -0.4f),
+                new Vector3(-0.6f, RoofY(-0.4f, hz, wallTop, ridge) + 0.33f, -0.4f), 0.22f, 10);
+
+            // Okno z blatem od frontu i okienko z boku.
+            Window(b, new Vector3(0f, 1.15f, hz), 0f, 1.25f, 0.5f);
+            b.Box(steel, new Vector3(0f, 0.86f, hz + 0.08f), new Vector3(1.35f, 0.05f, 0.16f));
+            Window(b, new Vector3(-hx, 1.2f, 0.6f), -90f, 0.45f, 0.35f);
+
+            // Skrzynie z żywnością pod ścianą (pomarańczowe pokrywy).
+            foreach (Vector3 p in new[] { new Vector3(hx + 0.24f, 0.36f, 0.9f), new Vector3(hx + 0.24f, 0.36f, 0.3f), new Vector3(hx + 0.24f, 0.76f, 0.6f) })
+            {
+                b.Box(metal, p, new Vector3(0.36f, 0.38f, 0.5f));
+                b.Box(accent, p + Vector3.up * 0.2f, new Vector3(0.38f, 0.04f, 0.52f));
+            }
+
+            Corridor(b, -hz);
+            Save("Kitchen", b);
+        }
+
+        private static float RoofY(float z, float hz, float low, float high) => Mathf.Lerp(high, low, (z + hz) / (2f * hz));
+
+        private static void Workshop()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int hazard = b.Mat(M.Hazard), accent = b.Mat(M.Load("M_AccentWorkshop"));
+            const float hx = 1.5f, hz = 3.8f, wallTop = 1.75f, toothTop = 2.4f;
+
+            Plinth(b, 1.8f, hz);
+            b.Box(panels, new Vector3(0f, 0.16f + (wallTop - 0.16f) / 2f, 0f), new Vector3(hx * 2f, wallTop - 0.16f, hz * 2f));
+            b.Box(accent, new Vector3(0f, 0.45f, 0f), new Vector3(hx * 2f + 0.04f, 0.1f, hz * 2f + 0.04f));
+
+            // Dach szedowy: cztery „zęby” – skos z blachy, pionowa ściana z żaluzjami.
+            const int teeth = 4;
+            float depth = hz * 2f / teeth;
+            for (int i = 0; i < teeth; i++)
+            {
+                float z0 = -hz + i * depth, z1 = z0 + depth;
+                var a0 = new Vector3(-hx, wallTop, z0);
+                var a1 = new Vector3(hx, wallTop, z0);
+                var c0 = new Vector3(-hx, toothTop, z1);
+                var c1 = new Vector3(hx, toothTop, z1);
+                var d0 = new Vector3(-hx, wallTop, z1);
+                var d1 = new Vector3(hx, wallTop, z1);
+                b.Quad(metal, new Vector3(0f, 1f, -0.6f), a0, a1, c1, c0);
+                b.Quad(dark, Vector3.forward, d0, d1, c1, c0);
+                b.Polygon(panels, Vector3.left, a0, d0, c0);
+                b.Polygon(panels, Vector3.right, a1, d1, c1);
+                for (int s = 0; s < 4; s++)
+                {
+                    float y = wallTop + 0.1f + s * 0.14f;
+                    b.Box(steel, new Vector3(0f, y, z1 + 0.03f), new Vector3(hx * 2f - 0.1f, 0.03f, 0.06f));
+                }
+            }
+
+            // Brama rolowana od frontu w ramie w pasy ostrzegawcze.
+            const float doorW = 1.7f, doorH = 1.3f;
+            b.Box(metal, new Vector3(0f, 0.16f + doorH / 2f, hz + 0.02f), new Vector3(doorW, doorH, 0.04f));
+            for (int i = 0; i < 9; i++)
+                b.Box(dark, new Vector3(0f, 0.26f + i * 0.14f, hz + 0.05f), new Vector3(doorW - 0.04f, 0.025f, 0.02f));
+            b.Box(hazard, new Vector3(-doorW / 2f - 0.09f, 0.16f + doorH / 2f + 0.05f, hz + 0.04f), new Vector3(0.16f, doorH + 0.1f, 0.08f));
+            b.Box(hazard, new Vector3(doorW / 2f + 0.09f, 0.16f + doorH / 2f + 0.05f, hz + 0.04f), new Vector3(0.16f, doorH + 0.1f, 0.08f));
+            b.Box(hazard, new Vector3(0f, 0.16f + doorH + 0.1f, hz + 0.04f), new Vector3(doorW + 0.34f, 0.16f, 0.08f));
+            b.Box(M.Light != null ? b.Mat(M.Light) : dark, new Vector3(0f, 1.72f, hz + 0.06f), new Vector3(0.3f, 0.06f, 0.06f));
+
+            // Część biurowa od strony bazy: okna po bokach (widok na halę i teren).
+            foreach (float z in new[] { -2.9f, -2.1f })
+            {
+                Window(b, new Vector3(hx, 1.15f, z), 90f, 0.55f, 0.4f);
+                Window(b, new Vector3(-hx, 1.15f, z), -90f, 0.55f, 0.4f);
+            }
+
+            // Żuraw na dachu.
+            b.Cylinder(steel, new Vector3(1.1f, wallTop, 1.2f), new Vector3(1.1f, 3.1f, 1.2f), 0.07f, 6);
+            b.Beam(accent, new Vector3(1.1f, 3.05f, 1.2f), new Vector3(-0.4f, 3.05f, 2.2f), 0.1f);
+            b.Beam(steel, new Vector3(1.1f, 2.6f, 1.2f), new Vector3(0.4f, 3.0f, 1.67f), 0.05f);
+            b.Cylinder(dark, new Vector3(-0.4f, 3.0f, 2.2f), new Vector3(-0.4f, 2.6f, 2.2f), 0.015f, 4);
+            b.Box(hazard, new Vector3(-0.4f, 2.55f, 2.2f), new Vector3(0.12f, 0.1f, 0.12f));
+
+            // Butle gazowe pod ścianą i skrzynie z narzędziami.
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 1.0f + i * 0.3f;
+                b.Cylinder(steel, new Vector3(hx + 0.2f, 0.16f, z), new Vector3(hx + 0.2f, 0.95f, z), 0.11f, 8);
+                b.Tube(accent, new Vector3(hx + 0.2f, 0.95f, z), new Vector3(hx + 0.2f, 1.07f, z), 0.11f, 0.04f, 8);
+            }
+
+            b.Box(dark, new Vector3(-hx - 0.24f, 0.36f, 1.7f), new Vector3(0.38f, 0.4f, 0.7f));
+            b.Box(hazard, new Vector3(-hx - 0.24f, 0.58f, 1.7f), new Vector3(0.4f, 0.04f, 0.72f));
+            b.Box(metal, new Vector3(-hx - 0.24f, 0.31f, 0.6f), new Vector3(0.36f, 0.3f, 0.4f));
+            // Kontener z rudą do przerobu przy drzwiach od strony kopalni.
+            b.Box(metal, new Vector3(hx + 0.24f, 0.4f, -0.6f), new Vector3(0.38f, 0.48f, 1.0f));
+            b.Dome(b.Mat(M.Rock), new Vector3(hx + 0.24f, 0.64f, -0.6f), 0.18f, 0.1f, 6, 1);
+
+            Corridor(b, -hz);
+            Save("Workshop", b);
+        }
+
+        private static void RelaxRoom()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), window = b.Mat(M.Window);
+            int accent = b.Mat(M.Load("M_AccentRelax")), soft = b.Mat(M.Insulation);
+            // 6×6 pól: kopuła o promieniu 2,75 m.
+            const float r = 2.75f, ringTop = 0.8f, domeH = 2.1f;
+
+            Plinth(b, 2.8f, 2.8f);
+            b.Tube(panels, new Vector3(0f, 0.16f, 0f), new Vector3(0f, ringTop, 0f), r, r, 12, false, false);
+            b.Tube(accent, new Vector3(0f, ringTop - 0.04f, 0f), new Vector3(0f, ringTop + 0.05f, 0f), r + 0.03f, r + 0.03f, 12, false, false);
+            var domeBase = new Vector3(0f, ringTop, 0f);
+            // Kopuła: dolny pas z panoramicznymi szybami, wyżej pikowana izolacja.
+            b.DomeBand(steel, domeBase, r, domeH, 12, 0f, 0.1f);
+            b.DomeBand(window, domeBase, r, domeH, 12, 0.1f, 0.42f);
+            b.DomeBand(steel, domeBase, r, domeH, 12, 0.42f, 0.5f);
+            // Górna część kopuły jako osobna, mniejsza kopułka od wysokości pasa 0.5.
+            float t = 0.5f * Mathf.PI / 2f;
+            float topR = Mathf.Cos(t) * r, topY = ringTop + Mathf.Sin(t) * domeH;
+            b.Dome(soft, new Vector3(0f, topY, 0f), topR, domeH - Mathf.Sin(t) * domeH, 12, 3);
+
+            // Słupki okien (żebra) w pasie szyb.
+            for (int i = 0; i < 12; i++)
+            {
+                float a = Mathf.PI * 2f * i / 12f;
+                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 low = domeBase + dir * (Mathf.Cos(0.1f * Mathf.PI / 2f) * r + 0.02f) + Vector3.up * Mathf.Sin(0.1f * Mathf.PI / 2f) * domeH;
+                Vector3 high = domeBase + dir * (Mathf.Cos(0.42f * Mathf.PI / 2f) * r + 0.02f) + Vector3.up * Mathf.Sin(0.42f * Mathf.PI / 2f) * domeH;
+                b.Beam(steel, low, high, 0.05f);
+            }
+
+            // Antena satelitarna (telewizja z Ziemi).
+            var mast = new Vector3(0.9f, 2.65f, -0.7f);
+            b.Cylinder(dark, mast, mast + Vector3.up * 0.55f, 0.04f, 6);
+            Vector3 dishDir = new Vector3(0.35f, 0.75f, 0.55f).normalized;
+            Vector3 dishBase = mast + Vector3.up * 0.55f;
+            b.Tube(steel, dishBase, dishBase + dishDir * 0.2f, 0.06f, 0.48f, 12, true, true);
+            b.Beam(dark, dishBase + dishDir * 0.2f, dishBase + dishDir * 0.55f, 0.025f);
+
+            Corridor(b, -r * Mathf.Cos(Mathf.PI / 12f));
+            Save("RelaxRoom", b);
+        }
+
+        private static void OxygenGenerator()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), oxygen = b.Mat(M.Oxygen);
+            int status = b.Mat(M.StatusGreen);
+            const float h = 1.3f;
+
+            Plinth(b, h, h);
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.6f, -0.15f), new Vector3(2.5f, 1.2f, 2.2f), 0.3f);
+            b.ChamferBox(oxygen, new Vector3(0f, 0.45f, -0.15f), new Vector3(2.54f, 0.08f, 2.24f), 0.31f);
+
+            // Dwa wysokie zbiorniki tlenu od frontu.
+            foreach (float x in new[] { -0.7f, 0.7f })
+            {
+                var bottom = new Vector3(x, 0.16f, 0.85f);
+                var top = new Vector3(x, 1.95f, 0.85f);
+                b.Cylinder(oxygen, bottom, top, 0.34f, 10, false);
+                b.Dome(oxygen, top, 0.34f, 0.22f, 10, 2);
+                foreach (float y in new[] { 0.5f, 1.5f })
+                    b.Tube(dark, new Vector3(x, y, 0.85f), new Vector3(x, y + 0.06f, 0.85f), 0.36f, 0.36f, 10, false, false);
+                b.Cylinder(dark, top + Vector3.up * 0.2f, new Vector3(0f, 2.15f, 0.85f), 0.04f, 6);
+            }
+
+            // Zbiornik wodoru na dachu (poziomy), rury i komin.
+            b.Cylinder(steel, new Vector3(-0.75f, 1.62f, -0.55f), new Vector3(0.75f, 1.62f, -0.55f), 0.26f, 10);
+            foreach (float x in new[] { -0.5f, 0.5f })
+                b.Box(dark, new Vector3(x, 1.42f, -0.55f), new Vector3(0.08f, 0.12f, 0.36f));
+            b.Cylinder(dark, new Vector3(0f, 2.15f, 0.85f), new Vector3(0f, 1.62f, -0.3f), 0.04f, 6);
+            b.Cylinder(steel, new Vector3(-0.85f, 1.36f, -1.0f), new Vector3(-0.85f, 2.5f, -1.0f), 0.09f, 8);
+            b.Tube(dark, new Vector3(-0.85f, 2.5f, -1.0f), new Vector3(-0.85f, 2.62f, -1.0f), 0.16f, 0.03f, 8);
+
+            // Kontrolki pracy.
+            for (int i = 0; i < 3; i++)
+                b.Box(status, new Vector3(-0.15f + i * 0.15f, 1.15f, 0.97f), new Vector3(0.08f, 0.05f, 0.03f));
+
+            Corridor(b, -1.25f);
+            Save("OxygenGenerator", b);
+        }
+
+        // =====================================================================
+        // Nowe budynki
+        // =====================================================================
+
+        /// <summary>Siłownia: hala z łukowym dachem w poprzek, duże okno od frontu, czerwony akcent, sztanga na szyldzie.</summary>
+        private static void Gym()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int accent = b.Mat(M.Load("M_AccentGym"));
+            const float hx = 1.8f, hz = 1.8f, wall = 1.3f;
+
+            Plinth(b, hx, hz);
+            b.Box(panels, new Vector3(0f, 0.16f + (wall - 0.16f) / 2f, 0f), new Vector3(hx * 2f, wall - 0.16f, hz * 2f));
+            b.Box(accent, new Vector3(0f, 0.5f, 0f), new Vector3(hx * 2f + 0.04f, 0.1f, hz * 2f + 0.04f));
+            // Dach łukowy (oś wzdłuż X) z żebrami.
+            const int steps = 8;
+            for (int i = 0; i < steps; i++)
+            {
+                float a0 = Mathf.PI * i / steps, a1 = Mathf.PI * (i + 1) / steps;
+                var p0 = new Vector2(-Mathf.Cos(a0) * hz, wall + Mathf.Sin(a0) * 0.9f);
+                var p1 = new Vector2(-Mathf.Cos(a1) * hz, wall + Mathf.Sin(a1) * 0.9f);
+                b.Quad(metal, new Vector3(0f, (p0.y + p1.y) / 2f - wall, (p0.x + p1.x) / 2f),
+                    new Vector3(-hx, p0.y, p0.x), new Vector3(hx, p0.y, p0.x), new Vector3(hx, p1.y, p1.x), new Vector3(-hx, p1.y, p1.x));
+                foreach (float x in new[] { -hx, hx })
+                    b.Polygon(panels, new Vector3(x, 0f, 0f), new Vector3(x, wall, 0f), new Vector3(x, p0.y, p0.x), new Vector3(x, p1.y, p1.x));
+            }
+
+            foreach (float x in new[] { -1.2f, 0f, 1.2f })
+                for (int i = 0; i < steps; i++)
+                {
+                    float a0 = Mathf.PI * i / steps, a1 = Mathf.PI * (i + 1) / steps;
+                    b.Beam(steel, new Vector3(x, wall + Mathf.Sin(a0) * 0.92f, -Mathf.Cos(a0) * (hz + 0.02f)),
+                        new Vector3(x, wall + Mathf.Sin(a1) * 0.92f, -Mathf.Cos(a1) * (hz + 0.02f)), 0.06f);
+                }
+
+            // Szerokie okno od frontu (widok na Marsa przy bieżni) i szyld ze sztangą na szczycie dachu.
+            Window(b, new Vector3(0f, 0.95f, hz), 0f, 2.4f, 0.55f);
+            const float ridge = wall + 0.92f;
+            b.Box(dark, new Vector3(0f, ridge + 0.15f, 0f), new Vector3(1.0f, 0.3f, 0.06f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float z = side * 0.05f;
+                b.Cylinder(steel, new Vector3(-0.35f, ridge + 0.15f, z), new Vector3(0.35f, ridge + 0.15f, z), 0.025f, 6);
+                foreach (float x in new[] { -0.3f, 0.3f })
+                    b.Cylinder(accent, new Vector3(x - 0.04f, ridge + 0.15f, z), new Vector3(x + 0.04f, ridge + 0.15f, z), 0.1f, 8);
+            }
+
+            Corridor(b, -hz);
+            Save("Gym", b);
+        }
+
+        /// <summary>Ambulatorium: biały moduł z zielonym krzyżem, kopułką lampy ratunkowej i małymi oknami.</summary>
+        private static void MedBay()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), soft = b.Mat(M.Insulation);
+            int accent = b.Mat(M.Load("M_AccentMed")), light = b.Mat(M.Light);
+            const float hx = 1.75f, hz = 1.75f;
+
+            Plinth(b, 1.8f, 1.8f);
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.85f, 0f), new Vector3(hx * 2f, 1.7f, hz * 2f), 0.5f);
+            b.ChamferBox(accent, new Vector3(0f, 0.55f, 0f), new Vector3(hx * 2f + 0.04f, 0.12f, hz * 2f + 0.04f), 0.51f);
+            b.ChamferBox(soft, new Vector3(0f, 1.95f, 0f), new Vector3(hx * 2f - 0.6f, 0.2f, hz * 2f - 0.6f), 0.35f);
+
+            // Zielone krzyże na froncie i na dachu.
+            foreach ((Vector3 at, Vector3 size1, Vector3 size2) in new[]
+            {
+                (new Vector3(0f, 1.25f, hz + 0.02f), new Vector3(0.18f, 0.6f, 0.04f), new Vector3(0.6f, 0.18f, 0.04f)),
+                (new Vector3(0f, 2.06f, 0f), new Vector3(0.22f, 0.02f, 0.8f), new Vector3(0.8f, 0.02f, 0.22f))
+            })
+            {
+                b.Box(accent, at, size1);
+                b.Box(accent, at, size2);
+            }
+
+            foreach (float z in new[] { -0.6f, 0.6f })
+            {
+                Window(b, new Vector3(hx, 1.2f, z), 90f, 0.4f, 0.35f);
+                Window(b, new Vector3(-hx, 1.2f, z), -90f, 0.4f, 0.35f);
+            }
+
+            // Lampa ratunkowa i wywietrznik.
+            b.Cylinder(dark, new Vector3(0.9f, 1.86f, 0.9f), new Vector3(0.9f, 2.0f, 0.9f), 0.12f, 8);
+            b.Dome(light, new Vector3(0.9f, 2.0f, 0.9f), 0.12f, 0.12f, 8, 2);
+            b.Cylinder(steel, new Vector3(-0.9f, 1.86f, -0.9f), new Vector3(-0.9f, 2.25f, -0.9f), 0.1f, 6);
+
+            Corridor(b, -hz);
+            Save("MedBay", b);
+        }
+
+        /// <summary>Magazyn: niska, szeroka hala z dużymi drzwiami i kontenerami w kolorach zasobów.</summary>
+        private static void Storage()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), metal = b.Mat(M.Metal), dark = b.Mat(M.Dark), hazard = b.Mat(M.Hazard);
+            int battery = b.Mat(M.Battery), extractor = b.Mat(M.Extractor), accent = b.Mat(M.Load("M_AccentWorkshop"));
+            const float hx = 1.8f, hz = 1.8f, top = 1.45f;
+
+            Plinth(b, hx, hz);
+            b.Box(metal, new Vector3(0f, 0.16f + (top - 0.16f) / 2f, -0.3f), new Vector3(hx * 2f, top - 0.16f, hz * 2f - 0.6f));
+            // Żebrowanie ścian (blacha trapezowa).
+            for (int i = 0; i < 9; i++)
+            {
+                float x = -hx + 0.2f + i * 0.4f;
+                b.Box(panels, new Vector3(x, 0.8f, hz - 0.62f), new Vector3(0.06f, 1.2f, 0.04f));
+            }
+
+            b.Box(panels, new Vector3(0f, top + 0.05f, -0.3f), new Vector3(hx * 2f + 0.1f, 0.1f, hz * 2f - 0.5f));
+            b.Box(hazard, new Vector3(0f, 0.75f, hz - 0.58f), new Vector3(1.5f, 1.0f, 0.03f));
+            b.Box(dark, new Vector3(0f, 0.72f, hz - 0.56f), new Vector3(1.3f, 0.9f, 0.03f));
+
+            // Kontenery na placyku przed magazynem.
+            (Vector3 pos, int mat)[] crates =
+            {
+                (new Vector3(-1.2f, 0.36f, 1.5f), battery), (new Vector3(-0.6f, 0.36f, 1.5f), extractor),
+                (new Vector3(1.2f, 0.36f, 1.5f), accent), (new Vector3(1.2f, 0.76f, 1.5f), extractor)
+            };
+            foreach ((Vector3 pos, int mat) in crates)
+            {
+                b.Box(mat, pos, new Vector3(0.5f, 0.4f, 0.4f));
+                b.Box(dark, pos + Vector3.up * 0.21f, new Vector3(0.52f, 0.03f, 0.42f));
+            }
+
+            Corridor(b, -hz + 0.6f);
+            Save("Storage", b);
+        }
+
+        /// <summary>Recykler wody 3×3: trzy zbiorniki filtrów, kolumna oczyszczania, rury.</summary>
+        private static void WaterRecycler()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), extractor = b.Mat(M.Extractor);
+            int status = b.Mat(M.StatusGreen);
+            const float h = 1.3f;
+
+            Plinth(b, h, h);
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.45f, -0.5f), new Vector3(2.5f, 0.9f, 1.4f), 0.25f);
+            foreach (float x in new[] { -0.8f, 0f, 0.8f })
+            {
+                var bottom = new Vector3(x, 0.16f, 0.65f);
+                b.Cylinder(extractor, bottom, bottom + Vector3.up * 1.1f, 0.33f, 10, false);
+                b.Dome(extractor, bottom + Vector3.up * 1.1f, 0.33f, 0.18f, 10, 2);
+                b.Tube(dark, bottom + Vector3.up * 0.4f, bottom + Vector3.up * 0.46f, 0.35f, 0.35f, 10, false, false);
+                b.Cylinder(steel, bottom + new Vector3(0f, 1.25f, 0f), new Vector3(x, 1.35f, -0.2f), 0.04f, 6);
+            }
+
+            b.Cylinder(steel, new Vector3(-0.8f, 1.35f, -0.2f), new Vector3(0.8f, 1.35f, -0.2f), 0.05f, 6);
+            b.Cylinder(steel, new Vector3(0.7f, 1.06f, -0.6f), new Vector3(0.7f, 2.1f, -0.6f), 0.14f, 8);
+            b.Tube(dark, new Vector3(0.7f, 2.1f, -0.6f), new Vector3(0.7f, 2.22f, -0.6f), 0.2f, 0.04f, 8);
+            b.Box(status, new Vector3(-0.6f, 0.85f, 0.21f), new Vector3(0.08f, 0.05f, 0.02f));
+            b.Box(status, new Vector3(-0.45f, 0.85f, 0.21f), new Vector3(0.08f, 0.05f, 0.02f));
+
+            Corridor(b, -1.2f);
+            Save("WaterRecycler", b);
+        }
+
+        /// <summary>Stacja meteo 2×2: maszt z anemometrem i chorągiewką, czasza, skrzynka z czujnikami, panel słoneczny.</summary>
+        private static void WeatherStation()
+        {
+            var b = new ModelBuilder();
+            int steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), solar = b.Mat(M.Solar), light = b.Mat(M.Light);
+            int panels = b.Mat(M.Panels), accent = b.Mat(M.PadMarking);
+
+            b.Box(dark, new Vector3(0f, 0.05f, 0f), new Vector3(1.8f, 0.1f, 1.8f));
+            // Maszt kratowy z odciągami.
+            var mastBase = new Vector3(-0.2f, 0.1f, -0.2f);
+            const float mastTop = 2.6f;
+            foreach (float x in new[] { -0.12f, 0.12f })
+                foreach (float z in new[] { -0.12f, 0.12f })
+                    b.Beam(steel, mastBase + new Vector3(x, 0f, z), mastBase + new Vector3(x * 0.4f, mastTop, z * 0.4f), 0.04f);
+            for (int i = 1; i < 6; i++)
+            {
+                float y = mastTop * i / 6f;
+                float s = Mathf.Lerp(0.12f, 0.05f, y / mastTop);
+                b.Box(steel, mastBase + new Vector3(0f, y, 0f), new Vector3(s * 2f + 0.03f, 0.03f, s * 2f + 0.03f));
+            }
+
+            foreach (Vector3 anchor in new[] { new Vector3(0.75f, 0.1f, -0.75f), new Vector3(-0.85f, 0.1f, 0.6f), new Vector3(0.7f, 0.1f, 0.75f) })
+                b.Cylinder(dark, mastBase + Vector3.up * 1.8f, anchor, 0.01f, 4);
+
+            // Anemometr (trzy czasze) i chorągiewka.
+            Vector3 top = mastBase + Vector3.up * mastTop;
+            b.Cylinder(dark, top, top + Vector3.up * 0.25f, 0.025f, 6);
+            for (int i = 0; i < 3; i++)
+            {
+                float a = Mathf.PI * 2f * i / 3f;
+                Vector3 arm = top + Vector3.up * 0.25f + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.22f;
+                b.Beam(steel, top + Vector3.up * 0.25f, arm, 0.02f);
+                b.Dome(accent, arm, 0.06f, 0.06f, 6, 1);
+            }
+
+            b.Beam(steel, top + Vector3.up * 0.12f, top + new Vector3(0.35f, 0.12f, 0f), 0.02f);
+            b.Box(accent, top + new Vector3(0.38f, 0.12f, 0f), new Vector3(0.12f, 0.1f, 0.01f));
+            b.Box(light, top + Vector3.up * 0.3f, new Vector3(0.05f, 0.05f, 0.05f));
+
+            // Skrzynka czujników, panel słoneczny i czasza łączności.
+            b.Box(panels, new Vector3(0.45f, 0.4f, 0.3f), new Vector3(0.5f, 0.6f, 0.4f));
+            b.Box(dark, new Vector3(0.45f, 0.72f, 0.3f), new Vector3(0.56f, 0.04f, 0.46f));
+            b.Push(new Vector3(0.45f, 0.95f, -0.45f), Quaternion.Euler(-30f, 0f, 0f));
+            b.Box(steel, Vector3.zero, new Vector3(0.7f, 0.03f, 0.5f), true);
+            b.Box(solar, new Vector3(0f, 0.02f, 0f), new Vector3(0.66f, 0.01f, 0.46f));
+            b.Pop();
+            b.Beam(steel, new Vector3(0.45f, 0.1f, -0.45f), new Vector3(0.45f, 0.9f, -0.45f), 0.04f);
+            Vector3 dishBase = new Vector3(-0.55f, 0.6f, 0.55f);
+            b.Cylinder(dark, new Vector3(-0.55f, 0.1f, 0.55f), dishBase, 0.03f, 6);
+            b.Tube(steel, dishBase, dishBase + new Vector3(0.1f, 0.18f, 0.1f).normalized * 0.15f, 0.04f, 0.3f, 10);
+
+            Save("WeatherStation", b);
+        }
+
+        /// <summary>Garaż łazików 3×3: wiata na słupach, tylna ściana, słupek ładowania z kontrolką, oznaczenie miejsc.</summary>
+        private static void RoverGarage()
+        {
+            var b = new ModelBuilder();
+            int grating = b.Mat(M.Grating), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int hazard = b.Mat(M.Hazard), status = b.Mat(M.StatusGreen), panels = b.Mat(M.Panels), light = b.Mat(M.Light);
+            const float h = 1.4f, roof = 1.6f;
+
+            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(2.9f, 0.12f, 2.9f));
+            b.Box(grating, new Vector3(0f, 0.13f, 0f), new Vector3(2.8f, 0.03f, 2.8f));
+            // Słupy, dach (pochylony do tyłu) i tylna ściana.
+            foreach (float x in new[] { -h, h })
+                foreach (float z in new[] { -h, h })
+                    b.Beam(steel, new Vector3(x, 0.12f, z), new Vector3(x, roof + (z < 0f ? 0.2f : 0f), z), 0.1f);
+            b.Quad(metal, new Vector3(0f, 1f, 0.15f),
+                new Vector3(-h - 0.1f, roof, h + 0.1f), new Vector3(h + 0.1f, roof, h + 0.1f),
+                new Vector3(h + 0.1f, roof + 0.2f, -h - 0.1f), new Vector3(-h - 0.1f, roof + 0.2f, -h - 0.1f));
+            b.Quad(dark, new Vector3(0f, -1f, 0f),
+                new Vector3(-h - 0.1f, roof - 0.02f, h + 0.1f), new Vector3(h + 0.1f, roof - 0.02f, h + 0.1f),
+                new Vector3(h + 0.1f, roof + 0.18f, -h - 0.1f), new Vector3(-h - 0.1f, roof + 0.18f, -h - 0.1f));
+            b.Box(panels, new Vector3(0f, 0.85f, -h), new Vector3(h * 2f, 1.45f, 0.08f));
+            b.Box(hazard, new Vector3(0f, roof - 0.05f, h + 0.08f), new Vector3(h * 2f + 0.2f, 0.12f, 0.04f));
+
+            // Dwa stanowiska: linie na podłodze i słupki ładowania.
+            foreach (float x in new[] { -0.7f, 0.7f })
+            {
+                b.Box(hazard, new Vector3(x - 0.6f, 0.15f, 0.2f), new Vector3(0.06f, 0.01f, 2.0f));
+                b.Box(dark, new Vector3(x, 0.45f, -h + 0.2f), new Vector3(0.22f, 0.65f, 0.18f));
+                b.Box(status, new Vector3(x, 0.68f, -h + 0.3f), new Vector3(0.08f, 0.05f, 0.02f));
+                b.Cylinder(dark, new Vector3(x + 0.1f, 0.5f, -h + 0.3f), new Vector3(x + 0.25f, 0.2f, -h + 0.6f), 0.02f, 4);
+            }
+
+            b.Box(hazard, new Vector3(0.7f + 0.6f, 0.15f, 0.2f), new Vector3(0.06f, 0.01f, 2.0f));
+            b.Box(light, new Vector3(0f, roof - 0.08f, 0f), new Vector3(0.6f, 0.04f, 0.1f));
+
+            Save("RoverGarage", b);
+        }
+
+        /// <summary>Magazyn jedzenia: chłodzona spiżarnia (izolowane ściany, agregaty chłodnicze na dachu, zielone skrzynie).</summary>
+        private static void FoodStorage()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), soft = b.Mat(M.Insulation), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel);
+            int plants = b.Mat(M.Plants), status = b.Mat(M.StatusGreen);
+            const float hx = 1.75f, hz = 1.75f, top = 1.55f;
+
+            Plinth(b, 1.8f, 1.8f);
+            b.ChamferBox(soft, new Vector3(0f, 0.16f + (top - 0.16f) / 2f, 0f), new Vector3(hx * 2f, top - 0.16f, hz * 2f), 0.3f);
+            b.ChamferBox(panels, new Vector3(0f, top + 0.05f, 0f), new Vector3(hx * 2f + 0.06f, 0.1f, hz * 2f + 0.06f), 0.32f);
+            b.ChamferBox(plants, new Vector3(0f, 0.45f, 0f), new Vector3(hx * 2f + 0.04f, 0.08f, hz * 2f + 0.04f), 0.31f);
+
+            // Agregaty chłodnicze z wentylatorami.
+            foreach (float x in new[] { -0.8f, 0.8f })
+            {
+                b.Box(steel, new Vector3(x, top + 0.3f, -0.6f), new Vector3(0.9f, 0.4f, 0.7f));
+                b.Cylinder(dark, new Vector3(x, top + 0.5f, -0.6f), new Vector3(x, top + 0.55f, -0.6f), 0.28f, 10);
+                b.Beam(steel, new Vector3(x - 0.26f, top + 0.56f, -0.6f), new Vector3(x + 0.26f, top + 0.56f, -0.6f), 0.03f);
+                b.Beam(steel, new Vector3(x, top + 0.56f, -0.86f), new Vector3(x, top + 0.56f, -0.34f), 0.03f);
+            }
+
+            b.Cylinder(dark, new Vector3(-0.8f, top + 0.3f, -0.25f), new Vector3(-0.8f, top + 0.1f, 0.6f), 0.04f, 6);
+            // Drzwi chłodni z panelem temperatury i skrzynie z żywnością przy wejściu.
+            b.Box(dark, new Vector3(0f, 0.75f, hz + 0.01f), new Vector3(0.9f, 1.1f, 0.04f));
+            b.Box(steel, new Vector3(0.32f, 0.85f, hz + 0.04f), new Vector3(0.06f, 0.3f, 0.04f));
+            b.Box(status, new Vector3(-0.6f, 1.15f, hz + 0.03f), new Vector3(0.12f, 0.06f, 0.02f));
+            foreach (Vector3 p in new[] { new Vector3(1.25f, 0.33f, hz + 0.05f), new Vector3(-1.25f, 0.33f, hz + 0.05f), new Vector3(-1.25f, 0.67f, hz + 0.05f) })
+            {
+                b.Box(plants, p, new Vector3(0.42f, 0.32f, 0.3f));
+                b.Box(dark, p + Vector3.up * 0.17f, new Vector3(0.44f, 0.03f, 0.32f));
+            }
+
+            Corridor(b, -hz);
+            Save("FoodStorage", b);
+        }
+
+        /// <summary>Zbiornik tlenu 2×2: duży poziomy zbiornik na siodłach, zawory, manometr, przyłącze rury, pasy ostrzegawcze.</summary>
+        private static void OxygenTank()
+        {
+            var b = new ModelBuilder();
+            int oxygen = b.Mat(M.Oxygen), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
+            int status = b.Mat(M.StatusGreen);
+
+            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(1.9f, 0.12f, 1.9f));
+            foreach (float z in new[] { -0.5f, 0.5f })
+            {
+                b.Box(steel, new Vector3(0f, 0.32f, z), new Vector3(1.0f, 0.4f, 0.14f));
+                b.Box(hazard, new Vector3(0f, 0.15f, z), new Vector3(1.04f, 0.06f, 0.16f));
+            }
+
+            // Zbiornik leży wzdłuż Z, z kopułkami na końcach.
+            var a = new Vector3(0f, 0.85f, -0.7f);
+            var c = new Vector3(0f, 0.85f, 0.7f);
+            b.Cylinder(oxygen, a, c, 0.55f, 12, false);
+            b.Push(a, Quaternion.Euler(-90f, 0f, 0f));
+            b.Dome(oxygen, Vector3.zero, 0.55f, 0.22f, 12, 2);
+            b.Pop();
+            b.Push(c, Quaternion.Euler(90f, 0f, 0f));
+            b.Dome(oxygen, Vector3.zero, 0.55f, 0.22f, 12, 2);
+            b.Pop();
+            foreach (float z in new[] { -0.35f, 0.35f })
+                b.Tube(dark, new Vector3(0f, 0.85f, z - 0.03f), new Vector3(0f, 0.85f, z + 0.03f), 0.57f, 0.57f, 12, false, false);
+
+            // Zawory i manometr na górze, przyłącze rury z boku.
+            b.Cylinder(steel, new Vector3(0f, 1.38f, 0.2f), new Vector3(0f, 1.6f, 0.2f), 0.06f, 6);
+            b.Cylinder(hazard, new Vector3(-0.12f, 1.6f, 0.2f), new Vector3(0.12f, 1.6f, 0.2f), 0.03f, 6);
+            b.Cylinder(steel, new Vector3(0f, 1.38f, -0.3f), new Vector3(0f, 1.52f, -0.3f), 0.05f, 6);
+            b.Tube(steel, new Vector3(0f, 1.55f, -0.3f), new Vector3(0f, 1.55f, -0.22f), 0.09f, 0.09f, 8);
+            b.Box(status, new Vector3(0f, 1.55f, -0.21f), new Vector3(0.06f, 0.06f, 0.01f));
+            b.Cylinder(dark, new Vector3(0.5f, 0.6f, 0f), new Vector3(0.95f, 0.6f, 0f), 0.07f, 8);
+            b.Tube(steel, new Vector3(0.82f, 0.6f, 0f), new Vector3(0.88f, 0.6f, 0f), 0.11f, 0.11f, 8);
+
+            Save("OxygenTank", b);
+        }
+
+        /// <summary>Fabryka robotów 4×4 (na zewnątrz): hala z bramą, ramię robota na dachu, przenośnik, komin, kontrolki.</summary>
+        private static void RobotFactory()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), metal = b.Mat(M.Metal), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel);
+            int hazard = b.Mat(M.Hazard), accent = b.Mat(M.Load("M_AccentWorkshop")), status = b.Mat(M.StatusGreen);
+            int light = b.Mat(M.Light), grating = b.Mat(M.Grating);
+            const float hx = 1.7f, hz = 1.5f, top = 1.9f;
+
+            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(3.9f, 0.12f, 3.9f));
+            b.Box(panels, new Vector3(0f, 0.12f + (top - 0.12f) / 2f, -0.3f), new Vector3(hx * 2f, top - 0.12f, hz * 2f));
+            b.Box(accent, new Vector3(0f, 0.55f, -0.3f), new Vector3(hx * 2f + 0.04f, 0.1f, hz * 2f + 0.04f));
+            b.Box(metal, new Vector3(0f, top + 0.06f, -0.3f), new Vector3(hx * 2f + 0.1f, 0.12f, hz * 2f + 0.1f));
+
+            // Brama od frontu (+Z) w pasy i przenośnik wyjeżdżający przed halę.
+            float front = -0.3f + hz;
+            b.Box(hazard, new Vector3(0f, 0.8f, front + 0.02f), new Vector3(1.6f, 1.36f, 0.04f));
+            b.Box(dark, new Vector3(0f, 0.75f, front + 0.04f), new Vector3(1.4f, 1.2f, 0.03f));
+            b.Box(grating, new Vector3(0f, 0.32f, front + 0.55f), new Vector3(1.0f, 0.06f, 1.0f));
+            foreach (float x in new[] { -0.45f, 0.45f })
+                foreach (float z in new[] { front + 0.15f, front + 0.95f })
+                    b.Beam(steel, new Vector3(x, 0.12f, z), new Vector3(x, 0.3f, z), 0.05f);
+            b.Box(light, new Vector3(0f, 1.55f, front + 0.04f), new Vector3(0.4f, 0.06f, 0.04f));
+
+            // Ramię robota na dachu (szyld fabryki).
+            var armBase = new Vector3(-0.9f, top + 0.12f, -0.8f);
+            b.Cylinder(dark, armBase, armBase + Vector3.up * 0.2f, 0.25f, 10);
+            Vector3 elbow = armBase + new Vector3(0.3f, 0.9f, 0.2f);
+            Vector3 wrist = elbow + new Vector3(0.6f, -0.2f, 0.3f);
+            b.Beam(accent, armBase + Vector3.up * 0.2f, elbow, 0.14f);
+            b.Beam(accent, elbow, wrist, 0.11f);
+            b.Tube(dark, elbow + Vector3.left * 0.1f, elbow + Vector3.right * 0.1f, 0.1f, 0.1f, 8);
+            b.Box(steel, wrist + new Vector3(0.05f, -0.08f, 0f), new Vector3(0.16f, 0.16f, 0.16f));
+
+            // Komin, okna kontrolne i kontrolki.
+            b.Cylinder(steel, new Vector3(1.2f, top + 0.1f, -1.3f), new Vector3(1.2f, top + 0.9f, -1.3f), 0.13f, 8);
+            b.Tube(dark, new Vector3(1.2f, top + 0.9f, -1.3f), new Vector3(1.2f, top + 1.02f, -1.3f), 0.2f, 0.04f, 8);
+            Window(b, new Vector3(hx, 1.3f, -0.6f), 90f, 0.7f, 0.35f);
+            Window(b, new Vector3(-hx, 1.3f, -0.6f), -90f, 0.7f, 0.35f);
+            for (int i = 0; i < 3; i++)
+                b.Box(status, new Vector3(1.0f + i * 0.14f, 1.2f, front + 0.03f), new Vector3(0.08f, 0.05f, 0.02f));
+
+            Save("RobotFactory", b);
+        }
+
+        /// <summary>
+        /// Robot budowlano-naprawczy (ok. 0,9 m): gąsienice, korpus w pasy, głowa ze świecącymi „oczami”,
+        /// dwa ramiona (spawarka i chwytak), antena. Prefab: NavMeshAgent + model.
+        /// </summary>
+        private static void Robot()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
+            int light = b.Mat(M.Light), accent = b.Mat(M.Load("M_AccentWorkshop"));
+
+            // Gąsienice z kołami.
+            foreach (float x in new[] { -0.22f, 0.22f })
+            {
+                b.Box(dark, new Vector3(x, 0.1f, 0f), new Vector3(0.12f, 0.16f, 0.5f), true);
+                foreach (float z in new[] { -0.2f, 0f, 0.2f })
+                    b.Tube(steel, new Vector3(x - 0.07f, 0.1f, z), new Vector3(x + 0.07f, 0.1f, z), 0.06f, 0.06f, 8);
+            }
+
+            // Korpus i głowa.
+            b.Box(dark, new Vector3(0f, 0.22f, 0f), new Vector3(0.36f, 0.08f, 0.4f));
+            b.ChamferBox(panels, new Vector3(0f, 0.42f, 0f), new Vector3(0.4f, 0.32f, 0.34f), 0.06f);
+            b.Box(hazard, new Vector3(0f, 0.3f, 0.172f), new Vector3(0.36f, 0.06f, 0.01f));
+            b.Cylinder(dark, new Vector3(0f, 0.58f, 0f), new Vector3(0f, 0.64f, 0f), 0.06f, 6);
+            b.ChamferBox(accent, new Vector3(0f, 0.72f, 0.02f), new Vector3(0.26f, 0.16f, 0.2f), 0.04f);
+            foreach (float x in new[] { -0.06f, 0.06f })
+                b.Box(light, new Vector3(x, 0.74f, 0.125f), new Vector3(0.05f, 0.04f, 0.01f));
+            b.Cylinder(steel, new Vector3(0.08f, 0.8f, -0.04f), new Vector3(0.08f, 1.0f, -0.04f), 0.01f, 4);
+            b.Box(light, new Vector3(0.08f, 1.0f, -0.04f), new Vector3(0.025f, 0.025f, 0.025f));
+
+            // Ramiona: lewe ze spawarką, prawe z chwytakiem.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var shoulder = new Vector3(side * 0.22f, 0.52f, 0.02f);
+                var elbow = new Vector3(side * 0.26f, 0.38f, 0.2f);
+                var hand = new Vector3(side * 0.2f, 0.42f, 0.36f);
+                b.Tube(dark, shoulder - Vector3.right * side * 0.02f, shoulder + Vector3.right * side * 0.04f, 0.05f, 0.05f, 8);
+                b.Beam(steel, shoulder, elbow, 0.05f);
+                b.Beam(steel, elbow, hand, 0.04f);
+                if (side < 0f) b.Tube(accent, hand, hand + new Vector3(0.02f, -0.02f, 0.1f), 0.03f, 0.01f, 6);
+                else
+                {
+                    b.Beam(dark, hand, hand + new Vector3(0.04f, 0.03f, 0.08f), 0.02f);
+                    b.Beam(dark, hand, hand + new Vector3(-0.02f, -0.03f, 0.08f), 0.02f);
+                }
+            }
+
+            Mesh body = SaveMesh("Robot", b, "Assets/Models");
+            var root = new GameObject("Robot");
+            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = 0.3f;
+            agent.height = 1f;
+            agent.speed = 3f;
+            agent.stoppingDistance = 0.15f;
+            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+            AddRendererChild(root, "Model", body, b);
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Robot.prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>
+        /// Hodowla ryb 6×6 (na zewnątrz): cztery okrągłe baseny z wodą pod przeszklonymi kopułkami,
+        /// pompy, rury, zbiornik wody i mała sterownia z oknem.
+        /// </summary>
+        private static void FishFarm()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), panels = b.Mat(M.Panels), water = b.Mat(M.Water);
+            int extractor = b.Mat(M.Extractor), glass = b.Mat(M.Load("M_GreenhouseGlass")), status = b.Mat(M.StatusGreen);
+            int grating = b.Mat(M.Grating);
+
+            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(5.9f, 0.12f, 5.9f));
+            b.Box(grating, new Vector3(0f, 0.13f, 0f), new Vector3(5.7f, 0.03f, 5.7f));
+
+            // Cztery baseny: niebieska ściana, woda, przeszklona kopułka.
+            foreach (float x in new[] { -1.35f, 1.35f })
+                foreach (float z in new[] { -1.05f, 1.35f })
+                {
+                    var c = new Vector3(x, 0.15f, z);
+                    b.Cylinder(extractor, c, c + Vector3.up * 0.6f, 1.05f, 14, false);
+                    b.Tube(dark, c + Vector3.up * 0.58f, c + Vector3.up * 0.66f, 1.09f, 1.09f, 14, false, true);
+                    b.Cylinder(water, c + Vector3.up * 0.5f, c + Vector3.up * 0.52f, 0.98f, 14);
+                    b.Dome(glass, c + Vector3.up * 0.66f, 1.05f, 0.55f, 14, 3);
+                    b.Tube(dark, c + Vector3.up * 0.3f, c + Vector3.up * 0.36f, 1.07f, 1.07f, 14, false, false);
+                }
+
+            // Sterownia z oknem (od strony bazy – dół), zbiornik wody i pompy.
+            b.ChamferBox(panels, new Vector3(0f, 0.15f + 0.55f, -2.45f), new Vector3(1.6f, 1.1f, 0.9f), 0.15f);
+            Window(b, new Vector3(0f, 0.85f, -2.0f), 0f, 0.8f, 0.35f);
+            b.Box(status, new Vector3(0.6f, 1.0f, -1.99f), new Vector3(0.08f, 0.05f, 0.02f));
+            b.Cylinder(extractor, new Vector3(2.45f, 0.15f, -2.45f), new Vector3(2.45f, 1.5f, -2.45f), 0.35f, 10);
+            b.Dome(extractor, new Vector3(2.45f, 1.5f, -2.45f), 0.35f, 0.18f, 10, 2);
+            b.Box(dark, new Vector3(-2.4f, 0.4f, -2.4f), new Vector3(0.5f, 0.5f, 0.5f));
+            b.Cylinder(steel, new Vector3(-2.4f, 0.65f, -2.4f), new Vector3(-2.4f, 0.75f, -2.4f), 0.15f, 8);
+
+            // Rury między basenami a pompą.
+            b.Cylinder(steel, new Vector3(-2.4f, 0.4f, -2.15f), new Vector3(-2.4f, 0.4f, 1.35f), 0.06f, 6);
+            b.Cylinder(steel, new Vector3(-2.4f, 0.4f, 0.15f), new Vector3(2.45f, 0.4f, 0.15f), 0.06f, 6);
+            b.Cylinder(steel, new Vector3(2.45f, 0.4f, 0.15f), new Vector3(2.45f, 0.4f, -2.1f), 0.06f, 6);
+
+            Save("FishFarm", b);
+        }
+
+        /// <summary>
+        /// Łazik transportowy: dłuższy niż łazik do rudy, z przeszkloną kabiną pasażerską (3 miejsca),
+        /// 6 kół, bagażnik na dachu, reflektory, pomarańczowy pas. Prefab: NavMeshAgent + model.
+        /// </summary>
+        private static void TransportRoverModel()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), window = b.Mat(M.Window);
+            int light = b.Mat(M.Light), accent = b.Mat(M.Load("M_AccentKitchen")), hazard = b.Mat(M.Hazard);
+
+            b.Box(dark, new Vector3(0f, 0.38f, 0f), new Vector3(1.0f, 0.12f, 2.0f), true);
+            foreach (float z in new[] { -0.7f, 0f, 0.7f })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var c = new Vector3(side * 0.6f, 0.25f, z);
+                    b.Tube(dark, c - Vector3.right * 0.09f, c + Vector3.right * 0.09f, 0.25f, 0.25f, 10);
+                    b.Tube(steel, c + Vector3.right * side * 0.09f, c + Vector3.right * side * 0.11f, 0.11f, 0.11f, 6);
+                    b.Beam(steel, new Vector3(side * 0.48f, 0.36f, z), c, 0.05f);
+                }
+
+            // Kabina pasażerska (cała długość) z oknami po bokach i szybą od przodu.
+            b.ChamferBox(panels, new Vector3(0f, 0.8f, -0.05f), new Vector3(0.95f, 0.72f, 1.8f), 0.18f);
+            b.Box(accent, new Vector3(0f, 0.56f, -0.05f), new Vector3(0.97f, 0.07f, 1.82f));
+            foreach (float side in new[] { -1f, 1f })
+                foreach (float z in new[] { -0.5f, 0.05f, 0.55f })
+                {
+                    b.Push(new Vector3(side * 0.476f, 0.9f, z), side * 90f);
+                    b.Box(window, Vector3.zero, new Vector3(0.36f, 0.24f, 0.02f));
+                    b.Pop();
+                }
+
+            b.Quad(window, new Vector3(0f, 0.3f, 1f),
+                new Vector3(-0.36f, 0.72f, 0.86f), new Vector3(0.36f, 0.72f, 0.86f),
+                new Vector3(0.32f, 1.06f, 0.8f), new Vector3(-0.32f, 1.06f, 0.8f));
+            foreach (float x in new[] { -0.32f, 0.32f })
+                b.Box(light, new Vector3(x, 0.5f, 0.98f), new Vector3(0.12f, 0.07f, 0.03f));
+            b.Box(hazard, new Vector3(0f, 0.38f, 1.0f), new Vector3(0.95f, 0.1f, 0.06f));
+
+            // Bagażnik na dachu i antena.
+            foreach (float x in new[] { -0.35f, 0.35f })
+                b.Box(steel, new Vector3(x, 1.2f, -0.1f), new Vector3(0.04f, 0.04f, 1.3f));
+            b.Box(dark, new Vector3(0f, 1.25f, -0.35f), new Vector3(0.5f, 0.12f, 0.5f));
+            b.Cylinder(steel, new Vector3(0.38f, 1.16f, -0.8f), new Vector3(0.38f, 1.6f, -0.8f), 0.015f, 4);
+            b.Box(light, new Vector3(0.38f, 1.61f, -0.8f), new Vector3(0.04f, 0.04f, 0.04f));
+
+            Mesh body = SaveMesh("TransportRover", b, "Assets/Models");
+            var root = new GameObject("TransportRover");
+            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = 0.65f;
+            agent.height = 1.6f;
+            agent.speed = 7f;
+            agent.stoppingDistance = 0.3f;
+            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+            AddRendererChild(root, "Model", body, b);
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/TransportRover.prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>Wieża ciśnień 2×2: zbiornik wody na czterech nogach, stożkowy dach, drabinka, rura zejściowa.</summary>
+        private static void WaterTower()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), extractor = b.Mat(M.Extractor), panels = b.Mat(M.Panels);
+            int light = b.Mat(M.Light), hazard = b.Mat(M.Hazard);
+            const float legTop = 2.2f, tankH = 1.3f, r = 0.8f;
+
+            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(1.9f, 0.12f, 1.9f));
+            var feet = new Vector3[4];
+            int k = 0;
+            foreach (float x in new[] { -0.7f, 0.7f })
+                foreach (float z in new[] { -0.7f, 0.7f })
+                {
+                    feet[k] = new Vector3(x, 0.12f, z);
+                    b.Beam(steel, feet[k], new Vector3(x * 0.75f, legTop, z * 0.75f), 0.08f);
+                    b.Box(dark, feet[k] + Vector3.up * 0.05f, new Vector3(0.2f, 0.1f, 0.2f));
+                    k++;
+                }
+
+            // Zastrzały na dwóch wysokościach.
+            int[,] sides = { { 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 } };
+            foreach (float t in new[] { 0.35f, 0.7f })
+                for (int s = 0; s < 4; s++)
+                {
+                    Vector3 a = Vector3.Lerp(feet[sides[s, 0]], new Vector3(feet[sides[s, 0]].x * 0.75f, legTop, feet[sides[s, 0]].z * 0.75f), t);
+                    Vector3 c = Vector3.Lerp(feet[sides[s, 1]], new Vector3(feet[sides[s, 1]].x * 0.75f, legTop, feet[sides[s, 1]].z * 0.75f), t);
+                    b.Beam(steel, a, c, 0.04f);
+                }
+
+            // Zbiornik z pasami, stożkowy dach, pomost.
+            b.Cylinder(dark, new Vector3(0f, legTop - 0.05f, 0f), new Vector3(0f, legTop + 0.05f, 0f), r + 0.15f, 12);
+            b.Cylinder(extractor, new Vector3(0f, legTop + 0.05f, 0f), new Vector3(0f, legTop + tankH, 0f), r, 12, false);
+            foreach (float y in new[] { 0.4f, 0.9f })
+                b.Tube(dark, new Vector3(0f, legTop + y, 0f), new Vector3(0f, legTop + y + 0.06f, 0f), r + 0.02f, r + 0.02f, 12, false, false);
+            b.Tube(panels, new Vector3(0f, legTop + tankH, 0f), new Vector3(0f, legTop + tankH + 0.45f, 0f), r + 0.05f, 0.12f, 12, true, true);
+            b.Box(light, new Vector3(0f, legTop + tankH + 0.5f, 0f), new Vector3(0.08f, 0.08f, 0.08f));
+
+            // Drabinka i rura zejściowa.
+            for (int i = 0; i < 2; i++)
+            {
+                float x = i == 0 ? -0.12f : 0.12f;
+                b.Beam(steel, new Vector3(x, 0.12f, 0.82f), new Vector3(x, legTop + tankH, r + 0.04f), 0.025f);
+            }
+
+            for (float y = 0.4f; y < legTop + tankH; y += 0.3f)
+                b.Beam(steel, new Vector3(-0.12f, y, Mathf.Lerp(0.82f, r + 0.04f, y / (legTop + tankH))), new Vector3(0.12f, y, Mathf.Lerp(0.82f, r + 0.04f, y / (legTop + tankH))), 0.02f);
+            b.Cylinder(steel, new Vector3(0.45f, legTop + 0.1f, -0.45f), new Vector3(0.45f, 0.4f, -0.45f), 0.07f, 6);
+            b.Cylinder(steel, new Vector3(0.45f, 0.4f, -0.45f), new Vector3(0.95f, 0.4f, -0.45f), 0.07f, 6);
+            b.Box(hazard, new Vector3(0f, 0.2f, 0f), new Vector3(0.3f, 0.06f, 0.3f));
+
+            Save("WaterTower", b);
+        }
+
+        /// <summary>Kino: ciemna hala bez okien ze schodkowym dachem, szyld z lampkami, plakaty, wyjście ewakuacyjne.</summary>
+        private static void Cinema()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal), light = b.Mat(M.Light);
+            int accent = b.Mat(M.Load("M_AccentRelax")), gym = b.Mat(M.Load("M_AccentGym")), status = b.Mat(M.StatusGreen);
+            const float hx = 1.75f, hz = 1.75f;
+
+            Plinth(b, 1.8f, 1.8f);
+            b.Box(dark, new Vector3(0f, 0.16f + 0.7f, 0f), new Vector3(hx * 2f, 1.4f, hz * 2f));
+            // Schodkowy dach (widownia opada w stronę ekranu).
+            b.Box(metal, new Vector3(0f, 1.62f, -0.6f), new Vector3(hx * 2f + 0.1f, 0.44f, 2.4f));
+            b.Box(metal, new Vector3(0f, 1.9f, -1.1f), new Vector3(hx * 2f - 0.4f, 0.3f, 1.4f));
+            b.Box(panels, new Vector3(0f, 1.6f, 1.15f), new Vector3(hx * 2f, 0.1f, 1.3f));
+
+            // Szyld od frontu z rzędem lampek.
+            b.Box(accent, new Vector3(0f, 1.32f, hz + 0.08f), new Vector3(2.4f, 0.5f, 0.12f));
+            for (int i = 0; i < 9; i++)
+                b.Box(light, new Vector3(-1.1f + i * 0.275f, 1.6f, hz + 0.15f), new Vector3(0.08f, 0.06f, 0.04f));
+            for (int i = 0; i < 9; i++)
+                b.Box(light, new Vector3(-1.1f + i * 0.275f, 1.04f, hz + 0.15f), new Vector3(0.08f, 0.06f, 0.04f));
+
+            // Plakaty po bokach drzwi i drzwi.
+            foreach (float x in new[] { -1.15f, 1.15f })
+            {
+                b.Box(steel(b), new Vector3(x, 0.6f, hz + 0.02f), new Vector3(0.5f, 0.7f, 0.04f));
+                b.Box(x < 0f ? gym : accent, new Vector3(x, 0.6f, hz + 0.05f), new Vector3(0.42f, 0.62f, 0.02f));
+            }
+
+            b.Box(metal, new Vector3(0f, 0.55f, hz + 0.02f), new Vector3(0.9f, 0.8f, 0.04f));
+            b.Box(status, new Vector3(1.6f, 1.0f, -0.5f), new Vector3(0.03f, 0.08f, 0.2f));
+
+            Corridor(b, -hz);
+            Save("Cinema", b);
+        }
+
+        private static int steel(ModelBuilder b) => b.Mat(M.Steel);
+
+        /// <summary>Szkoła: jasny budynek z dwoma rzędami okien, żółty dach, maszt z flagą, mały plac zabaw.</summary>
+        private static void School()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), st = b.Mat(M.Steel);
+            int yellow = b.Mat(M.Load("M_AccentWorkshop")), med = b.Mat(M.Load("M_AccentMed")), gym = b.Mat(M.Load("M_AccentGym"));
+            const float hx = 1.5f, hz = 1.75f;
+
+            Plinth(b, 1.8f, 1.8f);
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.9f, -0.2f), new Vector3(hx * 2f, 1.8f, 2.9f), 0.2f);
+            // Dach dwuspadowy (żółty).
+            float roofY = 1.96f, ridgeY = 2.5f, z0 = -1.75f, z1 = 1.35f;
+            b.Quad(yellow, new Vector3(-1f, 1f, 0f), new Vector3(-hx - 0.1f, roofY, z0), new Vector3(-hx - 0.1f, roofY, z1),
+                new Vector3(0f, ridgeY, z1), new Vector3(0f, ridgeY, z0));
+            b.Quad(yellow, new Vector3(1f, 1f, 0f), new Vector3(hx + 0.1f, roofY, z0), new Vector3(0f, ridgeY, z0),
+                new Vector3(0f, ridgeY, z1), new Vector3(hx + 0.1f, roofY, z1));
+            b.Polygon(panels, Vector3.forward, new Vector3(-hx, roofY, z1), new Vector3(hx, roofY, z1), new Vector3(0f, ridgeY, z1));
+            b.Polygon(panels, Vector3.back, new Vector3(-hx, roofY, z0), new Vector3(hx, roofY, z0), new Vector3(0f, ridgeY, z0));
+
+            // Dwa rzędy okien po bokach i od frontu.
+            foreach (float y in new[] { 0.7f, 1.45f })
+            {
+                foreach (float z in new[] { -1.0f, -0.2f, 0.6f })
+                {
+                    Window(b, new Vector3(hx, y, z), 90f, 0.4f, 0.35f);
+                    Window(b, new Vector3(-hx, y, z), -90f, 0.4f, 0.35f);
+                }
+
+                Window(b, new Vector3(-0.7f, y, 1.25f), 0f, 0.5f, 0.35f);
+                Window(b, new Vector3(0.7f, y, 1.25f), 0f, 0.5f, 0.35f);
+            }
+
+            // Maszt z flagą i plac zabaw (zjeżdżalnia, huśtawka) przed wejściem.
+            b.Cylinder(st, new Vector3(1.2f, 0.16f, 1.6f), new Vector3(1.2f, 2.6f, 1.6f), 0.025f, 6);
+            b.Box(med, new Vector3(1.4f, 2.45f, 1.6f), new Vector3(0.38f, 0.24f, 0.01f));
+            b.Beam(gym, new Vector3(-1.2f, 0.16f, 1.45f), new Vector3(-1.2f, 0.7f, 1.45f), 0.05f);
+            b.Beam(gym, new Vector3(-1.2f, 0.7f, 1.45f), new Vector3(-0.6f, 0.16f, 1.75f), 0.12f);
+            b.Beam(st, new Vector3(-0.3f, 0.16f, 1.45f), new Vector3(-0.3f, 0.75f, 1.6f), 0.03f);
+            b.Beam(st, new Vector3(0.2f, 0.16f, 1.45f), new Vector3(0.2f, 0.75f, 1.6f), 0.03f);
+            b.Beam(st, new Vector3(-0.3f, 0.75f, 1.6f), new Vector3(0.2f, 0.75f, 1.6f), 0.03f);
+            b.Box(dark, new Vector3(-0.05f, 0.35f, 1.6f), new Vector3(0.25f, 0.03f, 0.12f));
+
+            Corridor(b, -hz);
+            Save("School", b);
+        }
+
+        // ---------- Wspólne części segmentów ----------
+
+        /// <summary>Niski cokół z ciemnej stali i stopy w narożnikach.</summary>
+        private static void Plinth(ModelBuilder b, float hx, float hz)
+        {
+            int dark = b.Mat(M.Dark);
+            b.Box(dark, new Vector3(0f, 0.08f, 0f), new Vector3(hx * 2f + 0.1f, 0.16f, hz * 2f + 0.1f));
+            foreach (float x in new[] { -hx, hx })
+                foreach (float z in new[] { -hz, hz })
+                    b.Box(dark, new Vector3(x, 0.05f, z), new Vector3(0.3f, 0.1f, 0.3f));
+        }
+
+        /// <summary>
+        /// Ośmiokątny korytarz od ściany (startZ) w stronę segmentu-gospodarza (−Z), z kołnierzami
+        /// i lampką nad wejściem.
+        /// </summary>
+        private static void Corridor(ModelBuilder b, float startZ)
+        {
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), light = b.Mat(M.Light);
+            const float length = 1.1f, radius = 0.45f;
+            var from = new Vector3(0f, CorridorY, startZ + 0.1f);
+            var to = new Vector3(0f, CorridorY, startZ - length);
+            b.Tube(panels, from, to, radius, radius, 8, false, true, 22.5f);
+            b.Tube(dark, new Vector3(0f, CorridorY, startZ - 0.02f), new Vector3(0f, CorridorY, startZ - 0.12f), radius + 0.07f, radius + 0.07f, 8, true, true, 22.5f);
+            b.Tube(dark, new Vector3(0f, CorridorY, startZ - length + 0.25f), new Vector3(0f, CorridorY, startZ - length + 0.15f), radius + 0.07f, radius + 0.07f, 8, true, true, 22.5f);
+            b.Box(dark, new Vector3(0f, CorridorY + radius + 0.06f, startZ - 0.5f), new Vector3(0.2f, 0.06f, 0.5f));
+            b.Box(light, new Vector3(0f, CorridorY + radius + 0.12f, startZ - 0.1f), new Vector3(0.14f, 0.06f, 0.08f));
+        }
+
+        /// <summary>Okno: ramka ze stali i szyba, zwrócone w kierunku yaw (0 = +Z, 90 = +X).</summary>
+        private static void Window(ModelBuilder b, Vector3 position, float yaw, float width, float height)
+        {
+            int steel = b.Mat(M.Steel), window = b.Mat(M.Window);
+            b.Push(position, yaw);
+            b.Box(steel, new Vector3(0f, 0f, 0.02f), new Vector3(width + 0.12f, height + 0.12f, 0.06f));
+            b.Box(window, new Vector3(0f, 0f, 0.055f), new Vector3(width, height, 0.02f));
+            b.Pop();
+        }
+
+        // =====================================================================
+        // Instalacje na zewnątrz
+        // =====================================================================
+
+        private static void SolarPanels()
+        {
+            var b = new ModelBuilder();
+            int steel = b.Mat(M.Steel), solar = b.Mat(M.Solar), dark = b.Mat(M.Dark), status = b.Mat(M.StatusGreen);
+            const float tilt = 22f, centerY = 1.0f, panelW = 1.36f, panelD = 1.55f;
+            Quaternion rotation = Quaternion.Euler(-tilt, 0f, 0f);
+
+            foreach (float x in new[] { -0.71f, 0.71f })
+            {
+                var center = new Vector3(x, centerY, 0f);
+                b.Push(center, rotation);
+                b.Box(steel, Vector3.zero, new Vector3(panelW, 0.05f, panelD), true);
+                b.Box(solar, new Vector3(0f, 0.03f, 0f), new Vector3(panelW - 0.06f, 0.02f, panelD - 0.06f));
+                // Belki pod panelem.
+                b.Box(dark, new Vector3(0f, -0.06f, 0f), new Vector3(0.08f, 0.07f, panelD - 0.1f), true);
+                b.Box(dark, new Vector3(0f, -0.06f, -0.4f), new Vector3(panelW - 0.1f, 0.07f, 0.07f), true);
+                b.Box(dark, new Vector3(0f, -0.06f, 0.4f), new Vector3(panelW - 0.1f, 0.07f, 0.07f), true);
+                b.Pop();
+
+                // Nogi: krótkie z przodu, długie z tyłu (panel pochylony), stopy i zastrzał.
+                foreach (float lx in new[] { -0.45f, 0.45f })
+                {
+                    foreach (float lz in new[] { -0.45f, 0.45f })
+                    {
+                        Vector3 top = center + rotation * new Vector3(lx, -0.09f, lz);
+                        var foot = new Vector3(top.x, 0f, top.z);
+                        b.Beam(steel, foot, top, 0.06f);
+                        b.Box(dark, foot + Vector3.up * 0.03f, new Vector3(0.18f, 0.06f, 0.18f));
+                    }
+
+                    Vector3 backTop = center + rotation * new Vector3(lx, -0.09f, -0.45f);
+                    Vector3 frontTop = center + rotation * new Vector3(lx, -0.09f, 0.45f);
+                    b.Beam(steel, new Vector3(frontTop.x, 0.05f, frontTop.z), backTop, 0.04f);
+                }
+            }
+
+            // Falownik z kontrolką i przepust kabla.
+            b.Box(dark, new Vector3(0f, 0.28f, -0.7f), new Vector3(0.36f, 0.46f, 0.2f));
+            b.Box(status, new Vector3(0f, 0.42f, -0.59f), new Vector3(0.06f, 0.04f, 0.02f));
+            b.Cylinder(dark, new Vector3(0f, 0.08f, -0.8f), new Vector3(0f, 0.08f, -0.95f), 0.05f, 6);
+
+            Save("SolarPanels", b);
+        }
+
+        private static void Battery()
+        {
+            var b = new ModelBuilder();
+            int battery = b.Mat(M.Battery), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel);
+            int hazard = b.Mat(M.Hazard), status = b.Mat(M.StatusGreen);
+
+            b.Box(dark, new Vector3(0f, 0.05f, 0f), new Vector3(1.9f, 0.1f, 1.9f));
+            b.ChamferBox(hazard, new Vector3(0f, 0.16f, -0.05f), new Vector3(1.56f, 0.12f, 1.2f), 0.12f);
+            b.ChamferBox(battery, new Vector3(0f, 0.22f + 0.45f, -0.05f), new Vector3(1.5f, 0.9f, 1.14f), 0.1f);
+            b.ChamferBox(dark, new Vector3(0f, 1.15f, -0.05f), new Vector3(1.54f, 0.06f, 1.18f), 0.11f);
+
+            // Żebra chłodzące po bokach.
+            for (int i = 0; i < 7; i++)
+            {
+                float z = -0.5f + i * 0.15f;
+                b.Box(dark, new Vector3(-0.78f, 0.68f, z), new Vector3(0.08f, 0.75f, 0.05f));
+                b.Box(dark, new Vector3(0.78f, 0.68f, z), new Vector3(0.08f, 0.75f, 0.05f));
+            }
+
+            // Wentylatory na dachu.
+            foreach (float x in new[] { -0.36f, 0.36f })
+            {
+                b.Cylinder(dark, new Vector3(x, 1.18f, -0.15f), new Vector3(x, 1.28f, -0.15f), 0.24f, 10);
+                b.Beam(steel, new Vector3(x - 0.22f, 1.29f, -0.15f), new Vector3(x + 0.22f, 1.29f, -0.15f), 0.03f);
+                b.Beam(steel, new Vector3(x, 1.29f, -0.37f), new Vector3(x, 1.29f, 0.07f), 0.03f);
+            }
+
+            // Kontrolki naładowania, tabliczka i zaciski z kablem.
+            for (int i = 0; i < 5; i++)
+                b.Box(status, new Vector3(-0.3f + i * 0.15f, 0.95f, 0.53f), new Vector3(0.09f, 0.05f, 0.02f));
+            b.Box(steel, new Vector3(0f, 0.65f, 0.53f), new Vector3(0.6f, 0.25f, 0.02f));
+            foreach (float x in new[] { -0.2f, 0.2f })
+                b.Cylinder(steel, new Vector3(x, 1.18f, 0.35f), new Vector3(x, 1.3f, 0.35f), 0.05f, 6);
+            b.Cylinder(dark, new Vector3(0f, 0.4f, -0.62f), new Vector3(0f, 0.12f, -0.9f), 0.05f, 6);
+
+            Save("Battery", b);
+        }
+
+        private static void WaterExtractor()
+        {
+            var b = new ModelBuilder();
+            int grating = b.Mat(M.Grating), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark);
+            int extractor = b.Mat(M.Extractor), hazard = b.Mat(M.Hazard), light = b.Mat(M.Light);
+
+            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(1.9f, 0.12f, 1.9f));
+            b.Box(grating, new Vector3(0f, 0.14f, 0f), new Vector3(1.8f, 0.04f, 1.8f));
+
+            // Wieża wiertnicza (kratownica zwężająca się ku górze).
+            var tower = new Vector3(-0.3f, 0f, 0.3f);
+            const float baseHalf = 0.45f, topHalf = 0.14f, top = 2.45f;
+            var feet = new Vector3[4];
+            var heads = new Vector3[4];
+            int k = 0;
+            foreach (float x in new[] { -1f, 1f })
+                foreach (float z in new[] { -1f, 1f })
+                {
+                    feet[k] = tower + new Vector3(x * baseHalf, 0.16f, z * baseHalf);
+                    heads[k] = tower + new Vector3(x * topHalf, top, z * topHalf);
+                    b.Beam(steel, feet[k], heads[k], 0.06f);
+                    k++;
+                }
+
+            int[,] sides = { { 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 } };
+            foreach (float t in new[] { 0.35f, 0.7f })
+            {
+                for (int s = 0; s < 4; s++)
+                {
+                    Vector3 p0 = Vector3.Lerp(feet[sides[s, 0]], heads[sides[s, 0]], t);
+                    Vector3 p1 = Vector3.Lerp(feet[sides[s, 1]], heads[sides[s, 1]], t);
+                    Vector3 q0 = Vector3.Lerp(feet[sides[s, 0]], heads[sides[s, 0]], t - 0.33f);
+                    Vector3 q1 = Vector3.Lerp(feet[sides[s, 1]], heads[sides[s, 1]], t - 0.33f);
+                    b.Beam(steel, p0, p1, 0.035f);
+                    b.Beam(steel, q0, p1, 0.03f);
+                }
+            }
+
+            // Głowica z silnikiem i świder w gruncie.
+            b.Box(extractor, tower + new Vector3(0f, top + 0.12f, 0f), new Vector3(0.42f, 0.3f, 0.42f));
+            b.Box(hazard, tower + new Vector3(0f, top - 0.05f, 0f), new Vector3(0.46f, 0.06f, 0.46f));
+            b.Cylinder(dark, tower + new Vector3(0f, top, 0f), tower + new Vector3(0f, -0.3f, 0f), 0.06f, 6);
+            b.Cylinder(dark, tower + new Vector3(0f, 0.16f, 0f), tower + new Vector3(0f, 0.3f, 0f), 0.16f, 8);
+            b.Box(light, tower + new Vector3(0f, top + 0.3f, 0f), new Vector3(0.08f, 0.06f, 0.08f));
+
+            // Zbiornik grzewczy (topi lód) i rura wylotowa.
+            var tank = new Vector3(0.48f, 0.16f, -0.48f);
+            b.Cylinder(extractor, tank, tank + Vector3.up * 1.0f, 0.36f, 10, false);
+            b.Dome(extractor, tank + Vector3.up * 1.0f, 0.36f, 0.2f, 10, 2);
+            foreach (float y in new[] { 0.35f, 0.85f })
+                b.Tube(dark, tank + Vector3.up * y, tank + Vector3.up * (y + 0.05f), 0.38f, 0.38f, 10, false, false);
+            b.Cylinder(steel, tower + new Vector3(0.15f, 0.5f, -0.15f), tank + new Vector3(-0.25f, 0.5f, 0.25f), 0.05f, 6);
+            b.Cylinder(steel, tank + new Vector3(0.3f, 0.3f, -0.1f), new Vector3(0.95f, 0.3f, -0.6f), 0.05f, 6);
+
+            Save("WaterExtractor", b);
+        }
+
+        private static void Mine()
+        {
+            var b = new ModelBuilder();
+            int grating = b.Mat(M.Grating), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int hazard = b.Mat(M.Hazard), rock = b.Mat(M.Rock), light = b.Mat(M.Light);
+            const float deck = 0.2f;
+
+            b.Box(dark, new Vector3(0f, 0.07f, 0f), new Vector3(2.9f, 0.14f, 2.9f));
+            b.Box(grating, new Vector3(0f, 0.17f, 0f), new Vector3(2.75f, 0.06f, 2.75f));
+            // Krawężniki w pasy ostrzegawcze.
+            b.Box(hazard, new Vector3(0f, deck + 0.04f, 1.4f), new Vector3(2.85f, 0.08f, 0.08f));
+            b.Box(hazard, new Vector3(0f, deck + 0.04f, -1.4f), new Vector3(2.85f, 0.08f, 0.08f));
+            b.Box(hazard, new Vector3(1.4f, deck + 0.04f, 0f), new Vector3(0.08f, 0.08f, 2.85f));
+            b.Box(hazard, new Vector3(-1.4f, deck + 0.04f, 0f), new Vector3(0.08f, 0.08f, 2.85f));
+
+            // Wieża wyciągowa nad szybem.
+            var shaft = new Vector3(-0.3f, 0f, -0.3f);
+            const float baseHalf = 0.62f, topHalf = 0.3f, top = 3.0f;
+            var feet = new Vector3[4];
+            var heads = new Vector3[4];
+            int k = 0;
+            foreach (float x in new[] { -1f, 1f })
+                foreach (float z in new[] { -1f, 1f })
+                {
+                    feet[k] = shaft + new Vector3(x * baseHalf, deck, z * baseHalf);
+                    heads[k] = shaft + new Vector3(x * topHalf, top, z * topHalf);
+                    b.Beam(steel, feet[k], heads[k], 0.09f);
+                    k++;
+                }
+
+            int[,] sides = { { 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 } };
+            for (int s = 0; s < 4; s++)
+            {
+                foreach (float t in new[] { 0.33f, 0.66f, 1f })
+                {
+                    Vector3 p0 = Vector3.Lerp(feet[sides[s, 0]], heads[sides[s, 0]], t);
+                    Vector3 p1 = Vector3.Lerp(feet[sides[s, 1]], heads[sides[s, 1]], t);
+                    Vector3 q1 = Vector3.Lerp(feet[sides[s, 1]], heads[sides[s, 1]], t - 0.33f);
+                    b.Beam(steel, p0, p1, 0.05f);
+                    b.Beam(steel, q1, p0, 0.04f);
+                }
+            }
+
+            b.Box(metal, shaft + new Vector3(0f, top + 0.04f, 0f), new Vector3(0.8f, 0.08f, 0.8f));
+            // Koło linowe (szpula) z piastą i liny w dół szybu.
+            var wheelCenter = shaft + new Vector3(0f, top + 0.5f, 0f);
+            b.Tube(dark, wheelCenter + Vector3.left * 0.05f, wheelCenter + Vector3.right * 0.05f, 0.45f, 0.45f, 12);
+            b.Tube(hazard, wheelCenter + Vector3.left * 0.07f, wheelCenter + Vector3.right * 0.07f, 0.12f, 0.12f, 8);
+            foreach (float x in new[] { -0.2f, 0.2f })
+                b.Beam(steel, shaft + new Vector3(x, top + 0.08f, 0f), wheelCenter + new Vector3(x * 0.4f, 0f, 0f), 0.05f);
+            b.Cylinder(dark, wheelCenter + new Vector3(0f, -0.1f, 0.42f), shaft + new Vector3(0f, deck + 0.3f, 0.12f), 0.015f, 4);
+            b.Tube(dark, shaft + new Vector3(0f, deck, 0f), shaft + new Vector3(0f, deck + 0.18f, 0f), 0.4f, 0.4f, 8, false, true);
+            b.Box(light, wheelCenter + Vector3.up * 0.55f, new Vector3(0.1f, 0.08f, 0.1f));
+
+            // Kosz zasypowy na nogach, z rudą w środku.
+            var hopper = new Vector3(0.8f, 0f, 0.8f);
+            foreach (float x in new[] { -0.25f, 0.25f })
+                foreach (float z in new[] { -0.25f, 0.25f })
+                    b.Beam(steel, hopper + new Vector3(x, deck, z), hopper + new Vector3(x * 0.6f, 0.95f, z * 0.6f), 0.05f);
+            b.Tube(metal, hopper + Vector3.up * 0.85f, hopper + Vector3.up * 1.55f, 0.18f, 0.55f, 4, true, false, 45f);
+            b.Dome(rock, hopper + Vector3.up * 1.42f, 0.4f, 0.18f, 6, 2);
+
+            // Przenośnik z szybu do kosza.
+            b.Beam(dark, shaft + new Vector3(0.45f, 0.9f, 0.45f), hopper + new Vector3(-0.2f, 1.5f, -0.2f), 0.18f);
+            b.Beam(grating, shaft + new Vector3(0.45f, 1.0f, 0.45f), hopper + new Vector3(-0.2f, 1.6f, -0.2f), 0.12f);
+
+            // Hałda rudy.
+            b.Dome(rock, new Vector3(0.85f, deck, -0.8f), 0.48f, 0.4f, 6, 2);
+            b.Dome(rock, new Vector3(1.05f, deck, -0.35f), 0.28f, 0.22f, 5, 2);
+            b.Dome(rock, new Vector3(0.45f, deck, -1.05f), 0.25f, 0.18f, 5, 2);
+
+            Save("Mine", b);
+        }
+
+        private static void LandingPad()
+        {
+            var b = new ModelBuilder();
+            int pad = b.Mat(M.PadSurface), hazard = b.Mat(M.Hazard), marking = b.Mat(M.PadMarking);
+            int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), light = b.Mat(M.Light);
+            // 10×10 pól: płyta o promieniu 4,9 m.
+            const float radius = 4.9f, height = 0.2f;
+
+            // Ośmiokątna płyta ze spiekanego regolitu, boki w pasy ostrzegawcze.
+            var outline = new Vector2[8];
+            var topPoints = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * 2f * (i + 0.5f) / 8f;
+                outline[i] = new Vector2(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius);
+                topPoints[i] = new Vector3(outline[i].x, height, outline[i].y);
+            }
+
+            b.Extrude(hazard, Vector3.zero, outline, height, false);
+            b.Polygon(pad, Vector3.up, topPoints);
+
+            // Oznakowanie: okrąg i litera H.
+            const int segments = 24;
+            const float inner = 2.6f, outer = 2.9f, y = height + 0.005f;
+            for (int i = 0; i < segments; i++)
+            {
+                float a0 = Mathf.PI * 2f * i / segments, a1 = Mathf.PI * 2f * (i + 1) / segments;
+                b.Quad(marking, Vector3.up,
+                    new Vector3(Mathf.Cos(a0) * inner, y, Mathf.Sin(a0) * inner), new Vector3(Mathf.Cos(a0) * outer, y, Mathf.Sin(a0) * outer),
+                    new Vector3(Mathf.Cos(a1) * outer, y, Mathf.Sin(a1) * outer), new Vector3(Mathf.Cos(a1) * inner, y, Mathf.Sin(a1) * inner));
+            }
+
+            b.Box(marking, new Vector3(-0.64f, y, 0f), new Vector3(0.32f, 0.004f, 2.0f));
+            b.Box(marking, new Vector3(0.64f, y, 0f), new Vector3(0.32f, 0.004f, 2.0f));
+            b.Box(marking, new Vector3(0f, y, 0f), new Vector3(1.0f, 0.004f, 0.32f));
+
+            // Lampy brzegowe w narożnikach ośmiokąta.
+            foreach (Vector2 p in outline)
+            {
+                Vector3 at = new Vector3(p.x, height, p.y) * 0.94f;
+                at.y = height;
+                b.Box(dark, at + Vector3.up * 0.03f, new Vector3(0.16f, 0.06f, 0.16f));
+                b.Box(light, at + Vector3.up * 0.09f, new Vector3(0.1f, 0.06f, 0.1f));
+            }
+
+            // Maszt z lampą ostrzegawczą i rękawem wiatrowym w wolnym narożniku pola.
+            var mastBase = new Vector3(4.4f, 0f, 4.4f);
+            b.Box(dark, mastBase + Vector3.up * 0.06f, new Vector3(0.3f, 0.12f, 0.3f));
+            b.Cylinder(steel, mastBase + Vector3.up * 0.12f, mastBase + Vector3.up * 1.8f, 0.04f, 6);
+            b.Box(light, mastBase + Vector3.up * 1.86f, new Vector3(0.12f, 0.12f, 0.12f));
+            b.Tube(b.Mat(M.PadMarking), mastBase + new Vector3(0f, 1.6f, 0f), mastBase + new Vector3(-0.45f, 1.5f, -0.1f), 0.1f, 0.05f, 6, true, true);
+
+            Save("LandingPad", b);
+        }
+
+        // =====================================================================
+        // Łazik i złoże rudy
+        // =====================================================================
+
+        /// <summary>
+        /// Łazik 6×6: podwozie, kabina z szybą od frontu (+Z), skrzynia ładunkowa z tyłu, reflektory, antena.
+        /// Prefab: NavMeshAgent + model + dziecko „Cargo” (ruda na pace, widoczna w czasie kursu).
+        /// </summary>
+        private static void Rover()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal);
+            int window = b.Mat(M.Window), light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), solar = b.Mat(M.Solar);
+            int accent = b.Mat(M.Load("M_AccentWorkshop"));
+
+            // Podwozie i koła.
+            b.Box(dark, new Vector3(0f, 0.36f, 0f), new Vector3(0.86f, 0.12f, 1.55f), true);
+            foreach (float z in new[] { -0.55f, 0f, 0.55f })
+            {
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var c = new Vector3(side * 0.53f, 0.22f, z);
+                    b.Tube(dark, c - Vector3.right * 0.08f, c + Vector3.right * 0.08f, 0.22f, 0.22f, 10);
+                    b.Tube(steel, c + Vector3.right * side * 0.08f, c + Vector3.right * side * 0.1f, 0.1f, 0.1f, 6);
+                    b.Beam(steel, new Vector3(side * 0.43f, 0.34f, z), c, 0.05f);
+                }
+            }
+
+            // Kabina z szybą i paskiem warsztatu.
+            b.ChamferBox(panels, new Vector3(0f, 0.65f, 0.45f), new Vector3(0.82f, 0.46f, 0.62f), 0.12f);
+            b.Quad(window, new Vector3(0f, 0.4f, 1f),
+                new Vector3(-0.34f, 0.62f, 0.77f), new Vector3(0.34f, 0.62f, 0.77f),
+                new Vector3(0.3f, 0.86f, 0.7f), new Vector3(-0.3f, 0.86f, 0.7f));
+            b.Box(accent, new Vector3(0f, 0.47f, 0.45f), new Vector3(0.84f, 0.05f, 0.64f));
+            b.Box(hazard, new Vector3(0f, 0.36f, 0.8f), new Vector3(0.8f, 0.1f, 0.06f));
+            foreach (float x in new[] { -0.28f, 0.28f })
+                b.Box(light, new Vector3(x, 0.5f, 0.77f), new Vector3(0.1f, 0.06f, 0.03f));
+
+            // Skrzynia ładunkowa z tyłu.
+            b.Box(metal, new Vector3(0f, 0.44f, -0.35f), new Vector3(0.82f, 0.04f, 0.8f));
+            b.Box(metal, new Vector3(-0.4f, 0.55f, -0.35f), new Vector3(0.04f, 0.22f, 0.8f));
+            b.Box(metal, new Vector3(0.4f, 0.55f, -0.35f), new Vector3(0.04f, 0.22f, 0.8f));
+            b.Box(metal, new Vector3(0f, 0.55f, -0.75f), new Vector3(0.82f, 0.22f, 0.04f));
+            b.Box(dark, new Vector3(0f, 0.55f, 0.05f), new Vector3(0.82f, 0.22f, 0.04f));
+
+            // Panel słoneczny i antena na dachu kabiny.
+            b.Box(steel, new Vector3(0f, 0.9f, 0.4f), new Vector3(0.6f, 0.03f, 0.42f));
+            b.Box(solar, new Vector3(0f, 0.92f, 0.4f), new Vector3(0.56f, 0.01f, 0.38f));
+            b.Cylinder(steel, new Vector3(0.3f, 0.9f, 0.2f), new Vector3(0.3f, 1.35f, 0.2f), 0.015f, 4);
+            b.Box(light, new Vector3(0.3f, 1.36f, 0.2f), new Vector3(0.04f, 0.04f, 0.04f));
+
+            var cargo = new ModelBuilder();
+            int rock = cargo.Mat(M.Rock), ore = cargo.Mat(M.Ore);
+            cargo.Dome(rock, new Vector3(-0.12f, 0.46f, -0.4f), 0.28f, 0.2f, 6, 2);
+            cargo.Dome(ore, new Vector3(0.16f, 0.46f, -0.3f), 0.2f, 0.18f, 5, 2);
+            cargo.Dome(rock, new Vector3(0.05f, 0.46f, -0.6f), 0.16f, 0.12f, 5, 1);
+
+            Mesh body = SaveMesh("Rover", b, "Assets/Models");
+            Mesh cargoMesh = SaveMesh("RoverCargo", cargo, "Assets/Models");
+
+            var root = new GameObject("Rover");
+            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = 0.55f;
+            agent.height = 1.2f;
+            agent.speed = 5f;
+            agent.stoppingDistance = 0.2f;
+            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+            AddRendererChild(root, "Model", body, b);
+            AddRendererChild(root, "Cargo", cargoMesh, cargo);
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Rover.prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>Złoże rudy 2×2: rumowisko skał z metalicznymi grudkami (dziecko „Model” – maleje z ilością rudy).</summary>
+        private static void OreDeposit()
+        {
+            var b = new ModelBuilder();
+            int rock = b.Mat(M.Rock), ore = b.Mat(M.Ore);
+            b.Dome(rock, new Vector3(-0.2f, 0f, -0.1f), 0.75f, 0.55f, 7, 2);
+            b.Dome(rock, new Vector3(0.45f, 0f, 0.35f), 0.5f, 0.4f, 6, 2);
+            b.Dome(rock, new Vector3(0.35f, 0f, -0.5f), 0.4f, 0.3f, 6, 2);
+            b.Dome(ore, new Vector3(-0.1f, 0.3f, 0.15f), 0.3f, 0.35f, 5, 2);
+            b.Dome(ore, new Vector3(0.5f, 0.2f, 0.2f), 0.22f, 0.25f, 5, 1);
+            b.Dome(ore, new Vector3(-0.55f, 0f, 0.5f), 0.28f, 0.22f, 5, 1);
+            b.Dome(rock, new Vector3(-0.6f, 0f, -0.6f), 0.25f, 0.18f, 5, 1);
+
+            Mesh mesh = SaveMesh("OreDeposit", b, "Assets/Models");
+            var root = new GameObject("OreDeposit");
+            AddRendererChild(root, "Model", mesh, b);
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/OreDeposit.prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        private static Mesh SaveMesh(string name, ModelBuilder b, string folder)
+        {
+            string path = $"{folder}/{name}.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (mesh == null)
+            {
+                mesh = new Mesh();
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+
+            b.WriteTo(mesh);
+            mesh.name = name;
+            EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+
+        private static void AddRendererChild(GameObject root, string name, Mesh mesh, ModelBuilder b)
+        {
+            var child = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            child.transform.SetParent(root.transform, false);
+            child.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var materials = new Material[b.Materials.Count];
+            for (int i = 0; i < materials.Length; i++) materials[i] = b.Materials[i];
+            child.GetComponent<MeshRenderer>().sharedMaterials = materials;
+        }
+
+        // =====================================================================
+        // Zapis
+        // =====================================================================
+
+        /// <summary>Zapisuje siatkę (ten sam plik, jeśli już jest) i ustawia ją z materiałami w prefabie (dziecko „Model”).</summary>
+        private static void Save(string name, ModelBuilder b)
+        {
+            string meshPath = $"{MeshFolder}/{name}.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (mesh == null)
+            {
+                mesh = new Mesh();
+                AssetDatabase.CreateAsset(mesh, meshPath);
+            }
+
+            b.WriteTo(mesh);
+            mesh.name = name;
+            EditorUtility.SetDirty(mesh);
+
+            string prefabPath = $"{PrefabFolder}/{name}.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+            {
+                // Nowy budynek – pusty prefab z korzeniem o nazwie modułu.
+                var fresh = new GameObject(name);
+                PrefabUtility.SaveAsPrefabAsset(fresh, prefabPath);
+                Object.DestroyImmediate(fresh);
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+
+            // Usuwamy stare części (np. kopalnia z prymitywów) – zostaje jedno dziecko „Model”.
+            Transform model = root.transform.Find("Model");
+            for (int i = root.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = root.transform.GetChild(i);
+                if (child != model) Object.DestroyImmediate(child.gameObject);
+            }
+
+            if (model == null)
+            {
+                model = new GameObject("Model", typeof(MeshFilter), typeof(MeshRenderer)).transform;
+                model.SetParent(root.transform, false);
+            }
+
+            model.localPosition = Vector3.zero;
+            model.localRotation = Quaternion.identity;
+            model.localScale = Vector3.one;
+            model.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var materials = new Material[b.Materials.Count];
+            for (int i = 0; i < materials.Length; i++) materials[i] = b.Materials[i];
+            model.GetComponent<MeshRenderer>().sharedMaterials = materials;
+
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+            Debug.Log($"Model {name}: {mesh.vertexCount} wierzchołków, {materials.Length} materiałów.");
+        }
+    }
+}

@@ -1,7 +1,9 @@
+using MarsColony.Audio;
 using System;
 using System.Collections.Generic;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
 using MarsColony.UI;
@@ -30,6 +32,8 @@ namespace MarsColony.Crew
         [SerializeField] private Material markerMaterial;
         [Tooltip("Rodzic obiektów astronautów (porządek w Hierarchy)")]
         [SerializeField] private Transform crewParent;
+        [Tooltip("Łaziki transportowe – podwożą astronautów na dalekie budowy (może być puste)")]
+        [SerializeField] private MarsColony.Vehicles.TransportManager transport;
 
         public event Action SelectionChanged;
         /// <summary>Np. śmierć astronauty – do pokazania graczowi.</summary>
@@ -38,12 +42,18 @@ namespace MarsColony.Crew
         public event Action BasePanelRequested;
         /// <summary>Gracz kliknął budynek – pokaż panel budynku (poziom, ulepszenie).</summary>
         public event Action<ModuleRuntime> BuildingPanelRequested;
+        /// <summary>Zmienił się przydział obsługi (kto pracuje w szklarni, warsztacie...).</summary>
+        public event Action WorkplacesChanged;
 
         public CrewSettings Settings => settings;
         public SolClock Clock => clock;
         public BuildGrid Grid => grid;
         public IReadOnlyList<Astronaut> Members => members;
+        /// <summary>Tablica wolnych zadań (budowy, naprawy...) – z niej biorą pracę też roboty.</summary>
+        public IReadOnlyList<CrewTask> Board => board;
         public Astronaut Selected { get; private set; }
+        /// <summary>Łaziki transportowe (null, gdy ich nie ma na scenie).</summary>
+        public MarsColony.Vehicles.TransportManager Transport => transport;
 
         /// <summary>
         /// Zakaz wyjść na zewnątrz (burza piaskowa). Załoga robi wtedy tylko prace w środku
@@ -60,6 +70,28 @@ namespace MarsColony.Crew
         private readonly Dictionary<ModuleRuntime, RepairTask> repairTasks = new Dictionary<ModuleRuntime, RepairTask>();
         private readonly Dictionary<ModuleRuntime, RepairTask> cleanTasks = new Dictionary<ModuleRuntime, RepairTask>();
         private readonly Dictionary<ModuleRuntime, UpgradeTask> upgradeTasks = new Dictionary<ModuleRuntime, UpgradeTask>();
+        private readonly Dictionary<NetworkLink, LinkBuildTask> linkTasks = new Dictionary<NetworkLink, LinkBuildTask>();
+        private readonly Dictionary<Salvageable, SalvageTask> salvageTasks = new Dictionary<Salvageable, SalvageTask>();
+        private readonly Dictionary<NetworkLink, LinkDismantleTask> dismantleTasks = new Dictionary<NetworkLink, LinkDismantleTask>();
+        /// <summary>Praca w budynkach z obsługą – poza tablicą, biorą ją tylko przydzielone osoby.</summary>
+        private readonly Dictionary<ModuleRuntime, StaffTask> staffTasks = new Dictionary<ModuleRuntime, StaffTask>();
+
+        /// <summary>Kara w wyborze zadania za każdą osobę, która już przy nim pracuje (najpierw wolne zadania).</summary>
+        private const float BusyTaskPenalty = 60f;
+
+        /// <summary>Ile osób najwyżej bierze jedno zadanie samodzielnie (gracz może wysłać więcej).</summary>
+        private int AutoWorkerLimit => AliveCount <= 4 ? 2 : 3;
+
+        private void OnEnable() => SupplyCapsule.Emptied += OnCapsuleEmptied;
+        private void OnDisable() => SupplyCapsule.Emptied -= OnCapsuleEmptied;
+
+        /// <summary>Pustą kapsułę można rozebrać na materiały.</summary>
+        private void OnCapsuleEmptied(SupplyCapsule capsule)
+        {
+            var salvage = capsule.gameObject.AddComponent<Salvageable>();
+            salvage.Init($"Pusta: {capsule.Definition.DisplayName}", capsule.Area, new[] { capsule.Area }, grid, resources,
+                capsule.Definition.SalvageYield, capsule.Definition.SalvageHours, false);
+        }
 
         private void Start()
         {
@@ -69,8 +101,141 @@ namespace MarsColony.Crew
 
         private void Update()
         {
+            modules.Population = AliveCount;
             if (members.Count == 0) return;
             RefreshBoard();
+            UpdateChildren();
+            TryBirth();
+        }
+
+        // ---------- Narodziny i dzieci ----------
+
+        private int childCounter;
+
+        /// <summary>
+        /// Od {BirthsFromPopulation} mieszkańców rodzą się dzieci: losowo (średnio raz na 40 soli),
+        /// gdy średnie morale jest dość wysokie i niczego nie brakuje (jedzenie, woda, tlen).
+        /// </summary>
+        private void TryBirth()
+        {
+            float sols = clock.DeltaSols;
+            if (sols <= 0f || AliveCount < settings.BirthsFromPopulation) return;
+            if (UnityEngine.Random.value >= settings.BirthChancePerSol * sols) return;
+            if (AverageMorale < settings.BirthMinMorale) return;
+            foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
+            {
+                if (IsShortage(shortage.resource)) return;
+            }
+
+            SpawnChild();
+        }
+
+        /// <summary>Do testów i zdarzeń: nowe dziecko przy rakiecie.</summary>
+        public Astronaut SpawnChild()
+        {
+            string name = PickChildName();
+            Vector3 position = grid.GetApproachPoint(rocket.Footprint, rocket.transform.position + Vector3.back * 10f);
+            Astronaut child = AddMember(new CrewSettings.CrewMember { name = name }, position, true);
+
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead && a != child) a.ChangeMorale(settings.BirthMoraleBoost);
+            }
+
+            GameSounds.Play(GameSound.Complete);
+            string message = $"Narodziny! Na Marsie przyszło na świat dziecko: {name}. Kolonia liczy {AliveCount} osób.";
+            Announcement?.Invoke(message);
+            MessageLog.Post(message, 10f, true);
+            return child;
+        }
+
+        private string PickChildName()
+        {
+            IReadOnlyList<string> names = settings.ChildNames;
+            string name = names.Count > 0 ? names[UnityEngine.Random.Range(0, names.Count)] : "Dziecko";
+            childCounter++;
+            // Imię już zajęte – dodajemy numer (np. „Ada 2”).
+            foreach (Astronaut a in members)
+            {
+                if (a.DisplayName == name) return $"{name} {childCounter + 1}";
+            }
+
+            return name;
+        }
+
+        /// <summary>Do testów: wszystkie dzieci starsze o podaną liczbę soli.</summary>
+        public void AgeChildren(float sols) => UpdateChildren(sols);
+
+        /// <summary>Dzieci dorastają (szkoła przyspiesza); dorosłe dostaje specjalizację i pełną rację.</summary>
+        private void UpdateChildren() => UpdateChildren(clock.DeltaSols * (1f + modules.GetChildGrowthBonus()));
+
+        private void UpdateChildren(float sols)
+        {
+            if (sols <= 0f) return;
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsChild || !a.Grow(sols)) continue;
+
+                SpecializationDefinition specialization = RandomSpecialization();
+                a.GrowUp(specialization);
+                SetConsumption(a, false);
+                GameSounds.Play(GameSound.Notify);
+                string spec = specialization != null ? $" jako {specialization.DisplayName}" : "";
+                MessageLog.Post($"{a.DisplayName} dorasta i dołącza do pracy{spec}.", 8f);
+            }
+        }
+
+        /// <summary>Losowa specjalizacja spośród tych, które ma załoga startowa.</summary>
+        private SpecializationDefinition RandomSpecialization()
+        {
+            var options = new List<SpecializationDefinition>();
+            foreach (CrewSettings.CrewMember member in settings.Roster)
+            {
+                if (member.specialization != null && !options.Contains(member.specialization)) options.Add(member.specialization);
+            }
+
+            return options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : null;
+        }
+
+        /// <summary>Zużycie zasobów osoby: dorosły pełna racja, dziecko część (np. połowa).</summary>
+        private void SetConsumption(Astronaut astronaut, bool child)
+        {
+            if (consumptionFlows.TryGetValue(astronaut, out int old)) resources.RemoveFlow(old);
+            var consumption = new List<ResourceAmount>();
+            float factor = child ? settings.ChildConsumptionFactor : 1f;
+            foreach (ResourceAmount amount in settings.ConsumptionPerPerson)
+            {
+                consumption.Add(new ResourceAmount(amount.Resource, amount.Amount * factor));
+            }
+
+            consumptionFlows[astronaut] = resources.AddFlow(astronaut.DisplayName, null, consumption, null);
+        }
+
+        public float AverageMorale
+        {
+            get
+            {
+                float sum = 0f;
+                int count = 0;
+                foreach (Astronaut a in members)
+                {
+                    if (a.IsDead) continue;
+                    sum += a.Morale;
+                    count++;
+                }
+
+                return count > 0 ? sum / count : 0f;
+            }
+        }
+
+        public int ChildCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Astronaut a in members) if (!a.IsDead && a.IsChild) count++;
+                return count;
+            }
         }
 
         // ---------- Załoga ----------
@@ -98,17 +263,18 @@ namespace MarsColony.Crew
         }
 
         /// <summary>Nowy członek załogi (np. przylot z dostawą) w podanym miejscu.</summary>
-        public Astronaut AddMember(CrewSettings.CrewMember member, Vector3 position)
+        public Astronaut AddMember(CrewSettings.CrewMember member, Vector3 position, bool child = false)
         {
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) position = hit.position;
 
             GameObject go = Instantiate(settings.AstronautPrefab, position, Quaternion.identity, crewParent);
             var astronaut = go.GetComponent<Astronaut>();
             astronaut.Init(this, member.name, member.specialization, settings.StartMorale, markerMaterial);
+            if (child) astronaut.MakeChild(settings.ChildScale);
             members.Add(astronaut);
 
-            // Każdy żywy astronauta oddycha, pije i je.
-            consumptionFlows[astronaut] = resources.AddFlow(member.name, null, settings.ConsumptionPerPerson, null);
+            // Każdy żywy człowiek oddycha, pije i je (dziecko mniej).
+            SetConsumption(astronaut, child);
             return astronaut;
         }
 
@@ -159,6 +325,8 @@ namespace MarsColony.Crew
             }
 
             if (Selected == astronaut) Select(null);
+            if (astronaut.Workplace != null) AssignWorkplace(astronaut, null);
+            GameSounds.Play(GameSound.Death);
             string message = $"{astronaut.DisplayName} nie żyje.";
             Announcement?.Invoke(message);
             MessageLog.Post(message, 10f);
@@ -187,7 +355,7 @@ namespace MarsColony.Crew
         {
             if (!unloadTasks.TryGetValue(capsule, out UnloadTask task))
             {
-                task = new UnloadTask(capsule, grid);
+                task = new UnloadTask(capsule, grid, this);
                 unloadTasks[capsule] = task;
                 board.Add(task);
             }
@@ -215,6 +383,21 @@ namespace MarsColony.Crew
                 if (!unloadTasks.ContainsKey(capsule)) GetUnloadTask(capsule);
             }
 
+            foreach (NetworkLink link in NetworkLink.Pending)
+            {
+                if (!linkTasks.ContainsKey(link)) GetLinkTask(link);
+            }
+
+            foreach (Salvageable salvage in Salvageable.Active)
+            {
+                if (!salvageTasks.ContainsKey(salvage)) GetSalvageTask(salvage);
+            }
+
+            foreach (NetworkLink link in NetworkLink.Dismantling)
+            {
+                if (!dismantleTasks.ContainsKey(link)) GetDismantleTask(link);
+            }
+
             foreach (ModuleRuntime module in modules.Modules)
             {
                 if (module.IsBroken && !repairTasks.ContainsKey(module)) GetRepairTask(module, false);
@@ -238,6 +421,9 @@ namespace MarsColony.Crew
                 if (task is BuildTask build && build.Site != null) buildTasks.Remove(build.Site);
                 if (task is TendTask tend && tend.Module != null) tendTasks.Remove(tend.Module);
                 if (task is UpgradeTask upgrade && upgrade.Module != null) upgradeTasks.Remove(upgrade.Module);
+                if (task is LinkBuildTask linkTask) linkTasks.Remove(linkTask.Link);
+                if (task is LinkDismantleTask dismantle) dismantleTasks.Remove(dismantle.Link);
+                if (task is SalvageTask salvageTask) salvageTasks.Remove(salvageTask.Salvage);
                 if (task is UnloadTask unload && unload.Capsule != null) unloadTasks.Remove(unload.Capsule);
                 if (task is RepairTask repair && repair.Module != null)
                 {
@@ -250,10 +436,31 @@ namespace MarsColony.Crew
 
         private void CleanupDestroyedKeys()
         {
-            // Plac budowy znika po ukończeniu (komponent jest niszczony) – usuwamy martwe klucze.
-            var dead = new List<ConstructionSite>();
-            foreach (ConstructionSite site in buildTasks.Keys) if (site == null) dead.Add(site);
-            foreach (ConstructionSite site in dead) buildTasks.Remove(site);
+            // Plac budowy znika po ukończeniu, moduł – po rozbiórce (komponent jest niszczony),
+            // więc usuwamy martwe klucze.
+            RemoveDeadKeys(buildTasks);
+            RemoveDeadKeys(tendTasks);
+            RemoveDeadKeys(repairTasks);
+            RemoveDeadKeys(cleanTasks);
+            RemoveDeadKeys(upgradeTasks);
+            RemoveDeadKeys(linkTasks);
+            RemoveDeadKeys(dismantleTasks);
+            RemoveDeadKeys(salvageTasks);
+            RemoveDeadKeys(staffTasks);
+        }
+
+        private static void RemoveDeadKeys<TKey, TValue>(Dictionary<TKey, TValue> tasks) where TKey : UnityEngine.Object
+        {
+            List<TKey> dead = null;
+            foreach (TKey key in tasks.Keys)
+            {
+                if (key != null) continue;
+                dead ??= new List<TKey>();
+                dead.Add(key);
+            }
+
+            if (dead == null) return;
+            foreach (TKey key in dead) tasks.Remove(key);
         }
 
         /// <summary>Najlepsze wolne zadanie dla astronauty: ważność + bonus specjalizacji − odległość.</summary>
@@ -264,20 +471,28 @@ namespace MarsColony.Crew
             return best ?? CreateIdleActivity(astronaut);
         }
 
-        /// <summary>Najlepsze zadanie z tablicy (bez odpoczynku) albo null, gdy nic nie ma.</summary>
+        /// <summary>
+        /// Najlepsze zadanie z tablicy (bez odpoczynku) albo null, gdy nic nie ma.
+        /// Przydzielony do budynku dostaje pracę w nim (albo naprawę, gdy budynek się zepsuł) –
+        /// zadań z tablicy (budowy) nie bierze.
+        /// </summary>
         public CrewTask FindBoardTaskFor(Astronaut astronaut)
         {
+            if (astronaut.IsChild) return null; // dzieci nie pracują
+            if (astronaut.Workplace != null) return GetWorkplaceTask(astronaut);
+
             CrewTask best = null;
             float bestScore = float.MinValue;
             foreach (CrewTask task in board)
             {
-                if (task.IsFull || !task.IsValid || task.IsComplete) continue;
+                if (!task.IsValid || task.IsComplete) continue;
+                if (task.Workers.Count >= Mathf.Min(task.MaxWorkers, AutoWorkerLimit)) continue;
                 if (OutdoorBanned && task.IsOutdoor) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
                 float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
-                // Każdy, kto już przy tym pracuje, obniża atrakcyjność – najpierw zajmujemy wolne zadania.
-                float score = task.BasePriority + (bonus - 1f) * 100f - distance * 0.5f - task.Workers.Count * 20f;
+                // Każdy, kto już przy tym pracuje, mocno obniża atrakcyjność – najpierw zajmujemy wolne zadania.
+                float score = task.BasePriority + (bonus - 1f) * 100f - distance * 0.5f - task.Workers.Count * BusyTaskPenalty;
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -286,6 +501,130 @@ namespace MarsColony.Crew
             }
 
             return best;
+        }
+
+        /// <summary>
+        /// Podział pracy: czy astronauta pracujący sam z siebie powinien przejść do zadania, którym nikt
+        /// się nie zajmuje. Tak, gdy przy jego zadaniu jest ktoś jeszcze albo wolne zadanie jest ważniejsze.
+        /// </summary>
+        public CrewTask FindBetterTaskFor(Astronaut astronaut)
+        {
+            CrewTask current = astronaut.CurrentTask;
+            // Przydzielony do budynku nie zmienia pracy sam z siebie.
+            if (astronaut.Workplace != null || astronaut.IsChild) return null;
+            if (current == null || !board.Contains(current)) return null;
+
+            bool shared = current.Workers.Count >= 2;
+            CrewTask best = null;
+            float bestScore = float.MinValue;
+            foreach (CrewTask task in board)
+            {
+                if (task == current || task.Workers.Count > 0 || !task.IsValid || task.IsComplete) continue;
+                if (OutdoorBanned && task.IsOutdoor) continue;
+                if (!shared && task.BasePriority <= current.BasePriority) continue;
+
+                float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
+                float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
+                float score = task.BasePriority + (bonus - 1f) * 100f - distance * 0.5f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = task;
+                }
+            }
+
+            return best;
+        }
+
+        public CrewTask GetLinkTask(NetworkLink link)
+        {
+            if (!linkTasks.TryGetValue(link, out LinkBuildTask task))
+            {
+                task = new LinkBuildTask(link);
+                linkTasks[link] = task;
+                board.Add(task);
+            }
+
+            return task;
+        }
+
+        // ---------- Przydział obsługi ----------
+
+        /// <summary>Ile osób jest przydzielonych do budynku.</summary>
+        public int CountAssigned(ModuleRuntime module)
+        {
+            int count = 0;
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead && a.Workplace == module) count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Przydziela astronautę do budynku z obsługą (null = zwolnij, wraca do budowania).
+        /// Zwraca false, gdy w budynku nie ma już miejsca.
+        /// </summary>
+        public bool AssignWorkplace(Astronaut astronaut, ModuleRuntime module)
+        {
+            if (astronaut == null) return false;
+            if (module != null)
+            {
+                if (astronaut.IsDead || astronaut.IsChild || !module.Definition.NeedsStaff) return false;
+                if (astronaut.Workplace != module && CountAssigned(module) >= module.Definition.MaxWorkers) return false;
+            }
+
+            astronaut.SetWorkplace(module);
+            WorkplacesChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// Praca dla przydzielonego: w jego budynku, a gdy budynek jest zepsuty – naprawa.
+        /// Null, gdy teraz nie może (np. budynek na zewnątrz w czasie burzy).
+        /// </summary>
+        private CrewTask GetWorkplaceTask(Astronaut astronaut)
+        {
+            ModuleRuntime workplace = astronaut.Workplace;
+            if (workplace == null) return null;
+            if (workplace.IsBroken)
+            {
+                CrewTask repair = GetRepairTask(workplace, false);
+                return OutdoorBanned && repair.IsOutdoor ? null : repair;
+            }
+
+            if (!staffTasks.TryGetValue(workplace, out StaffTask task))
+            {
+                task = new StaffTask(workplace, grid, this);
+                staffTasks[workplace] = task;
+            }
+
+            return OutdoorBanned && task.IsOutdoor ? null : task;
+        }
+
+        public CrewTask GetDismantleTask(NetworkLink link)
+        {
+            if (!dismantleTasks.TryGetValue(link, out LinkDismantleTask task))
+            {
+                task = new LinkDismantleTask(link);
+                dismantleTasks[link] = task;
+                board.Add(task);
+            }
+
+            return task;
+        }
+
+        public CrewTask GetSalvageTask(Salvageable salvage)
+        {
+            if (!salvageTasks.TryGetValue(salvage, out SalvageTask task))
+            {
+                task = new SalvageTask(salvage, grid);
+                salvageTasks[salvage] = task;
+                board.Add(task);
+            }
+
+            return task;
         }
 
         /// <summary>Zadanie budowy dla placu (to samo, które jest na tablicy, żeby dwie osoby go nie dublowały).</summary>
@@ -373,6 +712,7 @@ namespace MarsColony.Crew
             foreach (ModuleRuntime module in modules.Modules)
             {
                 if (!TryGetOffer(module, need, out ActivityOffer offer)) continue;
+                if (IsShortage(offer.activity.RequiredResource)) continue; // nie ma z czego zjeść / czym się umyć
                 if (!CanUse(module, astronaut, need)) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, module.transform.position);
@@ -475,6 +815,21 @@ namespace MarsColony.Crew
             }
         }
 
+        /// <summary>Czy któregoś zasobu życiowego zostało na mniej niż 3 sole (rozładunek staje się pilny).</summary>
+        public bool SuppliesCritical
+        {
+            get
+            {
+                foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
+                {
+                    if (shortage.resource == null) continue;
+                    if (IsShortage(shortage.resource) || resources.SolsUntilEmpty(shortage.resource) < 3f) return true;
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>Utrata zdrowia na godzinę z powodu braków (0, gdy niczego nie brakuje).</summary>
         public float GetHealthLossPerHour()
         {
@@ -507,6 +862,9 @@ namespace MarsColony.Crew
 
             if (allMet) change += settings.MetNeedsMoralePerSol;
 
+            // Budynki socjalne (kino, szkoła, pokój relaksu, siłownia) – lepsze życie w bazie dla wszystkich.
+            change += modules.GetMoraleAura();
+
             foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
             {
                 if (IsShortage(shortage.resource)) change -= shortage.moraleLossPerSol;
@@ -523,7 +881,8 @@ namespace MarsColony.Crew
                 if (!a.IsDead && a.Specialization != null) multiplier = Mathf.Max(multiplier, a.Specialization.CrewHealingMultiplier);
             }
 
-            return multiplier;
+            // Ambulatorium z obsadą leczy szybciej (np. +150% przy pełnej obsadzie).
+            return multiplier * (1f + modules.GetHealingBonus());
         }
 
         public float GetMoraleLossMultiplier()

@@ -80,6 +80,37 @@ namespace MarsColony.Crew
         [Tooltip("Jednorazowy spadek morale po śmierci członka załogi")]
         [SerializeField] private float moraleLossOnDeath = 25f;
 
+        [Header("Narodziny i dzieci")]
+        [Tooltip("Od ilu żywych mieszkańców w kolonii rodzą się dzieci")]
+        [SerializeField, Min(2)] private int birthsFromPopulation = 10;
+        [Tooltip("Szansa na narodziny na sol (0.025 = średnio 1 dziecko na 40 soli)")]
+        [SerializeField, Range(0f, 1f)] private float birthChancePerSol = 0.025f;
+        [Tooltip("Narodziny tylko, gdy średnie morale jest co najmniej takie")]
+        [SerializeField, Range(0f, 100f)] private float birthMinMorale = 40f;
+        [Tooltip("Po ilu solach dziecko dorasta (szkoła przyspiesza)")]
+        [SerializeField, Min(1f)] private float childGrowSols = 360f;
+        [Tooltip("Ile zużywa dziecko w porównaniu z dorosłym (0.5 = połowa racji)")]
+        [SerializeField, Range(0.1f, 1f)] private float childConsumptionFactor = 0.5f;
+        [Tooltip("Jednorazowy wzrost morale wszystkich po narodzinach")]
+        [SerializeField, Min(0f)] private float birthMoraleBoost = 5f;
+        [Tooltip("Wielkość modelu dziecka względem dorosłego")]
+        [SerializeField, Range(0.3f, 1f)] private float childScale = 0.6f;
+        [Tooltip("Imiona dla nowo narodzonych (losowane)")]
+        [SerializeField] private List<string> childNames = new List<string>
+        {
+            "Ada", "Jan", "Ola", "Tymon", "Zuza", "Igor", "Nina", "Leon", "Maja", "Kuba",
+            "Lena", "Olek", "Hania", "Staś", "Iga", "Tosia", "Wiktor", "Zosia", "Bruno", "Mila"
+        };
+
+        public int BirthsFromPopulation => birthsFromPopulation;
+        public float BirthChancePerSol => birthChancePerSol;
+        public float BirthMinMorale => birthMinMorale;
+        public float ChildGrowSols => childGrowSols;
+        public float ChildConsumptionFactor => childConsumptionFactor;
+        public float BirthMoraleBoost => birthMoraleBoost;
+        public float ChildScale => childScale;
+        public IReadOnlyList<string> ChildNames => childNames;
+
         public GameObject AstronautPrefab => astronautPrefab;
         public IReadOnlyList<CrewMember> Roster => roster;
         public IReadOnlyList<ResourceAmount> ConsumptionPerPerson => consumptionPerPerson;

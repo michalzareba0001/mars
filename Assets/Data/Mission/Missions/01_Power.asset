@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 01_Power
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "Pr\u0105d dla bazy"
-  hint: "Budowa \u2192 Panele s\u0142oneczne. Najlepiej na wzniesieniu (zielone pola na mapie). Potem Budowa \u2192 Kabel: kliknij panele, a potem rakiet\u0119. Bateria przechowa pr\u0105d na noc."
+  hint: "Zapasy starcz\u0105 na ok. 45 soli, a druga misja przylatuje za 30. Bez pr\u0105du rakieta nie odzyskuje tlenu ani wody! Budowa \u2192 Panele s\u0142oneczne. Najlepiej na wzniesieniu (zielone pola na mapie). Potem Budowa \u2192 Kabel: kliknij panele, a potem rakiet\u0119 \u2013 za\u0142oga u\u0142o\u017Cy kabel. Bateria przechowa pr\u0105d na noc."
   objectives:
   - type: 0
     label: 

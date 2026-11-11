@@ -128,6 +128,21 @@ namespace MarsColony.Building
             }
         }
 
+        /// <summary>
+        /// Wysokość widocznej powierzchni terenu w punkcie (siatka low-poly ma płaskie trójkąty,
+        /// więc liczymy z kolizji terenu, a nie z gładkiego wzoru – np. żeby kable nie wchodziły pod ziemię).
+        /// </summary>
+        public float SurfaceHeight(float x, float z)
+        {
+            if (groundCollider != null)
+            {
+                var ray = new Ray(new Vector3(x, 500f, z), Vector3.down);
+                if (groundCollider.Raycast(ray, out RaycastHit hit, 1000f)) return hit.point.y;
+            }
+
+            return ground.GetHeight(x, z);
+        }
+
         // ---------- Przeliczanie świat <-> pola ----------
 
         /// <summary>Pole, w którym leży punkt świata (może być poza mapą – sprawdź InBounds).</summary>

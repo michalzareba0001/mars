@@ -9,6 +9,8 @@ namespace MarsColony.Crew
         Tend,
         Rest,
         /// <summary>Wyjęcie paczki z kapsuły i zaniesienie jej do rakiety.</summary>
-        Unload
+        Unload,
+        /// <summary>Praca medyczna (ambulatorium) – bonus lekarza.</summary>
+        Medical
     }
 }

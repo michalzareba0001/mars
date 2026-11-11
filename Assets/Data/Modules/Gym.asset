@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: Gym
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: "Si\u0142ownia"
+  description: "Segment bazy. Trening: rozrywka, morale i zdrowie (na Marsie mi\u0119\u015Bnie szybko s\u0142abn\u0105)."
+  footprint: {x: 4, y: 4}
+  placement: 0
+  category: 3
+  requirements:
+  - module: {fileID: 11400000, guid: d25e873ecbf77baef82e5cd05bca351c, type: 2}
+    minLevel: 1
+  - module: {fileID: 11400000, guid: 27910ce50a5b62ee8951993e3d93251e, type: 2}
+    minLevel: 1
+  maxCount: 1
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 8758653321596836641, guid: 03fbfc49d950e596096f334bb66fe6ac, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 2
+  production: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 3
+  storage: []
+  priority: 45
+  productionDelaySols: 0
+  needsSunlight: 0
+  buildHours: 12
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0.5
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 1
+    buildHours: 6
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 1.3
+    breakdownMultiplier: 0.75
+    effectMultiplier: 1.5
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 2
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 10
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 1.6
+    breakdownMultiplier: 0.5
+    effectMultiplier: 2
+    extraVehicles: 0
+  activities:
+  - activity: {fileID: 11400000, guid: 8aa0eb8189dffb346b1c55cd808e273a, type: 2}
+    quality: 1
+    label: 
