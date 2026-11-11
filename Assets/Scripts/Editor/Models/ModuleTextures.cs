@@ -79,6 +79,7 @@ namespace MarsColony.EditorTools
             Emissive("M_StatusGreen", new Color(0.35f, 1f, 0.45f), 1.8f);
             Lit("M_AccentGym", null, null, new Color(0.9f, 0.25f, 0.22f), 0.2f, 0.5f, 1f);
             Lit("M_AccentMed", null, null, new Color(0.2f, 0.8f, 0.45f), 0.2f, 0.5f, 1f);
+            Lit("M_AccentResearch", null, null, new Color(0.5f, 0.35f, 0.95f), 0.2f, 0.5f, 1f);
             // Woda w basenach: ciemny turkus, gładka, z lekką poświatą (żeby było widać ją w nocy).
             Material water = Lit("M_Water", null, null, new Color(0.08f, 0.38f, 0.48f), 0f, 0.95f, 1f);
             water.EnableKeyword("_EMISSION");

@@ -76,12 +76,14 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.6f;
                 });
 
-            Module("RoverGarage", "Garaż łazików", "Na zewnątrz. +2 do limitu łazików, łaziki mogą tu mieć bazę. Potrzebuje kabla (ładowanie).",
+            Module("RoverGarage", "Garaż łazików", "Na zewnątrz. Składa łaziki (kliknij garaż → „Zbuduj łazik”, bez obsługi), " +
+                                                  "+2 do limitu łazików, łaziki mają tu bazę. Potrzebuje kabla (ładowanie).",
                 new Vector2Int(3, 3), ModulePlacement.Freestanding, 10f,
                 cost: new[] { (Materials, 2f) }, consumption: new[] { (Energy, 2f) },
                 configure: so =>
                 {
                     so.FindProperty("roverCapacity").intValue = 2;
+                    so.FindProperty("buildsRovers").boolValue = true;
                     so.FindProperty("maxHeightDifference").floatValue = 0.4f;
                 });
 
@@ -158,10 +160,25 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxCount").intValue = 1;
                 });
 
+            // Centrum badań: jedyne źródło części zamiennych (warsztat robi z rudy tylko materiały).
+            Module("ResearchCenter", "Centrum badań", "Na zewnątrz – podłącz kablem. Laboratoria i drukarki 3D: z materiałów robią " +
+                                                      "części zamienne (naprawy, ulepszenia, nowe budynki). Obsługa 1–2 osoby (inżynier +25%).",
+                new Vector2Int(4, 4), ModulePlacement.Freestanding, 16f,
+                cost: new[] { (Materials, 3f) },
+                consumption: new[] { (Materials, 0.3f), (Energy, 8f) }, production: new[] { (Parts, 2f) },
+                configure: so =>
+                {
+                    so.FindProperty("maxWorkers").intValue = 2;
+                    so.FindProperty("minWorkers").intValue = 1;
+                    so.FindProperty("staffTaskType").enumValueIndex = (int)TaskType.Repair;
+                    so.FindProperty("canBreakDown").boolValue = true;
+                    so.FindProperty("maxHeightDifference").floatValue = 0.3f;
+                });
+
             Capacities();
             DoctorBonus();
             BuildMenuDataSetup.Run();
-            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School");
+            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School", "ResearchCenter");
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: nowe budynki gotowe.");
         }

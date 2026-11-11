@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Workshop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Warsztat
-  description: "Na zewn\u0105trz. Przerabia rud\u0119 z kopalni na materia\u0142y budowlane i cz\u0119\u015Bci zamienne. Potrzebuje obs\u0142ugi: 1\u20132 osoby (in\u017Cynier +25%)."
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Przerabia rud\u0119 (dowo\u017C\u0105 j\u0105 \u0142aziki) na materia\u0142y budowlane i sk\u0142ada \u0142aziki. Cz\u0119\u015Bci zamienne robi centrum bada\u0144. Obs\u0142uga 1\u20132 osoby (in\u017Cynier +25%)."
   footprint: {x: 4, y: 8}
   placement: 1
   category: 4
@@ -32,9 +32,7 @@ MonoBehaviour:
     amount: 2.5
   production:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-    amount: 0.8
-  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
-    amount: 2
+    amount: 1
   consumption:
   - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
     amount: 1.2

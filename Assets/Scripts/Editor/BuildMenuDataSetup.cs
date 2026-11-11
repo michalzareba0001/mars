@@ -59,6 +59,7 @@ namespace MarsColony.EditorTools
             Set("Cinema", BuildCategory.Crew, ("RelaxRoom", 1));        // + 8 mieszkańców
             Set("School", BuildCategory.Crew, ("Bedroom", 1), ("Kitchen", 1)); // + 12 mieszkańców
             Set("FishFarm", BuildCategory.Food, ("Greenhouse", 1), ("WaterExtractor", 1)); // + 6 mieszkańców (minPopulation)
+            Set("ResearchCenter", BuildCategory.Production, ("Workshop", 1));
 
             Rules();
             AssetDatabase.SaveAssets();
@@ -124,6 +125,36 @@ namespace MarsColony.EditorTools
                     if (resource != null && resource.name == "Food") item.FindPropertyRelative("amount").floatValue = 22.2f;
                 }
             });
+
+            // Woda: przy dłuższej grze (60+ soli, więcej ludzi i budynków) brakowało jej – ekstraktor +15% (25 → 28,75 L/sol).
+            Edit("WaterExtractor", so => SetAmount(so.FindProperty("production"), "Water", 28.75f));
+
+            // Warsztat robi z rudy tylko materiały; części zamienne robi centrum badań.
+            Edit("Workshop", so =>
+            {
+                SerializedProperty production = so.FindProperty("production");
+                for (int i = production.arraySize - 1; i >= 0; i--)
+                {
+                    var resource = production.GetArrayElementAtIndex(i).FindPropertyRelative("resource").objectReferenceValue as ResourceDefinition;
+                    if (resource != null && resource.name == "SpareParts") production.DeleteArrayElementAtIndex(i);
+                }
+
+                SetAmount(production, "Materials", 1f);
+                so.FindProperty("description").stringValue =
+                    "Na zewnątrz – podłącz kablem. Przerabia rudę (dowożą ją łaziki) na materiały budowlane i składa łaziki. " +
+                    "Części zamienne robi centrum badań. Obsługa 1–2 osoby (inżynier +25%).";
+            });
+        }
+
+        /// <summary>Ustawia ilość zasobu (po nazwie pliku) na liście produkcji/zużycia.</summary>
+        private static void SetAmount(SerializedProperty list, string resourceName, float amount)
+        {
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty item = list.GetArrayElementAtIndex(i);
+                var resource = item.FindPropertyRelative("resource").objectReferenceValue as ResourceDefinition;
+                if (resource != null && resource.name == resourceName) item.FindPropertyRelative("amount").floatValue = amount;
+            }
         }
 
         private static void Edit(string module, System.Action<SerializedObject> change)

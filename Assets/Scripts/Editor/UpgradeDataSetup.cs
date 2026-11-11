@@ -35,7 +35,7 @@ namespace MarsColony.EditorTools
             Set("Battery",
                 new Level { materials = 1f, parts = 1f, hours = 4f, storage = 1.5f, breakdown = 0.75f },
                 new Level { materials = 1.5f, parts = 2f, hours = 6f, storage = 2f, breakdown = 0.5f });
-            foreach (string module in new[] { "WaterExtractor", "OxygenGenerator", "Greenhouse", "Mine", "Workshop", "FishFarm", "WaterRecycler" })
+            foreach (string module in new[] { "WaterExtractor", "OxygenGenerator", "Greenhouse", "Mine", "Workshop", "FishFarm", "WaterRecycler", "ResearchCenter" })
             {
                 Set(module, production);
             }

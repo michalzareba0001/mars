@@ -30,7 +30,7 @@ MonoBehaviour:
     amount: 2
   production:
   - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
-    amount: 25
+    amount: 28.75
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 10

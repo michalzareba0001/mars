@@ -119,7 +119,9 @@ namespace MarsColony.Vehicles
 
             if (!resources.TrySpend(settings.Cost)) return false;
             builds[workshop] = 0f;
-            MessageLog.Post($"{workshop.Definition.DisplayName}: składanie łazika – potrzebna obsługa warsztatu.", 5f);
+            MessageLog.Post(workshop.Definition.NeedsStaff
+                ? $"{workshop.Definition.DisplayName}: składanie łazika – potrzebna obsługa."
+                : $"{workshop.Definition.DisplayName}: składanie łazika rozpoczęte.", 5f);
             return true;
         }
 

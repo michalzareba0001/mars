@@ -68,7 +68,7 @@ namespace MarsColony.Crew
         [SerializeField] private float metNeedsMoralePerSol = 2f;
 
         [Header("Naprawy")]
-        [Tooltip("Zasób „części zamienne” (robi je warsztat z rudy)")]
+        [Tooltip("Zasób „części zamienne” (robi je centrum badań z materiałów)")]
         [SerializeField] private ResourceDefinition spareParts;
         [Tooltip("Ile części zużywa jedna naprawa awarii")]
         [SerializeField, Min(0f)] private float sparePartsPerRepair = 1f;

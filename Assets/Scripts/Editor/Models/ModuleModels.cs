@@ -63,6 +63,7 @@ namespace MarsColony.EditorTools
             WaterTower();
             Cinema();
             School();
+            ResearchCenter();
             // Zapis modeli usuwa dodatkowe części prefabów – wygląd poziomów dokładamy na końcu.
             LevelVisualsSetup.Run();
             AssetDatabase.SaveAssets();
@@ -1030,6 +1031,73 @@ namespace MarsColony.EditorTools
         }
 
         // ---------- Wspólne części segmentów ----------
+
+        /// <summary>
+        /// Centrum badań 4×4 (na zewnątrz): laboratorium z kopułą obserwatorium i teleskopem, czyste pomieszczenie
+        /// z wywietrznikami, zbiornik próbek, fioletowy pas. Menu: Mars Colony → Modele → Centrum badań.
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Centrum badań")]
+        public static void ResearchCenter()
+        {
+            Material accentMaterial = M.Load("M_AccentResearch");
+            if (accentMaterial == null)
+            {
+                // Materiał akcentu (gdy tekstury nie były generowane od nowa) – kopia zielonego z ambulatorium.
+                accentMaterial = new Material(M.Load("M_AccentMed"));
+                accentMaterial.SetColor("_BaseColor", new Color(0.5f, 0.35f, 0.95f));
+                AssetDatabase.CreateAsset(accentMaterial, "Assets/Materials/Modules/M_AccentResearch.mat");
+            }
+
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int soft = b.Mat(M.Insulation), accent = b.Mat(accentMaterial), light = b.Mat(M.Light), status = b.Mat(M.StatusGreen);
+
+            Plinth(b, 1.9f, 1.9f);
+
+            // Główne laboratorium (od strony +X), fioletowy pas.
+            var lab = new Vector3(0.35f, 0f, 0f);
+            const float labX = 1.25f, labZ = 1.7f, labH = 1.7f;
+            b.ChamferBox(panels, lab + new Vector3(0f, 0.16f + labH / 2f, 0f), new Vector3(labX * 2f, labH, labZ * 2f), 0.4f);
+            b.ChamferBox(accent, lab + new Vector3(0f, 0.6f, 0f), new Vector3(labX * 2f + 0.04f, 0.12f, labZ * 2f + 0.04f), 0.41f);
+            b.ChamferBox(dark, lab + new Vector3(0f, 0.16f + labH + 0.03f, 0f), new Vector3(labX * 2f - 0.1f, 0.06f, labZ * 2f - 0.1f), 0.35f);
+            foreach (float z in new[] { -0.9f, 0f, 0.9f }) Window(b, lab + new Vector3(labX, 1.25f, z), 90f, 0.42f, 0.32f);
+            Window(b, lab + new Vector3(-0.5f, 1.25f, labZ), 0f, 0.5f, 0.32f);
+            Window(b, lab + new Vector3(-0.5f, 1.25f, -labZ), 180f, 0.5f, 0.32f);
+
+            // Drzwi ze śluzą i kontrolką.
+            b.Box(dark, lab + new Vector3(0.5f, 0.66f, labZ + 0.03f), new Vector3(0.55f, 0.95f, 0.06f));
+            b.Box(metal, lab + new Vector3(0.5f, 0.66f, labZ + 0.06f), new Vector3(0.45f, 0.85f, 0.02f));
+            b.Box(status, lab + new Vector3(0.85f, 1.05f, labZ + 0.05f), new Vector3(0.07f, 0.07f, 0.03f));
+
+            // Obserwatorium: bęben + kopuła ze szczeliną i teleskop.
+            Vector3 drum = lab + new Vector3(0f, 0.16f + labH + 0.06f, 0.2f);
+            b.Tube(panels, drum, drum + Vector3.up * 0.3f, 0.82f, 0.82f, 12, false, true);
+            b.Dome(metal, drum + Vector3.up * 0.3f, 0.82f, 0.72f, 12, 3);
+            b.Box(dark, drum + new Vector3(0f, 0.72f, 0.18f), new Vector3(0.24f, 0.62f, 1.25f));
+            b.Cylinder(steel, drum + new Vector3(0f, 0.75f, 0.2f), drum + new Vector3(0f, 1.25f, 0.75f), 0.09f, 8);
+            b.Cylinder(dark, drum + new Vector3(0f, 1.2f, 0.69f), drum + new Vector3(0f, 1.27f, 0.77f), 0.11f, 8);
+            b.Tube(accent, drum + Vector3.up * 0.28f, drum + Vector3.up * 0.36f, 0.85f, 0.85f, 12);
+
+            // Czyste pomieszczenie (−X): niższy, pikowany moduł z wywietrznikami.
+            var clean = new Vector3(-1.3f, 0f, -0.55f);
+            b.ChamferBox(soft, clean + new Vector3(0f, 0.16f + 0.55f, 0f), new Vector3(1.1f, 1.1f, 1.9f), 0.2f);
+            b.Box(dark, clean + new Vector3(0f, 1.29f, 0f), new Vector3(1.0f, 0.06f, 1.8f));
+            foreach (float z in new[] { -0.5f, 0.4f })
+            {
+                b.Cylinder(steel, clean + new Vector3(0f, 1.3f, z), clean + new Vector3(0f, 1.6f, z), 0.12f, 8);
+                b.Cylinder(dark, clean + new Vector3(0f, 1.6f, z), clean + new Vector3(0f, 1.66f, z), 0.16f, 8);
+            }
+
+            // Zbiornik próbek z fioletowym pierścieniem i rura do laboratorium.
+            var tank = new Vector3(-1.3f, 0.16f, 1.15f);
+            b.Cylinder(metal, tank, tank + Vector3.up * 1.1f, 0.38f, 10);
+            b.Dome(metal, tank + Vector3.up * 1.1f, 0.38f, 0.22f, 10, 2);
+            b.Tube(accent, tank + Vector3.up * 0.55f, tank + Vector3.up * 0.65f, 0.4f, 0.4f, 10);
+            b.Cylinder(steel, tank + new Vector3(0.36f, 0.85f, 0f), lab + new Vector3(-labX - 0.02f, 1.0f, 1.15f), 0.05f, 6);
+            b.Box(light, tank + Vector3.up * 1.36f, new Vector3(0.08f, 0.08f, 0.08f));
+
+            Save("ResearchCenter", b);
+        }
 
         /// <summary>Niski cokół z ciemnej stali i stopy w narożnikach.</summary>
         private static void Plinth(ModelBuilder b, float hx, float hz)

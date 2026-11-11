@@ -81,12 +81,12 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 | Zasób | Na start z | Produkcja | Zużywają |
 | --- | --- | --- | --- |
 | Tlen | Butle (kapsuła A), recykling rakiety | Generator tlenu (elektroliza wody) | Załoga, wyjścia na zewnątrz |
-| Woda | Zbiorniki (kapsuła A) | Ekstraktor lodu z gruntu, recykling | Załoga, szklarnia, generator tlenu |
+| Woda | Zbiorniki (kapsuła A) | Ekstraktor lodu z gruntu (28,75 L/sol na poz. 1), recykling | Załoga, szklarnia, generator tlenu |
 | Jedzenie | Racje (kapsuła A) | Szklarnia, zbiory po kilkudziesięciu solach | Załoga |
 | Energia | Ogniwa awaryjne rakiety | Panele słoneczne, później reaktor | Prawie każdy moduł |
-| Materiały budowlane | Kapsuła B | Warsztat (z rudy) | Budowa, kable, rury, tory |
-| Ruda metali ziem rzadkich | – | Kopalnia w kraterze (dowóz torami) | Warsztat |
-| Części zamienne | Zapas startowy | Warsztat (z rudy) | Naprawy awarii (bez części naprawa trwa dużo dłużej) |
+| Materiały budowlane | Kapsuła B | Warsztat (z rudy: 1,2 t → 1 t/sol) | Budowa, kable, rury, tory, centrum badań |
+| Ruda metali ziem rzadkich | – | Łaziki ze złóż, później kopalnia w kraterze | Warsztat |
+| Części zamienne | Zapas startowy | Centrum badań (z materiałów: 0,3 t → 2 części/sol przy pełnej obsadzie) | Naprawy awarii (bez części naprawa trwa dużo dłużej), ulepszenia, droższe budynki |
 
 ### Łańcuchy, które się zazębiają
 
@@ -182,7 +182,7 @@ i odpoczywać. Kto w chwili burzy jest w hali, zostaje i pracuje; na zewnątrz n
 | Pokój relaksu | Rozrywka; duża kopuła 6×6 pól |
 | Generator tlenu | Tlen z wody, duże zużycie energii (na zewnątrz: kabel + rura) |
 | Szklarnia | Na zewnątrz (kabel + rura). Stałe plony (bez czekania na zbiory; w szklarni widać, jak rośliny rosną i są zbierane). Jeden pracownik = 7,4/sol, czyli jedzenie dla 4 osób z zapasem +1/sol; wymaga obsługi (1–3 osoby; jedna osoba wyżywi ok. 4 astronautów). Większa od innych segmentów: 4×8 pól (długi przeszklony tunel) |
-| Warsztat | Na zewnątrz (kabel; rudę dowożą łaziki). Z rudy robi materiały budowlane i części zamienne, wymaga obsługi (1–2 osoby). Duży: 4×8 pól (hala z bramą, biuro z oknami) |
+| Warsztat | Na zewnątrz (kabel; rudę dowożą łaziki). Z rudy robi materiały budowlane (części zamienne robi centrum badań), wymaga obsługi (1–2 osoby). Duży: 4×8 pól (hala z bramą, biuro z oknami) |
 
 Nowe segmenty (rozbudowa):
 
@@ -194,6 +194,7 @@ Nowe segmenty (rozbudowa):
 | Magazyn jedzenia | Chłodzona spiżarnia: +400 kg jedzenia (rakieta mieści 300 kg) |
 | Hodowla ryb (na zewnątrz, 6×6) | 12 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców. Później: kurnik i hodowla zwierząt pod szklanymi kopułami, gdy baza urośnie |
 | Recykler wody | Woda z prądu (odzysk z pryszniców i kuchni), odciąża ekstraktor |
+| Centrum badań (na zewnątrz, 4×4) | Laboratoria i drukarki 3D: z materiałów robi części zamienne (2/sol przy pełnej obsadzie, 1–2 osoby, inżynier +25%). Jedyne stałe źródło części. Kabel. Koszt bez części (3 t materiałów) |
 | Kino (4×4) | Wieczorny seans: rozrywka; +2 morale/sol dla całej kolonii; jedno na kolonię, od 8 mieszkańców |
 | Szkoła | +1,5 morale/sol; dzieci dorastają o 50% szybciej; jedna na kolonię, od 12 mieszkańców |
 
@@ -214,7 +215,7 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 | Ambulatorium | Sypialnia + Kuchnia |
 | Recykler wody | Prysznice + Ekstraktor wody |
 | Warsztat | Sypialnia + Panele |
-| Magazyn rudy, Garaż łazików | Warsztat |
+| Magazyn rudy, Garaż łazików, Centrum badań | Warsztat |
 | Magazyn jedzenia | Kuchnia |
 | Zbiornik tlenu | Ekstraktor wody |
 | Fabryka robotów | Garaż łazików |
@@ -229,8 +230,9 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 
 Na początku rudę zbierają łaziki, a kopalnia w kraterze przychodzi później (warsztat poz. 2).
 - Po wylądowaniu na mapie pojawia się kilka złóż rudy na powierzchni (po 4–8 t). Złoża się wyczerpują.
-- Łazik buduje się w warsztacie (panel warsztatu → „Zbuduj łazik”): koszt płacony od razu, składanie idzie tylko z obsługą
-  warsztatu. Limit: 3 łaziki na warsztat, garaż łazików dodaje 2.
+- Łazik buduje się w warsztacie albo w garażu łazików (klik w budynek → „Zbuduj łazik”): koszt płacony od razu.
+  W warsztacie składanie idzie tylko z obsługą, garaż składa sam (bez obsługi). Limit: 3 łaziki na warsztat, garaż dodaje 2
+  (ulepszony 3 / 4).
 - Łazik sam jeździ do najbliższego złoża (rozkładają się po różnych złożach), ładuje rudę, wraca do warsztatu lub garażu
   i oddaje ją do magazynu. Zużywa prąd w czasie jazdy; bez prądu staje, w burzę wraca do bazy, przy pełnym magazynie rudy czeka.
 
@@ -264,7 +266,7 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 | Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory (ruda, wagonik); dostępna od warsztatu poz. 2 |
 | Lądowisko | Płaski teren | –; płyta 10×10 pól |
 | Stacja meteo | Dowolny | Kabel; prognoza burzy o 3 sole wcześniej i burza krótsza o 1 sol (min. 1 sol) |
-| Garaż łazików | Dowolny | Kabel (ładowanie); +2 łaziki, baza dla łazików |
+| Garaż łazików | Dowolny | Kabel (ładowanie); składa łaziki (bez obsługi), +2 łaziki, baza dla łazików |
 | Zbiornik tlenu | Dowolny | Rura (tlen płynie rurami); +150 kg tlenu (rakieta mieści 120 kg) |
 | Wieża ciśnień | Dowolny (2×2) | Rura; +800 L wody (rakieta mieści 500 L) |
 | Fabryka robotów | Płaski teren | Kabel; obsługa 1–2 osoby, składa roboty (do 4 na fabrykę) |
@@ -296,7 +298,7 @@ następny poziom. Ulepszenie kosztuje materiały i części, a potem załoga (al
 
 | Budynek | Co daje wyższy poziom |
 | --- | --- |
-| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
+| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody, centrum badań | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
 | Bateria, magazyn rudy, magazyn jedzenia, zbiornik tlenu, wieża ciśnień | Magazyn ×1,5 / ×2 |
 | Sypialnia / habitat | 6 / 8 łóżek (habitat 8 / 10) |
 | Kuchnia, prysznice | Czynności ×1,3 / ×1,6 szybciej |

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RoverGarage
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Gara\u017C \u0142azik\xF3w"
-  description: "Na zewn\u0105trz. +2 do limitu \u0142azik\xF3w, \u0142aziki mog\u0105 tu mie\u0107 baz\u0119. Potrzebuje kabla (\u0142adowanie)."
+  description: "Na zewn\u0105trz. Sk\u0142ada \u0142aziki (kliknij gara\u017C \u2192 \u201EZbuduj \u0142azik\u201D, bez obs\u0142ugi), +2 do limitu \u0142azik\xF3w, \u0142aziki maj\u0105 tu baz\u0119. Potrzebuje kabla (\u0142adowanie)."
   footprint: {x: 3, y: 3}
   placement: 1
   category: 4
@@ -48,7 +48,7 @@ MonoBehaviour:
   moraleAuraPerSol: 0
   childGrowthBonus: 0
   stormShortenSols: 0
-  buildsRovers: 0
+  buildsRovers: 1
   roverCapacity: 2
   buildsRobots: 0
   robotCapacity: 0

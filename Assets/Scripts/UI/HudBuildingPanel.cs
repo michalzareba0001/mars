@@ -328,7 +328,8 @@ namespace MarsColony.UI
 
             if (rovers.IsBuilding(module))
             {
-                string why = module.IsStaffed ? "" : " – czeka na obsługę warsztatu";
+                string why = !module.IsOperational ? " – stoi (brak prądu albo awaria)"
+                    : module.IsStaffed ? "" : " – czeka na obsługę";
                 roverButton.text = $"Składanie łazika {Mathf.FloorToInt(rovers.BuildProgress01(module) * 100f)}%{why}";
                 roverButton.SetEnabled(false);
                 return;
