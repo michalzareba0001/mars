@@ -46,6 +46,12 @@ namespace MarsColony.Crew
         /// Przydzielony pracuje tam zamiast budować; przerywa tylko na potrzeby i rozkazy gracza.
         /// </summary>
         public ModuleRuntime Workplace { get; private set; }
+        /// <summary>
+        /// Rozkaz z panelu załogi: to zadanie jest priorytetem tej osoby. Przerywa je tylko na potrzeby (sen, jedzenie...)
+        /// i wraca do niego; po wykonaniu wraca do swojej zwykłej pracy. null = brak rozkazu.
+        /// </summary>
+        public CrewTask PersonalOrder { get; private set; }
+        private string orderTitle;
         public IReadOnlyList<CrewTask> Queue => queue;
         /// <summary>Paczka z kapsuły, którą astronauta niesie do rakiety (null = ręce wolne).</summary>
         public CargoPackage CarriedPackage { get; private set; }
@@ -60,8 +66,13 @@ namespace MarsColony.Crew
         {
             get
             {
-                if (IsDead) return "nie żyje";
-                if (CurrentTask == null) return "czeka na zadanie";
+                if (IsDead) return IsBuried ? "pochowany na cmentarzu" : "nie żyje";
+                // Chory poza łóżkiem ambulatorium: najpierw choroba, potem to, co robi.
+                string sick = IsPatient && !(CurrentTask is TreatmentTask)
+                    ? $"{(Condition.injury ? "Kontuzja" : "Choroba")}: {Condition.name} – nie pracuje · "
+                    : "";
+                if (CurrentTask == null) return sick + (PersonalOrder != null ? $"rozkaz: {PersonalOrder.Title}" : "czeka na zadanie");
+                if (sick.Length > 0) return sick + CurrentTask.Title;
                 string progress = string.IsNullOrEmpty(CurrentTask.Progress) ? "" : $" ({CurrentTask.Progress})";
                 string walking = phase == Phase.Moving && CurrentTask.Type != TaskType.Move ? "idzie → " : "";
                 float factor = MoraleFactor;
@@ -197,6 +208,115 @@ namespace MarsColony.Crew
 
         public void SetSelected(bool selected) => selectionMarker.Show(selected && !IsDead);
 
+        // ---------- Choroby i kontuzje ----------
+
+        /// <summary>Choroba albo kontuzja (null = zdrowy). Chory nie pracuje – leczy się (najlepiej w ambulatorium).</summary>
+        public ConditionDefinition Condition { get; private set; }
+        public bool IsPatient => Condition != null && !IsDead;
+        public float TreatmentHoursLeft { get; private set; }
+        public float TreatmentHoursTotal { get; private set; }
+        /// <summary>Postęp leczenia 0..1.</summary>
+        public float Recovery01 => TreatmentHoursTotal > 0f ? Mathf.Clamp01(1f - TreatmentHoursLeft / TreatmentHoursTotal) : 1f;
+        /// <summary>Leży w łóżku ambulatorium.</summary>
+        public bool InTreatment => CurrentTask is TreatmentTask;
+
+        /// <summary>Zachorował albo doznał kontuzji: traci zdrowie, przerywa pracę (czynność w bazie i niesioną paczkę dokończy).</summary>
+        internal void Afflict(ConditionDefinition condition)
+        {
+            if (IsDead || condition == null || IsPatient) return;
+            Condition = condition;
+            TreatmentHoursLeft = TreatmentHoursTotal = condition.treatmentHours;
+            Health -= condition.healthLoss;
+            if (Health <= 0f)
+            {
+                Die();
+                return;
+            }
+
+            if (CurrentTask != null && !(CurrentTask is ActivityTask) && CarriedPackage == null) DropCurrentTask();
+        }
+
+        /// <summary>Godziny leczenia (już z szybkością: łóżko, obsługa, odpoczynek w bazie).</summary>
+        internal void AddTreatment(float hours)
+        {
+            if (!IsPatient || hours <= 0f) return;
+            TreatmentHoursLeft = Mathf.Max(0f, TreatmentHoursLeft - hours);
+            if (TreatmentHoursLeft > 0f) return;
+            Condition = null;
+            crew.OnRecovered(this);
+        }
+
+        /// <summary>Opieka w łóżku ambulatorium: posiłki, mycie, sen i zdrowie wracają (pacjent nie wstaje z łóżka).</summary>
+        internal void CareInBed(float hours, float carePerHour)
+        {
+            float care = carePerHour * hours;
+            Food = Mathf.Min(100f, Food + care);
+            Hygiene = Mathf.Min(100f, Hygiene + care);
+            Fun = Mathf.Min(100f, Fun + care * 0.25f);
+            Fatigue = Mathf.Max(0f, Fatigue - care);
+            if (crew.GetHealthLossPerHour() <= 0f)
+            {
+                Health = Mathf.Min(100f, Health + crew.Settings.HealthRegenPerRestHour * crew.GetHealingMultiplier() * hours);
+            }
+        }
+
+        /// <summary>Opuszcza łóżko (miejsce dla ciężej chorego albo ambulatorium rozebrane).</summary>
+        internal void LeaveTreatment()
+        {
+            if (CurrentTask is TreatmentTask) DropCurrentTask();
+        }
+
+        /// <summary>Wczytanie zapisu: choroba w trakcie leczenia.</summary>
+        internal void RestoreCondition(ConditionDefinition condition, float left, float total)
+        {
+            Condition = condition;
+            TreatmentHoursTotal = Mathf.Max(1f, total);
+            TreatmentHoursLeft = Mathf.Clamp(left, 0.01f, TreatmentHoursTotal);
+        }
+
+        // ---------- Ciało i pochówek ----------
+
+        /// <summary>Tylko do testów (DebugCheats F10): śmierć od razu.</summary>
+        public void DebugKill()
+        {
+            if (!IsDead) Die();
+        }
+
+        /// <summary>Pochowany na cmentarzu (obiekt ukryty, zostaje na liście załogi jako zmarły).</summary>
+        public bool IsBuried { get; private set; }
+
+        /// <summary>Ciało niesione na cmentarz – nie widać go na ziemi.</summary>
+        internal void SetBodyVisible(bool visible)
+        {
+            foreach (Renderer r in renderers) r.enabled = visible;
+        }
+
+        /// <summary>Ciało odłożone na ziemię (np. niosący też zginął).</summary>
+        internal void PlaceBody(Vector3 position)
+        {
+            transform.position = position + Vector3.up * 0.3f;
+            SetBodyVisible(true);
+        }
+
+        internal void MarkBuried()
+        {
+            IsBuried = true;
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>Wczytanie zapisu: niepochowane ciało (bez komunikatów i spadku morale – to już było).</summary>
+        internal void RestoreAsBody(float yaw)
+        {
+            Health = 0f;
+            IsDead = true;
+            queue.Clear();
+            CurrentTask = null;
+            agent.enabled = false;
+            selectionMarker.Show(false);
+            transform.rotation = Quaternion.Euler(-90f, yaw, 0f);
+            transform.position += Vector3.up * 0.3f;
+        }
+
         // ---------- Zapis gry ----------
 
         public SaveSystem.AstronautSave CaptureState()
@@ -214,10 +334,16 @@ namespace MarsColony.Crew
                 child = IsChild,
                 growthSols = GrowthSols,
                 position = transform.position,
-                carrying = CarriedPackage != null,
-                carriedFrom = CarriedPackage != null ? CarriedPackage.Source : ""
+                // Niesione ciało zapisuje się osobno (jako leżące tutaj) – niosący ma wolne ręce.
+                carrying = CarriedPackage != null && !(CarriedPackage is BodyPackage),
+                carriedFrom = CarriedPackage != null ? CarriedPackage.Source : "",
+                condition = Condition != null ? Condition.name : "",
+                treatmentLeft = TreatmentHoursLeft,
+                treatmentTotal = TreatmentHoursTotal,
+                dead = IsDead,
+                yaw = transform.eulerAngles.y
             };
-            if (CarriedPackage != null)
+            if (state.carrying)
             {
                 foreach (ResourceAmount a in CarriedPackage.Items)
                 {
@@ -243,6 +369,50 @@ namespace MarsColony.Crew
 
         // ---------- Rozkazy ----------
 
+        /// <summary>Czy może dostać rozkaz z panelu załogi (dorosły, żywy, zdrowy).</summary>
+        public bool CanTakeOrders => !IsDead && !IsChild && !IsPatient;
+
+        /// <summary>
+        /// Rozkaz z panelu załogi: od razu bierze się za to zadanie i traktuje je jako swój priorytet,
+        /// dopóki go nie skończy (potrzeby przerywają, ale potem wraca). Potem wraca do swojej pracy.
+        /// </summary>
+        public bool AssignPersonalOrder(CrewTask task)
+        {
+            if (!CanTakeOrders || task == null || !task.IsValid || task.IsDoneFor(this)) return false;
+            PersonalOrder = task;
+            orderTitle = task.Title;
+            if (CurrentTask == task) return true;
+            // Pilną potrzebę (np. sen z wyczerpania) najpierw dokończy – do rozkazu wróci sam.
+            if (CurrentActivity != null && urgentActivity) return true;
+            if (CarriedPackage != null && !(CarriedPackage is BodyPackage) && CurrentTask != null) return true; // najpierw odniesie paczkę
+            DropCurrentTask();
+            StartTask(task, false);
+            return true;
+        }
+
+        /// <summary>Odwołanie rozkazu (gracz albo koniec zadania): wraca do zwykłej pracy.</summary>
+        public void CancelPersonalOrder()
+        {
+            if (PersonalOrder == null) return;
+            CrewTask order = PersonalOrder;
+            PersonalOrder = null;
+            if (CurrentTask == order && !(order is ActivityTask)) DropCurrentTask();
+        }
+
+        /// <summary>Rozkaz nadal aktualny? Gdy wykonany albo zniknął – czyści go (zwraca false).</summary>
+        internal bool HasActiveOrder
+        {
+            get
+            {
+                if (PersonalOrder == null) return false;
+                if (PersonalOrder.IsValid && !PersonalOrder.IsDoneFor(this) && CanTakeOrders) return true;
+                bool done = PersonalOrder.IsComplete;
+                PersonalOrder = null;
+                if (done && !IsDead) crew.OnPersonalOrderDone(this, orderTitle);
+                return false;
+            }
+        }
+
         /// <summary>Rozkaz gracza: przerwij obecne zadanie i zrób to teraz.</summary>
         public void OrderNow(CrewTask task)
         {
@@ -267,7 +437,8 @@ namespace MarsColony.Crew
                 return;
             }
 
-            if (workplace != null && !(CurrentTask is ActivityTask) && !orderedByPlayer && CarriedPackage == null)
+            if (workplace != null && !(CurrentTask is ActivityTask) && !orderedByPlayer && CarriedPackage == null
+                && CurrentTask != PersonalOrder)
             {
                 DropCurrentTask();
             }
@@ -319,6 +490,11 @@ namespace MarsColony.Crew
 
                     float work = CurrentTask.Type == TaskType.Rest ? hours : hours * GetWorkSpeed(CurrentTask.Type);
                     CurrentTask.DoWork(this, work);
+                    // Wypadek przy pracy (budowa, naprawa, rozładunek, praca w hali...).
+                    if (CurrentTask != null && CurrentTask.Type != TaskType.Rest && CurrentTask.Type != TaskType.Move)
+                    {
+                        crew.RollInjury(this, hours);
+                    }
                     break;
             }
         }
@@ -335,6 +511,8 @@ namespace MarsColony.Crew
         /// </summary>
         private void HandleNeeds()
         {
+            // W łóżku ambulatorium pacjent ma opiekę (posiłki, mycie, sen) – nie wstaje.
+            if (CurrentTask is TreatmentTask) return;
             CrewSettings s = crew.Settings;
             ActivityTask activity = CurrentActivity;
 
@@ -410,7 +588,7 @@ namespace MarsColony.Crew
 
             // Podział pracy: pracujący sam z siebie przechodzi do zadania, którym nikt się nie zajmuje.
             if (CurrentTask != null && !orderedByPlayer && CarriedPackage == null && CurrentActivity == null
-                && Time.time >= nextRebalanceCheck)
+                && CurrentTask != PersonalOrder && Time.time >= nextRebalanceCheck)
             {
                 nextRebalanceCheck = Time.time + RebalanceInterval;
                 CrewTask better = crew.FindBetterTaskFor(this);
@@ -578,6 +756,14 @@ namespace MarsColony.Crew
             // Braki tlenu, wody, jedzenia odbierają zdrowie.
             Health -= crew.GetHealthLossPerHour() * hours;
 
+            // Choroba / kontuzja poza łóżkiem ambulatorium: zdrowie spada, leczenie idzie powoli (albo wcale).
+            if (IsPatient && !InTreatment)
+            {
+                Health -= Condition.healthLossPerSolUntreated * hours / 24f;
+                MedicalSettings medical = crew.Medical;
+                if (medical != null) AddTreatment(hours * (Condition.serious ? medical.SeriousHomeSpeed : medical.HomeSpeed));
+            }
+
             // Morale: kwatery, braki, obecność lekarza.
             Morale = Mathf.Clamp(Morale + crew.GetMoraleChangePerSol(this) * hours / 24f, 0f, 100f);
 
@@ -609,9 +795,13 @@ namespace MarsColony.Crew
         {
             Health = 0f;
             IsDead = true;
+            Condition = null;
+            PersonalOrder = null;
             DropCurrentTask();
             queue.Clear();
-            Carry(null); // niesiona paczka przepada
+            // Niesione ciało kolegi zostaje na ziemi (ktoś inny je zabierze), zwykła paczka przepada.
+            if (CarriedPackage is BodyPackage body) crew.DropBody(body.Body, transform.position);
+            Carry(null);
             SetInside(false);
             agent.enabled = false;
             selectionMarker.Show(false);
@@ -766,7 +956,7 @@ namespace MarsColony.Crew
         /// <summary>Czy w środku jest w bazie (rakieta + segmenty), a nie w hali na zewnątrz.</summary>
         private bool insideBase;
 
-        private static bool InBase(CrewTask task) => task is ActivityTask || (task is StaffTask staff && staff.IsInBase);
+        private static bool InBase(CrewTask task) => task is ActivityTask || task is TreatmentTask || (task is StaffTask staff && staff.IsInBase);
 
         private void FinishCurrentTask()
         {

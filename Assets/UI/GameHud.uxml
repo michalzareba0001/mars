@@ -76,6 +76,10 @@
             </ui:VisualElement>
             <ui:Label name="building-status" class="building-panel__status" />
             <ui:Button name="building-priority" text="Oznacz jako priorytet" class="btn building-panel__priority hidden" />
+            <ui:VisualElement name="building-recipes" class="building-panel__staff hidden">
+                <ui:Label text="Co produkuje (wybierz):" class="building-panel__section" />
+                <ui:VisualElement name="building-recipes-list" class="building-staff__list" />
+            </ui:VisualElement>
             <ui:VisualElement name="building-staff" class="building-panel__staff hidden">
                 <ui:Label name="building-staff-title" class="building-panel__section" />
                 <ui:VisualElement name="building-staff-list" class="building-staff__list" />
@@ -119,12 +123,23 @@
             <ui:VisualElement class="base-panel panel">
                 <ui:VisualElement class="base-panel__header">
                     <ui:VisualElement>
-                        <ui:Label text="Baza – co robi załoga" class="base-panel__title" />
+                        <ui:Label text="Załoga – co robi i rozkazy" class="base-panel__title" />
                         <ui:Label name="base-summary" class="base-panel__summary" />
                     </ui:VisualElement>
                     <ui:Button name="base-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
                 </ui:VisualElement>
                 <ui:VisualElement name="base-segments" class="base-segments" />
+                <ui:VisualElement name="base-order" class="base-order hidden">
+                    <ui:VisualElement class="base-order__header">
+                        <ui:Label name="base-order-title" class="base-order__title" />
+                        <ui:Button name="base-order-cancel" text="Odwołaj rozkaz" class="base-order__btn" />
+                        <ui:Button name="base-order-show" text="Pokaż na mapie" class="base-order__btn" />
+                    </ui:VisualElement>
+                    <ui:Label name="base-order-hint" class="base-order__hint" />
+                    <ui:ScrollView class="base-order__scroll">
+                        <ui:VisualElement name="base-order-tasks" class="base-order__tasks" />
+                    </ui:ScrollView>
+                </ui:VisualElement>
                 <ui:ScrollView class="base-scroll">
                     <ui:VisualElement name="base-tiles" class="base-tiles" />
                 </ui:ScrollView>

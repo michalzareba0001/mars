@@ -33,6 +33,21 @@ namespace MarsColony.Networks
         [Tooltip("Wysokość nad terenem (m)")]
         [SerializeField, Min(0f)] private float lift = 0.12f;
 
+        [Header("Wagonik (tylko tory)")]
+        [Tooltip("Skrzynia wagonika (kolor przemysłowy)")]
+        [SerializeField] private Material cartBodyMaterial;
+        [Tooltip("Podwozie, koła, zderzaki")]
+        [SerializeField] private Material cartFrameMaterial;
+        [Tooltip("Lampka na wagoniku (świecąca)")]
+        [SerializeField] private Material cartLightMaterial;
+        [Tooltip("Ładunek: ruda (bryły)")]
+        [SerializeField] private Material oreLoadMaterial;
+
+        public Material CartBodyMaterial => cartBodyMaterial != null ? cartBodyMaterial : material;
+        public Material CartFrameMaterial => cartFrameMaterial != null ? cartFrameMaterial : material;
+        public Material CartLightMaterial => cartLightMaterial != null ? cartLightMaterial : material;
+        public Material OreLoadMaterial => oreLoadMaterial != null ? oreLoadMaterial : material;
+
         public string DisplayName => displayName;
         public string Description => description;
         public TransportType Transport => transport;

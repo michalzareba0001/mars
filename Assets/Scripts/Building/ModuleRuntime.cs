@@ -53,19 +53,30 @@ namespace MarsColony.Building
         public float TerrainEfficiency { get; private set; } = 1f;
         /// <summary>Poziom modułu (1 = podstawowy).</summary>
         public int Level { get; private set; } = 1;
+        /// <summary>Czy dostaje wzmocnienie (np. szklarnia z nawozem – więcej plonów).</summary>
+        public bool IsBoosted { get; private set; }
+        /// <summary>Przepływ zużycia wzmocnienia (nawóz) w ResourceManager; −1 = brak.</summary>
+        public int BoostFlowId { get; private set; } = -1;
+        internal void SetBoostFlowId(int id) => BoostFlowId = id;
+        internal void SetBoosted(bool boosted) => IsBoosted = boosted;
+        /// <summary>Wybrany przepis (warsztat: 0 = materiały, 1 = części); bez przepisów – 0.</summary>
+        public int RecipeIndex { get; private set; }
+        /// <summary>Wybrany przepis albo null (budynek bez wyboru).</summary>
+        public ProductionRecipe Recipe => Definition.Recipes.Count > 0 ? Definition.Recipes[Mathf.Clamp(RecipeIndex, 0, Definition.Recipes.Count - 1)] : null;
+        /// <summary>Produkcja na sol (stała + z przepisu).</summary>
+        public IReadOnlyList<ResourceAmount> Production => Definition.GetProduction(RecipeIndex);
+        /// <summary>Zużycie na sol (stałe + z przepisu).</summary>
+        public IReadOnlyList<ResourceAmount> Consumption => Definition.GetConsumption(RecipeIndex);
         /// <summary>Ile osób może tu spać (sypialnia; wyższy poziom = więcej łóżek).</summary>
         public int QuartersCapacity => Definition.BedsPerFloor > 0
             ? Definition.BedsPerFloor * Floors
             : Definition.QuartersCapacity > 0 ? Definition.QuartersCapacity + LevelData.extraBeds : 0;
-        /// <summary>Piętra wieżowca (sypialnia): tyle, ile poziom bazy (do maxFloors). Inne budynki: 1.</summary>
+        /// <summary>Łóżka dla pacjentów (ambulatorium): na poziomie 1 – PatientBeds, potem więcej z każdym poziomem.</summary>
+        public int PatientBeds => Definition.PatientBeds > 0 ? Definition.PatientBeds + (Level - 1) * Definition.PatientBedsPerLevel : 0;
+        /// <summary>Piętra wieżowca (sypialnia): tyle, ile jej poziom (do maxFloors). Inne budynki: 1.</summary>
         public int Floors => Definition.BedsPerFloor > 0 ? Mathf.Clamp(Level, 1, Definition.MaxFloors) : 1;
-        /// <summary>Rakieta – centrum bazy; jej poziom to poziom bazy.</summary>
+        /// <summary>Rakieta – centrum bazy (ma swój poziom jak każdy budynek).</summary>
         public bool IsRocket => GetComponent<Rocket>() != null;
-        /// <summary>
-        /// Segment połączony z bazą (sypialnia, kuchnia, prysznice...): nie ulepsza się osobno – ma zawsze poziom bazy.
-        /// Budynki wolnostojące ulepsza się każdy z osobna.
-        /// </summary>
-        public bool FollowsBaseLevel => !IsRocket && Definition.Placement == ModulePlacement.Docked;
         /// <summary>Dane obecnego poziomu.</summary>
         public ModuleLevel LevelData => Definition.GetLevel(Level);
         /// <summary>Szybkość czynności w segmencie (kuchnia poziomu 2 – szybsze posiłki).</summary>
@@ -101,7 +112,7 @@ namespace MarsColony.Building
             }
         }
 
-        public bool CanUpgradeFurther => !FollowsBaseLevel && Level < Definition.MaxLevel;
+        public bool CanUpgradeFurther => Level < Definition.MaxLevel;
         /// <summary>Trwa ulepszanie (załoga pracuje, moduł działa dalej).</summary>
         public bool IsUpgrading => UpgradeHoursLeft > 0f;
         public float UpgradeHoursLeft { get; private set; }
@@ -227,7 +238,7 @@ namespace MarsColony.Building
         public float GetProductionMultiplier(SolClock clock)
         {
             if (!HasInputs || IsBroken || !HasCare || !IsStaffed || !IsReady) return 0f;
-            float level = LevelData.Production * StaffProductionFactor;
+            float level = LevelData.Production * StaffProductionFactor * (IsBoosted ? Definition.BoostMultiplier : 1f);
             if (Definition.WindPowered)
             {
                 // Wiatrak kręci się dzień i noc; w burzy piaskowej wieje mocno – produkcja kilka razy większa.
@@ -250,6 +261,10 @@ namespace MarsColony.Building
             if (Definition.NeedsStaff) care += $" · obsada {StaffPresent}/{Definition.MaxWorkers}, wydajność {Mathf.RoundToInt(StaffEfficiency * 100f)}%";
             string dust = Dust > 0f ? $" · zapylone (moc {Mathf.RoundToInt(DustEfficiency * 100f)}%)" : "";
             if (Definition.TerrainPreference != TerrainPreference.None) dust += $" · teren {Mathf.RoundToInt(TerrainEfficiency * 100f)}%";
+            if (Definition.BoostResource != null)
+                dust += IsBoosted
+                    ? $" · {Definition.BoostResource.DisplayName.ToLowerInvariant()} +{Mathf.RoundToInt((Definition.BoostMultiplier - 1f) * 100f)}%"
+                    : $" · bez: {Definition.BoostResource.DisplayName.ToLowerInvariant()}";
             if (Definition.MaxLevel > 1) dust += $" · poz. {Level}";
             if (IsUpgrading) dust += $" · ulepszanie {Mathf.FloorToInt(UpgradeProgress01 * 100f)}%";
             switch (GetState(clock))
@@ -258,7 +273,7 @@ namespace MarsColony.Building
                     return $"awaria – potrzebna naprawa ({RepairHoursLeft:0.#} h pracy)";
                 case ModuleState.MissingInput:
                     if (IsDisconnected)
-                        return string.IsNullOrEmpty(missingLinks) ? DisconnectedLabel(MissingResource) : $"niepodłączony – poprowadź {missingLinks} do bazy";
+                        return string.IsNullOrEmpty(missingLinks) ? DisconnectedLabel(MissingResource) : $"niepodłączony – poprowadź {missingLinks}";
                     return MissingResource != null ? MissingResource.ShortageLabel : "stoi";
                 case ModuleState.NoCare:
                     return "brak opieki – uprawa stoi";
@@ -267,11 +282,14 @@ namespace MarsColony.Building
                         ? $"za mało obsługi na miejscu ({StaffPresent}/{Definition.MinWorkers}) – stoi"
                         : $"brak obsługi – przydziel astronautę (min. {Definition.MinWorkers})";
                 case ModuleState.Growing:
-                    return $"uprawa rośnie ({Mathf.FloorToInt(WorkedSols)}/{Mathf.CeilToInt(Definition.ProductionDelaySols)} soli){care}";
+                    return $"rozruch – pierwsze plony za {MarsColony.UI.TextFormat.Sols(Mathf.Max(1, Mathf.CeilToInt(Definition.ProductionDelaySols - WorkedSols)))}{care}";
                 case ModuleState.NoSunlight:
                     return "noc – brak słońca" + dust;
                 default:
-                    return "pracuje" + care + dust;
+                    // Budynek bez produkcji, zużycia i obsługi (np. cmentarz) – po prostu stoi.
+                    bool passive = Production.Count == 0 && Consumption.Count == 0
+                                   && Definition.Storage.Count == 0 && !Definition.NeedsStaff;
+                    return (passive ? "gotowy" : "pracuje") + care + dust;
             }
         }
 
@@ -322,7 +340,10 @@ namespace MarsColony.Building
             if (simulation != null) simulation.OnLevelChanged(this);
         }
 
-        /// <summary>Poziom ustawiony z zewnątrz (segment bazy dostaje poziom bazy).</summary>
+        /// <summary>Poziom ustawiony z zewnątrz (koniec ulepszenia, wczytanie zapisu).</summary>
+        /// <summary>Zmiana przepisu (przepływ zasobów przelicza ModuleSimulation.SetRecipe).</summary>
+        internal void SetRecipeIndex(int index) => RecipeIndex = Definition.Recipes.Count > 0 ? Mathf.Clamp(index, 0, Definition.Recipes.Count - 1) : 0;
+
         internal void SetLevel(int level)
         {
             Level = Mathf.Max(1, level);
@@ -419,7 +440,8 @@ namespace MarsColony.Building
             dust = Dust,
             cleanLeft = CleanHoursLeft,
             upgradeLeft = UpgradeHoursLeft,
-            upgradeTotal = upgradeHoursTotal
+            upgradeTotal = upgradeHoursTotal,
+            recipe = RecipeIndex
         };
 
         /// <summary>Odtwarza stan z zapisu (poziom ustawia osobno ModuleSimulation.RestoreLevel).</summary>

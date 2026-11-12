@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5057764691269666026}
   - component: {fileID: 2896157760517521971}
-  - component: {fileID: 9106493627681848329}
+  - component: {fileID: 8391475319871574404}
   m_Layer: 0
   m_Name: Rover
   m_TagString: Untagged
@@ -57,7 +57,7 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 2
---- !u!114 &9106493627681848329
+--- !u!114 &8391475319871574404
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

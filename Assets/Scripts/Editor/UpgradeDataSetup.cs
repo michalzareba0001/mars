@@ -6,7 +6,8 @@ using UnityEngine;
 namespace MarsColony.EditorTools
 {
     /// <summary>
-    /// Poziomy budynków (2 i 3 – każdy budynek ma co najmniej 3 poziomy): koszt, praca załogi i efekty.
+    /// Poziomy budynków (każdy budynek ulepsza się osobno, większość ma 3 poziomy, sypialnia 10, ambulatorium 5):
+    /// koszt, praca załogi i efekty.
     /// Więcej poziomów = dopisz kolejny Level w Set(...) – gra i panel budynku obsłużą je same.
     /// Menu: Mars Colony → Utwórz dane: poziomy budynków. Można uruchomić ponownie – nadpisze wartości.
     /// Po zmianie danych warto też odświeżyć wygląd: Mars Colony → Modele → Wygląd poziomów.
@@ -51,10 +52,21 @@ namespace MarsColony.EditorTools
                     new Level { materials = 2f, parts = 1f, hours = 10f, storage = 2f, breakdown = 0.5f });
             }
 
-            // Sypialnia: 4 → 6 → 8 łóżek, habitat: 6 → 8 → 10.
-            Set("Bedroom",
-                new Level { materials = 1.5f, hours = 8f, beds = 2, breakdown = 0.75f },
-                new Level { materials = 2.5f, parts = 1f, hours = 12f, beds = 4, breakdown = 0.5f });
+            // Sypialnia (wieżowiec): każdy poziom = kolejne piętro (3 osoby), poziomy 2–10; koszt rośnie z wysokością.
+            var bedroomLevels = new Level[9];
+            for (int level = 2; level <= 10; level++)
+            {
+                bedroomLevels[level - 2] = new Level
+                {
+                    materials = 1f + 0.5f * level,
+                    parts = Mathf.Floor(0.35f * level),
+                    hours = 6f + 2f * level,
+                    breakdown = level == 2 ? 0.75f : 0.5f
+                };
+            }
+
+            Set("Bedroom", bedroomLevels);
+            // Habitat: 6 → 8 → 10 łóżek.
             Set("Habitat",
                 new Level { materials = 1.5f, hours = 8f, beds = 2, breakdown = 0.75f },
                 new Level { materials = 2.5f, parts = 1f, hours = 12f, beds = 4, breakdown = 0.5f });
@@ -81,10 +93,12 @@ namespace MarsColony.EditorTools
             Set("School",
                 new Level { materials = 1.5f, parts = 1f, hours = 8f, effect = 1.25f, breakdown = 0.75f },
                 new Level { materials = 2.5f, parts = 2f, hours = 12f, effect = 1.5f, breakdown = 0.5f });
-            // Ambulatorium: szybsze leczenie.
+            // Ambulatorium: +1 łóżko dla chorych na poziom (dane w module: patientBedsPerLevel) i szybsze leczenie.
             Set("MedBay",
                 new Level { materials = 1f, parts = 1f, hours = 6f, effect = 1.3f, breakdown = 0.75f },
-                new Level { materials = 2f, parts = 2f, hours = 10f, effect = 1.6f, breakdown = 0.5f });
+                new Level { materials = 2f, parts = 2f, hours = 10f, effect = 1.6f, breakdown = 0.5f },
+                new Level { materials = 3f, parts = 2f, hours = 14f, effect = 1.8f, breakdown = 0.5f },
+                new Level { materials = 4f, parts = 3f, hours = 18f, effect = 2f, breakdown = 0.5f });
             // Stacja meteo: prognoza 3 → 4 → 5 soli wcześniej, burza krótsza o 1 → 1,3 → 1,7 sola.
             Set("WeatherStation",
                 new Level { materials = 1f, parts = 1f, hours = 6f, effect = 1.34f, breakdown = 0.75f },
@@ -98,20 +112,15 @@ namespace MarsColony.EditorTools
                 new Level { materials = 2f, parts = 2f, hours = 10f, vehicles = 1, production = 1.3f, breakdown = 0.75f },
                 new Level { materials = 3f, parts = 3f, hours = 14f, vehicles = 2, production = 1.6f, breakdown = 0.5f });
 
-            // Poziom bazy (rakieta = centrum bazy): 2–10. Segmenty połączone z bazą mają poziom bazy,
-            // a sypialnie dostają tyle pięter, ile poziom bazy (3 osoby na piętro). Koszt rośnie z poziomem.
-            var baseLevels = new Level[9];
-            for (int level = 2; level <= 10; level++)
-            {
-                baseLevels[level - 2] = new Level
-                {
-                    materials = 1.5f + 0.75f * level,
-                    parts = Mathf.Round(0.5f * level),
-                    hours = 8f + 3f * level
-                };
-            }
+            // Rakieta: lepszy recykling tlenu i wody (segmenty bazy ulepsza się każdy osobno).
+            Set("Rocket",
+                new Level { materials = 2f, parts = 1f, hours = 10f, production = 1.3f, breakdown = 0.75f },
+                new Level { materials = 3f, parts = 2f, hours = 14f, production = 1.6f, breakdown = 0.5f });
 
-            Set("Rocket", baseLevels);
+            // Cmentarz: +12 miejsc na poziom (kolumbarium, pawilon pamięci) – liczba miejsc w Cemetery.GravesPerLevel.
+            Set("Cemetery",
+                new Level { materials = 1.5f, hours = 8f },
+                new Level { materials = 2.5f, parts = 1f, hours = 12f });
 
             // Lądowisko: szanse na złe lądowanie są w DeliverySettings (tabela według poziomu).
             Set("LandingPad",

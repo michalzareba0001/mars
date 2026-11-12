@@ -9,7 +9,9 @@ namespace MarsColony.Networks
     /// Jedno połączenie (kabel, rura albo tory) między dwoma budynkami. Po zapłaceniu załoga układa je
     /// pole po polu (cienka linia = plan, pełna = już ułożone); działa dopiero po ułożeniu całości.
     /// Wygląd: linia po terenie wzdłuż trasy; tory = dwie szyny z podkładami i wagonik,
-    /// który jeździ tam i z powrotem, gdy kopalnia na końcu toru pracuje.
+    /// który jeździ tam i z powrotem, gdy budynek na końcu toru wysyła ładunek (kopalnia – rudę do warsztatu):
+    /// pełny jedzie od nadawcy, pusty wraca.
+    /// Skrzyżowania: rura nad torami wznosi się na mostek (podpory po obu stronach toru), kabel chowa się pod podkłady.
     /// </summary>
     public class NetworkLink : MonoBehaviour
     {
@@ -43,9 +45,18 @@ namespace MarsColony.Networks
         private Vector3[] points;
         private float[] distances;
         private Transform cart;
+        private GameObject oreLoad;
+        private readonly List<Transform> wheels = new List<Transform>();
         private float cartDistance;
         private int cartDirection = 1;
         private float cartWait;
+        private float nextCargoCheck;
+        private ResourceDefinition cargo;
+        private bool cargoFromA;
+        private ModuleRuntime sender;
+        /// <summary>Kształt kabla/rury po uwzględnieniu skrzyżowań z torami (null = jak trasa).</summary>
+        private Vector3[] shapePoints;
+        private int crossingSignature;
         private float workDone;
         private float workRequired;
         private NetworkManager owner;
@@ -232,18 +243,19 @@ namespace MarsColony.Networks
         private void RebuildTube(float reached)
         {
             tubeMesh.Clear();
-            var path = new List<Vector3> { points[0] };
-            for (int i = 1; i < points.Length; i++)
+            Vector3[] shape = shapePoints ?? points;
+            var path = new List<Vector3> { shape[0] };
+            for (int i = 1; i < shape.Length; i++)
             {
                 if (distances[i] <= reached)
                 {
-                    path.Add(points[i]);
+                    path.Add(shape[i]);
                     continue;
                 }
 
                 float segment = distances[i] - distances[i - 1];
                 float t = segment > 0f ? Mathf.Clamp01((reached - distances[i - 1]) / segment) : 0f;
-                path.Add(Vector3.Lerp(points[i - 1], points[i], t));
+                path.Add(Vector3.Lerp(shape[i - 1], shape[i], t));
                 break;
             }
 
@@ -289,35 +301,158 @@ namespace MarsColony.Networks
             tubeMesh.RecalculateBounds();
         }
 
-        /// <summary>Podpory rury co 2 m: słupek od gruntu do rury i obejma (pokazują się razem z ułożonym odcinkiem).</summary>
-        private void BuildSupports()
+        /// <summary>
+        /// Podpory rury co 2 m: słupek od gruntu do rury i obejma (pokazują się razem z ułożonym odcinkiem).
+        /// Na torach podpór nie ma – zamiast nich wyższe słupy po obu stronach mostka.
+        /// </summary>
+        private void BuildSupports(bool[] onRail = null)
         {
+            foreach ((GameObject support, float _) in sleepers) if (support != null) Destroy(support);
+            sleepers.Clear();
+
             float total = TotalLength;
-            float lift = Definition.Lift;
             for (float d = 1f; d < total - 0.5f; d += 2f)
             {
-                Vector3 p = PointAt(d, out Vector3 forward);
-                var support = new GameObject("Support");
-                support.transform.SetParent(transform, false);
-                support.transform.SetPositionAndRotation(p, Quaternion.LookRotation(forward));
-
-                GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(post.GetComponent<Collider>());
-                post.transform.SetParent(support.transform, false);
-                post.transform.localPosition = new Vector3(0f, -lift / 2f, 0f);
-                post.transform.localScale = new Vector3(0.06f, lift, 0.06f);
-                GameObject clamp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(clamp.GetComponent<Collider>());
-                clamp.transform.SetParent(support.transform, false);
-                clamp.transform.localScale = new Vector3(Definition.Width + 0.06f, Definition.Width + 0.06f, 0.06f);
-                foreach (Renderer r in support.GetComponentsInChildren<Renderer>())
-                {
-                    r.sharedMaterial = Definition.Material;
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                }
-
-                sleepers.Add((support, d));
+                if (onRail != null && IsNearRail(d, onRail, 0.6f)) continue;
+                AddSupport(d);
             }
+
+            if (onRail == null) return;
+            // Słupy mostka: tuż przed i tuż za każdym odcinkiem na torach.
+            for (int i = 1; i < points.Length; i++)
+            {
+                if (onRail[i] == onRail[i - 1]) continue;
+                float edge = distances[onRail[i] ? i : i - 1];
+                float d = onRail[i] ? edge - 0.45f : edge + 0.45f;
+                if (d > 0.2f && d < total - 0.2f) AddSupport(d);
+            }
+        }
+
+        private bool IsNearRail(float d, bool[] onRail, float margin)
+        {
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (onRail[i] && Mathf.Abs(distances[i] - d) < margin) return true;
+            }
+
+            return false;
+        }
+
+        private void AddSupport(float d)
+        {
+            Vector3 ground = PointAt(d, out Vector3 forward);
+            Vector3 top = ShapeAt(d);
+            float height = Mathf.Max(0.05f, top.y - (ground.y - Definition.Lift));
+            var support = new GameObject("Support");
+            support.transform.SetParent(transform, false);
+            support.transform.SetPositionAndRotation(top, Quaternion.LookRotation(forward));
+
+            GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(post.GetComponent<Collider>());
+            post.transform.SetParent(support.transform, false);
+            post.transform.localPosition = new Vector3(0f, -height / 2f, 0f);
+            post.transform.localScale = new Vector3(height > 0.6f ? 0.09f : 0.06f, height, height > 0.6f ? 0.09f : 0.06f);
+            GameObject clamp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(clamp.GetComponent<Collider>());
+            clamp.transform.SetParent(support.transform, false);
+            clamp.transform.localScale = new Vector3(Definition.Width + 0.06f, Definition.Width + 0.06f, 0.06f);
+            foreach (Renderer r in support.GetComponentsInChildren<Renderer>())
+            {
+                r.sharedMaterial = Definition.Material;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            support.SetActive(d <= Progress01 * TotalLength);
+            sleepers.Add((support, d));
+        }
+
+        /// <summary>Punkt kształtu (z mostkami) w odległości d od początku.</summary>
+        private Vector3 ShapeAt(float d)
+        {
+            Vector3[] shape = shapePoints ?? points;
+            for (int i = 1; i < shape.Length; i++)
+            {
+                if (d > distances[i] && i < shape.Length - 1) continue;
+                float segment = distances[i] - distances[i - 1];
+                float t = segment > 0f ? Mathf.Clamp01((d - distances[i - 1]) / segment) : 0f;
+                return Vector3.Lerp(shape[i - 1], shape[i], t);
+            }
+
+            return shape[0];
+        }
+
+        // ---------- Skrzyżowania z torami ----------
+
+        /// <summary>Wysokość osi rury nad torami (wagonik ma ok. 0,65 m).</summary>
+        private const float BridgeHeight = 1.05f;
+        private const float BridgeFlat = 0.35f;
+        private const float BridgeRamp = 0.9f;
+        /// <summary>Kabel pod torami: schowany pod podkładami.</summary>
+        private const float CableDip = 0.07f;
+
+        /// <summary>
+        /// Woła NetworkManager po każdej zmianie sieci: kabel/rura, które przecinają tory, dostają mostek
+        /// (rura) albo chowają się pod podkłady (kabel). Pola torów = pola tras wszystkich torów.
+        /// </summary>
+        internal void ApplyCrossings(HashSet<Vector2Int> railCells, BuildGrid grid)
+        {
+            if (Definition.Transport == TransportType.Rail || Definition.Transport == TransportType.None || grid == null) return;
+
+            var onRail = new bool[points.Length];
+            int signature = 17;
+            for (int i = 0; i < points.Length; i++)
+            {
+                onRail[i] = railCells.Contains(grid.WorldToCell(points[i]));
+                if (onRail[i]) signature = signature * 31 + i;
+            }
+
+            if (signature == crossingSignature) return;
+            crossingSignature = signature;
+
+            // Odległość (wzdłuż trasy) do najbliższego punktu na torach – dwa przejścia.
+            var near = new float[points.Length];
+            float last = float.MaxValue;
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (onRail[i]) last = distances[i];
+                near[i] = last == float.MaxValue ? float.MaxValue : distances[i] - last;
+            }
+
+            last = float.MaxValue;
+            for (int i = points.Length - 1; i >= 0; i--)
+            {
+                if (onRail[i]) last = distances[i];
+                if (last != float.MaxValue) near[i] = Mathf.Min(near[i], last - distances[i]);
+            }
+
+            bool any = signature != 17;
+            shapePoints = any ? new Vector3[points.Length] : null;
+            if (any)
+            {
+                bool pipe = Definition.Transport == TransportType.Pipe;
+                float rise = Mathf.Max(0f, BridgeHeight - Definition.Lift);
+                for (int i = 0; i < points.Length; i++)
+                {
+                    float d = near[i];
+                    float offset;
+                    if (pipe)
+                    {
+                        float t = d <= BridgeFlat ? 1f : 1f - Mathf.Clamp01((d - BridgeFlat) / BridgeRamp);
+                        offset = rise * Mathf.SmoothStep(0f, 1f, t);
+                    }
+                    else
+                    {
+                        float t = d <= 0.25f ? 1f : 1f - Mathf.Clamp01((d - 0.25f) / 0.3f);
+                        offset = -CableDip * t;
+                    }
+
+                    shapePoints[i] = points[i] + Vector3.up * offset;
+                }
+            }
+
+            if (Definition.Transport == TransportType.Pipe) BuildSupports(any ? onRail : null);
+            tubeReached = -1f; // przebuduj bryłę
+            ShowProgress();
         }
 
         private void OnDestroy()
@@ -384,29 +519,82 @@ namespace MarsColony.Networks
             cart.gameObject.SetActive(false);
         }
 
+        /// <summary>
+        /// Wagonik: podwozie z czterema kołami, skrzynia lejowa w kolorze przemysłowym z obramowaniem,
+        /// zderzaki, lampka z przodu i ładunek – bryły rudy.
+        /// </summary>
         private GameObject CreateCart()
         {
             var root = new GameObject("Wagonik");
             root.transform.SetParent(transform, false);
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(body.GetComponent<Collider>());
-            body.transform.SetParent(root.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.32f, 0f);
-            body.transform.localScale = new Vector3(0.62f, 0.38f, 0.85f);
-            body.GetComponent<Renderer>().sharedMaterial = Definition.Material;
+            Material frame = Definition.CartFrameMaterial, body = Definition.CartBodyMaterial;
 
-            // Ruda w wagoniku (ciemniejsza bryła na wierzchu).
-            GameObject load = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(load.GetComponent<Collider>());
-            load.transform.SetParent(root.transform, false);
-            load.transform.localPosition = new Vector3(0f, 0.53f, 0f);
-            load.transform.localScale = new Vector3(0.5f, 0.12f, 0.7f);
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", new Color(0.35f, 0.3f, 0.32f));
-            Renderer loadRenderer = load.GetComponent<Renderer>();
-            loadRenderer.sharedMaterial = Definition.Material;
-            loadRenderer.SetPropertyBlock(block);
+            Part(root.transform, PrimitiveType.Cube, frame, new Vector3(0f, 0.17f, 0f), new Vector3(0.5f, 0.07f, 0.92f));
+            // Koła na osiach (walec obrócony w poprzek toru).
+            foreach (float z in new[] { -0.3f, 0.3f })
+            {
+                Part(root.transform, PrimitiveType.Cylinder, frame, new Vector3(0f, 0.1f, z), new Vector3(0.03f, RailGauge + 0.02f, 0.03f),
+                    Quaternion.Euler(0f, 0f, 90f));
+                foreach (float x in new[] { -RailGauge, RailGauge })
+                {
+                    var hub = new GameObject("Koło").transform;
+                    hub.SetParent(root.transform, false);
+                    hub.localPosition = new Vector3(x, 0.1f, z);
+                    Part(hub, PrimitiveType.Cylinder, frame, Vector3.zero, new Vector3(0.18f, 0.025f, 0.18f), Quaternion.Euler(0f, 0f, 90f));
+                    // Szprycha – widać, że koło się kręci.
+                    Part(hub, PrimitiveType.Cube, body, new Vector3(x > 0f ? 0.03f : -0.03f, 0f, 0f), new Vector3(0.01f, 0.15f, 0.03f));
+                    wheels.Add(hub);
+                }
+            }
+
+            // Skrzynia: węższy dół, szersza góra (lej), obramowanie i żebra.
+            Part(root.transform, PrimitiveType.Cube, body, new Vector3(0f, 0.3f, 0f), new Vector3(0.44f, 0.2f, 0.72f));
+            Part(root.transform, PrimitiveType.Cube, body, new Vector3(0f, 0.47f, 0f), new Vector3(0.6f, 0.16f, 0.86f));
+            Part(root.transform, PrimitiveType.Cube, frame, new Vector3(0f, 0.56f, 0.43f), new Vector3(0.62f, 0.035f, 0.035f));
+            Part(root.transform, PrimitiveType.Cube, frame, new Vector3(0f, 0.56f, -0.43f), new Vector3(0.62f, 0.035f, 0.035f));
+            Part(root.transform, PrimitiveType.Cube, frame, new Vector3(0.3f, 0.56f, 0f), new Vector3(0.035f, 0.035f, 0.88f));
+            Part(root.transform, PrimitiveType.Cube, frame, new Vector3(-0.3f, 0.56f, 0f), new Vector3(0.035f, 0.035f, 0.88f));
+            foreach (float z in new[] { -0.2f, 0.2f })
+            {
+                Part(root.transform, PrimitiveType.Cube, frame, new Vector3(0.305f, 0.45f, z), new Vector3(0.02f, 0.16f, 0.04f));
+                Part(root.transform, PrimitiveType.Cube, frame, new Vector3(-0.305f, 0.45f, z), new Vector3(0.02f, 0.16f, 0.04f));
+            }
+
+            // Zderzaki i lampka.
+            foreach (float z in new[] { -0.5f, 0.5f })
+            foreach (float x in new[] { -0.15f, 0.15f })
+                Part(root.transform, PrimitiveType.Cylinder, frame, new Vector3(x, 0.18f, z), new Vector3(0.06f, 0.04f, 0.06f), Quaternion.Euler(90f, 0f, 0f));
+            Part(root.transform, PrimitiveType.Cube, Definition.CartLightMaterial, new Vector3(0f, 0.3f, 0.47f), new Vector3(0.12f, 0.06f, 0.03f));
+
+            // Ładunek: bryły rudy.
+            oreLoad = new GameObject("Ruda");
+            oreLoad.transform.SetParent(root.transform, false);
+            var random = new System.Random(GetHashCode());
+            for (int i = 0; i < 7; i++)
+            {
+                float x = (float)(random.NextDouble() - 0.5) * 0.36f, z = (float)(random.NextDouble() - 0.5) * 0.62f;
+                float size = 0.12f + (float)random.NextDouble() * 0.1f;
+                Part(oreLoad.transform, PrimitiveType.Cube, Definition.OreLoadMaterial, new Vector3(x, 0.56f + size * 0.2f, z),
+                    Vector3.one * size, Quaternion.Euler(random.Next(0, 90), random.Next(0, 90), random.Next(0, 90)));
+            }
+
+            oreLoad.SetActive(false);
             return root;
+        }
+
+        private static GameObject Part(Transform parent, PrimitiveType type, Material material, Vector3 position, Vector3 scale,
+            Quaternion? rotation = null)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = rotation ?? Quaternion.identity;
+            go.transform.localScale = scale;
+            var renderer = go.GetComponent<Renderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go;
         }
 
         private Vector3 SideAt(int i)
@@ -449,9 +637,18 @@ namespace MarsColony.Networks
         {
             if (cart == null) return;
 
-            bool running = IsBuilt && (IsMineWorking(A) || IsMineWorking(B));
+            if (Time.time >= nextCargoCheck)
+            {
+                nextCargoCheck = Time.time + 1f;
+                FindCargo();
+            }
+
+            bool running = IsWorking && sender != null && sender.IsOperational && sender.IsStaffed;
             cart.gameObject.SetActive(running);
             if (!running) return;
+
+            // Pełny od nadawcy, pusty z powrotem.
+            oreLoad.SetActive((cartDirection > 0) == cargoFromA);
 
             if (cartWait > 0f)
             {
@@ -460,7 +657,8 @@ namespace MarsColony.Networks
             }
 
             float total = distances[distances.Length - 1];
-            cartDistance += cartDirection * CartSpeed * Time.deltaTime;
+            float step = cartDirection * CartSpeed * Time.deltaTime;
+            cartDistance += step;
             if (cartDistance >= total || cartDistance <= 0f)
             {
                 cartDistance = Mathf.Clamp(cartDistance, 0f, total);
@@ -470,20 +668,47 @@ namespace MarsColony.Networks
 
             Vector3 p = PointAt(cartDistance, out Vector3 forward);
             cart.SetPositionAndRotation(p, Quaternion.LookRotation(forward));
+            // Koła: obrót o przejechaną drogę (promień 9 cm).
+            float spin = step / 0.09f * Mathf.Rad2Deg * Mathf.Sign(Vector3.Dot(forward, cart.forward));
+            foreach (Transform wheel in wheels) wheel.Rotate(Vector3.right, spin, Space.Self);
         }
 
-        /// <summary>Czy na tym końcu toru stoi pracująca kopalnia (moduł, który wysyła coś torami).</summary>
-        private bool IsMineWorking(GameObject end)
+        /// <summary>
+        /// Co wiezie wagonik i skąd: zasób „torowy”, który jeden koniec produkuje, a drugi zużywa
+        /// (kopalnia → warsztat: ruda). Gdy drugi koniec niczego nie zużywa – od producenta.
+        /// </summary>
+        private void FindCargo()
         {
-            if (end == null) return false;
-            var module = end.GetComponent<ModuleRuntime>();
-            if (module == null || !module.IsOperational || module.IsBaseSegment) return false;
-            foreach (ResourceAmount output in module.Definition.Production)
+            ModuleRuntime a = A != null ? A.GetComponent<ModuleRuntime>() : null;
+            ModuleRuntime b = B != null ? B.GetComponent<ModuleRuntime>() : null;
+            ResourceDefinition fromA = RailOutputFor(a, b, true), fromB = RailOutputFor(b, a, true);
+            if (fromA == null && fromB == null)
             {
-                if (output.Resource != null && output.Resource.Transport == TransportType.Rail) return true;
+                fromA = RailOutputFor(a, b, false);
+                fromB = RailOutputFor(b, a, false);
             }
 
-            return false;
+            cargoFromA = fromA != null;
+            cargo = fromA ?? fromB;
+            sender = cargo == null ? null : cargoFromA ? a : b;
+        }
+
+        /// <summary>Zasób torowy, który „from” wysyła (gdy needsReceiver – tylko taki, który „to” zużywa).</summary>
+        private static ResourceDefinition RailOutputFor(ModuleRuntime from, ModuleRuntime to, bool needsReceiver)
+        {
+            if (from == null || from.IsBaseSegment) return null;
+            foreach (ResourceAmount output in from.Production)
+            {
+                if (output.Resource == null || output.Resource.Transport != TransportType.Rail) continue;
+                if (!needsReceiver) return output.Resource;
+                if (to == null) continue;
+                foreach (ResourceAmount input in to.Consumption)
+                {
+                    if (input.Resource == output.Resource) return output.Resource;
+                }
+            }
+
+            return null;
         }
     }
 }

@@ -169,6 +169,7 @@ Button:disabled {
     background-color: rgba(255, 255, 255, 0.04);
     border-radius: 10px;
     border-left-width: 4px;
+    overflow: hidden;
 }
 
 .resource-chip--warn {
@@ -184,24 +185,27 @@ Button:disabled {
     justify-content: center;
 }
 
+/* Nazwa nad wartością – 7 kafelków + „Surowce” mieści się w pasku także na wąskim ekranie. */
 .resource-chip__header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 .resource-chip__name {
-    font-size: 14px;
+    font-size: 12px;
+    margin-bottom: -1px;
     color: var(--text-dim);
 }
 
 .resource-chip__value {
-    font-size: 22px;
+    font-size: 19px;
+    white-space: nowrap;
     -unity-font-style: bold;
 }
 
 .resource-chip__detail {
-    font-size: 14px;
+    font-size: 12px;
+    white-space: nowrap;
     color: var(--text-dim);
 }
 
@@ -211,6 +215,15 @@ Button:disabled {
 
 .resource-chip--danger .resource-chip__detail {
     color: var(--danger);
+}
+
+.resource-chip--secondary {
+    flex-grow: 0.75;
+}
+
+.resource-chip__lines {
+    font-size: 12px;
+    white-space: normal;
 }
 
 .resource-chip__bar {
@@ -947,6 +960,81 @@ Button:disabled {
     font-size: 15px;
     margin-top: 2px;
     white-space: normal;
+}
+
+.base-tile--chosen {
+    border-width: 2px;
+    border-color: var(--accent);
+}
+
+.base-tile__order {
+    font-size: 14px;
+    color: var(--accent);
+    white-space: normal;
+}
+
+.base-tile__work {
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+/* Rozkaz dla wybranej osoby (panel załogi) */
+.base-order {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--accent);
+    background-color: var(--card-bg);
+}
+
+.base-order__header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.base-order__title {
+    flex-grow: 1;
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+
+.base-order__btn {
+    height: 44px;
+    padding: 0 14px;
+    margin-left: 8px;
+    font-size: 15px;
+}
+
+.base-order__hint {
+    font-size: 14px;
+    color: var(--text-dim);
+    white-space: normal;
+    margin: 4px 0 6px 0;
+}
+
+.base-order__scroll {
+    max-height: 200px;
+}
+
+.base-order__tasks {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.base-order__task {
+    min-height: 44px;
+    margin: 3px 6px 3px 0;
+    padding: 4px 12px;
+    font-size: 15px;
+    white-space: normal;
+    max-width: 360px;
+}
+
+.base-order__task--active {
+    background-color: var(--accent);
+    color: rgb(30, 18, 10);
+    -unity-font-style: bold;
 }
 
 /* Karty połączeń (kabel, rura, tory) w menu budowy */

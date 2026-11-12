@@ -597,6 +597,7 @@ namespace MarsColony.Mission
                 if (dies[i])
                 {
                     died.Add(member.name);
+                    crew.RecordFallen(member.name); // upamiętnieni na cmentarzu (ciał nie odnaleziono)
                     continue;
                 }
 

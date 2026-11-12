@@ -61,14 +61,12 @@ namespace MarsColony.Building
         {
             var module = moduleObject.AddComponent<ModuleRuntime>();
             module.Init(definition, area, definition.RegisterFlow(resources), indicatorMaterial, this);
-            // Nowy segment bazy od razu ma poziom bazy (np. sypialnia od razu z piętrami).
-            if (module.FollowsBaseLevel && BaseLevel > 1)
+            if (definition.BoostResource != null)
             {
-                module.SetLevel(BaseLevel);
-                resources.RemoveFlow(module.FlowId);
-                module.SetFlowId(definition.RegisterFlow(resources, module.Level));
+                // Wzmocnienie (np. nawóz) – osobny przepływ, włączany tylko, gdy zasobu wystarcza.
+                module.SetBoostFlowId(resources.AddFlow($"{definition.DisplayName}: {definition.BoostResource.DisplayName}", null,
+                    new[] { new ResourceAmount(definition.BoostResource, definition.BoostPerSol) }, null));
             }
-
             if (grid != null) module.SetTerrainEfficiency(grid.GetTerrainEfficiency(area, definition.TerrainPreference));
             modules.Add(module);
             Tick();
@@ -83,6 +81,7 @@ namespace MarsColony.Building
         {
             if (module == null || !modules.Remove(module)) return;
             resources.RemoveFlow(module.FlowId);
+            if (module.BoostFlowId >= 0) resources.RemoveFlow(module.BoostFlowId);
             Destroy(module);
             Tick();
         }
@@ -110,10 +109,15 @@ namespace MarsColony.Building
                 // Zepsuty moduł (albo bez obsady) nic nie produkuje i nic nie zużywa.
                 resources.SetFlowState(module.FlowId, module.IsOperational && module.IsStaffed,
                     module.GetProductionMultiplier(clock), module.StaffConsumptionFactor);
+                if (module.BoostFlowId >= 0)
+                {
+                    resources.SetFlowState(module.BoostFlowId, module.IsOperational && module.IsStaffed && module.IsBoosted,
+                        1f, module.StaffConsumptionFactor);
+                }
             }
         }
 
-        /// <summary>Rakieta – centrum bazy (jej poziom to poziom bazy).</summary>
+        /// <summary>Rakieta – centrum bazy.</summary>
         public ModuleRuntime RocketModule
         {
             get
@@ -127,61 +131,40 @@ namespace MarsColony.Building
             }
         }
 
-        /// <summary>Poziom bazy: wspólny dla wszystkich segmentów połączonych z bazą.</summary>
-        public int BaseLevel => RocketModule != null ? RocketModule.Level : 1;
-
         /// <summary>Moduł wszedł na wyższy poziom: magazyn (np. bateria) rośnie – rejestrujemy przepływ od nowa.</summary>
         internal void OnLevelChanged(ModuleRuntime module)
         {
             resources.RemoveFlow(module.FlowId);
-            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level));
-
-            if (module.IsRocket)
-            {
-                // Poziom bazy: wszystkie segmenty połączone z bazą idą w górę razem z rakietą.
-                int beds = 0, bedrooms = 0;
-                foreach (ModuleRuntime segment in modules)
-                {
-                    if (segment == null || !segment.FollowsBaseLevel) continue;
-                    segment.SetLevel(module.Level);
-                    resources.RemoveFlow(segment.FlowId);
-                    segment.SetFlowId(segment.Definition.RegisterFlow(resources, segment.Level));
-                    if (segment.Definition.BedsPerFloor > 0)
-                    {
-                        bedrooms++;
-                        beds += segment.QuartersCapacity;
-                    }
-                }
-
-                Tick();
-                string towers = bedrooms > 0 ? $" Sypialnie rosną: {module.Level} pięter, razem {beds} miejsc." : "";
-                MarsColony.UI.MessageLog.Post($"Baza: poziom {module.Level}.{towers}", 7f);
-                return;
-            }
-
+            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level, module.RecipeIndex));
             Tick();
-            MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: ulepszono do poziomu {module.Level}.", 5f);
+            string towers = module.Definition.BedsPerFloor > 0
+                ? $" {module.Floors} pięter, {module.QuartersCapacity} miejsc do spania."
+                : module.PatientBeds > 0 ? $" Łóżka dla chorych: {module.PatientBeds}." : "";
+            MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: ulepszono do poziomu {module.Level}.{towers}", 5f);
         }
 
-        /// <summary>
-        /// Wczytanie zapisu: ustawia poziom bez komunikatów. Poziom rakiety (= bazy) przechodzi na segmenty,
-        /// a nowe segmenty dostaną go same w AddModule.
-        /// </summary>
+        /// <summary>Gracz wybrał inny przepis (np. warsztat: części zamiast materiałów).</summary>
+        public void SetRecipe(ModuleRuntime module, int index, bool announce = true)
+        {
+            if (module == null || module.Definition.Recipes.Count == 0) return;
+            int before = module.RecipeIndex;
+            module.SetRecipeIndex(index);
+            if (module.RecipeIndex == before) return;
+            resources.RemoveFlow(module.FlowId);
+            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level, module.RecipeIndex));
+            Tick();
+            if (announce) MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: teraz produkuje – {module.Recipe.name}.", 4f);
+        }
+
+        /// <summary>Wczytanie zapisu: ustawia poziom bez komunikatów (najwyżej do maksymalnego poziomu budynku).</summary>
         public void RestoreLevel(ModuleRuntime module, int level)
         {
-            if (module == null || level <= 1 || module.Level == level) return;
+            if (module == null) return;
+            level = Mathf.Clamp(level, 1, module.Definition.MaxLevel);
+            if (module.Level == level) return;
             module.SetLevel(level);
             resources.RemoveFlow(module.FlowId);
-            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level));
-            if (!module.IsRocket) return;
-
-            foreach (ModuleRuntime segment in modules)
-            {
-                if (segment == null || !segment.FollowsBaseLevel) continue;
-                segment.SetLevel(module.Level);
-                resources.RemoveFlow(segment.FlowId);
-                segment.SetFlowId(segment.Definition.RegisterFlow(resources, segment.Level));
-            }
+            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level, module.RecipeIndex));
         }
 
         // ---------- Efekty specjalne ----------
@@ -325,29 +308,60 @@ namespace MarsColony.Building
             {
                 foreach (TransportType type in def.RequiredConnections)
                 {
-                    if (type == TransportType.None || networks.IsConnectedToBase(module.gameObject, type)) continue;
+                    if (type == TransportType.None || IsLinked(module, type)) continue;
                     return ResourceFor(def, type);
                 }
 
                 return null;
             }
 
-            ResourceDefinition missing = FindDisconnected(module, def.Consumption);
-            if (missing == null) missing = FindDisconnected(module, def.Production);
+            ResourceDefinition missing = FindDisconnected(module, module.Consumption);
+            if (missing == null) missing = FindDisconnected(module, module.Production);
             if (missing == null) missing = FindDisconnected(module, def.Storage);
             return missing;
         }
 
-        /// <summary>Wszystkie brakujące połączenia, np. „kabel i rurę” (do komunikatu dla gracza).</summary>
+        /// <summary>
+        /// Czy moduł ma połączenie danego rodzaju. Tory budynku z „partnerami” (kopalnia → warsztat)
+        /// muszą prowadzić do gotowego partnera; wszystko inne – do bazy.
+        /// </summary>
+        private bool IsLinked(ModuleRuntime module, TransportType type)
+        {
+            IReadOnlyList<ModuleDefinition> partners = module.Definition.RailPartners;
+            if (type != TransportType.Rail || partners.Count == 0) return networks.IsConnectedToBase(module.gameObject, type);
+            return networks.IsConnectedTo(module.gameObject, type, other =>
+            {
+                var target = other.GetComponent<ModuleRuntime>();
+                if (target == null) return false;
+                foreach (ModuleDefinition partner in partners)
+                {
+                    if (partner == target.Definition) return true;
+                }
+
+                return false;
+            });
+        }
+
+        /// <summary>Brakujące połączenia z celem, np. „kabel do bazy i tory do: Warsztat” (do komunikatu dla gracza).</summary>
         private string DescribeMissingLinks(ModuleRuntime module)
         {
             var parts = new List<string>();
+            var toBase = new List<string>();
             foreach (TransportType type in new[] { TransportType.Cable, TransportType.Pipe, TransportType.Rail })
             {
-                if (!module.Definition.UsesTransport(type) || networks.IsConnectedToBase(module.gameObject, type)) continue;
-                parts.Add(type switch { TransportType.Cable => "kabel", TransportType.Pipe => "rurę", _ => "tory" });
+                if (!module.Definition.UsesTransport(type) || IsLinked(module, type)) continue;
+                string what = type switch { TransportType.Cable => "kabel", TransportType.Pipe => "rurę", _ => "tory" };
+                IReadOnlyList<ModuleDefinition> partners = module.Definition.RailPartners;
+                if (type == TransportType.Rail && partners.Count > 0)
+                {
+                    var names = new List<string>();
+                    foreach (ModuleDefinition partner in partners) if (partner != null) names.Add(partner.DisplayName);
+                    parts.Add($"tory do: {string.Join(" / ", names)}");
+                }
+                else toBase.Add(what);
             }
 
+            if (toBase.Count > 0) parts.Insert(0, string.Join(" i ", toBase) + " do bazy");
             return string.Join(" i ", parts);
         }
 
@@ -367,7 +381,7 @@ namespace MarsColony.Building
             foreach (ResourceAmount a in items)
             {
                 if (a.Resource == null || a.Resource.Transport == TransportType.None) continue;
-                if (!networks.IsConnectedToBase(module.gameObject, a.Resource.Transport)) return a.Resource;
+                if (!IsLinked(module, a.Resource.Transport)) return a.Resource;
             }
 
             return null;
@@ -394,11 +408,12 @@ namespace MarsColony.Building
                 if (cut != null)
                 {
                     module.SetInputs(false, cut, true);
+                    module.SetBoosted(false);
                     module.SetMissingLinks(DescribeMissingLinks(module));
                     continue;
                 }
 
-                if (module.Definition.Consumption.Count == 0)
+                if (module.Consumption.Count == 0)
                 {
                     module.SetInputs(true, null);
                     AddProduction(module, interval);
@@ -417,12 +432,13 @@ namespace MarsColony.Building
                 if (!module.IsStaffed)
                 {
                     module.SetInputs(true, null);
+                    module.SetBoosted(false);
                     continue;
                 }
 
                 float scale = module.StaffConsumptionFactor;
                 ResourceDefinition missing = null;
-                foreach (ResourceAmount need in module.Definition.Consumption)
+                foreach (ResourceAmount need in module.Consumption)
                 {
                     if (need.Resource == null) continue;
                     pool.TryGetValue(need.Resource, out float available);
@@ -436,10 +452,11 @@ namespace MarsColony.Building
                 if (missing != null)
                 {
                     module.SetInputs(false, missing);
+                    module.SetBoosted(false);
                     continue;
                 }
 
-                foreach (ResourceAmount need in module.Definition.Consumption)
+                foreach (ResourceAmount need in module.Consumption)
                 {
                     if (need.Resource != null) pool[need.Resource] -= need.Amount * interval * scale;
                 }
@@ -451,8 +468,19 @@ namespace MarsColony.Building
 
         private void AddProduction(ModuleRuntime module, float interval)
         {
+            // Wzmocnienie (np. nawóz w szklarni): bierzemy z puli, jeśli wystarcza – produkcja rośnie.
+            ResourceDefinition boost = module.Definition.BoostResource;
+            if (boost != null)
+            {
+                float need = module.Definition.BoostPerSol * interval * module.StaffConsumptionFactor;
+                pool.TryGetValue(boost, out float have);
+                bool boosted = have >= need && need > 0f;
+                if (boosted) pool[boost] = have - need;
+                module.SetBoosted(boosted);
+            }
+
             float multiplier = module.GetProductionMultiplier(clock);
-            foreach (ResourceAmount output in module.Definition.Production)
+            foreach (ResourceAmount output in module.Production)
             {
                 if (output.Resource == null) continue;
                 pool.TryGetValue(output.Resource, out float current);

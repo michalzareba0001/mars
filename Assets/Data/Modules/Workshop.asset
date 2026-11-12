@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Workshop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Warsztat
-  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Przerabia rud\u0119 (dowo\u017C\u0105 j\u0105 \u0142aziki) na materia\u0142y budowlane i sk\u0142ada \u0142aziki. Cz\u0119\u015Bci zamienne robi centrum bada\u0144. Obs\u0142uga 1\u20132 osoby (in\u017Cynier +25%)."
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Z rudy robi do wyboru: materia\u0142y budowlane (1,2 t rudy \u2192 1 t) albo cz\u0119\u015Bci zamienne (0,6 t rudy \u2192 3 szt.) \u2013 prze\u0142\u0105czasz w panelu. Rud\u0119 dowo\u017C\u0105 \u0142aziki, a z kopalni przyje\u017Cd\u017Ca torami. Sk\u0142ada te\u017C \u0142aziki. Obs\u0142uga 1\u20132 osoby (in\u017Cynier +25%)."
   footprint: {x: 4, y: 8}
   placement: 1
   category: 4
@@ -30,15 +30,31 @@ MonoBehaviour:
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
     amount: 2.5
-  production:
-  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-    amount: 1
+  production: []
   consumption:
-  - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
-    amount: 1.2
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 10
   storage: []
+  recipes:
+  - name: "Materia\u0142y budowlane"
+    consumption:
+    - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+      amount: 1.2
+    production:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 1
+  - name: "Cz\u0119\u015Bci zamienne"
+    consumption:
+    - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+      amount: 0.6
+    production:
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 3
+  railPartners: []
+  optionalConnections: 03000000i
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
   priority: 55
   productionDelaySols: 0
   needsSunlight: 0
@@ -54,6 +70,8 @@ MonoBehaviour:
   maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0

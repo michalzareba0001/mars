@@ -48,9 +48,15 @@ namespace MarsColony.Networks
         }
 
         /// <summary>Czy od budynku prowadzi łańcuch połączeń danego rodzaju do bazy.</summary>
-        public bool IsConnectedToBase(GameObject building, TransportType type)
+        public bool IsConnectedToBase(GameObject building, TransportType type) => IsConnectedTo(building, type, IsBaseNode);
+
+        /// <summary>
+        /// Czy łańcuch połączeń danego rodzaju (albo stykające się ściany) prowadzi od budynku do celu,
+        /// np. tory z kopalni do huty.
+        /// </summary>
+        public bool IsConnectedTo(GameObject building, TransportType type, Func<GameObject, bool> isTarget)
         {
-            if (IsBaseNode(building)) return true;
+            if (isTarget(building)) return true;
             queue.Clear();
             visited.Clear();
             queue.Enqueue(building);
@@ -64,7 +70,7 @@ namespace MarsColony.Networks
                     if (link.Definition.Transport != type || !link.IsWorking) continue;
                     GameObject other = link.Other(current);
                     if (other == null || visited.Contains(other)) continue;
-                    if (IsBaseNode(other)) return true;
+                    if (isTarget(other)) return true;
                     visited.Add(other);
                     queue.Enqueue(other);
                 }
@@ -74,7 +80,7 @@ namespace MarsColony.Networks
                 foreach (GameObject other in neighbours)
                 {
                     if (visited.Contains(other)) continue;
-                    if (IsBaseNode(other)) return true;
+                    if (isTarget(other)) return true;
                     visited.Add(other);
                     queue.Enqueue(other);
                 }
@@ -155,7 +161,7 @@ namespace MarsColony.Networks
             if (building.GetComponent<Salvageable>() != null) return false;
             if (IsBaseNode(building)) return true;
             var placed = building.GetComponent<PlacedBuilding>();
-            return placed != null && placed.Definition != null && placed.Definition.UsesTransport(definition.Transport);
+            return placed != null && placed.Definition != null && placed.Definition.AcceptsTransport(definition.Transport);
         }
 
         public NetworkLink FindLink(GameObject a, GameObject b, TransportType type)
@@ -335,8 +341,26 @@ namespace MarsColony.Networks
 
         private void OnChanged()
         {
+            RefreshCrossings();
             if (modules != null) modules.Recalculate();
             Changed?.Invoke();
+        }
+
+        private readonly HashSet<Vector2Int> railCells = new HashSet<Vector2Int>();
+
+        /// <summary>Kable i rury, które przecinają tory: rura na mostek nad torami, kabel pod podkłady.</summary>
+        private void RefreshCrossings()
+        {
+            railCells.Clear();
+            foreach (NetworkLink link in links)
+            {
+                if (link != null && link.Definition.Transport == TransportType.Rail) railCells.UnionWith(link.Cells);
+            }
+
+            foreach (NetworkLink link in links)
+            {
+                if (link != null) link.ApplyCrossings(railCells, grid);
+            }
         }
     }
 }

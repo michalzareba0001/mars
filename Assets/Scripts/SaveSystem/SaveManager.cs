@@ -282,6 +282,9 @@ namespace MarsColony.SaveSystem
                     continue; // nie wiadomo, w jakim jest stanie – pomijamy
                 }
 
+                var cemetery = go.GetComponent<Cemetery>();
+                if (cemetery != null) saved.graves.AddRange(cemetery.Buried);
+
                 game.buildings.Add(saved);
                 ids[go] = game.buildings.Count;
                 keys[go] = "b" + game.buildings.Count;
@@ -347,15 +350,30 @@ namespace MarsColony.SaveSystem
 
             rovers.CaptureDeposits(game.deposits);
 
+            // Ciała niesione na cmentarz zapisujemy przy niosącym (jako leżące w tym miejscu).
+            var carriedBodies = new HashSet<Astronaut>();
+            foreach (Astronaut a in crew.Members)
+            {
+                if (a != null && a.CarriedPackage is BodyPackage b && b.Body != null) carriedBodies.Add(b.Body);
+            }
+
             foreach (Astronaut astronaut in crew.Members)
             {
-                if (astronaut == null || astronaut.IsDead) continue;
+                if (astronaut == null || astronaut.IsBuried || carriedBodies.Contains(astronaut)) continue;
                 AstronautSave saved = astronaut.CaptureState();
                 saved.workplace = IdOf(astronaut.Workplace);
                 game.crew.Add(saved);
+
+                if (astronaut.CarriedPackage is BodyPackage body && body.Body != null)
+                {
+                    AstronautSave corpse = body.Body.CaptureState();
+                    corpse.position = astronaut.transform.position;
+                    game.crew.Add(corpse);
+                }
             }
 
             game.childCounter = crew.ChildCounter;
+            game.fallen.AddRange(crew.Fallen);
             game.robots = robots.CaptureState(IdOf);
             game.rovers = rovers.CaptureState(IdOf);
             game.transports = transports.CaptureState(IdOf);
@@ -433,7 +451,7 @@ namespace MarsColony.SaveSystem
                 ? objects[id].GetComponent<ModuleRuntime>()
                 : null;
 
-            // Rakieta = poziom bazy; segmenty dostaną go same przy budowie.
+            // Rakieta ma swój poziom jak każdy budynek.
             ModuleRuntime rocketModule = rocket.GetComponent<ModuleRuntime>();
             if (rocketModule != null)
             {
@@ -489,6 +507,7 @@ namespace MarsColony.SaveSystem
 
             foreach (AstronautSave saved in game.crew) RestoreAstronaut(saved, ModuleOf);
             crew.ChildCounter = game.childCounter;
+            crew.RestoreFallen(game.fallen);
 
             foreach (VehicleSave vehicle in game.robots.vehicles) vehicle.position = OnNavMesh(vehicle.position);
             foreach (VehicleSave vehicle in game.rovers.vehicles) vehicle.position = OnNavMesh(vehicle.position);
@@ -547,7 +566,10 @@ namespace MarsColony.SaveSystem
             ModuleRuntime module = go.GetComponent<ModuleRuntime>();
             if (module == null) return go;
             modules.RestoreLevel(module, saved.module.level);
+            modules.SetRecipe(module, saved.module.recipe, false);
             module.RestoreState(saved.module);
+            var cemetery = go.GetComponent<Cemetery>();
+            if (cemetery != null) cemetery.RestoreGraves(saved.graves);
             if (saved.phase != BuildingPhase.Demolishing) return go;
 
             // Rozbiórka w toku – jak w BuildingDemolisher: segment bez złączy, moduł wyłączony, praca do zrobienia.
@@ -599,11 +621,21 @@ namespace MarsColony.SaveSystem
                 name = saved.name,
                 specialization = saved.child ? null : registry.Specialization(saved.specialization)
             };
+
+            // Niepochowane ciało: leży tam, gdzie było (bez komunikatów i spadku morale).
+            if (saved.dead)
+            {
+                crew.RestoreBody(member, OnNavMesh(saved.position), saved.yaw);
+                return;
+            }
+
             Astronaut astronaut = crew.AddMember(member, OnNavMesh(saved.position), saved.child);
             CargoPackage package = saved.carrying
                 ? new CargoPackage(saved.carriedFrom, new List<ResourceAmount>(ToAmounts(saved.carried)))
                 : null;
             astronaut.RestoreState(saved, package);
+            ConditionDefinition condition = crew.Medical != null ? crew.Medical.Find(saved.condition) : null;
+            if (condition != null) astronaut.RestoreCondition(condition, saved.treatmentLeft, saved.treatmentTotal);
 
             ModuleRuntime workplace = moduleOf(saved.workplace);
             if (workplace != null) crew.AssignWorkplace(astronaut, workplace);

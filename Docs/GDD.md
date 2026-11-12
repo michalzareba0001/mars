@@ -82,19 +82,29 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 | --- | --- | --- | --- |
 | Tlen | Butle (kapsuła A), recykling rakiety | Generator tlenu (elektroliza wody) | Załoga, wyjścia na zewnątrz |
 | Woda | Zbiorniki (kapsuła A) | Ekstraktor lodu z gruntu (28,75 L/sol na poz. 1), recykling | Załoga, szklarnia, generator tlenu |
-| Jedzenie | Racje (kapsuła A) | Szklarnia, zbiory po kilkudziesięciu solach | Załoga |
+| Jedzenie | Racje (kapsuła A) | Szklarnia (z nawozem +25%), hodowla grzybów, kurnik (jajka), hodowla ryb | Załoga |
+| Odpady organiczne | – | Załoga (0,8 kg/sol na osobę), kuchnia (2 kg/sol), kurnik (obornik 1,5 kg/sol) | Kompostownik, kurnik (pasza) |
+| Nawóz | – | Kompostownik (6 kg odpadów → 4 kg/sol) | Szklarnia (2 kg/sol, plony +25%), hodowla grzybów (3 kg/sol) |
 | Energia | Ogniwa awaryjne rakiety | Panele słoneczne, wiatraki (dzień i noc, mocniej w burzy), później reaktor | Prawie każdy moduł |
 | Materiały budowlane | Kapsuła B | Warsztat (z rudy: 1,2 t → 1 t/sol) | Budowa, kable, rury, tory, centrum badań |
-| Ruda metali ziem rzadkich | – | Łaziki ze złóż, później kopalnia w kraterze | Warsztat |
-| Części zamienne | Zapas startowy | Centrum badań (z materiałów: 0,3 t → 2 części/sol przy pełnej obsadzie) | Naprawy awarii (bez części naprawa trwa dużo dłużej), ulepszenia, droższe budynki |
+| Ruda metali ziem rzadkich | – | Łaziki ze złóż (ok. 0,4 t na kurs), kopalnia w kraterze (4 t/sol – tyle co kilka łazików, torami do warsztatu) | Warsztat |
+| Części zamienne | Zapas startowy | Warsztat (z rudy: 0,6 t → 3 szt./sol) albo centrum badań (z materiałów: 0,3 t → 2 części/sol) | Naprawy awarii (bez części naprawa trwa dużo dłużej), ulepszenia, droższe budynki |
 
 ### Łańcuchy, które się zazębiają
 
 - **Lód → woda → tlen.** Ekstraktor daje wodę, generator robi z niej tlen, ale zjada dużo energii.
 - **Woda + energia + światło → jedzenie.** Szklarnia daje pierwsze plony dopiero po kilkudziesięciu solach, więc trzeba ją postawić wcześnie.
+- **Odpady → kompost → nawóz → jedzenie.** Załoga i kuchnia wytwarzają odpady organiczne. Kompostownik (2×2, bez obsługi)
+  robi z nich nawóz. Nawóz zwiększa plony szklarni o 25% (status „nawóz +25%” / „bez: nawóz”) i jest podstawą hodowli grzybów
+  (grzyby rosną w ciemności – 7 kg jedzenia/sol, pierwszy zbiór po 5 solach). Kurnik je odpady, daje jajka (4 kg/sol),
+  obornik wraca do kompostownika, a zwierzęta poprawiają nastrój całej załogi (+0,5 morale/sol).
 - **Słońce i wiatr → energia → bateria.** W czasie burzy piaskowej panele dają prawie zero – przetrwanie zależy od baterii
   i wiatraków (na co dzień połowa mocy panelu, ale w burzy trzy razy więcej).
-- **Krater → ruda → warsztat → materiały i części.** Kopalnia w kraterze wysyła rudę torami (wagoniki) do warsztatu w bazie.
+- **Złoża / krater → ruda → warsztat → materiały albo części.** Łaziki zbierają rudę ze złóż, a kopalnia w kraterze wydobywa
+  jej dużo więcej i wysyła torami (wagonik) do warsztatu. Warsztat robi z rudy do wyboru materiały budowlane albo części
+  zamienne (przełącznik „Co produkuje” w panelu warsztatu). Stali i huty nie ma (zrezygnowaliśmy).
+- **Zasoby podstawowe** (każdy ma własny kafelek w górnym pasku): tlen, woda, jedzenie, energia, materiały, części, ruda.
+  Odpady i nawóz to surowce pośrednie – dzielą jeden kafelek „Surowce”.
 
 Zasada przystępności: gracz widzi przy każdym zasobie stan i bilans na sol (np. „Woda 412 L, −3 / sol”) oraz ostrzeżenie, za ile soli się skończy.
 
@@ -145,6 +155,28 @@ kable i rury, rozbiórki, rozładunek kapsuł – z przyciskiem „Priorytet” 
 gdy budynek ma naprawę, czyszczenie albo ulepszenie. Zadanie z priorytetem: wolni astronauci i ci przy zwykłej pracy przechodzą do niego
 najpierw (może pracować pełna obsada, np. 3 osoby przy budowie), roboty też biorą je jako pierwsze. Priorytet znika sam po zakończeniu zadania.
 
+### Choroby, kontuzje i leczenie
+
+- **Kontuzje** zdarzają się przy pracy (budowa, naprawy, rozładunek, praca w hali): ok. 0,15% na godzinę pracy, u zmęczonego do 2,5× częściej.
+  Lekkie: skręcona kostka, rozcięta dłoń; poważne: złamana ręka, uraz głowy (od razu −30/−40 zdrowia).
+- **Choroby** przychodzą losowo: ok. 1,2% na sol na osobę, 2× częściej przy brudzie (higiena < 30) i 2× przy brakach jedzenia, wody albo tlenu.
+  Lekkie: przeziębienie, zatrucie pokarmowe; poważna: zapalenie płuc od pyłu.
+- **Chory nie pracuje** (karta: „Choroba: … – nie pracuje”). Idzie do **łóżka w ambulatorium**: leży, ma opiekę (posiłki, mycie, sen),
+  zdrowie mu nie spada. Leczenie trwa 18–110 godzin; tempo: bez obsługi ×0,5, z obsługą ok. ×1,5–3 (lekarz +40%, wyższy poziom szybciej).
+- **Bez łóżka** (brak ambulatorium albo wszystkie zajęte) choruje w bazie: lekkie mijają powoli (×0,3), poważne nie mijają wcale,
+  a zdrowie spada (2–7 na sol) – poważna choroba bez leczenia może zabić. Ciężej chory może zająć łóżko lżej chorego.
+- Ostrzeżenia: „X: złamana ręka – brak wolnego łóżka w ambulatorium” / „– zbuduj ambulatorium”. Panel ambulatorium pokazuje łóżka i pacjentów.
+- Liczby są w `Assets/Data/Crew/MedicalSettings`. Skróty testowe: F9 – zaznaczony choruje / ma wypadek, F10 – zaznaczony umiera.
+
+### Śmierć i cmentarz
+
+- Śmierć jest ostateczna. Ciało zostaje tam, gdzie astronauta zmarł. **Niepochowane ciało obniża morale wszystkich** (−2 na sol za każde, najwyżej 3).
+- Gdy stoi **cmentarz** z wolnym miejscem, na tablicy zadań pojawia się „Pochówek”: astronauta przygotowuje ciało (0,5 h), niesie je
+  na cmentarz i chowa (2 h). Pojawia się grób z nagrobkiem, a cała załoga dostaje +3 morale (pożegnanie).
+- Cmentarz ma 3 poziomy po 12 miejsc: groby w ziemi, nisze w ścianie kolumbarium, nisze przy pawilonie pamięci.
+  Pełny cmentarz – trzeba go ulepszyć albo zbudować kolejny.
+- Ofiary katastrofy statku (ciał nie odnaleziono) są upamiętnione na pomniku – panel cmentarza wymienia pochowanych i upamiętnionych.
+
 ### Narodziny i dzieci
 
 Gdy kolonia ma co najmniej **10 mieszkańców**, zaczynają się rodzić dzieci: średnio jedno na 40 soli, ale tylko wtedy, gdy
@@ -165,6 +197,17 @@ na miejscu (szklarnia: 1 z 3 = 1/3 plonów), a specjalizacja daje bonus (botanik
 Poniżej minimum budynek stoi. Zepsuty budynek przydzieleni naprawiają sami. Astronauci bez przydziału zajmują się budową
 i resztą prac.
 
+### Panel załogi i rozkazy
+
+Klik w rakietę (albo segment bazy) otwiera panel **„Załoga – co robi i rozkazy”**: kafelek każdej osoby z bieżącą czynnością,
+przydziałem (np. „przydział: Szklarnia”), paskami potrzeb, zdrowia i morale.
+- Klik w kafelek wybiera osobę i pokazuje **listę zadań z tablicy** (budowa, naprawy, ulepszenia, rozładunek, pochówek...).
+- Wybrane zadanie to **rozkaz** – priorytet tej osoby: idzie od razu (pilną potrzebę, np. sen z wyczerpania, najpierw kończy),
+  przerywa tylko na potrzeby i do rozkazu wraca. Nie przejmuje jej podział pracy ani przydział do budynku.
+- Po wykonaniu komunikat „rozkaz wykonany – wraca do pracy: Szklarnia” i osoba wraca do swojej pracy.
+- „Odwołaj rozkaz” – od razu wraca do swojej pracy; „Pokaż na mapie” – zaznacza astronautę.
+- Chorzy i dzieci nie dostają rozkazów; w burzę rozkaz na zewnątrz czeka. Rozkazy nie są zapisywane w zapisie gry.
+
 ## Budowa
 
 Baza to połączone segmenty (wnętrze, bez skafandra), a na zewnątrz stoją instalacje połączone z bazą kablami, rurami i torami.
@@ -176,7 +219,7 @@ Rakieta ma 4 złącza. Każdy dobudowany segment podpina się do wolnego złącz
 
 **Segmenty bazy wokół rakiety to tylko budynki mieszkalne**: sypialnia, kuchnia, prysznice, pokój relaksu, siłownia,
 ambulatorium. Każdego typu można mieć tylko jeden – wyjątkiem są sypialnie (marsjańskie wieżowce: 3 osoby na piętro,
-pięter tyle, ile poziom bazy – do 10).
+pięter tyle, ile poziom danej sypialni – do 10).
 Budynki produkcyjne i magazyny (szklarnia, warsztat, generator tlenu, recykler wody, magazyny) stoją osobno na zewnątrz
 i łączy się je z bazą kablem/rurą. Nie mają łącznika do bazy – mają własną śluzę wejściową (przedsionek z drzwiami). Ludzie chodzą do nich do pracy (pracują w środku hali) i wracają do bazy jeść, spać
 i odpoczywać. Kto w chwili burzy jest w hali, zostaje i pracuje; na zewnątrz nikt nie wyjdzie.
@@ -196,10 +239,15 @@ Nowe segmenty (rozbudowa):
 | Segment | Co daje |
 | --- | --- |
 | Siłownia | Trening: rozrywka, morale i trochę zdrowia (mięśnie słabną przy niskiej grawitacji) |
-| Ambulatorium | Obsługa 1 osoba (lekarz +40%); cała załoga leczy się szybciej (do ×2,5 z pełną obsadą) |
+| Ambulatorium | Łóżka dla chorych i rannych: 1 na poziomie 1, +1 z każdym poziomem ambulatorium (do 5). Obsługa 1–2 osoby (lekarz +40%) – leczenie w łóżku szybsze; cała załoga szybciej wraca do zdrowia (do ×2,5) |
+| Cmentarz (na zewnątrz, 6×6) | Bez prądu. 12 grobów, poz. 2 – kolumbarium (+12 nisz), poz. 3 – pawilon pamięci i druga ściana (+12 nisz); załoga przenosi tu i chowa zmarłych; pomnik upamiętnia ofiary katastrof. Cmentarza z grobami nie da się rozebrać |
 | Magazyn rudy | +12 t miejsca na rudę (baza bez magazynu mieści 4 t) |
 | Magazyn jedzenia | Chłodzona spiżarnia: +400 kg jedzenia (rakieta mieści 300 kg) |
-| Hodowla ryb (na zewnątrz, 6×6) | 12 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców. Później: kurnik i hodowla zwierząt pod szklanymi kopułami, gdy baza urośnie |
+| Hodowla ryb (na zewnątrz, 6×6) | 12 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców |
+| Taras widokowy (segment bazy, 6×6) | Szklana kopuła na podniesionej podłodze: ławki, rośliny, teleskop. Czynność „podziwia widok” (rozrywka, dużo morale), +1,5 morale/sol dla całej kolonii; dostępny, gdy pokój relaksu ma poziom 2; jeden na bazę |
+| Kompostownik (na zewnątrz, 2×2) | Kabel; bez obsługi. 6 kg odpadów organicznych → 4 kg nawozu na sol; magazyn odpadów i nawozu |
+| Hodowla grzybów (na zewnątrz, 4×4) | Kabel + rura. Hala bez okien: 3 kg nawozu + 4 L wody → 7 kg jedzenia/sol, pierwszy zbiór po 5 solach; obsługa 1–2 os. (botanik) |
+| Kurnik (na zewnątrz, 4×4) | Kabel + rura (woda, tlen). Kury pod szklaną kopułą: 3 kg odpadów → 4 kg jedzenia (jajka) + 1,5 kg obornika na sol, +0,5 morale/sol dla wszystkich; obsługa 1 os. |
 | Recykler wody | Woda z prądu (odzysk z pryszniców i kuchni), odciąża ekstraktor |
 | Centrum badań (na zewnątrz, 4×4) | Laboratoria i drukarki 3D: z materiałów robi części zamienne (2/sol przy pełnej obsadzie, 1–2 osoby, inżynier +25%). Jedyne stałe źródło części. Kabel. Koszt bez części (3 t materiałów) |
 | Kino (4×4) | Wieczorny seans: rozrywka; +2 morale/sol dla całej kolonii; jedno na kolonię, od 8 mieszkańców |
@@ -227,6 +275,9 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 | Zbiornik tlenu | Ekstraktor wody |
 | Fabryka robotów | Garaż łazików |
 | Hodowla ryb | Szklarnia + ekstraktor wody + co najmniej 6 mieszkańców |
+| Kompostownik | Szklarnia |
+| Hodowla grzybów, kurnik | Kompostownik |
+| Taras widokowy | Pokój relaksu poz. 2 |
 | Wieża ciśnień | Ekstraktor wody |
 | Kino | Pokój relaksu + co najmniej 8 mieszkańców |
 | Szkoła | Sypialnia + Kuchnia + co najmniej 12 mieszkańców |
@@ -242,6 +293,8 @@ Na początku rudę zbierają łaziki, a kopalnia w kraterze przychodzi później
   W warsztacie składanie idzie tylko z obsługą, garaż składa sam (bez obsługi). Pierwszy łazik jest w cenie garażu –
   zaczyna się składać sam zaraz po zbudowaniu (gdy garaż ma prąd). Limit: 3 łaziki na warsztat, garaż dodaje 2
   (ulepszony 3 / 4).
+- Łaziki zaczynają zbierać rudę same, od razu po złożeniu – nic nie trzeba włączać. **Magazyn rudy nie jest potrzebny**:
+  bez niego ruda trafia do rakiety (4 t), a magazyn tylko zwiększa limit rudy (+12 t, ulepszony ×1,5 / ×2).
 - Łazik sam jeździ do najbliższego złoża (rozkładają się po różnych złożach), ładuje rudę, wraca do warsztatu lub garażu
   i oddaje ją do magazynu. Zużywa prąd w czasie jazdy; bez prądu staje, w burzę wraca do bazy, przy pełnym magazynie rudy czeka.
 
@@ -273,7 +326,8 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 | Bateria | Dowolny | Kabel (węzeł: panele → bateria → baza) |
 | Wiatrak | Wzniesienia (jak panele) | Kabel; 2×2 pola, prąd dzień i noc: 9 kWh/sol (połowa średniej panelu), w burzy i cyklonie ×3 (27 kWh/sol); koszt 2 t materiałów + 1 część (panel: 1 t) |
 | Ekstraktor wody | Dno doliny (do 150%, na równinie 40%) | Kabel (prąd) + rura (woda) |
-| Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory (ruda, wagonik); dostępna od warsztatu poz. 2 |
+| Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory **do warsztatu** (ruda, wagonik); 4 t rudy/sol; dostępna od warsztatu poz. 2 |
+| Warsztat | Dowolny (4×8) | Kabel; tory z kopalni przyjmuje, ale ich nie wymaga (rudę dowożą też łaziki) |
 | Lądowisko | Płaski teren | –; płyta 10×10 pól |
 | Stacja meteo | Dowolny | Kabel; prognoza burzy o 3 sole wcześniej i burza krótsza o 1 sol (min. 1 sol) |
 | Garaż łazików | Dowolny | Kabel (ładowanie); pierwszy łazik w cenie garażu (składa się sam), kolejne zleca się ręcznie (bez obsługi); +2 łaziki, baza dla łazików |
@@ -290,6 +344,10 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 - Przy stawianiu instalacji teren pokazuje kolorową mapę wydajności, a pasek akcji – procent w wybranym miejscu.
 - Instalacje na zewnątrz mogą stać na łagodnych zboczach, segmenty bazy – tylko na płaskim.
 - Kable i rury leżą na powierzchni (kabel na gruncie, rura na podporach) i podążają za rzeźbą terenu.
+- **Skrzyżowania z torami:** rura nad torami wznosi się na mostek (ok. 1 m, wyższe podpory po obu stronach toru, żadnej podpory
+  na torach), kabel chowa się pod podkłady. Wagonik przejeżdża pod rurą.
+- **Wagonik:** podwozie z kołami (kręcą się w czasie jazdy), pomarańczowa skrzynia lejowa, zderzaki, lampka. Jedzie pełny
+  od nadawcy (bryły rudy z kopalni) i wraca pusty; stoi, gdy nadawca nie pracuje.
 - Mapa ma 192×192 pola (złoża rudy, kratery i wzgórza rozsiane szerzej).
 
 ### Rozbiórka
@@ -301,17 +359,15 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
   nieukończone połączenie znika od razu z pełnym zwrotem).
 - Nie da się rozebrać rakiety, segmentu, do którego podpięte są dalsze segmenty, ani lądowiska ze statkiem.
 
-### Poziomy budynków i poziom bazy
+### Poziomy budynków
 
-Są dwa rodzaje ulepszeń:
-- **Budynki wolnostojące** (panele, ekstraktor, szklarnia, warsztat, magazyny, garaż...) ulepsza się **każdy z osobna** –
-  klik w budynek → „Ulepsz”.
-- **Segmenty połączone z bazą** (sypialnie, kuchnia, prysznice, pokój relaksu, siłownia, ambulatorium, kino, szkoła)
-  mają **wspólny poziom bazy** (1–10). Ulepsza się go z panelu dowolnego segmentu („Ulepsz bazę”), a załoga pracuje przy
-  rakiecie (centrum bazy). Nowo zbudowany segment od razu ma poziom bazy. Koszt rośnie z poziomem (poz. 2: 3 t materiałów,
-  1 część, 14 h pracy … poz. 10: 9 t, 5 części, 38 h).
-- **Sypialnie rosną w górę:** każdy poziom bazy to kolejne piętro, na piętrze mieszkają **3 osoby**, najwyżej **10 pięter**
-  (30 osób w jednej sypialni) – marsjańskie wieżowce. Pozostałe segmenty mają z poziomem bazy lepsze efekty (do poz. 3).
+**Każdy budynek ulepsza się osobno** – także segmenty połączone z bazą (sypialnie, kuchnia, prysznice, ambulatorium…)
+i sama rakieta: klik w budynek → „Ulepsz”. Nie ma wspólnego poziomu bazy. Większość budynków ma 3 poziomy, wyjątki:
+- **Sypialnie rosną w górę:** każdy poziom sypialni to kolejne piętro, na piętrze mieszkają **3 osoby**, najwyżej
+  **10 pięter** (30 osób w jednej sypialni) – marsjańskie wieżowce. Koszt rośnie z wysokością (poz. 2: 2 t materiałów, 10 h …
+  poz. 10: 6 t, 3 części, 26 h).
+- **Ambulatorium** ma 5 poziomów: +1 łóżko dla chorych na poziom (1 → 5) i szybsze leczenie (×1,3 / ×1,6 / ×1,8 / ×2).
+- **Rakieta** ma 3 poziomy: lepszy recykling tlenu i wody (×1,3 / ×1,6).
 
 Ulepszenie kosztuje materiały i części, a potem załoga (albo robot) pracuje przy nim jak przy budowie (budynek działa dalej).
 Poziomy 2 i 3:
@@ -320,13 +376,14 @@ Poziomy 2 i 3:
 | --- | --- |
 | Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody, centrum badań | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
 | Bateria, magazyn rudy, magazyn jedzenia, zbiornik tlenu, wieża ciśnień | Magazyn ×1,5 / ×2 |
-| Sypialnia | Poziom bazy = liczba pięter, 3 osoby na piętro (do 10 pięter) |
-| Habitat | 8 / 10 miejsc (poziom bazy) |
-| Kuchnia, prysznice (poziom bazy) | Czynności ×1,3 / ×1,6 szybciej |
+| Sypialnia | Poziom = liczba pięter, 3 osoby na piętro (do 10 pięter) |
+| Habitat | 8 / 10 miejsc |
+| Kuchnia, prysznice | Czynności ×1,3 / ×1,6 szybciej |
 | Pokój relaksu, kino | Czynności ×1,3 / ×1,6 szybciej, morale kolonii ×1,25 / ×1,5 |
 | Siłownia | Czynności ×1,3 / ×1,6 szybciej, morale kolonii ×1,5 / ×2 |
 | Szkoła | Morale kolonii i tempo dorastania dzieci ×1,25 / ×1,5 |
-| Ambulatorium | Leczenie ×1,3 / ×1,6 |
+| Ambulatorium | +1 łóżko dla chorych na poziom, leczenie ×1,3 / ×1,6 / ×1,8 / ×2 (do poz. 5) |
+| Rakieta | Recykling tlenu i wody ×1,3 / ×1,6 |
 | Stacja meteo | Prognoza 4 / 5 soli wcześniej, burza krótsza o 1,3 / 1,7 sola |
 | Garaż łazików | +1 / +2 łaziki |
 | Fabryka robotów | +1 / +2 roboty i łaziki transportowe, składanie ×1,3 / ×1,6 szybciej |
@@ -334,11 +391,27 @@ Poziomy 2 i 3:
 
 Każde ulepszenie zmniejsza też szansę na awarię (−25% / −50%).
 
-**Wygląd poziomów.** Ulepszony budynek wygląda inaczej – na dachu przybywa wyposażenia (dopasowanego do kształtu dachu):
-- poziom 2: maszt anteny z lampą ostrzegawczą i klimatyzator,
-- poziom 3: dodatkowo antena satelitarna, mały panel słoneczny, drugi klimatyzator i lampy na narożnikach.
-Instalacje bez dachu (panele, lądowisko, kopalnia, ekstraktor, hodowla ryb) dostają lampy na narożnikach, skrzynki
-przyłączeniowe i maszt na krawędzi. Później można zamienić to na osobne modele poziomów dla wybranych budynków.
+**Wygląd poziomów.** Każdy budynek ma co najmniej 3 poziomy, a każdy poziom wyraźnie zmienia jego sylwetkę widzianą z góry
+(części dopasowują się do kształtu dachu i nie wystają poza budynek):
+- **poziom 2 – rozbudowa:** nadbudówka na dachu (kabina z oknami, drzwiami i wywietrznikami; na krzywym dachu na podeście
+  z nogami), barierka dookoła płaskiego dachu z drabiną po ścianie, maszt z czerwonym światłem, klimatyzator,
+- **poziom 3 – pełne wyposażenie:** duże białe radiatory (skrzydła w kształcie V), kratownicowa wieża łączności z anteną
+  satelitarną i światłem, zadaszenie z paneli słonecznych, reflektory na słupach przy budynku,
+- **poziom 4–5** (ambulatorium): ogródek pod szkłem na dachu, potem duża antena na wieżyczce,
+- **instalacje i budynki szklane** (panele, bateria, ekstraktor, szklarnia, taras, kurnik, wieże...): wyposażenie stoi na wolnym
+  gruncie dookoła – szafa sterownicza, lampy, maszt, potem wieża łączności i reflektory,
+- **rakieta:** poz. 2 – zbiorniki recyklingu przy płycie, poz. 3 – wieża serwisowa z ramieniem i reflektor,
+- **lądowisko:** poz. 2 – światła podejścia, kabina kontroli lotów, reflektor; poz. 3 – maszty z reflektorami, wieża radaru, zbiorniki paliwa,
+- **cmentarz:** poz. 2 – kolumbarium, poz. 3 – pawilon pamięci z wiecznym zniczem i druga ściana nisz,
+- **sypialnia:** każdy poziom to kolejne piętro.
+Podgląd wszystkich budynków na poziomach 1–3: Mars Colony → Grafika: galeria poziomów (arkusze w Builds/Gallery).
+
+**Detale przy budynkach.** Przy ścianach leży nawiany czerwony pył (płaskie kopczyki regolitu), a pod ścianami, z dala od wejścia,
+stoją skrzynie, butle z gazem i rura z zaworem wchodząca w ścianę. Generuje je ten sam skrypt co wygląd poziomów (część „Details”).
+
+**Światła nocą.** Po zmroku (i w ciemnej burzy) okna budynków i nadbudówek świecą ciepłym światłem, okna rakiety i lampy
+jaśnieją, a szklarnia lekko się żarzy na zielono – płynnie według jasności dnia (NightLights obok DayNightCycle,
+ustawienia: Mars Colony → Grafika: światła nocą).
 
 ## Zagrożenia i zdarzenia
 
@@ -352,7 +425,7 @@ Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wypr
 | Burza słoneczna | 1 sol | Promieniowanie dla osób na zewnątrz, opóźnienie dostawy | Schron, praca wewnątrz |
 | Awaria sprzętu | Brak | Moduł przestaje działać do naprawy | Regularna konserwacja zmniejsza szansę |
 | Meteoryt | Brak (rzadko) | Krater, zniszczenie pojedynczego obiektu | Rozproszenie instalacji |
-| Choroba / wypadek | Brak | Osoba wyłączona z pracy na kilka soli | Lekarz w załodze, apteczki |
+| Choroba / wypadek | Brak | Osoba wyłączona z pracy na 1–5 soli (patrz „Choroby, kontuzje i leczenie”) | Ambulatorium z lekarzem, higiena, wypoczęta załoga |
 
 Pierwsza burza piaskowa jest wpisana na sztywno ok. sola 35 (zaraz po przylocie drugiej misji), żeby każdy gracz wcześnie sprawdził, czy baza ma zapas energii; potem burze wracają średnio 2 razy w miesiącu, a co 3–6 miesięcy zamiast burzy przychodzi cyklon (nie wcześniej niż 3 sole po poprzedniej burzy). Kolejne zdarzenia są losowane, a ich częstotliwość zależy od poziomu trudności.
 
@@ -493,8 +566,8 @@ Przyciski mają co najmniej 44 px, żeby dało się w nie trafić palcem, a pauz
 - **Sloty:** 5 ręcznych + autozapis. Ręczny zapis nadpisuje slot po potwierdzeniu; każdy zapis można usunąć.
 - **Autozapis:** domyślnie co 10 minut prawdziwego czasu gry (pauza się nie liczy), na telefonie także przy zejściu aplikacji w tło.
 - **Kiedy nie można zapisać:** przed wylądowaniem rakiety, w trakcie podchodzenia statku do lądowania (kilka sekund) i po końcu gry. Autozapis czeka wtedy na pierwszą możliwą chwilę.
-- **Co jest zapisywane:** czas, zasoby, wszystkie budynki (place budowy z postępem, działające z poziomem, awarią, kurzem, uprawą, ulepszaniem, rozbiórki w toku), kable, rury i tory (z ułożoną częścią), kapsuły i kontenery, wraki, złoża rudy, załoga (potrzeby, zdrowie, morale, dzieci, przydziały, niesione paczki), roboty, łaziki i ich budowy, misja, dostawy (także statek stojący na lądowisku), burze i cyklony, priorytety zadań, widok kamery.
-- **Czego nie zapisujemy:** bieżących czynności załogi i pojazdów – po wczytaniu każdy sam wybiera, co robić (tablica zadań odbudowuje się ze stanu świata). Zmarłych nie odtwarzamy.
+- **Co jest zapisywane:** czas, zasoby, wszystkie budynki (place budowy z postępem, działające z poziomem, awarią, kurzem, uprawą, ulepszaniem, rozbiórki w toku, groby na cmentarzu), kable, rury i tory (z ułożoną częścią), kapsuły i kontenery, wraki, złoża rudy, załoga (potrzeby, zdrowie, morale, dzieci, przydziały, niesione paczki, choroby z postępem leczenia, niepochowane ciała, upamiętnieni), roboty, łaziki i ich budowy, misja, dostawy (także statek stojący na lądowisku), burze i cyklony, priorytety zadań, widok kamery.
+- **Czego nie zapisujemy:** bieżących czynności załogi i pojazdów – po wczytaniu każdy sam wybiera, co robić (tablica zadań odbudowuje się ze stanu świata).
 - **Technicznie:** JSON w PlayerPrefs (działa też w przeglądarce, gdzie limit to ok. 1 MB – zapis bazy z prototypu ma ok. 8 KB). Wczytanie ładuje scenę od nowa i odtwarza w niej świat.
 
 ## Zakres prototypu (MVP)
@@ -550,7 +623,7 @@ Kroki 1–4 to fundament i warto je zrobić dokładnie w tej kolejności. Od kro
 
 - [ ] Tytuł gry i nazwa misji (w wizualizacji robocze „Ares-1”)
 - [ ] Czy gracz wybiera skład pierwszej ekipy, czy jest stały?
-- [ ] Czy śmierć astronauty jest ostateczna, czy można przegrać tylko całą misję?
+- [x] Czy śmierć astronauty jest ostateczna, czy można przegrać tylko całą misję? – Ostateczna (cmentarz, morale); misję przegrywa się, gdy zginą wszyscy.
 - [ ] Ile etapów po pierwszej dostawie i czy gra ma koniec, czy jest bez końca (sandbox)?
 - [ ] Czy będzie kampania z fabułą (np. komunikaty z Ziemi, decyzje moralne), czy same scenariusze?
 - [ ] Model wydania: płatna gra, darmowa z dodatkami czy hobbystyczny projekt bez sprzedaży?

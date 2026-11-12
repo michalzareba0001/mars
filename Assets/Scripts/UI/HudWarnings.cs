@@ -109,6 +109,8 @@ namespace MarsColony.UI
             // Zasoby
             foreach (ResourceDefinition r in resources.Resources)
             {
+                // Surowce pośrednie (odpady, nawóz): brak widać przy budynku, który ich potrzebuje.
+                if (r.Secondary) continue;
                 float amount = resources.GetAmount(r);
                 float balance = resources.GetBalancePerSol(r);
                 if (amount <= 0.001f && balance <= 0f && resources.GetConsumptionPerSol(r) > 0f)
@@ -157,10 +159,24 @@ namespace MarsColony.UI
             }
 
             // Załoga
+            bool hasMedBay = false, hasCemetery = Cemetery.FindFree(Vector3.zero) != null;
+            foreach (ModuleRuntime module in modules.Modules) if (module != null && module.PatientBeds > 0) hasMedBay = true;
             foreach (Astronaut a in crew.Members)
             {
-                if (a.IsDead) continue;
+                if (a.IsDead)
+                {
+                    // Niepochowane ciało, a nie ma gdzie pochować.
+                    if (!a.IsBuried && !hasCemetery)
+                        Add($"Ciało: {a.DisplayName} – zbuduj cmentarz (morale spada)", Severity.Warning, a.transform.position);
+                    continue;
+                }
+
                 Vector3 position = a.transform.position;
+                if (a.IsPatient && !a.InTreatment)
+                {
+                    string where = hasMedBay ? "brak wolnego łóżka w ambulatorium" : "zbuduj ambulatorium";
+                    Add($"{a.DisplayName}: {a.Condition.name} – {where}", a.Condition.serious ? Severity.Danger : Severity.Warning, position);
+                }
                 if (a.Health < 30f) Add($"{a.DisplayName}: zdrowie krytyczne ({Mathf.RoundToInt(a.Health)})", Severity.Danger, position);
                 else if (a.Health < 60f) Add($"{a.DisplayName}: słabe zdrowie ({Mathf.RoundToInt(a.Health)})", Severity.Warning, position);
                 if (a.Fatigue >= 90f) Add($"{a.DisplayName}: wyczerpanie", Severity.Warning, position);

@@ -37,6 +37,12 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
     amount: 4
   storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
   priority: 41
   productionDelaySols: 0
   needsSunlight: 0
@@ -52,6 +58,8 @@ MonoBehaviour:
   maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MarsColony.Building
 {
     /// <summary>
-    /// Marsjański wieżowiec: sypialnia rośnie razem z poziomem bazy – każdy poziom to kolejne piętro
+    /// Marsjański wieżowiec: sypialnia rośnie z każdym swoim poziomem – każdy poziom to kolejne piętro
     /// (na piętrze mieszkają 3 osoby, najwyżej 10 pięter). Parter z korytarzem to „Model”, piętra to kopie
     /// siatki piętra ułożone jedna na drugiej, a dach („Roof”) i wyposażenie poziomów („Level2”, „Level3”)
     /// przesuwają się na szczyt. Siatki robi menu Mars Colony → Modele.

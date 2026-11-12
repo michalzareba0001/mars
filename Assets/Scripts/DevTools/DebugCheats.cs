@@ -17,7 +17,9 @@ namespace MarsColony.DevTools
     ///  F4 – +10 t materiałów i +200 kg jedzenia,
     ///  F6 – cyklon piaskowy za pół sola,
     ///  F7 – narodziny dziecka,
-    ///  F8 – dzieci starsze o 90 soli.
+    ///  F8 – dzieci starsze o 90 soli,
+    ///  F9 – zaznaczony astronauta (albo losowy) choruje / ma wypadek (na zmianę),
+    ///  F10 – zaznaczony astronauta umiera (test pochówku).
     /// </summary>
     public class DebugCheats : MonoBehaviour
     {
@@ -27,6 +29,7 @@ namespace MarsColony.DevTools
         [SerializeField] private ResourceDefinition materials;
         [SerializeField] private ResourceDefinition food;
         [SerializeField] private MarsColony.Crew.CrewManager crew;
+        private bool injuryNext;
 
         private void Update()
         {
@@ -55,6 +58,20 @@ namespace MarsColony.DevTools
                 crew.AgeChildren(90f);
                 MessageLog.Post("(test) Dzieci starsze o 90 soli.", 4f);
             }
+
+            if (keyboard.f9Key.wasPressedThisFrame && crew != null && crew.Medical != null)
+            {
+                MarsColony.Crew.Astronaut target = crew.Selected;
+                if (target == null)
+                {
+                    foreach (MarsColony.Crew.Astronaut a in crew.Members) if (!a.IsDead && !a.IsPatient) target = a;
+                }
+
+                injuryNext = !injuryNext;
+                if (target != null) crew.Afflict(target, crew.Medical.Pick(injuryNext));
+            }
+
+            if (keyboard.f10Key.wasPressedThisFrame && crew != null && crew.Selected != null) crew.Selected.DebugKill();
 
             if (keyboard.f4Key.wasPressedThisFrame)
             {

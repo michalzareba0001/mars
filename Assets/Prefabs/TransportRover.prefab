@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4899773315807304792}
   - component: {fileID: 5087129193164822332}
-  - component: {fileID: 3195385121646196121}
+  - component: {fileID: 5547637556115423082}
   m_Layer: 0
   m_Name: TransportRover
   m_TagString: Untagged
@@ -56,7 +56,7 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 2
---- !u!114 &3195385121646196121
+--- !u!114 &5547637556115423082
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

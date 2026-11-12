@@ -20,7 +20,7 @@ namespace MarsColony.Crew
     /// DefaultExecutionOrder(10): Start po rakiecie (potrzebujemy jej pól na siatce).
     /// </summary>
     [DefaultExecutionOrder(10)]
-    public class CrewManager : MonoBehaviour
+    public partial class CrewManager : MonoBehaviour
     {
         [SerializeField] private CrewSettings settings;
         [SerializeField] private SolClock clock;
@@ -105,6 +105,7 @@ namespace MarsColony.Crew
             modules.Population = AliveCount;
             if (members.Count == 0) return;
             RefreshBoard();
+            UpdateHealth();
             UpdateChildren();
             TryBirth();
         }
@@ -205,7 +206,7 @@ namespace MarsColony.Crew
             return options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : null;
         }
 
-        /// <summary>Zużycie zasobów osoby: dorosły pełna racja, dziecko część (np. połowa).</summary>
+        /// <summary>Zużycie zasobów osoby (dorosły pełna racja, dziecko część) i to, co wytwarza (odpady organiczne).</summary>
         private void SetConsumption(Astronaut astronaut, bool child)
         {
             if (consumptionFlows.TryGetValue(astronaut, out int old)) resources.RemoveFlow(old);
@@ -216,7 +217,13 @@ namespace MarsColony.Crew
                 consumption.Add(new ResourceAmount(amount.Resource, amount.Amount * factor));
             }
 
-            consumptionFlows[astronaut] = resources.AddFlow(astronaut.DisplayName, null, consumption, null);
+            var production = new List<ResourceAmount>();
+            foreach (ResourceAmount amount in settings.ProductionPerPerson)
+            {
+                production.Add(new ResourceAmount(amount.Resource, amount.Amount * factor));
+            }
+
+            consumptionFlows[astronaut] = resources.AddFlow(astronaut.DisplayName, production, consumption, null);
         }
 
         public float AverageMorale
@@ -337,7 +344,7 @@ namespace MarsColony.Crew
             GameSounds.Play(GameSound.Death);
             string message = $"{astronaut.DisplayName} nie żyje.";
             Announcement?.Invoke(message);
-            MessageLog.Post(message, 10f);
+            MessageLog.Post($"{message} {BurialHint(astronaut)}", 12f);
         }
 
         public void RequestBasePanel() => BasePanelRequested?.Invoke();
@@ -350,7 +357,8 @@ namespace MarsColony.Crew
         /// <summary>Miejsce, gdzie składa się paczki: przy rakiecie (magazyn).</summary>
         public Vector3 GetStoragePoint(Vector3 from) => grid.GetApproachPoint(rocket.Footprint, from);
 
-        public CrewTask CreateDeliverTask(Astronaut astronaut) => new DeliverTask(this, astronaut);
+        public CrewTask CreateDeliverTask(Astronaut astronaut) =>
+            astronaut.CarriedPackage is BodyPackage body ? GetCarriedBurial(body) : new DeliverTask(this, astronaut);
 
         /// <summary>Zawartość paczki trafia do magazynu.</summary>
         public void Deliver(CargoPackage package)
@@ -419,6 +427,8 @@ namespace MarsColony.Crew
                     board.Add(task);
                 }
             }
+
+            RefreshBurials();
 
             for (int i = board.Count - 1; i >= 0; i--)
             {
@@ -563,7 +573,11 @@ namespace MarsColony.Crew
         /// </summary>
         public CrewTask FindBoardTaskFor(Astronaut astronaut)
         {
+            // Chory nie pracuje: jego „zadanie” to łóżko w ambulatorium (null = brak miejsca, odpoczywa w bazie).
+            if (astronaut.IsPatient) return GetTreatmentTask(astronaut);
             if (astronaut.IsChild) return null; // dzieci nie pracują
+            // Rozkaz z panelu załogi – przed pracą w budynku i tablicą (w burzę czeka, jeśli jest na zewnątrz).
+            if (astronaut.HasActiveOrder && !(OutdoorBanned && astronaut.PersonalOrder.IsOutdoor)) return astronaut.PersonalOrder;
             if (astronaut.Workplace != null) return GetWorkplaceTask(astronaut);
 
             CrewTask best = null;
@@ -598,7 +612,7 @@ namespace MarsColony.Crew
         {
             CrewTask current = astronaut.CurrentTask;
             // Przydzielony do budynku nie zmienia pracy sam z siebie.
-            if (astronaut.Workplace != null || astronaut.IsChild) return null;
+            if (astronaut.Workplace != null || astronaut.IsChild || astronaut.IsPatient) return null;
             if (current == null || !board.Contains(current)) return null;
 
             bool shared = current.Workers.Count >= 2;
@@ -626,6 +640,26 @@ namespace MarsColony.Crew
             }
 
             return best;
+        }
+
+        /// <summary>Rozkaz z panelu załogi wykonany – astronauta wraca do swojej pracy.</summary>
+        internal void OnPersonalOrderDone(Astronaut astronaut, string title)
+        {
+            string back = astronaut.Workplace != null ? $"wraca do pracy: {astronaut.Workplace.Definition.DisplayName}" : "wraca do zwykłej pracy";
+            MessageLog.Post($"{astronaut.DisplayName}: rozkaz wykonany ({title}) – {back}.", 5f);
+        }
+
+        /// <summary>Zadania, które można przydzielić konkretnej osobie z panelu załogi (z tablicy, jeszcze niezrobione).</summary>
+        public List<CrewTask> GetAssignableTasks()
+        {
+            var result = new List<CrewTask>();
+            foreach (CrewTask task in board)
+            {
+                if (task != null && task.IsValid && !task.IsComplete) result.Add(task);
+            }
+
+            result.Sort((x, y) => PriorityOf(y).CompareTo(PriorityOf(x)));
+            return result;
         }
 
         public CrewTask GetLinkTask(NetworkLink link)
@@ -956,6 +990,9 @@ namespace MarsColony.Crew
 
             // Budynki socjalne (kino, szkoła, pokój relaksu, siłownia) – lepsze życie w bazie dla wszystkich.
             change += modules.GetMoraleAura();
+
+            // Niepochowane ciała – przygnębiające dla wszystkich.
+            change -= UnburiedMoralePenalty;
 
             foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
             {

@@ -238,7 +238,6 @@ namespace MarsColony.Crew
         public override TaskType Type => TaskType.Build;
         public override GameObject PriorityTarget => module != null ? module.gameObject : null;
         public override string Title => module == null ? "Ulepszanie"
-            : module.IsRocket ? $"Rozbudowa bazy → poz. {module.Level + 1}"
             : $"Ulepszanie: {module.Definition.DisplayName} → poz. {module.Level + 1}";
         public override bool IsValid => module != null;
         public override bool IsComplete => module == null || !module.IsUpgrading;

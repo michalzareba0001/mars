@@ -477,6 +477,7 @@ GameObject:
   - component: {fileID: 410087040}
   - component: {fileID: 410087042}
   - component: {fileID: 410087043}
+  - component: {fileID: 410087044}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -619,6 +620,34 @@ MonoBehaviour:
   stormLight: 0.4
   stormFogDistance: {x: 10, y: 110}
   stormFogColor: {r: 0.62, g: 0.38, b: 0.22, a: 1}
+--- !u!114 &410087044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410087039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 103ad66f60f23520eaade8bd216ea252, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Simulation.NightLights
+  cycle: {fileID: 410087043}
+  glows:
+  - material: {fileID: 2100000, guid: 1e2422665ce50dc96b7e82e608c16d21, type: 2}
+    dayEmission: {r: 0, g: 0, b: 0, a: 1}
+    nightEmission: {r: 1.15, g: 0.759, b: 0.36799997, a: 1.15}
+  - material: {fileID: 2100000, guid: c063715ea82aabe538451620948d914e, type: 2}
+    dayEmission: {r: 0.9, g: 0.54, b: 0.252, a: 0.9}
+    nightEmission: {r: 1.98, g: 1.1880001, b: 0.5544, a: 1.98}
+  - material: {fileID: 2100000, guid: 296be5df62e6271abb09364d81456c64, type: 2}
+    dayEmission: {r: 0, g: 0, b: 0, a: 1}
+    nightEmission: {r: 0, g: 0, b: 0, a: 1.8}
+  - material: {fileID: 2100000, guid: 1c2a01201cc8f3550acc26d27b9ccb45, type: 2}
+    dayEmission: {r: 0, g: 0, b: 0, a: 1}
+    nightEmission: {r: 0.1575, g: 0.27, b: 0.17999999, a: 0.45}
+  fullAt: 0.25
+  offAt: 0.8
 --- !u!1 &534553251
 GameObject:
   m_ObjectHideFlags: 0
@@ -1469,8 +1498,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
   - {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
   - {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-  - {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
   - {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+  - {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+  - {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
+  - {fileID: 11400000, guid: 0b5585539389df2968a02245d53c1d65, type: 2}
 --- !u!114 &1335167118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1648,6 +1679,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 44ca2e320220ef099944bfcdcfda9bb9, type: 2}
   - {fileID: 11400000, guid: cec426229d8ec1bb689e500bc1daece8, type: 2}
   - {fileID: 11400000, guid: eece99d8814cceadd92b0b47b67ee9c2, type: 2}
+  - {fileID: 11400000, guid: 29bad6aeb3eff047c83d1b63ad5752a2, type: 2}
+  - {fileID: 11400000, guid: 1bcb3cc0e6c5e909e9c7e00b5fd4b3d5, type: 2}
+  - {fileID: 11400000, guid: 61f2f5b8fdf2b1b739b5414a0db3a3b4, type: 2}
+  - {fileID: 11400000, guid: c7aefc396bd5de9ababe24bc8d5e6ffd, type: 2}
+  - {fileID: 11400000, guid: 9c0822a4b84713991813bcaa85082f9f, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:
@@ -2006,6 +2042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b065abbc1c1db17c941b2e9e00f1ec8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.CrewManager
+  medical: {fileID: 11400000, guid: 57685ae51a3a112bb9d3ee4fd3a9bf77, type: 2}
   settings: {fileID: 11400000, guid: 42655d4e9d16d0da99c3ff0fc198d291, type: 2}
   clock: {fileID: 1335167118}
   resources: {fileID: 1335167117}

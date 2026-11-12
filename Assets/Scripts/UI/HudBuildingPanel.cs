@@ -30,6 +30,10 @@ namespace MarsColony.UI
         private readonly Button demolishButton;
         private readonly Button priorityButton;
         private readonly VisualElement linksContainer;
+        private readonly VisualElement recipeSection;
+        private readonly VisualElement recipeList;
+        private readonly List<Button> recipeButtons = new List<Button>();
+        private ModuleRuntime recipeModule;
         private readonly VisualElement staffSection;
         private readonly Label staffTitle;
         private readonly VisualElement staffList;
@@ -88,6 +92,8 @@ namespace MarsColony.UI
             priorityButton = root.Q<Button>("building-priority");
             priorityButton.clicked += TogglePriority;
             linksContainer = root.Q("building-links");
+            recipeSection = root.Q("building-recipes");
+            recipeList = root.Q("building-recipes-list");
             staffSection = root.Q("building-staff");
             staffTitle = root.Q<Label>("building-staff-title");
             staffList = root.Q("building-staff-list");
@@ -142,14 +148,11 @@ namespace MarsColony.UI
 
             ModuleDefinition def = module.Definition;
             title.text = def.DisplayName;
-            ModuleRuntime target = UpgradeTarget;
-            if (target != module && target != null)
-                level.text = $"Poziom bazy {target.Level}/{target.Definition.MaxLevel}" +
-                             (def.BedsPerFloor > 0 ? $" · {module.Floors} pięter, {module.QuartersCapacity} miejsc" : "");
-            else
-                level.text = def.MaxLevel > 1 ? $"Poziom {module.Level}/{def.MaxLevel}" : "Bez ulepszeń";
-            status.text = module.GetStatusText(clock);
+            level.text = (def.MaxLevel > 1 ? $"Poziom {module.Level}/{def.MaxLevel}" : "Bez ulepszeń") +
+                         (def.BedsPerFloor > 0 ? $" · {module.Floors} pięter, {module.QuartersCapacity} miejsc" : "");
+            status.text = module.GetStatusText(clock) + crew.DescribeBuilding(module);
             RefreshPriority();
+            RefreshRecipes();
             RefreshStaff();
             RefreshRovers();
             RefreshRobots();
@@ -159,80 +162,83 @@ namespace MarsColony.UI
             RefreshUpgrade(def);
         }
 
-        /// <summary>
-        /// Co ulepszamy: budynek wolnostojący – siebie; segment połączony z bazą – całą bazę (rakietę),
-        /// bo segmenty mają wspólny poziom bazy.
-        /// </summary>
-        private ModuleRuntime UpgradeTarget =>
-            module != null && module.FollowsBaseLevel && module.Simulation != null && module.Simulation.RocketModule != null
-                ? module.Simulation.RocketModule
-                : module;
+        /// <summary>Każdy budynek (także segment bazy) ulepsza się osobno.</summary>
+        private ModuleRuntime UpgradeTarget => module;
 
         private void RefreshUpgrade(ModuleDefinition def)
         {
             ModuleRuntime target = UpgradeTarget;
-            bool baseUpgrade = target != module || target.IsRocket;
-            string verb = baseUpgrade ? "Ulepsz bazę" : "Ulepsz";
             if (!target.CanUpgradeFurther)
             {
-                next.text = baseUpgrade ? "Baza ma najwyższy poziom." : def.MaxLevel > 1 ? "Najwyższy poziom." : "";
-                SetButton(verb, false);
+                next.text = def.MaxLevel > 1 ? "Najwyższy poziom." : "";
+                SetButton("Ulepsz", false);
                 return;
             }
 
             ModuleLevel nextLevel = target.Definition.GetLevel(target.Level + 1);
-            string effects = baseUpgrade ? DescribeBaseLevel(target.Level + 1) : DescribeEffects(target, nextLevel);
-            next.text = $"{(baseUpgrade ? "Poziom bazy" : "Poziom")} {target.Level + 1}: {effects}\n" +
-                        $"Koszt: {FormatCost(nextLevel.cost)} · praca {TextFormat.Number(nextLevel.buildHours)} h" +
-                        (baseUpgrade && target != module ? " (przy rakiecie)" : "");
+            next.text = $"Poziom {target.Level + 1}: {DescribeEffects(target, nextLevel)}\n" +
+                        $"Koszt: {FormatCost(nextLevel.cost)} · praca {TextFormat.Number(nextLevel.buildHours)} h";
 
             if (target.IsUpgrading) SetButton($"Ulepszanie {Mathf.FloorToInt(target.UpgradeProgress01 * 100f)}%", false);
             else if (target.IsBroken) SetButton("Najpierw napraw", false);
             else if (!CanAfford(nextLevel.cost)) SetButton("Brak zasobów", false);
-            else SetButton(verb, true);
+            else SetButton("Ulepsz", true);
         }
 
-        /// <summary>Co da kolejny poziom bazy: piętra sypialni, lepsze segmenty.</summary>
-        private string DescribeBaseLevel(int nextLevel)
+        // ---------- Przepisy (warsztat: materiały albo części) ----------
+
+        private void RefreshRecipes()
         {
-            var parts = new List<string>();
-            int beds = 0, bedrooms = 0, perFloor = 0, maxFloors = 1;
-            if (module.Simulation != null)
+            IReadOnlyList<ProductionRecipe> recipes = module.Definition.Recipes;
+            recipeSection.EnableInClassList("hidden", recipes.Count == 0);
+            if (recipes.Count == 0) return;
+
+            // Przyciski tworzymy raz na budynek (przebudowa co odświeżenie „gubi” kliknięcia).
+            if (recipeModule != module || recipeButtons.Count != recipes.Count)
             {
-                foreach (ModuleRuntime m in module.Simulation.Modules)
+                recipeModule = module;
+                recipeList.Clear();
+                recipeButtons.Clear();
+                for (int i = 0; i < recipes.Count; i++)
                 {
-                    if (m == null || !m.FollowsBaseLevel || m.Definition.BedsPerFloor <= 0) continue;
-                    bedrooms++;
-                    perFloor = m.Definition.BedsPerFloor;
-                    maxFloors = m.Definition.MaxFloors;
-                    beds += m.Definition.BedsPerFloor * Mathf.Clamp(nextLevel, 1, m.Definition.MaxFloors);
+                    int index = i;
+                    var button = new Button(() =>
+                    {
+                        if (module != null && module.Simulation != null) module.Simulation.SetRecipe(module, index);
+                        Refresh();
+                    });
+                    button.AddToClassList("building-staff__person");
+                    recipeList.Add(button);
+                    recipeButtons.Add(button);
                 }
             }
 
-            if (bedrooms > 0)
-                parts.Add($"sypialnie: {Mathf.Min(nextLevel, maxFloors)} pięter po {perFloor} os. (razem {beds} miejsc)");
-            else
-                parts.Add($"każda sypialnia: {nextLevel} pięter (3 os. na piętro)");
-            if (nextLevel <= 3) parts.Add("kuchnia, prysznice, relaks, siłownia, kino, szkoła, ambulatorium – lepsze efekty");
-            return string.Join(" · ", parts);
+            for (int i = 0; i < recipes.Count; i++)
+            {
+                ProductionRecipe recipe = recipes[i];
+                recipeButtons[i].text = $"{recipe.name}: {DescribeAmounts(recipe.consumption)} → {DescribeAmounts(recipe.production)} /sol";
+                recipeButtons[i].EnableInClassList("building-staff__person--assigned", i == module.RecipeIndex);
+            }
+        }
+
+        private static string DescribeAmounts(List<ResourceAmount> items)
+        {
+            var parts = new List<string>();
+            foreach (ResourceAmount a in items)
+            {
+                if (a.Resource != null) parts.Add($"{TextFormat.Number(a.Amount)} {a.Resource.Unit} {a.Resource.DisplayName.ToLowerInvariant()}");
+            }
+
+            return parts.Count > 0 ? string.Join(" + ", parts) : "nic";
         }
 
         // ---------- Priorytet zadań budynku ----------
 
         /// <summary>
-        /// Czego dotyczy priorytet: zadań tego budynku (naprawa, czyszczenie, ulepszenie), a dla segmentu bazy
-        /// w czasie ulepszania bazy – zadania przy rakiecie. null = nic do zrobienia, przycisk ukryty.
+        /// Czego dotyczy priorytet: zadań tego budynku (naprawa, czyszczenie, ulepszenie).
+        /// null = nic do zrobienia, przycisk ukryty.
         /// </summary>
-        private GameObject PriorityKey
-        {
-            get
-            {
-                if (module == null) return null;
-                if (crew.HasTaskFor(module.gameObject)) return module.gameObject;
-                ModuleRuntime target = UpgradeTarget;
-                return target != null && target != module && crew.HasTaskFor(target.gameObject) ? target.gameObject : null;
-            }
-        }
+        private GameObject PriorityKey => module != null && crew.HasTaskFor(module.gameObject) ? module.gameObject : null;
 
         private void RefreshPriority()
         {
@@ -269,8 +275,7 @@ namespace MarsColony.UI
 
             target.StartUpgrade();
             if (target.IsUpgrading) crew.GetUpgradeTask(target);
-            string what = target.IsRocket ? "Baza" : target.Definition.DisplayName;
-            MessageLog.Post($"{what}: ulepszanie do poziomu {target.Level + 1} – załoga zabierze się do pracy.", 5f);
+            MessageLog.Post($"{target.Definition.DisplayName}: ulepszanie do poziomu {target.Level + 1} – załoga zabierze się do pracy.", 5f);
             Refresh();
         }
 
@@ -599,14 +604,23 @@ namespace MarsColony.UI
             var parts = new List<string>();
             if (!Mathf.Approximately(nextLevel.Production, current.Production)) parts.Add($"produkcja ×{TextFormat.Number(nextLevel.Production)}");
             if (!Mathf.Approximately(nextLevel.Storage, current.Storage)) parts.Add($"magazyn ×{TextFormat.Number(nextLevel.Storage)}");
-            if (nextLevel.extraBeds != current.extraBeds) parts.Add($"łóżka: {target.Definition.QuartersCapacity + nextLevel.extraBeds}");
-            if (!Mathf.Approximately(nextLevel.Activity, current.Activity)) parts.Add($"czynności ×{TextFormat.Number(nextLevel.Activity)} szybciej");
             ModuleDefinition def = target.Definition;
+            if (def.BedsPerFloor > 0)
+            {
+                int floors = Mathf.Clamp(target.Level + 1, 1, def.MaxFloors);
+                parts.Add($"{floors} pięter po {def.BedsPerFloor} os. ({floors * def.BedsPerFloor} miejsc)");
+            }
+            else if (nextLevel.extraBeds != current.extraBeds) parts.Add($"łóżka: {def.QuartersCapacity + nextLevel.extraBeds}");
+            if (def.PatientBeds > 0) parts.Add($"łóżka dla chorych: {def.PatientBeds + target.Level * def.PatientBedsPerLevel}");
+            if (def.Prefab != null && def.Prefab.GetComponent<Cemetery>() != null)
+                parts.Add($"miejsca: {Cemetery.GravesPerLevel * (target.Level + 1)} ({(target.Level + 1 == 2 ? "kolumbarium" : "pawilon pamięci")})");
+            if (!Mathf.Approximately(nextLevel.Activity, current.Activity)) parts.Add($"czynności ×{TextFormat.Number(nextLevel.Activity)} szybciej");
             if (!Mathf.Approximately(nextLevel.Effect, current.Effect))
             {
                 float e = nextLevel.Effect;
                 if (def.MoraleAuraPerSol > 0f) parts.Add($"morale kolonii +{TextFormat.Number(def.MoraleAuraPerSol * e)}/sol");
-                if (def.HealingBonus > 0f) parts.Add($"leczenie +{Mathf.RoundToInt(def.HealingBonus * e * 100f)}%");
+                if (def.HealingBonus > 0f && def.PatientBeds <= 0) parts.Add($"leczenie +{Mathf.RoundToInt(def.HealingBonus * e * 100f)}%");
+                if (def.PatientBeds > 0) parts.Add($"leczenie w łóżku ×{TextFormat.Number(e)}");
                 if (def.ChildGrowthBonus > 0f) parts.Add($"dzieci dorastają +{Mathf.RoundToInt(def.ChildGrowthBonus * e * 100f)}% szybciej");
                 if (def.StormWarningBonusSols > 0f) parts.Add($"prognoza {TextFormat.Number(def.StormWarningBonusSols * e)} sola wcześniej");
                 if (def.StormShortenSols > 0f) parts.Add($"burza krótsza o {TextFormat.Number(def.StormShortenSols * e)} sola");

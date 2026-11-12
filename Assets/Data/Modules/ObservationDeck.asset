@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: ObservationDeck
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Taras widokowy
+  description: "Segment bazy pod szklan\u0105 kopu\u0142\u0105 \u2013 panorama Marsa, \u0142awki, ro\u015Bliny i teleskop. Za\u0142oga przychodzi tu podziwia\u0107 widok (rozrywka i du\u017Co morale), a sam taras poprawia nastr\xF3j ca\u0142ej kolonii (+1,5 morale/sol). Dost\u0119pny, gdy pok\xF3j relaksu ma poziom 2. Mo\u017Cna mie\u0107 jeden."
+  footprint: {x: 6, y: 6}
+  placement: 0
+  category: 3
+  requirements:
+  - module: {fileID: 11400000, guid: 2703368475d7f8605ac6fddca340c132, type: 2}
+    minLevel: 2
+  maxCount: 1
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 7164491481932130205, guid: f3e2214f1bc1fc96fb0f77fc65f38488, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 5
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 2
+  production: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 3
+  storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
+  priority: 40
+  productionDelaySols: 0
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 18
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 1.5
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 2
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 8
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 1.3
+    breakdownMultiplier: 0.75
+    effectMultiplier: 1.25
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 3
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 12
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 1.6
+    breakdownMultiplier: 0.5
+    effectMultiplier: 1.5
+    extraVehicles: 0
+  activities:
+  - activity: {fileID: 11400000, guid: c7cd454ddd6047658a63186eb631ed8e, type: 2}
+    quality: 1.2
+    label: 

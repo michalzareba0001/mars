@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73ae34ba0051a2a0f961440f947c7018, type: 3}
+  m_Name: MedicalSettings
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Crew.MedicalSettings
+  injuryChancePerWorkHour: 0.0015
+  exhaustedInjuryMultiplier: 2.5
+  illnessChancePerSol: 0.012
+  dirtyIllnessMultiplier: 2
+  shortageIllnessMultiplier: 2
+  bedSpeedUnstaffed: 0.5
+  staffSpeedBonus: 1
+  homeSpeed: 0.3
+  seriousHomeSpeed: 0
+  bedCarePerHour: 8
+  unburiedMoralePerSol: 2
+  maxUnburiedCounted: 3
+  burialMoraleBoost: 3
+  pickupHours: 0.5
+  burialHours: 2
+  conditions:
+  - name: "skr\u0119cona kostka"
+    injury: 1
+    serious: 0
+    weight: 3
+    healthLoss: 10
+    healthLossPerSolUntreated: 0
+    treatmentHours: 24
+  - name: "rozci\u0119ta d\u0142o\u0144"
+    injury: 1
+    serious: 0
+    weight: 3
+    healthLoss: 8
+    healthLossPerSolUntreated: 1
+    treatmentHours: 18
+  - name: "z\u0142amana r\u0119ka"
+    injury: 1
+    serious: 1
+    weight: 1.5
+    healthLoss: 30
+    healthLossPerSolUntreated: 2
+    treatmentHours: 72
+  - name: "uraz g\u0142owy"
+    injury: 1
+    serious: 1
+    weight: 0.8
+    healthLoss: 40
+    healthLossPerSolUntreated: 5
+    treatmentHours: 96
+  - name: "przezi\u0119bienie"
+    injury: 0
+    serious: 0
+    weight: 3
+    healthLoss: 0
+    healthLossPerSolUntreated: 2
+    treatmentHours: 36
+  - name: zatrucie pokarmowe
+    injury: 0
+    serious: 0
+    weight: 2
+    healthLoss: 5
+    healthLossPerSolUntreated: 4
+    treatmentHours: 30
+  - name: "zapalenie p\u0142uc od py\u0142u"
+    injury: 0
+    serious: 1
+    weight: 1
+    healthLoss: 5
+    healthLossPerSolUntreated: 7
+    treatmentHours: 110

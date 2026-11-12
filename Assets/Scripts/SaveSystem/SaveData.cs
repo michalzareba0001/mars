@@ -51,6 +51,8 @@ namespace MarsColony.SaveSystem
         public List<DepositSave> deposits = new List<DepositSave>();
         public List<AstronautSave> crew = new List<AstronautSave>();
         public int childCounter;
+        /// <summary>Zginęli bez ciała (katastrofa) – upamiętnieni na cmentarzu.</summary>
+        public List<string> fallen = new List<string>();
         public VehiclesSave robots = new VehiclesSave();
         public VehiclesSave rovers = new VehiclesSave();
         public VehiclesSave transports = new VehiclesSave();
@@ -77,6 +79,8 @@ namespace MarsColony.SaveSystem
         public float cleanLeft;
         public float upgradeLeft;
         public float upgradeTotal;
+        /// <summary>Wybrany przepis (warsztat: materiały albo części).</summary>
+        public int recipe;
     }
 
     public enum BuildingPhase
@@ -101,6 +105,8 @@ namespace MarsColony.SaveSystem
         public float workDone;
         public ModuleSave module = new ModuleSave();
         public SalvageSave salvage = new SalvageSave();
+        /// <summary>Cmentarz: imiona pochowanych.</summary>
+        public List<string> graves = new List<string>();
     }
 
     /// <summary>Rozbiórka (budynek, pusta kapsuła, wrak): ile pracy zostało i co odzyskamy.</summary>
@@ -187,6 +193,13 @@ namespace MarsColony.SaveSystem
         public int workplace = -1;
         public bool carrying;
         public string carriedFrom;
+        /// <summary>Choroba / kontuzja (nazwa z MedicalSettings, pusta = zdrowy) i postęp leczenia.</summary>
+        public string condition = "";
+        public float treatmentLeft;
+        public float treatmentTotal;
+        /// <summary>Niepochowane ciało (leży na ziemi).</summary>
+        public bool dead;
+        public float yaw;
         public List<AmountSave> carried = new List<AmountSave>();
     }
 

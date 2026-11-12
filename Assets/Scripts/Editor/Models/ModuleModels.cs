@@ -81,6 +81,11 @@ namespace MarsColony.EditorTools
             Cinema();
             School();
             ResearchCenter();
+            Cemetery();
+            Composter();
+            MushroomFarm();
+            ChickenCoop();
+            ObservationDeck();
             RocketModel.Run();
             // Zapis modeli usuwa dodatkowe części prefabów – wygląd poziomów dokładamy na końcu.
             LevelVisualsSetup.Run();
@@ -97,7 +102,7 @@ namespace MarsColony.EditorTools
         /// <summary>
         /// Sypialnia – marsjański wieżowiec: parter (twardy pierścień, pikowane ściany, okienka kajut, korytarz),
         /// osobne piętro (pas stropu, ściany, okna dookoła) i dach (spłaszczona kopułka, właz, antena).
-        /// BedroomTower układa tyle pięter, ile wynosi poziom bazy (do 10), i przesuwa dach na szczyt.
+        /// BedroomTower układa tyle pięter, ile wynosi poziom sypialni (do 10), i przesuwa dach na szczyt.
         /// </summary>
         private static void Bedroom()
         {
@@ -876,6 +881,422 @@ namespace MarsColony.EditorTools
             if (root.GetComponent<MarsColony.Building.WindTurbineRotor>() == null) root.AddComponent<MarsColony.Building.WindTurbineRotor>();
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// <summary>
+        /// Cmentarz 6×6: żwirowa działka z płotem i bramą (−Z), ścieżka z płyt do pomnika (obelisk z lampkami, +Z),
+        /// po lewej 12 miejsc na groby (ukryte „Grave01–12”, odsłaniane przy pochówku), ławka i krzewy.
+        /// Prawa strona zostaje na kolejne poziomy (kolumbarium, pawilon pamięci – LevelVisualsSetup).
+        /// </summary>
+        public static void Cemetery()
+        {
+            var b = new ModelBuilder();
+            int gravel = b.Mat(M.PadSurface), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), rock = b.Mat(M.Rock);
+            int light = b.Mat(M.Light), plants = b.Mat(M.Plants);
+            const float half = 2.85f, railY = 0.42f;
+
+            b.Box(gravel, new Vector3(0f, 0.02f, 0f), new Vector3(5.8f, 0.04f, 5.8f));
+            // Ścieżka z płyt od bramy do pomnika.
+            for (float z = -2.6f; z < 1.6f; z += 0.42f)
+                b.Box(rock, new Vector3(0f, 0.045f, z), new Vector3(0.5f, 0.02f, 0.36f));
+
+            // Płot: słupki co ok. 0,57 m i poręcz – z przerwą na bramę z przodu.
+            for (int i = 0; i <= 10; i++)
+            {
+                float t = -half + i * (2f * half / 10f);
+                foreach (Vector3 p in new[] { new Vector3(t, 0f, half), new Vector3(-half, 0f, t), new Vector3(half, 0f, t), new Vector3(t, 0f, -half) })
+                {
+                    if (Mathf.Abs(p.z + half) < 0.01f && Mathf.Abs(p.x) < 0.5f) continue; // brama
+                    b.Cylinder(steel, p, p + Vector3.up * 0.5f, 0.035f, 6);
+                }
+            }
+
+            b.Beam(dark, new Vector3(-half, railY, half), new Vector3(half, railY, half), 0.04f);
+            b.Beam(dark, new Vector3(-half, railY, -half), new Vector3(-half, railY, half), 0.04f);
+            b.Beam(dark, new Vector3(half, railY, -half), new Vector3(half, railY, half), 0.04f);
+            b.Beam(dark, new Vector3(-half, railY, -half), new Vector3(-0.5f, railY, -half), 0.04f);
+            b.Beam(dark, new Vector3(0.5f, railY, -half), new Vector3(half, railY, -half), 0.04f);
+
+            // Brama: dwa wyższe słupy, poprzeczka i tablica.
+            foreach (float x in new[] { -0.5f, 0.5f })
+                b.Cylinder(dark, new Vector3(x, 0f, -half), new Vector3(x, 1.25f, -half), 0.06f, 8);
+            b.Beam(dark, new Vector3(-0.55f, 1.2f, -half), new Vector3(0.55f, 1.2f, -half), 0.06f);
+            b.Box(steel, new Vector3(0f, 1.32f, -half), new Vector3(0.6f, 0.16f, 0.03f));
+
+            // Pomnik: cokół, obelisk, tablica, lampki.
+            var monument = new Vector3(0f, 0f, 2.15f);
+            b.ChamferBox(rock, monument + new Vector3(0f, 0.12f, 0f), new Vector3(1.0f, 0.24f, 0.6f), 0.04f);
+            b.Tube(dark, monument + new Vector3(0f, 0.24f, 0f), monument + new Vector3(0f, 1.75f, 0f), 0.24f, 0.08f, 4, false, true, 45f);
+            b.Box(steel, monument + new Vector3(0f, 0.6f, -0.2f), new Vector3(0.3f, 0.36f, 0.03f));
+            foreach (float x in new[] { -0.4f, 0.4f })
+            {
+                b.Cylinder(dark, monument + new Vector3(x, 0.24f, -0.25f), monument + new Vector3(x, 0.34f, -0.25f), 0.05f, 8);
+                b.Box(light, monument + new Vector3(x, 0.38f, -0.25f), new Vector3(0.06f, 0.06f, 0.06f));
+            }
+
+            // Ławka przy ścieżce i krzewy w donicach z regolitu.
+            b.Box(dark, new Vector3(0.55f, 0.12f, 0.6f), new Vector3(0.12f, 0.24f, 0.7f));
+            b.Box(steel, new Vector3(0.55f, 0.26f, 0.6f), new Vector3(0.3f, 0.04f, 0.8f));
+            foreach (Vector3 p in new[] { new Vector3(-0.55f, 0f, 1.6f), new Vector3(0.55f, 0f, 1.6f), new Vector3(-2.5f, 0f, 2.5f) })
+            {
+                b.Cylinder(rock, p, p + Vector3.up * 0.18f, 0.16f, 8);
+                b.Dome(plants, p + Vector3.up * 0.18f, 0.2f, 0.32f, 8, 2);
+            }
+
+            Save("Cemetery", b);
+
+            // Grób: kopczyk z regolitu i nagrobek z tabliczką (od strony ścieżki, +X).
+            var g = new ModelBuilder();
+            int gRock = g.Mat(M.Rock), gSteel = g.Mat(M.Steel), gOre = g.Mat(M.Ore);
+            g.ChamferBox(gOre, new Vector3(-0.05f, 0.06f, 0f), new Vector3(0.72f, 0.12f, 0.42f), 0.05f);
+            g.ChamferBox(gRock, new Vector3(0.33f, 0.27f, 0f), new Vector3(0.09f, 0.5f, 0.4f), 0.04f);
+            g.Box(gSteel, new Vector3(0.28f, 0.32f, 0f), new Vector3(0.01f, 0.12f, 0.22f));
+            Mesh graveMesh = SaveMesh("Cemetery_Grave", g, MeshFolder);
+
+            const string prefabPath = PrefabFolder + "/Cemetery.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            for (int i = root.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = root.transform.GetChild(i);
+                if (child.name.StartsWith("Grave")) Object.DestroyImmediate(child.gameObject);
+            }
+
+            int index = 1;
+            foreach (float z in new[] { -1.95f, -1.2f, -0.45f, 0.3f })
+            {
+                foreach (float x in new[] { -2.25f, -1.45f, -0.65f })
+                {
+                    var grave = new GameObject($"Grave{index:00}", typeof(MeshFilter), typeof(MeshRenderer));
+                    grave.transform.SetParent(root.transform, false);
+                    grave.transform.localPosition = new Vector3(x, 0.04f, z);
+                    grave.GetComponent<MeshFilter>().sharedMesh = graveMesh;
+                    var materials = new Material[g.Materials.Count];
+                    for (int i = 0; i < materials.Length; i++) materials[i] = g.Materials[i];
+                    grave.GetComponent<MeshRenderer>().sharedMaterials = materials;
+                    grave.SetActive(false);
+                    index++;
+                }
+            }
+
+            if (root.GetComponent<MarsColony.Building.Cemetery>() == null) root.AddComponent<MarsColony.Building.Cemetery>();
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// <summary>
+        /// Taras widokowy 6×6 (segment bazy): podniesiona podłoga na słupach z barierką, nad nią pełna szklana kopuła
+        /// (przezroczysta, ze stalowymi żebrami i dwoma pierścieniami), w środku ławki dookoła, donice z roślinami,
+        /// teleskop na trójnogu i drzewko w centralnej donicy. Łącznik do bazy od strony −Z.
+        /// </summary>
+        public static void ObservationDeck()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), plants = b.Mat(M.Plants);
+            int glass = b.Mat(M.Load("M_GreenhouseGlass") ?? M.Glass), grating = b.Mat(M.Grating), soil = b.Mat(M.Ore);
+            int accent = b.Mat(M.Load("M_AccentRelax") ?? M.Metal), light = b.Mat(M.Light);
+            const float r = 2.7f, floorY = 0.62f, domeR = 2.45f, domeH = 2.3f;
+            const int sides = 16;
+
+            // Podstawa: niski cokół i słupy pod podłogą tarasu.
+            Plinth(b, 2.8f, 2.8f);
+            b.Tube(dark, new Vector3(0f, 0.16f, 0f), new Vector3(0f, floorY - 0.1f, 0f), 1.4f, 1.4f, sides, false, false);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * 2f * i / 8f;
+                var p = new Vector3(Mathf.Cos(a) * (r - 0.35f), 0.16f, Mathf.Sin(a) * (r - 0.35f));
+                b.Cylinder(steel, p, p + Vector3.up * (floorY - 0.26f), 0.07f, 6);
+            }
+
+            // Podłoga tarasu (krata) z pierścieniem w kolorze akcentu i barierką na krawędzi.
+            b.Cylinder(grating, new Vector3(0f, floorY - 0.1f, 0f), new Vector3(0f, floorY, 0f), r, sides);
+            b.Tube(accent, new Vector3(0f, floorY - 0.12f, 0f), new Vector3(0f, floorY - 0.02f, 0f), r + 0.03f, r + 0.03f, sides, false, false);
+            for (int i = 0; i < 24; i++)
+            {
+                float a = Mathf.PI * 2f * i / 24f;
+                var p = new Vector3(Mathf.Cos(a) * (r - 0.06f), floorY, Mathf.Sin(a) * (r - 0.06f));
+                if (p.z < -r + 0.4f && Mathf.Abs(p.x) < 0.5f) continue; // przejście do łącznika
+                b.Cylinder(steel, p, p + Vector3.up * 0.32f, 0.02f, 4);
+            }
+
+            b.Tube(steel, new Vector3(0f, floorY + 0.3f, 0f), new Vector3(0f, floorY + 0.34f, 0f), r - 0.04f, r - 0.04f, sides * 2, false, false);
+
+            // Szklana kopuła na niskim pierścieniu.
+            var domeBase = new Vector3(0f, floorY + 0.1f, 0f);
+            b.Tube(panels, new Vector3(0f, floorY, 0f), domeBase, domeR + 0.05f, domeR + 0.05f, sides, false, false);
+            b.Dome(glass, domeBase, domeR, domeH, sides, 6);
+            // Żebra (południki) i dwa pierścienie (równoleżniki).
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * 2f * i / 8f;
+                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                for (int k = 0; k < 6; k++)
+                {
+                    float t0 = Mathf.PI / 2f * k / 6f, t1 = Mathf.PI / 2f * (k + 1) / 6f;
+                    Vector3 p0 = domeBase + dir * Mathf.Cos(t0) * (domeR + 0.02f) + Vector3.up * Mathf.Sin(t0) * (domeH + 0.02f);
+                    Vector3 p1 = domeBase + dir * Mathf.Cos(t1) * (domeR + 0.02f) + Vector3.up * Mathf.Sin(t1) * (domeH + 0.02f);
+                    b.Beam(steel, p0, p1, 0.05f);
+                }
+            }
+
+            foreach (float t in new[] { 0.35f, 0.7f })
+            {
+                float a = t * Mathf.PI / 2f;
+                float ringR = Mathf.Cos(a) * (domeR + 0.02f), y = domeBase.y + Mathf.Sin(a) * (domeH + 0.02f);
+                b.Tube(steel, new Vector3(0f, y - 0.025f, 0f), new Vector3(0f, y + 0.025f, 0f), ringR, ringR, sides * 2, false, false);
+            }
+
+            b.Cylinder(dark, domeBase + Vector3.up * (domeH - 0.02f), domeBase + Vector3.up * (domeH + 0.1f), 0.25f, 10);
+            b.Box(light, domeBase + Vector3.up * (domeH + 0.13f), new Vector3(0.1f, 0.06f, 0.1f));
+
+            // W środku: ławki dookoła (zwrócone na zewnątrz – na widok), donice, teleskop, drzewko.
+            for (int i = 0; i < 6; i++)
+            {
+                float yaw = i * 60f + 30f;
+                b.Push(new Vector3(0f, floorY, 0f), yaw);
+                b.Box(accent, new Vector3(0f, 0.2f, 1.25f), new Vector3(0.8f, 0.06f, 0.28f));
+                b.Box(dark, new Vector3(0f, 0.09f, 1.25f), new Vector3(0.7f, 0.18f, 0.18f));
+                b.Box(accent, new Vector3(0f, 0.36f, 1.12f), new Vector3(0.8f, 0.26f, 0.05f));
+                b.Pop();
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                float a = Mathf.PI * 2f * i / 6f;
+                var pot = new Vector3(Mathf.Cos(a) * 2.0f, floorY, Mathf.Sin(a) * 2.0f);
+                if (pot.z < -1.5f) continue;
+                b.Cylinder(panels, pot, pot + Vector3.up * 0.22f, 0.16f, 8);
+                b.Dome(plants, pot + Vector3.up * 0.22f, 0.2f, 0.3f, 8, 2);
+            }
+
+            var planter = new Vector3(0f, floorY, 0f);
+            b.Cylinder(panels, planter, planter + Vector3.up * 0.3f, 0.45f, 12);
+            b.Cylinder(soil, planter + Vector3.up * 0.3f, planter + Vector3.up * 0.32f, 0.42f, 12);
+            b.Cylinder(dark, planter + Vector3.up * 0.3f, planter + Vector3.up * 1.1f, 0.05f, 6);
+            b.Dome(plants, planter + Vector3.up * 0.95f, 0.45f, 0.55f, 10, 3);
+
+            // Teleskop na trójnogu, skierowany w niebo.
+            var tripod = new Vector3(1.0f, floorY, 0.9f);
+            foreach (float a in new[] { 0f, 120f, 240f })
+            {
+                Vector3 foot = tripod + Quaternion.Euler(0f, a, 0f) * new Vector3(0.22f, 0f, 0f);
+                b.Beam(dark, foot, tripod + Vector3.up * 0.6f, 0.025f);
+            }
+
+            Vector3 tube = tripod + Vector3.up * 0.62f;
+            Vector3 aim = new Vector3(0.4f, 0.75f, 0.5f).normalized;
+            b.Tube(steel, tube - aim * 0.25f, tube + aim * 0.4f, 0.06f, 0.08f, 8);
+
+            Corridor(b, -r * Mathf.Cos(Mathf.PI / sides));
+            Save("ObservationDeck", b);
+        }
+
+        /// <summary>
+        /// Kompostownik 2×2: dwie skrzynie z listew (widać kompost), szczelna pokrywa z zawiasami, rura odpowietrzająca
+        /// z filtrem, skrzynka sterowania z kontrolką i worki z gotowym nawozem.
+        /// </summary>
+        public static void Composter()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal), plants = b.Mat(M.Plants);
+            int status = b.Mat(M.StatusGreen), soil = b.Mat(M.Ore), insulation = b.Mat(M.Insulation);
+
+            b.Box(dark, new Vector3(0f, 0.04f, 0f), new Vector3(1.9f, 0.08f, 1.9f));
+            foreach (float x in new[] { -0.45f, 0.45f })
+            {
+                // Skrzynia z poziomych listew i słupków w narożnikach.
+                for (int i = 0; i < 5; i++)
+                {
+                    float y = 0.14f + i * 0.13f;
+                    b.Box(metal, new Vector3(x, y, -0.4f), new Vector3(0.8f, 0.08f, 0.04f));
+                    b.Box(metal, new Vector3(x, y, 0.4f), new Vector3(0.8f, 0.08f, 0.04f));
+                    b.Box(metal, new Vector3(x - 0.38f, y, 0f), new Vector3(0.04f, 0.08f, 0.8f));
+                    b.Box(metal, new Vector3(x + 0.38f, y, 0f), new Vector3(0.04f, 0.08f, 0.8f));
+                }
+
+                foreach (float dx in new[] { -0.39f, 0.39f })
+                foreach (float dz in new[] { -0.41f, 0.41f })
+                    b.Box(dark, new Vector3(x + dx, 0.42f, dz), new Vector3(0.06f, 0.76f, 0.06f));
+                b.Box(soil, new Vector3(x, 0.55f, 0f), new Vector3(0.72f, 0.06f, 0.74f));
+                b.Dome(soil, new Vector3(x, 0.58f, 0f), 0.3f, 0.12f, 6, 1);
+            }
+
+            // Pokrywa (uchylona nad lewą skrzynią) i zawiasy.
+            b.Push(new Vector3(-0.45f, 0.82f, -0.42f), Quaternion.Euler(-35f, 0f, 0f));
+            b.Box(insulation, new Vector3(0f, 0f, 0.42f), new Vector3(0.84f, 0.04f, 0.86f));
+            b.Pop();
+            b.Box(insulation, new Vector3(0.45f, 0.82f, 0f), new Vector3(0.84f, 0.04f, 0.86f));
+
+            // Rura odpowietrzająca z filtrem i skrzynka sterowania.
+            b.Cylinder(steel, new Vector3(0.75f, 0.84f, 0.3f), new Vector3(0.75f, 1.45f, 0.3f), 0.05f, 8);
+            b.Cylinder(dark, new Vector3(0.75f, 1.45f, 0.3f), new Vector3(0.75f, 1.6f, 0.3f), 0.09f, 8);
+            b.Box(dark, new Vector3(0f, 0.45f, -0.5f), new Vector3(0.18f, 0.3f, 0.1f));
+            b.Box(status, new Vector3(0f, 0.53f, -0.56f), new Vector3(0.06f, 0.04f, 0.02f));
+
+            // Worki z nawozem.
+            for (int i = 0; i < 3; i++)
+                b.ChamferBox(plants, new Vector3(-0.6f + i * 0.3f, 0.16f, 0.75f), new Vector3(0.26f, 0.16f, 0.2f), 0.05f);
+
+            Save("Composter", b);
+        }
+
+        /// <summary>
+        /// Hodowla grzybów 4×4: niska, ocieplona hala bez okien (grzyby rosną w ciemności) z dachem łukowym,
+        /// pasek fioletowego światła do zbioru, nawilżacze i zbiornik wody, skrzynki z grzybami przy bramie.
+        /// </summary>
+        public static void MushroomFarm()
+        {
+            var b = new ModelBuilder();
+            int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), insulation = b.Mat(M.Insulation), panels = b.Mat(M.Panels);
+            int water = b.Mat(M.Water), light = b.Mat(M.Light), metal = b.Mat(M.Metal), soil = b.Mat(M.Ore);
+            int glow = b.Mat(GrowLightMaterial()), cap = b.Mat(M.Load("M_AccentKitchen") ?? M.Panels);
+            const float hx = 1.6f, hz = 1.6f, wall = 0.9f;
+
+            Plinth(b, hx + 0.1f, hz + 0.1f);
+            b.Box(insulation, new Vector3(0f, 0.16f + wall / 2f, 0f), new Vector3(hx * 2f, wall, hz * 2f));
+            // Dach łukowy: pół-walec wzdłuż Z z żebrami.
+            // (spłaszczony walec wzdłuż Z – dolna połowa chowa się w ścianach)
+            b.Push(new Vector3(0f, 0.16f + wall - 0.02f, 0f), Quaternion.identity, new Vector3(1f, 0.55f, 1f));
+            b.Tube(insulation, new Vector3(0f, 0f, -hz), new Vector3(0f, 0f, hz), hx, hx, 16);
+            b.Pop();
+            for (int i = 0; i < 5; i++)
+            {
+                float z = -hz + 0.2f + i * (hz * 2f - 0.4f) / 4f;
+                b.Push(new Vector3(0f, 0.16f + wall, z), Quaternion.Euler(0f, 0f, 0f));
+                for (int k = 0; k < 8; k++)
+                {
+                    float a0 = Mathf.PI * k / 8f, a1 = Mathf.PI * (k + 1) / 8f;
+                    var p0 = new Vector3(Mathf.Cos(a0) * (hx + 0.02f), Mathf.Sin(a0) * (hx + 0.02f) * 0.55f, 0f);
+                    var p1 = new Vector3(Mathf.Cos(a1) * (hx + 0.02f), Mathf.Sin(a1) * (hx + 0.02f) * 0.55f, 0f);
+                    b.Beam(dark, p0, p1, 0.05f);
+                }
+
+                b.Pop();
+            }
+
+            // Pas fioletowego światła wzdłuż ściany i brama.
+            b.Box(glow, new Vector3(hx + 0.01f, 0.95f, 0f), new Vector3(0.02f, 0.06f, hz * 1.6f));
+            b.Box(glow, new Vector3(-hx - 0.01f, 0.95f, 0f), new Vector3(0.02f, 0.06f, hz * 1.6f));
+            b.Box(dark, new Vector3(0f, 0.62f, hz + 0.02f), new Vector3(0.9f, 0.9f, 0.04f));
+            b.Box(metal, new Vector3(0f, 0.6f, hz + 0.04f), new Vector3(0.8f, 0.8f, 0.02f));
+            b.Box(light, new Vector3(0f, 1.12f, hz + 0.05f), new Vector3(0.24f, 0.05f, 0.05f));
+
+            // Zbiornik wody i nawilżacze (rury na dach).
+            b.Cylinder(steel, new Vector3(hx + 0.3f, 0.16f, -0.9f), new Vector3(hx + 0.3f, 1.0f, -0.9f), 0.25f, 10);
+            b.Cylinder(water, new Vector3(hx + 0.3f, 1.0f, -0.9f), new Vector3(hx + 0.3f, 1.03f, -0.9f), 0.2f, 10);
+            foreach (float z in new[] { -0.6f, 0.6f })
+            {
+                b.Cylinder(panels, new Vector3(0.5f, 1.68f, z), new Vector3(0.5f, 1.95f, z), 0.1f, 8);
+                b.Cylinder(dark, new Vector3(0.5f, 1.95f, z), new Vector3(0.5f, 2.0f, z), 0.13f, 8);
+            }
+
+            // Skrzynki z grzybami przy bramie (kapelusze na trzonkach).
+            for (int i = 0; i < 3; i++)
+            {
+                var crate = new Vector3(-1.1f + i * 0.45f, 0.2f, hz + 0.35f);
+                b.Box(metal, crate, new Vector3(0.38f, 0.14f, 0.3f));
+                b.Box(soil, crate + Vector3.up * 0.075f, new Vector3(0.34f, 0.02f, 0.26f));
+                for (int m = 0; m < 3; m++)
+                {
+                    var stem = crate + new Vector3(-0.1f + m * 0.1f, 0.08f, (m % 2) * 0.06f - 0.03f);
+                    b.Cylinder(panels, stem, stem + Vector3.up * 0.07f, 0.015f, 6);
+                    b.Dome(cap, stem + Vector3.up * 0.07f, 0.045f, 0.035f, 8, 1);
+                }
+            }
+
+            Airlock(b, -hz);
+            Save("MushroomFarm", b);
+        }
+
+        /// <summary>
+        /// Kurnik 4×4: ciśnieniowa kopuła ze szkła nad wybiegiem z kurami, obok mała obora z dachem dwuspadowym,
+        /// grzędy, poidło i karmnik, skrzynka z jajkami.
+        /// </summary>
+        public static void ChickenCoop()
+        {
+            var b = new ModelBuilder();
+            // Przezroczyste szkło szklarni – widać kury w środku.
+            int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), panels = b.Mat(M.Panels), glass = b.Mat(M.Load("M_GreenhouseGlass") ?? M.Glass);
+            int metal = b.Mat(M.Metal), plants = b.Mat(M.Plants), soil = b.Mat(M.Ore), hazard = b.Mat(M.Hazard);
+            int comb = b.Mat(M.Load("M_AccentMed") ?? M.Hazard), roof = b.Mat(M.Load("M_AccentKitchen") ?? M.Metal);
+            const float hx = 1.8f, hz = 1.8f;
+
+            Plinth(b, hx, hz);
+            // Wybieg: ściółka i szklana kopuła (przód, +Z).
+            var run = new Vector3(0.35f, 0.17f, 0.45f);
+            b.Cylinder(soil, run, run + Vector3.up * 0.02f, 1.25f, 14);
+            b.Tube(dark, run, run + Vector3.up * 0.12f, 1.3f, 1.3f, 14);
+            b.Dome(glass, run + Vector3.up * 0.12f, 1.28f, 1.05f, 14, 4);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI / 4f;
+                Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                for (int k = 0; k < 6; k++)
+                {
+                    float t0 = Mathf.PI * k / 6f, t1 = Mathf.PI * (k + 1) / 6f;
+                    Vector3 p0 = run + Vector3.up * 0.12f + d * Mathf.Cos(t0) * 1.29f + Vector3.up * Mathf.Sin(t0) * 1.06f;
+                    Vector3 p1 = run + Vector3.up * 0.12f + d * Mathf.Cos(t1) * 1.29f + Vector3.up * Mathf.Sin(t1) * 1.06f;
+                    b.Beam(steel, p0, p1, 0.035f);
+                }
+            }
+
+            // Kury: korpus, głowa, grzebień, ogon – kilka w różnych miejscach wybiegu.
+            Vector3[] hens =
+            {
+                new Vector3(-0.3f, 0f, 0.2f), new Vector3(0.6f, 0f, 0.9f), new Vector3(0.9f, 0f, 0.1f),
+                new Vector3(0.1f, 0f, 1.1f), new Vector3(-0.4f, 0f, 0.95f)
+            };
+            float yaw = 0f;
+            foreach (Vector3 offset in hens)
+            {
+                b.Push(run + offset + Vector3.up * 0.02f, yaw);
+                b.ChamferBox(panels, new Vector3(0f, 0.11f, 0f), new Vector3(0.12f, 0.12f, 0.18f), 0.04f);
+                b.ChamferBox(panels, new Vector3(0f, 0.2f, 0.08f), new Vector3(0.07f, 0.08f, 0.07f), 0.02f);
+                b.Box(comb, new Vector3(0f, 0.25f, 0.08f), new Vector3(0.02f, 0.04f, 0.05f));
+                b.Box(hazard, new Vector3(0f, 0.19f, 0.13f), new Vector3(0.025f, 0.02f, 0.03f));
+                b.Box(panels, new Vector3(0f, 0.17f, -0.1f), new Vector3(0.08f, 0.08f, 0.05f));
+                b.Box(dark, new Vector3(0.03f, 0.03f, 0f), new Vector3(0.015f, 0.06f, 0.015f));
+                b.Box(dark, new Vector3(-0.03f, 0.03f, 0f), new Vector3(0.015f, 0.06f, 0.015f));
+                b.Pop();
+                yaw += 77f;
+            }
+
+            // Poidło i karmnik w wybiegu.
+            b.Cylinder(steel, run + new Vector3(-0.7f, 0.02f, -0.3f), run + new Vector3(-0.7f, 0.12f, -0.3f), 0.12f, 10);
+            b.Box(metal, run + new Vector3(0.3f, 0.06f, -0.5f), new Vector3(0.5f, 0.08f, 0.12f));
+            b.Box(plants, run + new Vector3(0.3f, 0.11f, -0.5f), new Vector3(0.44f, 0.02f, 0.08f));
+
+            // Obora z tyłu (−Z): ściany, dach dwuspadowy, grzędy w okienku, skrzynka z jajkami.
+            var barn = new Vector3(-0.9f, 0.16f, -1.1f);
+            b.Box(panels, barn + new Vector3(0f, 0.45f, 0f), new Vector3(1.6f, 0.9f, 1.2f));
+            b.Quad(roof, new Vector3(0f, 1f, -1f), barn + new Vector3(-0.85f, 0.9f, -0.65f), barn + new Vector3(0.85f, 0.9f, -0.65f),
+                barn + new Vector3(0.85f, 1.3f, 0f), barn + new Vector3(-0.85f, 1.3f, 0f));
+            b.Quad(roof, new Vector3(0f, 1f, 1f), barn + new Vector3(-0.85f, 1.3f, 0f), barn + new Vector3(0.85f, 1.3f, 0f),
+                barn + new Vector3(0.85f, 0.9f, 0.65f), barn + new Vector3(-0.85f, 0.9f, 0.65f));
+            b.Polygon(panels, Vector3.left, barn + new Vector3(-0.8f, 0.9f, -0.6f), barn + new Vector3(-0.8f, 0.9f, 0.6f), barn + new Vector3(-0.8f, 1.3f, 0f));
+            b.Polygon(panels, Vector3.right, barn + new Vector3(0.8f, 0.9f, -0.6f), barn + new Vector3(0.8f, 0.9f, 0.6f), barn + new Vector3(0.8f, 1.3f, 0f));
+            Window(b, barn + new Vector3(0.8f, 0.55f, 0.1f), 90f, 0.4f, 0.3f);
+            b.Box(dark, barn + new Vector3(0.3f, 0.35f, 0.61f), new Vector3(0.36f, 0.6f, 0.03f));
+            var eggs = new Vector3(1.2f, 0.16f, -1.3f);
+            b.Box(metal, eggs + Vector3.up * 0.08f, new Vector3(0.36f, 0.16f, 0.26f));
+            for (int i = 0; i < 4; i++)
+                b.Dome(panels, eggs + new Vector3(-0.11f + i * 0.075f, 0.16f, (i % 2) * 0.06f - 0.03f), 0.03f, 0.05f, 6, 1);
+
+            Airlock(b, -hz);
+            Save("ChickenCoop", b);
+        }
+
+        /// <summary>Fioletowe światło lamp do uprawy (emisja) – tworzone raz w Assets/Materials/Modules.</summary>
+        private static Material GrowLightMaterial()
+        {
+            const string path = "Assets/Materials/Modules/M_GrowLight.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+            material = new Material(M.Light) { name = "M_GrowLight" };
+            material.SetColor("_BaseColor", new Color(0.75f, 0.35f, 1f));
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", new Color(0.7f, 0.25f, 1f) * 2.5f);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         /// <summary>Fabryka robotów 4×4 (na zewnątrz): hala z bramą, ramię robota na dachu, przenośnik, komin, kontrolki.</summary>

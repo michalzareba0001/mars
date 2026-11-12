@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mine
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Kopalnia
-  description: "Wydobywa rud\u0119 metali ziem rzadkich. Tylko w kraterze. Potrzebuje kabla (pr\u0105d) i tor\xF3w do bazy."
+  description: "Tylko w kraterze. Wydobywa du\u017Co rudy (4 t/sol \u2013 tyle co kilka \u0142azik\xF3w). Pod\u0142\u0105cz kablem (pr\u0105d) i poprowad\u017A tory do warsztatu: wagonik wozi rud\u0119."
   footprint: {x: 3, y: 3}
   placement: 1
   category: 4
@@ -30,11 +30,18 @@ MonoBehaviour:
     amount: 3
   production:
   - resource: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
-    amount: 1.2
+    amount: 4
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 12
   storage: []
+  recipes: []
+  railPartners:
+  - {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
+  optionalConnections: 
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
   priority: 60
   productionDelaySols: 0
   needsSunlight: 0
@@ -50,6 +57,8 @@ MonoBehaviour:
   maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0

@@ -34,6 +34,9 @@ namespace MarsColony.ResourceSystem
                  "tory (ruda). None = nie trzeba łączyć")]
         [SerializeField] private TransportType transport;
 
+        [Tooltip("Surowiec pośredni (odpady, nawóz) – w górnym pasku razem w jednym kafelku „Surowce”")]
+        [SerializeField] private bool secondary;
+
         public string DisplayName => displayName;
         public string Unit => unit;
         public float StartingAmount => startingAmount;
@@ -41,6 +44,7 @@ namespace MarsColony.ResourceSystem
         public float BaseCapacity => baseCapacity;
         public Color Color => color;
         public TransportType Transport => transport;
+        public bool Secondary => secondary;
         public string ShortageLabel => string.IsNullOrEmpty(shortageLabel) ? $"brak: {displayName}" : shortageLabel;
     }
 }

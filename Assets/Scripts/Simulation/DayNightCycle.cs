@@ -36,6 +36,9 @@ namespace MarsColony.Simulation
         /// <summary>Siła burzy piaskowej 0–1 (ustawia system zdarzeń): przyciemnia i barwi światło.</summary>
         public float Storm01 { get; set; }
 
+        /// <summary>Jasność dnia 0–1 (noc = 0, pełny dzień = 1, burza przyciemnia) – np. do zapalania okien.</summary>
+        public float Light01 { get; private set; } = 1f;
+
         [Header("Mgła (pył w powietrzu)")]
         [Tooltip("Mgła w czasie burzy: od tej odległości (m) zaczyna się i na tej kończy")]
         [SerializeField] private Vector2 stormFogDistance = new Vector2(10f, 110f);
@@ -79,6 +82,7 @@ namespace MarsColony.Simulation
             // Łagodniejsze przejście: już przy niskim słońcu jest prawie pełna jasność.
             float t = Mathf.Clamp01(clock.Daylight * 2.5f);
             float storm = Mathf.Lerp(1f, stormLight, Storm01);
+            Light01 = t * storm;
             sun.intensity = Mathf.Lerp(nightIntensity, dayIntensity, t) * storm;
             sun.color = Color.Lerp(Color.Lerp(nightColor, dayColor, t), stormColor, Storm01 * 0.7f);
             float ambient = Mathf.Lerp(nightAmbient, dayAmbient, t) * storm;

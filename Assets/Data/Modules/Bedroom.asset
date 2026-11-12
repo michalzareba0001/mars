@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bedroom
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Sypialnia
-  description: "Segment bazy \u2013 marsja\u0144ski wie\u017Cowiec: 3 osoby na pi\u0119tro, a pi\u0119ter jest tyle, ile poziom bazy (do 10). Ulepszasz baz\u0119, nie sam\u0105 sypialni\u0119. Mo\u017Cna budowa\u0107 wiele sypialni."
+  description: "Segment bazy \u2013 marsja\u0144ski wie\u017Cowiec: 3 osoby na pi\u0119tro, ka\u017Cdy poziom sypialni to kolejne pi\u0119tro (do 10). Ka\u017Cd\u0105 sypialni\u0119 ulepszasz osobno. Mo\u017Cna budowa\u0107 wiele sypialni."
   footprint: {x: 4, y: 4}
   placement: 0
   category: 3
@@ -31,6 +31,12 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 3
   storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
   priority: 45
   productionDelaySols: 0
   needsSunlight: 0
@@ -46,6 +52,8 @@ MonoBehaviour:
   maxFloors: 10
   quartersMoralePerSol: 1
   healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
@@ -63,11 +71,11 @@ MonoBehaviour:
   upgrades:
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-      amount: 1.5
-    buildHours: 8
+      amount: 2
+    buildHours: 10
     productionMultiplier: 0
     storageMultiplier: 0
-    extraBeds: 2
+    extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.75
     effectMultiplier: 0
@@ -80,7 +88,98 @@ MonoBehaviour:
     buildHours: 12
     productionMultiplier: 0
     storageMultiplier: 0
-    extraBeds: 4
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 3
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 14
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 3.5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 16
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 4
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 18
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 4.5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 20
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 22
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 5.5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 3
+    buildHours: 24
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 6
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 3
+    buildHours: 26
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
     activityMultiplier: 0
     breakdownMultiplier: 0.5
     effectMultiplier: 0

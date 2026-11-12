@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: ChickenCoop
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Kurnik
+  description: "Na zewn\u0105trz \u2013 kabel i rura (woda, tlen). Kury jedz\u0105 odpady organiczne i daj\u0105 jajka: 4 kg jedzenia na sol (3 kg odpad\xF3w, 3 L wody, 0,5 kg tlenu), a obornik (1,5 kg) wraca do kompostownika. Zwierz\u0119ta poprawiaj\u0105 nastr\xF3j ca\u0142ej za\u0142ogi (+0,5 morale/sol). Pierwsze jajka po 3 solach. Obs\u0142uga 1 osoba."
+  footprint: {x: 4, y: 4}
+  placement: 1
+  category: 2
+  requirements:
+  - module: {fileID: 11400000, guid: 1bcb3cc0e6c5e909e9c7e00b5fd4b3d5, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 689339135246970557, guid: 23ccb05d8759271d79d281ecc0c47d98, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 2.5
+  production:
+  - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+    amount: 4
+  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
+    amount: 1.5
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 3
+  - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
+    amount: 3
+  - resource: {fileID: 11400000, guid: 533f4621f9937a127a8b36b05b9b7828, type: 2}
+    amount: 0.5
+  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
+    amount: 3
+  storage: []
+  recipes: []
+  railPartners: []
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
+  priority: 50
+  productionDelaySols: 3
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 10
+  careHoursPerSol: 0
+  maxWorkers: 1
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  moraleAuraPerSol: 0.5
+  childGrowthBonus: 0
+  stormShortenSols: 0
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0.3
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 1.5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 1
+    buildHours: 6
+    productionMultiplier: 1.3
+    storageMultiplier: 1.5
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.75
+    effectMultiplier: 1.25
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 2.5
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 10
+    productionMultiplier: 1.6
+    storageMultiplier: 2
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 1.5
+    extraVehicles: 0
+  activities: []

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MedBay
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Ambulatorium
-  description: "Segment bazy. Z obs\u0142ug\u0105 (1 osoba, najlepiej lekarz) ca\u0142a za\u0142oga leczy si\u0119 du\u017Co szybciej."
+  description: "Segment bazy. \u0141\xF3\u017Cka dla chorych i rannych: 1 na start i +1 z ka\u017Cdym poziomem ambulatorium (do 5). W \u0142\xF3\u017Cku pacjent ma opiek\u0119 i nie s\u0142abnie. Obs\u0142uga 1\u20132 osoby (lekarz +40%) \u2013 leczenie du\u017Co szybsze, a ca\u0142a za\u0142oga szybciej wraca do zdrowia."
   footprint: {x: 4, y: 4}
   placement: 0
   category: 3
@@ -37,6 +37,12 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 4
   storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostResource: {fileID: 0}
+  boostPerSol: 0
+  boostMultiplier: 1
   priority: 45
   productionDelaySols: 0
   needsSunlight: 0
@@ -44,7 +50,7 @@ MonoBehaviour:
   stormPowerBoost: 3
   buildHours: 14
   careHoursPerSol: 0
-  maxWorkers: 1
+  maxWorkers: 2
   minWorkers: 1
   staffTaskType: 6
   quartersCapacity: 0
@@ -52,6 +58,8 @@ MonoBehaviour:
   maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 1.5
+  patientBeds: 1
+  patientBedsPerLevel: 1
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
@@ -92,5 +100,31 @@ MonoBehaviour:
     activityMultiplier: 0
     breakdownMultiplier: 0.5
     effectMultiplier: 1.6
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 3
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 14
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 1.8
+    extraVehicles: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 4
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 3
+    buildHours: 18
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 2
     extraVehicles: 0
   activities: []

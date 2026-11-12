@@ -27,6 +27,21 @@ namespace MarsColony.Building
     }
 
     /// <summary>Budynek, który musi już stać (i działać), żeby odblokować ten – np. prysznice wymagają sypialni.</summary>
+    /// <summary>
+    /// Przepis: co budynek robi do wyboru (np. warsztat – materiały budowlane albo części zamienne z rudy).
+    /// Zużycie i produkcja przepisu dochodzą do stałych (np. prądu) z definicji modułu.
+    /// </summary>
+    [Serializable]
+    public class ProductionRecipe
+    {
+        [Tooltip("Nazwa przepisu w panelu budynku, np. „Materiały budowlane”")]
+        public string name;
+        [Tooltip("Dodatkowe zużycie na sol (np. ruda)")]
+        public List<ResourceAmount> consumption = new List<ResourceAmount>();
+        [Tooltip("Produkcja na sol (np. materiały)")]
+        public List<ResourceAmount> production = new List<ResourceAmount>();
+    }
+
     [Serializable]
     public struct ModuleRequirement
     {
@@ -140,6 +155,23 @@ namespace MarsColony.Building
         [Tooltip("Dodatkowa pojemność magazynu (np. bateria: energia)")]
         [SerializeField] private List<ResourceAmount> storage = new List<ResourceAmount>();
 
+        [Tooltip("Przepisy do wyboru w panelu budynku (puste = jedna stała produkcja)")]
+        [SerializeField] private List<ProductionRecipe> recipes = new List<ProductionRecipe>();
+
+        [Tooltip("Tory muszą prowadzić do jednego z tych budynków (np. kopalnia → warsztat). Puste = tory do bazy.")]
+        [SerializeField] private List<ModuleDefinition> railPartners = new List<ModuleDefinition>();
+
+        [Tooltip("Połączenia, które budynek przyjmuje, choć ich nie wymaga (np. warsztat – tory z kopalni; rudę dowożą też łaziki)")]
+        [SerializeField] private List<TransportType> optionalConnections = new List<TransportType>();
+
+        [Header("Wzmocnienie (np. nawóz w szklarni)")]
+        [Tooltip("Zasób, który – gdy jest – zwiększa produkcję (np. nawóz). Pusty = bez wzmocnienia")]
+        [SerializeField] private ResourceDefinition boostResource;
+        [Tooltip("Ile wzmocnienia zużywa na sol (przy pełnej obsadzie)")]
+        [SerializeField, Min(0f)] private float boostPerSol;
+        [Tooltip("Mnożnik produkcji ze wzmocnieniem (np. 1.25 = +25%)")]
+        [SerializeField, Min(1f)] private float boostMultiplier = 1f;
+
         [Header("Działanie")]
         [Tooltip("Gdy brakuje prądu/wody, najpierw zasilane są moduły z wyższym priorytetem")]
         [SerializeField] private int priority = 50;
@@ -176,7 +208,7 @@ namespace MarsColony.Building
         [SerializeField, Min(0)] private int quartersCapacity;
 
         [Tooltip("Wieżowiec (sypialnia): ile osób mieszka na jednym piętrze (0 = budynek bez pięter). " +
-                 "Liczba pięter = poziom bazy (do maxFloors), więc miejsca = osoby na piętro × piętra.")]
+                 "Liczba pięter = poziom sypialni (do maxFloors), więc miejsca = osoby na piętro × piętra.")]
         [SerializeField, Min(0)] private int bedsPerFloor;
         [Tooltip("Najwięcej pięter (wieżowiec)")]
         [SerializeField, Min(1)] private int maxFloors = 1;
@@ -187,6 +219,10 @@ namespace MarsColony.Building
         [Header("Efekty specjalne")]
         [Tooltip("Ambulatorium: o ile szybciej leczy się cała załoga przy pełnej obsadzie (1.5 = +150%)")]
         [SerializeField, Min(0f)] private float healingBonus;
+        [Tooltip("Łóżka dla chorych i rannych (ambulatorium) na poziomie 1")]
+        [SerializeField, Min(0)] private int patientBeds;
+        [Tooltip("Ile łóżek przybywa z każdym kolejnym poziomem (bazy)")]
+        [SerializeField, Min(0)] private int patientBedsPerLevel;
         [Tooltip("Stacja meteo: o ile soli wcześniej przychodzi prognoza burzy, gdy budynek działa")]
         [SerializeField, Min(0f)] private float stormWarningBonusSols;
         [Tooltip("Budynek socjalny: o ile rośnie morale WSZYSTKICH mieszkańców na sol, dopóki budynek działa (kino, szkoła, pokój relaksu)")]
@@ -247,6 +283,44 @@ namespace MarsColony.Building
         public IReadOnlyList<ResourceAmount> Production => production;
         public IReadOnlyList<ResourceAmount> Consumption => consumption;
         public IReadOnlyList<ResourceAmount> Storage => storage;
+        public IReadOnlyList<ProductionRecipe> Recipes => recipes;
+        public ResourceDefinition BoostResource => boostPerSol > 0f ? boostResource : null;
+        public float BoostPerSol => boostPerSol;
+        public float BoostMultiplier => boostMultiplier;
+        public IReadOnlyList<ModuleDefinition> RailPartners => railPartners;
+
+        // Połączone listy (stałe + przepis) – liczone raz na przepis, żeby nie tworzyć ich co klatkę.
+        [NonSerialized] private List<ResourceAmount>[] productionCache;
+        [NonSerialized] private List<ResourceAmount>[] consumptionCache;
+
+        private int RecipeSlot(int recipe) => recipes.Count == 0 ? -1 : Mathf.Clamp(recipe, 0, recipes.Count - 1);
+
+        /// <summary>Produkcja na sol z wybranym przepisem (bez przepisów – stała produkcja).</summary>
+        public IReadOnlyList<ResourceAmount> GetProduction(int recipe) => Combined(recipe, production, true);
+
+        /// <summary>Zużycie na sol z wybranym przepisem.</summary>
+        public IReadOnlyList<ResourceAmount> GetConsumption(int recipe) => Combined(recipe, consumption, false);
+
+        private IReadOnlyList<ResourceAmount> Combined(int recipe, List<ResourceAmount> fixedPart, bool isProduction)
+        {
+            int slot = RecipeSlot(recipe);
+            if (slot < 0) return fixedPart;
+            ref List<ResourceAmount>[] cache = ref isProduction ? ref productionCache : ref consumptionCache;
+            if (cache == null || cache.Length != recipes.Count) cache = new List<ResourceAmount>[recipes.Count];
+            if (cache[slot] == null)
+            {
+                cache[slot] = new List<ResourceAmount>(fixedPart);
+                cache[slot].AddRange(isProduction ? recipes[slot].production : recipes[slot].consumption);
+            }
+
+            return cache[slot];
+        }
+
+        private void OnValidate()
+        {
+            productionCache = null;
+            consumptionCache = null;
+        }
         public int Priority => priority;
         public float ProductionDelaySols => productionDelaySols;
         public bool NeedsSunlight => needsSunlight;
@@ -270,6 +344,8 @@ namespace MarsColony.Building
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;
         public float HealingBonus => healingBonus;
+        public int PatientBeds => patientBeds;
+        public int PatientBedsPerLevel => patientBedsPerLevel;
         public float StormWarningBonusSols => stormWarningBonusSols;
         public float StormShortenSols => stormShortenSols;
         public float MoraleAuraPerSol => moraleAuraPerSol;
@@ -289,12 +365,21 @@ namespace MarsColony.Building
         public float MinTerrainEfficiency => minTerrainEfficiency;
         public float MaxHeightDifference => maxHeightDifference;
 
+        /// <summary>Czy do budynku można poprowadzić takie połączenie (wymagane albo dodatkowe, np. tory do warsztatu).</summary>
+        public bool AcceptsTransport(TransportType type) => UsesTransport(type) || optionalConnections.Contains(type);
+
         /// <summary>Czy moduł wysyła/odbiera zasób danym rodzajem połączenia (np. panele – kablem).</summary>
         public bool UsesTransport(TransportType type)
         {
             if (type == TransportType.None) return false;
             if (overrideConnections) return requiredConnections.Contains(type);
-            return HasTransport(production, type) || HasTransport(consumption, type) || HasTransport(storage, type);
+            if (HasTransport(production, type) || HasTransport(consumption, type) || HasTransport(storage, type)) return true;
+            foreach (ProductionRecipe recipe in recipes)
+            {
+                if (HasTransport(recipe.production, type) || HasTransport(recipe.consumption, type)) return true;
+            }
+
+            return false;
         }
 
         private static bool HasTransport(List<ResourceAmount> items, TransportType type)
@@ -321,12 +406,12 @@ namespace MarsColony.Building
         }
 
         /// <summary>Rejestruje produkcję, zużycie i magazyn modułu w menedżerze zasobów.</summary>
-        public int RegisterFlow(ResourceManager resources, int level = 1)
+        public int RegisterFlow(ResourceManager resources, int level = 1, int recipe = 0)
         {
             float storageMultiplier = GetLevel(level).Storage;
             var scaledStorage = new List<ResourceAmount>();
             foreach (ResourceAmount a in storage) scaledStorage.Add(new ResourceAmount(a.Resource, a.Amount * storageMultiplier));
-            return resources.AddFlow(displayName, production, consumption, scaledStorage);
+            return resources.AddFlow(displayName, GetProduction(recipe), GetConsumption(recipe), scaledStorage);
         }
     }
 }

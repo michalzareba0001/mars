@@ -27,6 +27,9 @@ MonoBehaviour:
     amount: 4
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
     amount: 1.6
+  productionPerPerson:
+  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
+    amount: 0.8
   deliverHours: 0.25
   fatiguePerWorkHour: 5
   fatiguePerWalkHour: 2
@@ -58,3 +61,31 @@ MonoBehaviour:
   repairWithoutPartsSpeed: 0.4
   startMorale: 80
   moraleLossOnDeath: 25
+  birthsFromPopulation: 10
+  birthChancePerSol: 0.025
+  birthMinMorale: 40
+  childGrowSols: 360
+  childConsumptionFactor: 0.5
+  birthMoraleBoost: 5
+  childScale: 0.6
+  childNames:
+  - Ada
+  - Jan
+  - Ola
+  - Tymon
+  - Zuza
+  - Igor
+  - Nina
+  - Leon
+  - Maja
+  - Kuba
+  - Lena
+  - Olek
+  - Hania
+  - "Sta\u015B"
+  - Iga
+  - Tosia
+  - Wiktor
+  - Zosia
+  - Bruno
+  - Mila

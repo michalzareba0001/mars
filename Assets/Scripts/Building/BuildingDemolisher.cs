@@ -56,6 +56,13 @@ namespace MarsColony.Building
                 return false;
             }
 
+            var cemetery = module.GetComponent<Cemetery>();
+            if (cemetery != null && cemetery.Buried.Count > 0)
+            {
+                reason = "Na cmentarzu są groby – nie można go rozebrać.";
+                return false;
+            }
+
             if (module.IsUpgrading)
             {
                 reason = "Trwa ulepszanie – poczekaj, aż się skończy.";
@@ -77,9 +84,7 @@ namespace MarsColony.Building
             var totals = new Dictionary<ResourceDefinition, float>();
             var order = new List<ResourceDefinition>();
             Add(totals, order, module.Definition.Cost);
-            // Segment bazy nie płacił za swoje poziomy (to poziom bazy) – zwrot tylko za budowę.
-            int paidLevels = module.FollowsBaseLevel ? 1 : module.Level;
-            for (int level = 2; level <= paidLevels; level++)
+            for (int level = 2; level <= module.Level; level++)
             {
                 Add(totals, order, module.Definition.GetLevel(level).cost);
             }

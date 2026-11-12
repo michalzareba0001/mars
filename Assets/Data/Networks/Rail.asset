@@ -13,12 +13,17 @@ MonoBehaviour:
   m_Name: Rail
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Networks.LinkDefinition
   displayName: Tory
-  description: "Ruda z kopalni do bazy (warsztat). Je\u017Adzi nimi wagonik."
+  description: "Ruda: kopalnia \u2192 warsztat (wagonik)."
   transport: 3
   costResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
   costPerCell: 0.06
   buildHoursPerCell: 0.4
   refundOnRemove: 0.5
+  dismantleHoursFactor: 0.5
   material: {fileID: 2100000, guid: 2e1276c2dff9049b487e6ae319b840b7, type: 2}
   width: 0.06
   lift: 0.08
+  cartBodyMaterial: {fileID: 2100000, guid: 020880429c966b90b9aea3474ddbd14a, type: 2}
+  cartFrameMaterial: {fileID: 2100000, guid: 3200a58456a73456ab38fe1d45813d2b, type: 2}
+  cartLightMaterial: {fileID: 2100000, guid: 296be5df62e6271abb09364d81456c64, type: 2}
+  oreLoadMaterial: {fileID: 2100000, guid: c9236c8cd0eca2742bb8d38d3ba06110, type: 2}

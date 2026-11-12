@@ -47,13 +47,17 @@ namespace MarsColony.EditorTools
                     offer.FindPropertyRelative("label").stringValue = "";
                 });
 
-            Module("MedBay", "Ambulatorium", "Segment bazy. Z obsługą (1 osoba, najlepiej lekarz) cała załoga leczy się dużo szybciej.",
+            Module("MedBay", "Ambulatorium", "Segment bazy. Łóżka dla chorych i rannych: 1 na start i +1 z każdym poziomem ambulatorium (do 5). " +
+                                             "W łóżku pacjent ma opiekę i nie słabnie. Obsługa 1–2 osoby (lekarz +40%) – leczenie dużo szybsze, " +
+                                             "a cała załoga szybciej wraca do zdrowia.",
                 new Vector2Int(4, 4), ModulePlacement.Docked, 14f,
                 cost: new[] { (Materials, 2.5f), (Parts, 1f) }, consumption: new[] { (Energy, 4f) },
                 configure: so =>
                 {
-                    so.FindProperty("maxWorkers").intValue = 1;
+                    so.FindProperty("maxWorkers").intValue = 2;
                     so.FindProperty("minWorkers").intValue = 1;
+                    so.FindProperty("patientBeds").intValue = 1;
+                    so.FindProperty("patientBedsPerLevel").intValue = 1;
                     so.FindProperty("staffTaskType").enumValueIndex = (int)TaskType.Medical;
                     so.FindProperty("healingBonus").floatValue = 1.5f;
                 });
@@ -194,10 +198,19 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.6f;
                 });
 
+            // Cmentarz: zmarłych trzeba pochować – niepochowane ciało obniża morale całej załogi.
+            Module("Cemetery", "Cmentarz", "Na zewnątrz, bez prądu. Załoga przenosi tu ciała zmarłych i je chowa: 12 grobów, " +
+                                           "poziom 2 – kolumbarium (+12 nisz), poziom 3 – pawilon pamięci (+12 nisz). " +
+                                           "Niepochowane ciało obniża morale wszystkich, pogrzeb przynosi ulgę. Pomnik upamiętnia ofiary katastrof.",
+                new Vector2Int(6, 6), ModulePlacement.Freestanding, 8f,
+                cost: new[] { (Materials, 0.6f) },
+                configure: so => so.FindProperty("maxHeightDifference").floatValue = 0.6f);
+
             Capacities();
             DoctorBonus();
+            MedicalData();
             BuildMenuDataSetup.Run();
-            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School", "ResearchCenter", "WindTurbine");
+            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School", "ResearchCenter", "WindTurbine", "Cemetery");
             // Nowe budynki dostają poziomy ulepszeń i ich wygląd (definicje powstały dopiero teraz).
             UpgradeDataSetup.Run();
             LevelVisualsSetup.Run();
@@ -337,6 +350,25 @@ namespace MarsColony.EditorTools
         }
 
         /// <summary>Lekarz pracuje w ambulatorium o 40% wydajniej.</summary>
+        /// <summary>Ustawienia chorób, leczenia i pochówku (Assets/Data/Crew/MedicalSettings) podpięte do załogi.</summary>
+        private static void MedicalData()
+        {
+            const string path = "Assets/Data/Crew/MedicalSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<MedicalSettings>(path);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<MedicalSettings>();
+                AssetDatabase.CreateAsset(settings, path);
+            }
+
+            var crew = Object.FindAnyObjectByType<CrewManager>(FindObjectsInactive.Include);
+            if (crew == null) return;
+            var so = new SerializedObject(crew);
+            so.FindProperty("medical").objectReferenceValue = settings;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(crew.gameObject.scene);
+        }
+
         private static void DoctorBonus()
         {
             var doctor = AssetDatabase.LoadAssetAtPath<SpecializationDefinition>("Assets/Data/Crew/Doctor.asset");

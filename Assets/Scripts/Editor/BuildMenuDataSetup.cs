@@ -49,6 +49,7 @@ namespace MarsColony.EditorTools
             // Nowe budynki (NewBuildingsSetup).
             Set("Gym", BuildCategory.Crew, ("Bedroom", 1), ("Showers", 1));
             Set("MedBay", BuildCategory.Crew, ("Bedroom", 1), ("Kitchen", 1));
+            Set("Cemetery", BuildCategory.Crew);
             Set("WaterRecycler", BuildCategory.LifeSupport, ("Showers", 1), ("WaterExtractor", 1));
             Set("Storage", BuildCategory.Logistics, ("Workshop", 1));
             Set("WeatherStation", BuildCategory.Logistics, ("SolarPanels", 1), ("Battery", 1));
@@ -82,13 +83,13 @@ namespace MarsColony.EditorTools
             Edit("Bedroom", so =>
             {
                 so.FindProperty("maxCount").intValue = 0;
-                // Wieżowiec: 3 osoby na piętro, pięter tyle, ile poziom bazy (do 10).
+                // Wieżowiec: 3 osoby na piętro, pięter tyle, ile poziom sypialni (do 10).
                 so.FindProperty("bedsPerFloor").intValue = 3;
                 so.FindProperty("maxFloors").intValue = 10;
                 so.FindProperty("quartersCapacity").intValue = 3;
                 so.FindProperty("description").stringValue =
-                    "Segment bazy – marsjański wieżowiec: 3 osoby na piętro, a pięter jest tyle, ile poziom bazy (do 10). " +
-                    "Ulepszasz bazę, nie samą sypialnię. Można budować wiele sypialni.";
+                    "Segment bazy – marsjański wieżowiec: 3 osoby na piętro, każdy poziom sypialni to kolejne piętro (do 10). " +
+                    "Każdą sypialnię ulepszasz osobno. Można budować wiele sypialni.";
             });
             // Pokój relaksu to też budynek socjalny – lepsze morale dla wszystkich.
             Edit("RelaxRoom", so => so.FindProperty("moraleAuraPerSol").floatValue = 1f);
@@ -100,7 +101,7 @@ namespace MarsColony.EditorTools
                 ("OxygenGenerator", null),       // kabel + rura (woda, tlen)
                 ("WaterRecycler", null),         // kabel + rura
                 ("FoodStorage", null),           // kabel (chłodzenie)
-                ("Workshop", new[] { TransportType.Cable }),  // rudę dowożą łaziki – bez torów
+                ("Workshop", new[] { TransportType.Cable }),  // rudę dowożą łaziki; tory z kopalni – opcjonalne (IndustrySetup)
                 ("Storage", new[] { TransportType.Cable })    // magazyn rudy – bez torów
             };
             foreach ((string module, TransportType[] links) in outside)
@@ -140,21 +141,7 @@ namespace MarsColony.EditorTools
             // Woda: przy dłuższej grze (60+ soli, więcej ludzi i budynków) brakowało jej – ekstraktor +15% (25 → 28,75 L/sol).
             Edit("WaterExtractor", so => SetAmount(so.FindProperty("production"), "Water", 28.75f));
 
-            // Warsztat robi z rudy tylko materiały; części zamienne robi centrum badań.
-            Edit("Workshop", so =>
-            {
-                SerializedProperty production = so.FindProperty("production");
-                for (int i = production.arraySize - 1; i >= 0; i--)
-                {
-                    var resource = production.GetArrayElementAtIndex(i).FindPropertyRelative("resource").objectReferenceValue as ResourceDefinition;
-                    if (resource != null && resource.name == "SpareParts") production.DeleteArrayElementAtIndex(i);
-                }
-
-                SetAmount(production, "Materials", 1f);
-                so.FindProperty("description").stringValue =
-                    "Na zewnątrz – podłącz kablem. Przerabia rudę (dowożą ją łaziki) na materiały budowlane i składa łaziki. " +
-                    "Części zamienne robi centrum badań. Obsługa 1–2 osoby (inżynier +25%).";
-            });
+            // Warsztat (ruda → materiały albo części) i tory z kopalni: patrz IndustrySetup (Mars Colony → Dane: warsztat i tory).
         }
 
         /// <summary>Ustawia ilość zasobu (po nazwie pliku) na liście produkcji/zużycia.</summary>

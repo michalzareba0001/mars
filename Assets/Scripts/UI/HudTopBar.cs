@@ -10,6 +10,7 @@ namespace MarsColony.UI
     /// <summary>
     /// Górny pasek: nazwa misji, sol i godzina, odliczanie do dostawy, prędkość czasu
     /// oraz kafelki zasobów (stan, bilans na sol, prognoza, pasek magazynu).
+    /// Surowce pośrednie (odpady, nawóz) dzielą jeden kafelek „Surowce”, żeby pasek się mieścił.
     /// </summary>
     public class HudTopBar
     {
@@ -32,6 +33,8 @@ namespace MarsColony.UI
         private readonly Label deliveryLabel;
         private readonly Dictionary<GameSpeed, Button> speedButtons = new Dictionary<GameSpeed, Button>();
         private readonly List<Chip> chips = new List<Chip>();
+        private readonly List<ResourceDefinition> secondary = new List<ResourceDefinition>();
+        private Label secondaryLines;
 
         public HudTopBar(VisualElement root, SolClock clock, ResourceManager resources, ColonySettings colony, Func<int> deliverySol)
         {
@@ -50,8 +53,49 @@ namespace MarsColony.UI
             VisualElement container = root.Q("resources");
             foreach (ResourceDefinition resource in resources.Resources)
             {
-                chips.Add(CreateChip(container, resource));
+                if (resource == null) continue;
+                if (resource.Secondary) secondary.Add(resource);
+                else chips.Add(CreateChip(container, resource));
             }
+
+            if (secondary.Count > 0) CreateSecondaryChip(container);
+        }
+
+        /// <summary>Kafelek „Surowce”: kilka surowców pośrednich w dwóch wierszach.</summary>
+        private void CreateSecondaryChip(VisualElement container)
+        {
+            var root = new VisualElement();
+            root.AddToClassList("resource-chip");
+            root.AddToClassList("resource-chip--secondary");
+            root.style.borderLeftColor = secondary[0].Color;
+            var body = new VisualElement();
+            body.AddToClassList("resource-chip__body");
+            root.Add(body);
+            var name = new Label("Surowce");
+            name.AddToClassList("resource-chip__name");
+            body.Add(name);
+            secondaryLines = new Label();
+            secondaryLines.AddToClassList("resource-chip__lines");
+            body.Add(secondaryLines);
+            container.Add(root);
+        }
+
+        private void RefreshSecondary()
+        {
+            if (secondaryLines == null) return;
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < secondary.Count; i++)
+            {
+                ResourceDefinition r = secondary[i];
+                float amount = resources.GetAmount(r);
+                string value = r.HasCapacity
+                    ? $"{TextFormat.Number(amount)}/{TextFormat.Number(resources.GetCapacity(r))}"
+                    : TextFormat.Number(amount);
+                if (i > 0) text.Append("\n"); // każdy surowiec w osobnym wierszu
+                text.Append($"<color=#{ColorUtility.ToHtmlStringRGB(r.Color)}>{r.DisplayName}</color> {value} {r.Unit}");
+            }
+
+            secondaryLines.text = text.ToString();
         }
 
         private void AddSpeedButton(VisualElement root, string name, GameSpeed speed)
@@ -115,6 +159,7 @@ namespace MarsColony.UI
             }
 
             foreach (Chip chip in chips) RefreshChip(chip);
+            RefreshSecondary();
         }
 
         private void RefreshChip(Chip chip)

@@ -8,10 +8,11 @@ using UnityEngine.UIElements;
 namespace MarsColony.UI
 {
     /// <summary>
-    /// Panel „Baza – co robi załoga” (klik w segment bazy): kafelki z awatarem, bieżącą czynnością
-    /// (śpi, je posiłek, bierze prysznic...) i paskami potrzeb, plus lista segmentów z liczbą osób.
-    /// Klik w kafelek = zaznacz astronautę (panel się zamyka), klik w segment = panel budynku (ulepszenie).
-    /// Zamknięcie: ×, klik w tło albo Esc.
+    /// Panel „Załoga – co robi i rozkazy” (klik w rakietę albo segment bazy): kafelki z awatarem, bieżącą czynnością
+    /// (śpi, je posiłek, bierze prysznic...), paskami potrzeb i przydziałem, plus lista segmentów z liczbą osób.
+    /// Klik w kafelek = wybór osoby → lista zadań z tablicy; wybrane zadanie to rozkaz (priorytet tej osoby –
+    /// po wykonaniu wraca do swojej pracy). „Pokaż na mapie” zaznacza astronautę i zamyka panel.
+    /// Klik w segment = panel budynku (ulepszenie). Zamknięcie: ×, klik w tło albo Esc.
     /// </summary>
     public class HudBasePanel
     {
@@ -22,6 +23,8 @@ namespace MarsColony.UI
             public Label Activity;
             public Label Role;
             public Label Avatar;
+            public Label Work;
+            public Label Order;
             public readonly List<(VisualElement fill, Label value)> Stats = new List<(VisualElement, Label)>();
         }
 
@@ -45,6 +48,15 @@ namespace MarsColony.UI
         private readonly ModuleSimulation modules;
         private readonly List<Tile> tiles = new List<Tile>();
 
+        // Rozkaz dla wybranej osoby.
+        private readonly VisualElement orderSection;
+        private readonly Label orderTitle;
+        private readonly Label orderHint;
+        private readonly VisualElement orderTasks;
+        private readonly Button orderCancel;
+        private readonly List<(CrewTask task, Button button)> taskButtons = new List<(CrewTask, Button)>();
+        private Astronaut chosen;
+
         public bool IsOpen => !screen.ClassListContains("hidden");
 
         public HudBasePanel(VisualElement root, CrewManager crew, ModuleSimulation modules)
@@ -55,6 +67,24 @@ namespace MarsColony.UI
             tilesContainer = root.Q("base-tiles");
             segmentsContainer = root.Q("base-segments");
             summary = root.Q<Label>("base-summary");
+            orderSection = root.Q("base-order");
+            orderTitle = root.Q<Label>("base-order-title");
+            orderHint = root.Q<Label>("base-order-hint");
+            orderTasks = root.Q("base-order-tasks");
+            orderCancel = root.Q<Button>("base-order-cancel");
+            orderCancel.clicked += () =>
+            {
+                if (chosen == null || chosen.PersonalOrder == null) return;
+                chosen.CancelPersonalOrder();
+                MessageLog.Post($"{chosen.DisplayName}: rozkaz odwołany – wraca do swojej pracy.", 4f);
+                Refresh();
+            };
+            root.Q<Button>("base-order-show").clicked += () =>
+            {
+                if (chosen == null || chosen.IsDead) return;
+                crew.Select(chosen);
+                Close();
+            };
 
             root.Q<Button>("base-close").clicked += Close;
             // Klik w ciemne tło (poza panelem) zamyka.
@@ -73,18 +103,10 @@ namespace MarsColony.UI
             Refresh();
         }
 
-        public void Close() => screen.AddToClassList("hidden");
-
-        private MarsColony.Building.ModuleSimulation simulation;
-
-        /// <summary>Poziom bazy (rakiety) – wspólny dla segmentów połączonych z bazą.</summary>
-        private int BaseLevel
+        public void Close()
         {
-            get
-            {
-                if (simulation == null) simulation = Object.FindAnyObjectByType<MarsColony.Building.ModuleSimulation>();
-                return simulation != null ? simulation.BaseLevel : 1;
-            }
+            screen.AddToClassList("hidden");
+            chosen = null;
         }
 
         public void Refresh()
@@ -102,8 +124,74 @@ namespace MarsColony.UI
 
             summary.text = crew.Members.Count == 0
                 ? "Załoga jeszcze nie wylądowała."
-                : $"Poziom bazy {BaseLevel} · w bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "");
+                : $"W bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "");
             RefreshSegments();
+            RefreshOrder();
+        }
+
+        // ---------- Rozkaz dla wybranej osoby ----------
+
+        private void Choose(Astronaut astronaut)
+        {
+            chosen = chosen == astronaut ? null : astronaut;
+            Refresh();
+        }
+
+        private void RefreshOrder()
+        {
+            if (chosen != null && chosen.IsDead) chosen = null;
+            orderSection.EnableInClassList("hidden", chosen == null);
+            if (chosen == null) return;
+
+            orderTitle.text = $"Rozkaz dla: {chosen.DisplayName}";
+            orderCancel.EnableInClassList("hidden", !chosen.HasActiveOrder);
+
+            List<CrewTask> tasks = chosen.CanTakeOrders ? crew.GetAssignableTasks() : new List<CrewTask>();
+            string back = chosen.Workplace != null ? $"wróci do pracy: {chosen.Workplace.Definition.DisplayName}" : "wróci do zwykłej pracy";
+            if (chosen.IsChild) orderHint.text = "Dzieci nie pracują.";
+            else if (chosen.IsPatient) orderHint.text = $"Choruje ({chosen.Condition.name}) – nie pracuje, dopóki nie wyzdrowieje.";
+            else if (tasks.Count == 0) orderHint.text = "Brak zadań na tablicy (budowa, naprawy, rozładunek...). Zleć coś w menu Budowa.";
+            else if (chosen.PersonalOrder != null) orderHint.text = $"Teraz: {chosen.PersonalOrder.Title}. Wybierz inne zadanie albo odwołaj rozkaz – po wykonaniu {back}.";
+            else orderHint.text = $"Wybierz zadanie – to będzie priorytet tej osoby (przerwie je tylko na sen i jedzenie). Po wykonaniu {back}.";
+
+            // Przyciski przebudowujemy tylko, gdy zmieniła się lista (inaczej klik „ginie” przy odświeżaniu).
+            bool same = tasks.Count == taskButtons.Count;
+            for (int i = 0; same && i < tasks.Count; i++) same = taskButtons[i].task == tasks[i];
+            if (!same)
+            {
+                orderTasks.Clear();
+                taskButtons.Clear();
+                foreach (CrewTask task in tasks)
+                {
+                    CrewTask target = task;
+                    var button = new Button(() => GiveOrder(target));
+                    button.AddToClassList("base-order__task");
+                    orderTasks.Add(button);
+                    taskButtons.Add((task, button));
+                }
+            }
+
+            foreach ((CrewTask task, Button button) in taskButtons)
+            {
+                string progress = string.IsNullOrEmpty(task.Progress) ? "" : $" ({task.Progress})";
+                string where = task.IsOutdoor ? " · na zewnątrz" : "";
+                button.text = $"{task.Title}{progress} · {task.Workers.Count}/{task.MaxWorkers} os.{where}";
+                button.EnableInClassList("base-order__task--active", chosen.PersonalOrder == task);
+                button.SetEnabled(!(crew.OutdoorBanned && task.IsOutdoor));
+            }
+        }
+
+        private void GiveOrder(CrewTask task)
+        {
+            if (chosen == null) return;
+            if (!chosen.AssignPersonalOrder(task))
+            {
+                MessageLog.Post($"{chosen.DisplayName} nie może teraz tego zrobić.", 4f);
+                return;
+            }
+
+            MessageLog.Post($"Rozkaz: {chosen.DisplayName} → {task.Title}.", 4f);
+            Refresh();
         }
 
         // ---------- Kafelki załogi ----------
@@ -134,6 +222,12 @@ namespace MarsColony.UI
             tile.Activity = new Label();
             tile.Activity.AddToClassList("base-tile__activity");
             titles.Add(tile.Activity);
+            tile.Work = new Label();
+            tile.Work.AddToClassList("base-tile__work");
+            titles.Add(tile.Work);
+            tile.Order = new Label();
+            tile.Order.AddToClassList("base-tile__order");
+            titles.Add(tile.Order);
             header.Add(titles);
             tile.Root.Add(header);
 
@@ -146,8 +240,7 @@ namespace MarsColony.UI
             tile.Root.RegisterCallback<ClickEvent>(_ =>
             {
                 if (astronaut.IsDead) return;
-                crew.Select(astronaut);
-                Close();
+                Choose(astronaut);
             });
             tilesContainer.Add(tile.Root);
             return tile;
@@ -180,7 +273,12 @@ namespace MarsColony.UI
             Astronaut a = tile.Astronaut;
             tile.Root.EnableInClassList("base-tile--dead", a.IsDead);
             tile.Root.EnableInClassList("base-tile--inside", a.IsInside);
+            tile.Root.EnableInClassList("base-tile--chosen", a == chosen);
             tile.Activity.text = DescribeActivity(a);
+            tile.Work.text = a.IsDead ? "" : a.IsChild ? "dziecko" : a.Workplace != null ? $"przydział: {a.Workplace.Definition.DisplayName}" : "przydział: budowa i prace ogólne";
+            bool hasOrder = !a.IsDead && a.HasActiveOrder; // wykonany rozkaz od razu znika
+            tile.Order.text = hasOrder ? $"Rozkaz: {a.PersonalOrder.Title}" : "";
+            tile.Order.EnableInClassList("hidden", !hasOrder);
             tile.Role.text = a.RoleText;
             tile.Role.style.color = a.RoleColor;
             tile.Avatar.style.backgroundColor = a.RoleColor;
