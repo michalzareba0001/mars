@@ -32,6 +32,9 @@ namespace MarsColony.EditorTools
             Set("SolarPanels",
                 new Level { materials = 1f, parts = 1f, hours = 4f, production = 1.35f, breakdown = 0.75f },
                 new Level { materials = 1.5f, parts = 2f, hours = 6f, production = 1.7f, breakdown = 0.5f });
+            Set("WindTurbine",
+                new Level { materials = 1.5f, parts = 1f, hours = 5f, production = 1.35f, breakdown = 0.75f },
+                new Level { materials = 2f, parts = 2f, hours = 7f, production = 1.7f, breakdown = 0.5f });
             Set("Battery",
                 new Level { materials = 1f, parts = 1f, hours = 4f, storage = 1.5f, breakdown = 0.75f },
                 new Level { materials = 1.5f, parts = 2f, hours = 6f, storage = 2f, breakdown = 0.5f });
@@ -94,6 +97,21 @@ namespace MarsColony.EditorTools
             Set("RobotFactory",
                 new Level { materials = 2f, parts = 2f, hours = 10f, vehicles = 1, production = 1.3f, breakdown = 0.75f },
                 new Level { materials = 3f, parts = 3f, hours = 14f, vehicles = 2, production = 1.6f, breakdown = 0.5f });
+
+            // Poziom bazy (rakieta = centrum bazy): 2–10. Segmenty połączone z bazą mają poziom bazy,
+            // a sypialnie dostają tyle pięter, ile poziom bazy (3 osoby na piętro). Koszt rośnie z poziomem.
+            var baseLevels = new Level[9];
+            for (int level = 2; level <= 10; level++)
+            {
+                baseLevels[level - 2] = new Level
+                {
+                    materials = 1.5f + 0.75f * level,
+                    parts = Mathf.Round(0.5f * level),
+                    hours = 8f + 3f * level
+                };
+            }
+
+            Set("Rocket", baseLevels);
 
             // Lądowisko: szanse na złe lądowanie są w DeliverySettings (tabela według poziomu).
             Set("LandingPad",

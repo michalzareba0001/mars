@@ -77,7 +77,9 @@ namespace MarsColony.Building
             var totals = new Dictionary<ResourceDefinition, float>();
             var order = new List<ResourceDefinition>();
             Add(totals, order, module.Definition.Cost);
-            for (int level = 2; level <= module.Level; level++)
+            // Segment bazy nie płacił za swoje poziomy (to poziom bazy) – zwrot tylko za budowę.
+            int paidLevels = module.FollowsBaseLevel ? 1 : module.Level;
+            for (int level = 2; level <= paidLevels; level++)
             {
                 Add(totals, order, module.Definition.GetLevel(level).cost);
             }

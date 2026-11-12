@@ -68,6 +68,9 @@ namespace MarsColony.EditorTools
             Lit("M_Hazard", hazard, panelsN, Color.white, 0.25f, 0.4f, 0.4f);
             Lit("M_Grating", grating, gratingN, new Color(0.62f, 0.63f, 0.65f), 0.6f, 0.45f, 1f);
             Lit("M_PadSurface", pad, padN, Color.white, 0f, 0.12f, 1f);
+            Texture2D rock = VisualSetup.SaveTexture("T_Rock", RockTexture(out float[] rockHeight), false);
+            Texture2D rockN = VisualSetup.SaveTexture("T_Rock_N", VisualSetup.NormalFromHeight(rockHeight, 3f), true);
+            Lit("M_Rock", rock, rockN, new Color(0.98f, 0.94f, 0.92f), 0f, 0.18f, 1.2f);
             Emissive("M_Light", new Color(1f, 0.86f, 0.62f), 2.2f);
             // Okno: ciemna, mało lustrzana szyba (inaczej odbija pomarańczowe niebo i wygląda jak beż)
             // z lekką, ciepłą poświatą – w środku ktoś mieszka.
@@ -120,6 +123,8 @@ namespace MarsColony.EditorTools
                 material.EnableKeyword("_NORMALMAP");
             }
 
+            // Realistyczne parametry PBR (metal/połysk) – jedna tabela w RealisticLookSetup.
+            RealisticLookSetup.OverridePbr(name, ref metallic, ref smoothness);
             material.SetFloat("_Metallic", metallic);
             material.SetFloat("_Smoothness", smoothness);
             material.enableInstancing = true;
@@ -304,6 +309,64 @@ namespace MarsColony.EditorTools
 
                     height[y * Size + x] = h;
                     pixels[y * Size + x] = new Color(value, value, value * 1.02f);
+                }
+            }
+
+            return pixels;
+        }
+
+        /// <summary>
+        /// Skała bazaltowa: szaro-brązowa z rdzawym nalotem w plamach, ciemne pęknięcia, pęcherzyki po gazie
+        /// (małe dołki) i jasne kryształki. Kolor neutralny – odcień daje materiał M_Rock.
+        /// </summary>
+        private static Color[] RockTexture(out float[] height)
+        {
+            height = new float[Size * Size];
+            var pixels = new Color[Size * Size];
+            var basalt = new Color(0.33f, 0.3f, 0.28f);
+            var rust = new Color(0.6f, 0.38f, 0.25f);
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    float u = (float)x / Size, v = (float)y / Size;
+                    float patches = TileableNoise.Fbm(u * 3f, v * 3f, 3, 4, 601);
+                    float detail = TileableNoise.Fbm(u * 24f, v * 24f, 24, 3, 607);
+                    // Pęknięcia: wąskie doliny szumu (|n − 0,5| bliskie zera).
+                    float crackNoise = TileableNoise.Fbm(u * 6f, v * 6f, 6, 3, 613);
+                    float crack = 1f - Mathf.Clamp01(Mathf.Abs(crackNoise - 0.5f) * 28f);
+                    float speck = TileableNoise.Hash(x / 2, y / 2, 619);
+
+                    Color color = Color.Lerp(basalt, rust, Mathf.Clamp01((patches - 0.42f) * 3f));
+                    color *= 0.82f + detail * 0.36f;
+                    if (speck > 0.985f) color = Color.Lerp(color, new Color(0.78f, 0.74f, 0.68f), 0.6f);
+                    else if (speck < 0.02f) color *= 0.6f;
+                    color = Color.Lerp(color, color * 0.45f, crack * 0.8f);
+
+                    height[y * Size + x] = patches * 0.35f + detail * 0.45f - crack * 0.35f;
+                    pixels[y * Size + x] = new Color(color.r, color.g, color.b, 1f);
+                }
+            }
+
+            // Pęcherzyki: małe okrągłe dołki z ciemnym dnem.
+            for (int i = 0; i < 260; i++)
+            {
+                float cx = TileableNoise.Hash(i, 1, 631) * Size, cy = TileableNoise.Hash(i, 2, 631) * Size;
+                float radius = 1.5f + TileableNoise.Hash(i, 3, 631) * 3.5f;
+                int r = Mathf.CeilToInt(radius);
+                for (int dy = -r; dy <= r; dy++)
+                {
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        float d = Mathf.Sqrt(dx * dx + dy * dy) / radius;
+                        if (d >= 1f) continue;
+                        int px = TileableNoise.Mod((int)cx + dx, Size), py = TileableNoise.Mod((int)cy + dy, Size);
+                        int k = py * Size + px;
+                        float depth = Mathf.Sqrt(1f - d * d);
+                        height[k] -= depth * 0.25f;
+                        pixels[k] *= 1f - depth * 0.45f;
+                        pixels[k].a = 1f;
+                    }
                 }
             }
 

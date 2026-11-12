@@ -96,7 +96,8 @@ namespace MarsColony.Crew
         private void Start()
         {
             // Gdy gra zaczyna się od lądowania, rakieta jest jeszcze ukryta – załogę wypuści LandingSequence.
-            if (rocket.gameObject.activeInHierarchy) SpawnCrew();
+            // Przy wczytaniu zapisu załogę odtwarza SaveManager.
+            if (rocket.gameObject.activeInHierarchy && !SaveSystem.GameSession.IsLoadingSave) SpawnCrew();
         }
 
         private void Update()
@@ -111,6 +112,13 @@ namespace MarsColony.Crew
         // ---------- Narodziny i dzieci ----------
 
         private int childCounter;
+
+        /// <summary>Licznik imion dzieci (zapis gry).</summary>
+        public int ChildCounter
+        {
+            get => childCounter;
+            set => childCounter = Mathf.Max(0, value);
+        }
 
         /// <summary>
         /// Od {BirthsFromPopulation} mieszkańców rodzą się dzieci: losowo (średnio raz na 40 soli),
@@ -432,10 +440,87 @@ namespace MarsColony.Crew
                 }
                 CleanupDestroyedKeys();
             }
+
+            ForgetFinishedPriorities();
+        }
+
+        // ---------- Priorytety (oznaczone przez gracza) ----------
+
+        /// <summary>Ile punktów ważności dostaje zadanie oznaczone jako priorytet – więcej niż różnica między zwykłymi zadaniami.</summary>
+        public const float PriorityBonus = 200f;
+
+        /// <summary>Obiekty (plac budowy, budynek, kabel/rura, wrak), których zadania gracz oznaczył jako priorytet.</summary>
+        private readonly HashSet<GameObject> priorityTargets = new HashSet<GameObject>();
+
+        /// <summary>Zmieniła się lista priorytetów (panel zadań i panel budynku odświeżają przyciski).</summary>
+        public event Action PrioritiesChanged;
+
+        public bool IsPriority(GameObject target) => target != null && priorityTargets.Contains(target);
+        public bool IsPriority(CrewTask task) => task != null && IsPriority(task.PriorityTarget);
+
+        /// <summary>Ważność zadania przy wyborze pracy: podstawowa + premia za priorytet.</summary>
+        public float PriorityOf(CrewTask task) => task.BasePriority + (IsPriority(task) ? PriorityBonus : 0f);
+
+        /// <summary>Czy na tablicy jest niezakończone zadanie dotyczące tego obiektu (tylko takie da się oznaczyć).</summary>
+        public bool HasTaskFor(GameObject target)
+        {
+            if (target == null) return false;
+            foreach (CrewTask task in board)
+            {
+                if (task.IsValid && !task.IsComplete && task.PriorityTarget == target) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Oznacza (albo odznacza) zadania obiektu jako priorytet: załoga i roboty zajmą się nimi najpierw.</summary>
+        public void SetPriority(GameObject target, bool priority)
+        {
+            if (target == null) return;
+            bool changed = priority ? HasTaskFor(target) && priorityTargets.Add(target) : priorityTargets.Remove(target);
+            if (changed) PrioritiesChanged?.Invoke();
+        }
+
+        public void TogglePriority(GameObject target) => SetPriority(target, !IsPriority(target));
+
+        /// <summary>Obiekty z priorytetem (do zapisu gry).</summary>
+        public IEnumerable<GameObject> PriorityTargets => priorityTargets;
+
+        /// <summary>
+        /// Wczytanie zapisu: priorytety bez sprawdzania zadań (tablica zadań jeszcze się nie odświeżyła –
+        /// obiekty bez zadania odpadną same przy pierwszym odświeżeniu).
+        /// </summary>
+        public void RestorePriorities(IEnumerable<GameObject> targets)
+        {
+            priorityTargets.Clear();
+            foreach (GameObject target in targets)
+            {
+                if (target != null) priorityTargets.Add(target);
+            }
+
+            PrioritiesChanged?.Invoke();
+        }
+
+        /// <summary>Priorytet dotyczy zadań – gdy obiekt nie ma już żadnego zadania (zbudowany, naprawiony), znacznik znika.</summary>
+        private void ForgetFinishedPriorities()
+        {
+            if (priorityTargets.Count == 0) return;
+            List<GameObject> done = null;
+            foreach (GameObject target in priorityTargets)
+            {
+                if (HasTaskFor(target)) continue;
+                done ??= new List<GameObject>();
+                done.Add(target);
+            }
+
+            if (done == null) return;
+            foreach (GameObject target in done) priorityTargets.Remove(target);
+            PrioritiesChanged?.Invoke();
         }
 
         private void CleanupDestroyedKeys()
         {
+            priorityTargets.RemoveWhere(target => target == null);
             // Plac budowy znika po ukończeniu, moduł – po rozbiórce (komponent jest niszczony),
             // więc usuwamy martwe klucze.
             RemoveDeadKeys(buildTasks);
@@ -486,13 +571,15 @@ namespace MarsColony.Crew
             foreach (CrewTask task in board)
             {
                 if (!task.IsValid || task.IsComplete) continue;
-                if (task.Workers.Count >= Mathf.Min(task.MaxWorkers, AutoWorkerLimit)) continue;
+                // Zadanie z priorytetem może dostać pełną obsadę (np. 3 osoby przy budowie), zwykłe – mniej.
+                int limit = IsPriority(task) ? task.MaxWorkers : Mathf.Min(task.MaxWorkers, AutoWorkerLimit);
+                if (task.Workers.Count >= limit) continue;
                 if (OutdoorBanned && task.IsOutdoor) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
                 float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
                 // Każdy, kto już przy tym pracuje, mocno obniża atrakcyjność – najpierw zajmujemy wolne zadania.
-                float score = task.BasePriority + (bonus - 1f) * 100f - distance * 0.5f - task.Workers.Count * BusyTaskPenalty;
+                float score = PriorityOf(task) + (bonus - 1f) * 100f - distance * 0.5f - task.Workers.Count * BusyTaskPenalty;
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -515,17 +602,22 @@ namespace MarsColony.Crew
             if (current == null || !board.Contains(current)) return null;
 
             bool shared = current.Workers.Count >= 2;
+            bool currentIsPriority = IsPriority(current);
             CrewTask best = null;
             float bestScore = float.MinValue;
             foreach (CrewTask task in board)
             {
-                if (task == current || task.Workers.Count > 0 || !task.IsValid || task.IsComplete) continue;
+                if (task == current || !task.IsValid || task.IsComplete) continue;
+                // Zadanie z priorytetem ściąga ludzi od zwykłej pracy, nawet gdy ktoś już przy nim jest.
+                bool pull = IsPriority(task) && !currentIsPriority && task.Workers.Count < task.MaxWorkers;
+                if (task.Workers.Count > 0 && !pull) continue;
+                if (currentIsPriority && !IsPriority(task)) continue; // od priorytetu nie odchodzi do zwykłej pracy
                 if (OutdoorBanned && task.IsOutdoor) continue;
-                if (!shared && task.BasePriority <= current.BasePriority) continue;
+                if (!shared && PriorityOf(task) <= PriorityOf(current)) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
                 float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
-                float score = task.BasePriority + (bonus - 1f) * 100f - distance * 0.5f;
+                float score = PriorityOf(task) + (bonus - 1f) * 100f - distance * 0.5f;
                 if (score > bestScore)
                 {
                     bestScore = score;

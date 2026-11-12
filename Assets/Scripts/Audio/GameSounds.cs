@@ -13,7 +13,11 @@ namespace MarsColony.Audio
         Alarm,
         Demolish,
         Death,
-        Deny
+        Deny,
+        /// <summary>Przyziemienie rakiety: głuchy huk i dudnienie.</summary>
+        Touchdown,
+        /// <summary>Katastrofa statku: wybuch.</summary>
+        Explosion
     }
 
     /// <summary>
@@ -24,6 +28,21 @@ namespace MarsColony.Audio
     {
         public static event Action<GameSound> Requested;
 
-        public static void Play(GameSound sound) => Requested?.Invoke(sound);
+        /// <summary>
+        /// Głośność ryku silników rakiety 0–1 (ustawia RocketExhaust, gra AudioManager w pętli).
+        /// Zerowana przy starcie sceny, żeby po wczytaniu gry nie ryczało.
+        /// </summary>
+        public static float EngineLevel { get; set; }
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => EngineLevel = 0f;
+
+        /// <summary>Wyciszenie na czas wczytywania zapisu.</summary>
+        public static bool Muted { get; set; }
+
+        public static void Play(GameSound sound)
+        {
+            if (!Muted) Requested?.Invoke(sound);
+        }
     }
 }

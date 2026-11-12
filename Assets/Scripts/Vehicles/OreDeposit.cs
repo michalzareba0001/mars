@@ -40,6 +40,14 @@ namespace MarsColony.Vehicles
         }
 
         /// <summary>Zabiera do maxTons rudy; zwraca, ile faktycznie wzięto.</summary>
+        /// <summary>Wczytanie zapisu: ile rudy zostało (po Init).</summary>
+        public void RestoreTons(float left, float total)
+        {
+            TonsTotal = Mathf.Max(0.01f, total);
+            TonsLeft = Mathf.Clamp(left, 0.01f, TonsTotal);
+            RefreshVisual();
+        }
+
         public float Take(float maxTons)
         {
             float taken = Mathf.Min(maxTons, TonsLeft);

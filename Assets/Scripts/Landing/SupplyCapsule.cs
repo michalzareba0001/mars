@@ -71,6 +71,20 @@ namespace MarsColony.Landing
             transform.position = landingPosition + Vector3.up * startHeight;
         }
 
+        /// <summary>
+        /// Wczytanie zapisu: kapsuła od razu stoi na ziemi, z podaną liczbą paczek
+        /// (pola na siatce i przeszkodę nawigacji ustawia wołający).
+        /// </summary>
+        public void RestoreLanded(CapsuleDefinition definition, RectInt area, Vector3 position, Quaternion rotation, int packagesLeft)
+        {
+            BeginFall(definition, area, position, 0f, 0.01f, 0f);
+            PackagesLeft = Mathf.Clamp(packagesLeft, 0, definition.PackageCount);
+            HasLanded = true;
+            transform.SetPositionAndRotation(position, rotation);
+            if (parachute != null) parachute.gameObject.SetActive(false);
+            if (PackagesLeft > 0) ActiveCapsules.Add(this);
+        }
+
         private void Update()
         {
             if (HasLanded || Definition == null) return;

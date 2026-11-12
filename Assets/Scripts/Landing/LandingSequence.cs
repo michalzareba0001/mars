@@ -27,6 +27,7 @@ namespace MarsColony.Landing
     {
         private enum Phase
         {
+            Waiting,
             DroppingCapsules,
             ChoosingSite,
             Descending,
@@ -43,6 +44,8 @@ namespace MarsColony.Landing
         [Tooltip("Półprzezroczysty materiał (podgląd rakiety, strefa, płomień)")]
         [SerializeField] private Material overlayMaterial;
         [SerializeField] private Transform capsulesParent;
+        [Tooltip("Ogień silników, pył i fala uderzeniowa (bez tego – prosty stożek płomienia)")]
+        [SerializeField] private RocketEffects effects;
 
         [Header("Kolory")]
         [SerializeField] private Color zoneColor = new Color(1f, 1f, 1f, 0.1f);
@@ -76,6 +79,7 @@ namespace MarsColony.Landing
         private Vector3 landingPosition;
         private float descentStartTime = -1f;
         private GameObject flame;
+        private RocketExhaust exhaust;
 
         /// <summary>Czy gracz właśnie wybiera miejsce lądowania (interfejs pokazuje wtedy „Wyląduj tutaj”).</summary>
         public bool IsChoosingSite => phase == Phase.ChoosingSite;
@@ -98,14 +102,33 @@ namespace MarsColony.Landing
         private void OnEnable() => EnhancedTouchSupport.Enable();
         private void OnDisable() => EnhancedTouchSupport.Disable();
 
+        /// <summary>Czy lądowanie się skończyło (albo zostało pominięte) – od tej chwili można zapisać grę.</summary>
+        public bool IsFinished => phase == Phase.Done;
+
+        /// <summary>Lądowanie czeka na „Nowa gra” w ekranie początkowym (ustawia GameMenus przed Start).</summary>
+        public bool WaitForMenu { get; set; }
+
+        private bool started;
+
         private void Start()
         {
             if (rocket.gameObject.activeSelf)
             {
-                phase = Phase.Done; // rakieta już stoi – pomijamy sekwencję
+                phase = Phase.Done; // rakieta już stoi (test albo wczytany zapis) – pomijamy sekwencję
                 enabled = false;
                 return;
             }
+
+            phase = Phase.Waiting;
+            if (!WaitForMenu) Begin();
+        }
+
+        /// <summary>Start nowej gry: zrzut kapsuł i wybór miejsca lądowania.</summary>
+        public void Begin()
+        {
+            if (started || rocket.gameObject.activeSelf) return;
+            started = true;
+            WaitForMenu = false;
 
             if (cam == null) cam = Camera.main;
             block = new MaterialPropertyBlock();
@@ -329,7 +352,15 @@ namespace MarsColony.Landing
             landingPosition = grid.AreaCenter(targetArea);
             rocket.transform.position = landingPosition + Vector3.up * settings.StartHeight;
             rocket.gameObject.SetActive(true);
-            CreateFlame();
+            if (effects != null)
+            {
+                exhaust = effects.AttachExhaust(rocket.gameObject);
+                exhaust.Thrust = 0.5f;
+            }
+            else
+            {
+                CreateFlame();
+            }
 
             MessageLog.Post("Rakieta schodzi do lądowania…", 0f);
             phase = Phase.Descending;
@@ -348,9 +379,17 @@ namespace MarsColony.Landing
             float eased = 1f - (1f - t) * (1f - t) * (1f - t); // mocno hamuje przy ziemi
             rocket.transform.position = landingPosition + Vector3.up * (settings.StartHeight * (1f - eased));
 
-            // Migotanie płomienia
-            float flicker = 1f + Mathf.Sin(Time.unscaledTime * 40f) * 0.1f;
-            flame.transform.localScale = new Vector3(1f, flicker * Mathf.Lerp(1f, 0.4f, t), 1f);
+            if (exhaust != null)
+            {
+                // Spadek na słabym ciągu, potem pełne hamowanie nad ziemią.
+                exhaust.Thrust = Mathf.Lerp(0.45f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.45f, t)));
+            }
+            else if (flame != null)
+            {
+                // Migotanie płomienia
+                float flicker = 1f + Mathf.Sin(Time.unscaledTime * 40f) * 0.1f;
+                flame.transform.localScale = new Vector3(1f, flicker * Mathf.Lerp(1f, 0.4f, t), 1f);
+            }
 
             if (t >= 1f) FinishLanding();
         }
@@ -358,7 +397,19 @@ namespace MarsColony.Landing
         private void FinishLanding()
         {
             rocket.transform.position = landingPosition;
-            Destroy(flame);
+            if (flame != null) Destroy(flame);
+            if (exhaust != null)
+            {
+                exhaust.ShutDown(1.4f);
+                exhaust = null;
+            }
+
+            if (effects != null)
+            {
+                effects.Shockwave(landingPosition, 1f);
+                effects.Shake(0.3f, 1f);
+                MarsColony.Audio.GameSounds.Play(MarsColony.Audio.GameSound.Touchdown);
+            }
             crew.SpawnCrew();
             placer.Locked = false;
             clock.SetNormalSpeed();

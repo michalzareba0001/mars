@@ -72,6 +72,30 @@ namespace MarsColony.Building
 
         public string GetStatusText() => $"{statusLabel} ({Mathf.FloorToInt(Progress01 * 100f)}%)";
 
+        // ---------- Zapis gry ----------
+
+        public SaveSystem.SalvageSave CaptureState()
+        {
+            var state = new SaveSystem.SalvageSave
+            {
+                name = DisplayName,
+                label = statusLabel,
+                priority = Priority,
+                hoursTotal = hoursTotal,
+                hoursLeft = hoursLeft
+            };
+            foreach (ResourceAmount a in yields)
+            {
+                if (a.Resource != null) state.yields.Add(new SaveSystem.AmountSave { resource = a.Resource.name, amount = a.Amount });
+            }
+
+            foreach (RectInt cells in ownedCells) state.cells.Add(new SaveSystem.CellRect(cells));
+            return state;
+        }
+
+        /// <summary>Wczytanie zapisu: ile godzin rozbiórki jeszcze zostało (po Init).</summary>
+        public void RestoreProgress(float left) => hoursLeft = Mathf.Clamp(left, 0.01f, hoursTotal);
+
         private void OnDestroy() => ActiveItems.Remove(this);
     }
 }

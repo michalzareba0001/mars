@@ -12,7 +12,7 @@ namespace MarsColony.EditorTools
     /// Liczby i powiązania da się potem zmieniać w Inspektorze (ModuleDefinition → „Menu budowy”).
     ///
     /// Drzewko (od czego zależy):
-    ///   Panele → Bateria, Ekstraktor wody, Lądowisko
+    ///   Panele → Bateria, Wiatrak, Ekstraktor wody, Lądowisko
     ///   Ekstraktor wody → Generator tlenu, Szklarnia
     ///   Sypialnia → Kuchnia; Sypialnia + Ekstraktor → Prysznice; Sypialnia + Prysznice + Kuchnia → Pokój relaksu
     ///   Sypialnia + Panele → Warsztat; Warsztat poz. 2 → Kopalnia
@@ -28,6 +28,7 @@ namespace MarsColony.EditorTools
         {
             Set("SolarPanels", BuildCategory.Energy);
             Set("Battery", BuildCategory.Energy, ("SolarPanels", 1));
+            Set("WindTurbine", BuildCategory.Energy, ("SolarPanels", 1));
 
             Set("WaterExtractor", BuildCategory.LifeSupport, ("SolarPanels", 1));
             Set("OxygenGenerator", BuildCategory.LifeSupport, ("WaterExtractor", 1));
@@ -78,7 +79,17 @@ namespace MarsColony.EditorTools
         {
             foreach (string unique in new[] { "Kitchen", "Showers", "RelaxRoom", "Gym", "MedBay" })
                 Edit(unique, so => so.FindProperty("maxCount").intValue = 1);
-            Edit("Bedroom", so => so.FindProperty("maxCount").intValue = 0);
+            Edit("Bedroom", so =>
+            {
+                so.FindProperty("maxCount").intValue = 0;
+                // Wieżowiec: 3 osoby na piętro, pięter tyle, ile poziom bazy (do 10).
+                so.FindProperty("bedsPerFloor").intValue = 3;
+                so.FindProperty("maxFloors").intValue = 10;
+                so.FindProperty("quartersCapacity").intValue = 3;
+                so.FindProperty("description").stringValue =
+                    "Segment bazy – marsjański wieżowiec: 3 osoby na piętro, a pięter jest tyle, ile poziom bazy (do 10). " +
+                    "Ulepszasz bazę, nie samą sypialnię. Można budować wiele sypialni.";
+            });
             // Pokój relaksu to też budynek socjalny – lepsze morale dla wszystkich.
             Edit("RelaxRoom", so => so.FindProperty("moraleAuraPerSol").floatValue = 1f);
 

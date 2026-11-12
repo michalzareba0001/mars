@@ -150,6 +150,12 @@ namespace MarsColony.Building
         [Tooltip("Produkuje tylko w dzień, najwięcej w południe (panele słoneczne). Produkcja = średnia na sol")]
         [SerializeField] private bool needsSunlight;
 
+        [Tooltip("Turbina wiatrowa: produkuje cały czas (dzień i noc), a w czasie burzy piaskowej mocniej")]
+        [SerializeField] private bool windPowered;
+
+        [Tooltip("Mnożnik produkcji turbiny wiatrowej w czasie burzy piaskowej (i cyklonu)")]
+        [SerializeField, Min(1f)] private float stormPowerBoost = 3f;
+
         [Header("Załoga")]
         [Tooltip("Ile godzin pracy astronauty potrzeba, żeby zbudować moduł (0 = od razu gotowy)")]
         [SerializeField, Min(0f)] private float buildHours = 8f;
@@ -169,6 +175,12 @@ namespace MarsColony.Building
         [Tooltip("Ile osób może tu mieszkać i odpoczywać (0 = to nie są kwatery)")]
         [SerializeField, Min(0)] private int quartersCapacity;
 
+        [Tooltip("Wieżowiec (sypialnia): ile osób mieszka na jednym piętrze (0 = budynek bez pięter). " +
+                 "Liczba pięter = poziom bazy (do maxFloors), więc miejsca = osoby na piętro × piętra.")]
+        [SerializeField, Min(0)] private int bedsPerFloor;
+        [Tooltip("Najwięcej pięter (wieżowiec)")]
+        [SerializeField, Min(1)] private int maxFloors = 1;
+
         [Tooltip("Zmiana morale na sol u osób mieszkających tutaj (np. ciasna rakieta −3, habitat +2)")]
         [SerializeField] private float quartersMoralePerSol;
 
@@ -187,6 +199,8 @@ namespace MarsColony.Building
         [Header("Łaziki")]
         [Tooltip("Czy w tym budynku można zbudować łazik (warsztat)")]
         [SerializeField] private bool buildsRovers;
+        [Tooltip("Pierwszy łazik w cenie budynku: po zbudowaniu sam zaczyna składać jednego łazika za darmo (garaż)")]
+        [SerializeField] private bool firstRoverFree;
         [Tooltip("Ile łazików obsługuje budynek (warsztat 3, garaż +2). Suma po wszystkich budynkach = limit łazików")]
         [SerializeField, Min(0)] private int roverCapacity;
 
@@ -236,6 +250,8 @@ namespace MarsColony.Building
         public int Priority => priority;
         public float ProductionDelaySols => productionDelaySols;
         public bool NeedsSunlight => needsSunlight;
+        public bool WindPowered => windPowered;
+        public float StormPowerBoost => stormPowerBoost;
         public float BuildHours => buildHours;
         public float CareHoursPerSol => careHoursPerSol;
         /// <summary>Czy budynek potrzebuje przydzielonej obsługi (szklarnia, warsztat).</summary>
@@ -244,9 +260,12 @@ namespace MarsColony.Building
         public int MinWorkers => Mathf.Clamp(minWorkers, 1, Mathf.Max(1, maxWorkers));
         public TaskType StaffTaskType => staffTaskType;
         public int QuartersCapacity => quartersCapacity;
+        public int BedsPerFloor => bedsPerFloor;
+        public int MaxFloors => Mathf.Max(1, maxFloors);
         public float QuartersMoralePerSol => quartersMoralePerSol;
         public bool CanBreakDown => canBreakDown;
         public bool BuildsRovers => buildsRovers;
+        public bool FirstRoverFree => buildsRovers && firstRoverFree;
         public bool BuildsRobots => buildsRobots;
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;

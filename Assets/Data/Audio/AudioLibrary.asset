@@ -21,6 +21,10 @@ MonoBehaviour:
   demolish: {fileID: 8300000, guid: 1e24575d8208d9323b038a0d0c8d31d6, type: 3}
   death: {fileID: 8300000, guid: d1741bc9e1cb32efb9e929820f51a22b, type: 3}
   deny: {fileID: 8300000, guid: e8bd150b24f554a7d91d18909db3053d, type: 3}
+  touchdown: {fileID: 8300000, guid: 2b3229026185fe33db4894f3c75c3f64, type: 3}
+  explosion: {fileID: 8300000, guid: 77cc5550815488f53a14a7570ab61106, type: 3}
+  engine: {fileID: 8300000, guid: 91fe41b8036c5be6cbcd5963e548de56, type: 3}
+  engineVolume: 0.9
   wind: {fileID: 8300000, guid: 9220b84a33f5fdd858f8efc91c620cec, type: 3}
   music: {fileID: 8300000, guid: 629279788160ccc819357c8fb5f261b4, type: 3}
   sfxVolume: 0.7

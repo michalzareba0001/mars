@@ -76,6 +76,13 @@ namespace MarsColony.Vehicles
             State = RoverState.Idle;
         }
 
+        /// <summary>Wczytanie zapisu: ruda na pace (łazik sam pojedzie z nią do bazy).</summary>
+        public void RestoreCargo(float tons)
+        {
+            CargoTons = Mathf.Max(0f, tons);
+            if (cargoVisual != null) cargoVisual.SetActive(CargoTons > 0f);
+        }
+
         /// <summary>Opis dla gracza, np. „jedzie do złoża (0,4 t)”.</summary>
         public string StatusText => State switch
         {

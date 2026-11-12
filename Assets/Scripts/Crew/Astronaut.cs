@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.ResourceSystem;
 using MarsColony.Vehicles;
 using UnityEngine;
 using UnityEngine.AI;
@@ -195,6 +196,50 @@ namespace MarsColony.Crew
         }
 
         public void SetSelected(bool selected) => selectionMarker.Show(selected && !IsDead);
+
+        // ---------- Zapis gry ----------
+
+        public SaveSystem.AstronautSave CaptureState()
+        {
+            var state = new SaveSystem.AstronautSave
+            {
+                name = DisplayName,
+                specialization = Specialization != null ? Specialization.name : "",
+                health = Health,
+                fatigue = Fatigue,
+                morale = Morale,
+                food = Food,
+                hygiene = Hygiene,
+                fun = Fun,
+                child = IsChild,
+                growthSols = GrowthSols,
+                position = transform.position,
+                carrying = CarriedPackage != null,
+                carriedFrom = CarriedPackage != null ? CarriedPackage.Source : ""
+            };
+            if (CarriedPackage != null)
+            {
+                foreach (ResourceAmount a in CarriedPackage.Items)
+                {
+                    if (a.Resource != null) state.carried.Add(new SaveSystem.AmountSave { resource = a.Resource.name, amount = a.Amount });
+                }
+            }
+
+            return state;
+        }
+
+        /// <summary>Wczytanie zapisu: potrzeby, zdrowie i dorastanie (imię, specjalizację i „dziecko” ustawia AddMember).</summary>
+        public void RestoreState(SaveSystem.AstronautSave state, CargoPackage carried)
+        {
+            Health = Mathf.Clamp(state.health, 1f, 100f);
+            Fatigue = Mathf.Clamp(state.fatigue, 0f, 100f);
+            Morale = Mathf.Clamp(state.morale, 0f, 100f);
+            Food = Mathf.Clamp(state.food, 0f, 100f);
+            Hygiene = Mathf.Clamp(state.hygiene, 0f, 100f);
+            Fun = Mathf.Clamp(state.fun, 0f, 100f);
+            if (IsChild) GrowthSols = Mathf.Max(0f, state.growthSols);
+            if (carried != null) Carry(carried);
+        }
 
         // ---------- Rozkazy ----------
 

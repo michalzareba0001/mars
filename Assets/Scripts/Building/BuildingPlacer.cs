@@ -58,6 +58,8 @@ namespace MarsColony.Building
         public event Action StateChanged;
 
         public bool IsPlacing => current != null;
+        /// <summary>Rodzic postawionych budynków – kolejność dzieci to kolejność budowy (zapis gry).</summary>
+        public Transform BuildingsParent => buildingsParent;
 
         /// <summary>Włączone narzędzie kabli/rur/torów (LinkPlacer) – wtedy ten skrypt nie reaguje na kliknięcia.</summary>
         public bool LinkToolActive { get; set; }
@@ -130,6 +132,7 @@ namespace MarsColony.Building
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && IsPlacing)
             {
                 CancelPlacement();
+                EscapeKey.Consume();
             }
 
             if (LinkToolActive)
@@ -202,34 +205,57 @@ namespace MarsColony.Building
                 GameSounds.Play(GameSound.Deny);
                 return;
             }
-            Vector3 position = grid.AreaCenter(targetArea);
             Quaternion rotation = targetConnector != null
                 ? Quaternion.LookRotation(new Vector3(targetConnector.Direction.x, 0f, targetConnector.Direction.y))
                 : Quaternion.identity;
-
-            GameObject instance = Instantiate(module.Prefab, position, rotation, buildingsParent);
-            instance.name = module.DisplayName;
-            var building = instance.AddComponent<PlacedBuilding>();
-            building.Init(module, targetArea, targetConnector);
-            grid.Occupy(targetArea, building);
-
-            // Astronauci obchodzą budynek, a moduł działa dopiero po zbudowaniu przez załogę.
-            NavObstacle.AddFor(instance, grid, targetArea);
-            var site = instance.AddComponent<ConstructionSite>();
-            site.Init(module, targetArea, modules, overlayMaterial, constructionColor);
-
-            // Segment bazy: podpięty do złącza, wnosi własne 3 wolne złącza.
-            // (Po placu budowy, żeby znaczniki złączy nie dostały „budowlanego” materiału.)
-            if (targetConnector != null)
-            {
-                instance.AddComponent<BaseSegment>().Init(module.DisplayName, targetArea, grid, targetConnector);
-            }
+            CreateBuilding(module, targetArea, rotation, targetConnector, out ConstructionSite site);
 
             ClearPlacement();
             GameSounds.Play(GameSound.Place);
             SetTransientStatus(site != null && !site.IsComplete
                 ? $"Plac budowy: {module.DisplayName} – czeka na załogę"
                 : $"Postawiono: {module.DisplayName}");
+        }
+
+        /// <summary>
+        /// Plac budowy na siatce: zajęte pola, przeszkoda dla nawigacji, a segment bazy podpięty do złącza.
+        /// Moduł zacznie działać, gdy załoga skończy budowę (ConstructionSite).
+        /// </summary>
+        private GameObject CreateBuilding(ModuleDefinition module, RectInt area, Quaternion rotation,
+            BaseSegment.Connector connector, out ConstructionSite site)
+        {
+            GameObject instance = Instantiate(module.Prefab, grid.AreaCenter(area), rotation, buildingsParent);
+            instance.name = module.DisplayName;
+            var building = instance.AddComponent<PlacedBuilding>();
+            building.Init(module, area, connector);
+            grid.Occupy(area, building);
+
+            // Astronauci obchodzą budynek, a moduł działa dopiero po zbudowaniu przez załogę.
+            NavObstacle.AddFor(instance, grid, area);
+            site = instance.AddComponent<ConstructionSite>();
+            site.Init(module, area, modules, overlayMaterial, constructionColor);
+
+            // Segment bazy: podpięty do złącza, wnosi własne 3 wolne złącza.
+            // (Po placu budowy, żeby znaczniki złączy nie dostały „budowlanego” materiału.)
+            if (connector != null)
+            {
+                instance.AddComponent<BaseSegment>().Init(module.DisplayName, area, grid, connector);
+            }
+
+            return instance;
+        }
+
+        /// <summary>
+        /// Wczytanie zapisu: stawia budynek bez płacenia, z gotową częścią budowy (workDone godzin).
+        /// Gdy praca jest pełna, od razu działa (ModuleRuntime).
+        /// </summary>
+        public GameObject RestoreBuilding(ModuleDefinition module, RectInt area, Quaternion rotation,
+            BaseSegment.Connector connector, float workDone)
+        {
+            if (module == null || module.Prefab == null) return null;
+            GameObject instance = CreateBuilding(module, area, rotation, connector, out ConstructionSite site);
+            if (site != null) site.RestoreWork(workDone);
+            return instance;
         }
 
         /// <summary>Wyjście z trybu budowy bez stawiania.</summary>

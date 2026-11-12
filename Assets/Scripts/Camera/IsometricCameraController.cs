@@ -145,8 +145,71 @@ namespace MarsColony.CameraControl
             EnhancedTouchSupport.Disable();
         }
 
+        /// <summary>
+        /// Menu na ekranie: kamera nie reaguje na mysz, dotyk i klawisze.
+        /// Z IdleSpin &gt; 0 powoli obraca się wokół środka widoku (tło ekranu początkowego).
+        /// </summary>
+        public bool InputLocked { get; set; }
+
+        /// <summary>Obrót w stopniach na sekundę, gdy wejście jest zablokowane (0 = stoi).</summary>
+        public float IdleSpin { get; set; }
+
+        private float shakeAmplitude;
+        private float shakeStart;
+        private float shakeSeconds;
+
+        /// <summary>Wstrząs kamery (przyziemienie rakiety, wybuch), w czasie rzeczywistym, wygasa sam.</summary>
+        public void Shake(float amplitude, float seconds)
+        {
+            // Silniejszy wstrząs zastępuje słabszy, który jeszcze trwa.
+            float left = ShakeNow();
+            if (amplitude < left) return;
+            shakeAmplitude = amplitude;
+            shakeStart = Time.unscaledTime;
+            shakeSeconds = Mathf.Max(0.05f, seconds);
+        }
+
+        private float ShakeNow()
+        {
+            if (shakeAmplitude <= 0f) return 0f;
+            float t = (Time.unscaledTime - shakeStart) / shakeSeconds;
+            if (t >= 1f)
+            {
+                shakeAmplitude = 0f;
+                return 0f;
+            }
+
+            return shakeAmplitude * (1f - t) * (1f - t);
+        }
+
+        /// <summary>Widok do zapisu gry: środek, przybliżenie i obrót.</summary>
+        public void GetView(out Vector3 position, out float viewZoom, out float yaw)
+        {
+            position = transform.position;
+            viewZoom = zoom;
+            yaw = targetYaw;
+        }
+
+        /// <summary>Wczytanie zapisu: ustawia widok od razu, bez płynnego przejścia.</summary>
+        public void SetView(Vector3 position, float viewZoom, float yaw)
+        {
+            transform.position = position;
+            zoom = Mathf.Clamp(viewZoom, minZoom, maxZoom);
+            currentYaw = targetYaw = yaw;
+            hasFocusTarget = false;
+            ClampPosition();
+            ApplyCameraTransform();
+        }
+
         private void Update()
         {
+            if (InputLocked)
+            {
+                currentYaw = targetYaw = currentYaw + IdleSpin * Time.unscaledDeltaTime;
+                ApplyCameraTransform();
+                return;
+            }
+
             UpdateRotation();
             ApplyCameraTransform();
 
@@ -552,6 +615,14 @@ namespace MarsColony.CameraControl
             Quaternion localRotation = Quaternion.Euler(pitch, 0f, 0f);
             cam.transform.localRotation = localRotation;
             cam.transform.localPosition = localRotation * new Vector3(0f, 0f, -distance);
+            float shake = ShakeNow();
+            if (shake > 0f)
+            {
+                // Drgania w płaszczyźnie ekranu, skalowane przybliżeniem (z daleka widać je tak samo).
+                float time = Time.unscaledTime * 28f;
+                var offset = new Vector3(Mathf.PerlinNoise(time, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, time) - 0.5f, 0f);
+                cam.transform.localPosition += localRotation * offset * (shake * zoom * 0.25f);
+            }
             cam.orthographicSize = zoom;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = distance * 3f;

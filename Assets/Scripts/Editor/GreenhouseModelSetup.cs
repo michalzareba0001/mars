@@ -107,9 +107,9 @@ namespace MarsColony.EditorTools
             EndWall(b, -HalfLength, false);
             EndWall(b, HalfLength, true);
 
-            // Korytarz do złącza (od strony −Z) i drzwi.
-            b.Box(Steel, new Vector3(0f, 0.6f, -HalfLength - 0.55f), new Vector3(0.9f, 0.9f, 1.1f));
-            b.Box(Dark, new Vector3(0f, 0.6f, -HalfLength - 1.1f), new Vector3(0.7f, 0.7f, 0.04f));
+            // Śluza wejściowa (od strony −Z): krótki przedsionek z drzwiami – szklarnia stoi osobno, bez łącznika do bazy.
+            b.Box(Steel, new Vector3(0f, 0.65f, -HalfLength - 0.1f), new Vector3(1f, 1.02f, 0.26f));
+            b.Box(Dark, new Vector3(0f, 0.62f, -HalfLength - 0.24f), new Vector3(0.62f, 0.86f, 0.03f));
 
             // Moduł techniczny na drugim końcu (nawadnianie, oświetlenie).
             b.Box(Dark, new Vector3(0f, 0.45f, HalfLength + 0.2f), new Vector3(1.2f, 0.6f, 0.4f));

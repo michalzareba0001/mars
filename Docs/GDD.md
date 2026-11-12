@@ -10,7 +10,7 @@ Trzech astronautów pierwszej misji ląduje na Marsie z zapasami na ok. 45 soli 
 | --- | --- |
 | Gatunek | Symulator kolonii / przetrwania z elementami strategii (bliżej Surviving Mars i Frostpunka niż klasycznego RTS-a) |
 | Platformy | PC i telefony (Android, później iOS), a w późniejszym etapie przeglądarka (Unity Web); jeden projekt |
-| Styl | Izometryczny low-poly 3D, kamera ortograficzna pod stałym kątem (wizualizacja A) |
+| Styl | Izometryczny 3D, kamera ortograficzna pod stałym kątem (wizualizacja A). Kierunek: realizm – teren jak na zdjęciach z łazików, metal odbijający otoczenie, filmowe światło (szczegóły w „Wygląd i grafika”) |
 | Silnik | Unity 6, język C# |
 | Tempo | Czas płynie w solach; pauza oraz prędkości ×1 i ×3 |
 | Poziom realizmu | Przystępny: proste paski i liczby zamiast prawdziwej fizyki |
@@ -83,7 +83,7 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 | Tlen | Butle (kapsuła A), recykling rakiety | Generator tlenu (elektroliza wody) | Załoga, wyjścia na zewnątrz |
 | Woda | Zbiorniki (kapsuła A) | Ekstraktor lodu z gruntu (28,75 L/sol na poz. 1), recykling | Załoga, szklarnia, generator tlenu |
 | Jedzenie | Racje (kapsuła A) | Szklarnia, zbiory po kilkudziesięciu solach | Załoga |
-| Energia | Ogniwa awaryjne rakiety | Panele słoneczne, później reaktor | Prawie każdy moduł |
+| Energia | Ogniwa awaryjne rakiety | Panele słoneczne, wiatraki (dzień i noc, mocniej w burzy), później reaktor | Prawie każdy moduł |
 | Materiały budowlane | Kapsuła B | Warsztat (z rudy: 1,2 t → 1 t/sol) | Budowa, kable, rury, tory, centrum badań |
 | Ruda metali ziem rzadkich | – | Łaziki ze złóż, później kopalnia w kraterze | Warsztat |
 | Części zamienne | Zapas startowy | Centrum badań (z materiałów: 0,3 t → 2 części/sol przy pełnej obsadzie) | Naprawy awarii (bez części naprawa trwa dużo dłużej), ulepszenia, droższe budynki |
@@ -92,7 +92,8 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 
 - **Lód → woda → tlen.** Ekstraktor daje wodę, generator robi z niej tlen, ale zjada dużo energii.
 - **Woda + energia + światło → jedzenie.** Szklarnia daje pierwsze plony dopiero po kilkudziesięciu solach, więc trzeba ją postawić wcześnie.
-- **Słońce → energia → bateria.** W czasie burzy piaskowej panele dają prawie zero, więc bateria decyduje, czy baza przetrwa.
+- **Słońce i wiatr → energia → bateria.** W czasie burzy piaskowej panele dają prawie zero – przetrwanie zależy od baterii
+  i wiatraków (na co dzień połowa mocy panelu, ale w burzy trzy razy więcej).
 - **Krater → ruda → warsztat → materiały i części.** Kopalnia w kraterze wysyła rudę torami (wagoniki) do warsztatu w bazie.
 
 Zasada przystępności: gracz widzi przy każdym zasobie stan i bilans na sol (np. „Woda 412 L, −3 / sol”) oraz ostrzeżenie, za ile soli się skończy.
@@ -126,7 +127,7 @@ Pierwsza ekipa to trzy z tych pięciu specjalizacji; dwie pozostałe mogą przyl
 ### Potrzeby i życie w bazie
 
 Każdy astronauta ma cztery potrzeby (0–100): **sen**, **jedzenie**, **higiena**, **rozrywka**. Zaspokaja je w segmentach bazy:
-sypialnia (śpi, 4 łóżka), kuchnia (je posiłek, zużywa jedzenie), prysznice (bierze prysznic, zużywa wodę), pokój relaksu
+sypialnia (śpi, 3 miejsca na piętro), kuchnia (je posiłek, zużywa jedzenie), prysznice (bierze prysznic, zużywa wodę), pokój relaksu
 (ogląda telewizję). W rakiecie da się zrobić wszystko, ale gorzej i wolniej (koja, racje, chusteczki, książka).
 
 - Gdy nie ma pracy, astronauci siedzą w bazie i robią coś dla siebie; gdy pojawi się zadanie, wychodzą.
@@ -137,7 +138,12 @@ sypialnia (śpi, 4 łóżka), kuchnia (je posiłek, zużywa jedzenie), prysznice
 
 Załoga sama dzieli się pracą: najpierw zadania, którymi nikt się nie zajmuje; przy jednym zadaniu samodzielnie pracują najwyżej 2 osoby (3 przy większej załodze), więcej tylko na polecenie gracza.
 
-Gracz przydziela zadania ręcznie albo ustawia priorytety (np. „naprawy najpierw”), a postacie same biorą się za kolejne prace.
+Gracz przydziela zadania ręcznie albo oznacza zadania jako **priorytet** (np. „najpierw prąd”), a postacie same biorą się za kolejne prace.
+
+**Priorytety:** przycisk „Zadania” (obok „Budowa”) otwiera listę prac załogi – budowy, naprawy, czyszczenie paneli, ulepszenia,
+kable i rury, rozbiórki, rozładunek kapsuł – z przyciskiem „Priorytet” przy każdej. To samo w panelu budynku („Oznacz jako priorytet”),
+gdy budynek ma naprawę, czyszczenie albo ulepszenie. Zadanie z priorytetem: wolni astronauci i ci przy zwykłej pracy przechodzą do niego
+najpierw (może pracować pełna obsada, np. 3 osoby przy budowie), roboty też biorą je jako pierwsze. Priorytet znika sam po zakończeniu zadania.
 
 ### Narodziny i dzieci
 
@@ -169,9 +175,10 @@ Rakieta ma 4 złącza. Każdy dobudowany segment podpina się do wolnego złącz
 łańcuchem w dowolną stronę. W środku płyną prąd i woda – segmentów nie trzeba łączyć kablami. Segmenty mają okna.
 
 **Segmenty bazy wokół rakiety to tylko budynki mieszkalne**: sypialnia, kuchnia, prysznice, pokój relaksu, siłownia,
-ambulatorium. Każdego typu można mieć tylko jeden – wyjątkiem są sypialnie (4 łóżka, na poziomie 2: 6, na poziomie 3: 8).
+ambulatorium. Każdego typu można mieć tylko jeden – wyjątkiem są sypialnie (marsjańskie wieżowce: 3 osoby na piętro,
+pięter tyle, ile poziom bazy – do 10).
 Budynki produkcyjne i magazyny (szklarnia, warsztat, generator tlenu, recykler wody, magazyny) stoją osobno na zewnątrz
-i łączy się je z bazą kablem/rurą. Ludzie chodzą do nich do pracy (pracują w środku hali) i wracają do bazy jeść, spać
+i łączy się je z bazą kablem/rurą. Nie mają łącznika do bazy – mają własną śluzę wejściową (przedsionek z drzwiami). Ludzie chodzą do nich do pracy (pracują w środku hali) i wracają do bazy jeść, spać
 i odpoczywać. Kto w chwili burzy jest w hali, zostaje i pracuje; na zewnątrz nikt nie wyjdzie.
 
 | Segment | Co daje |
@@ -224,6 +231,7 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 | Kino | Pokój relaksu + co najmniej 8 mieszkańców |
 | Szkoła | Sypialnia + Kuchnia + co najmniej 12 mieszkańców |
 | Stacja meteo | Panele + Bateria |
+| Wiatrak | Panele |
 | Kopalnia | Warsztat na poziomie 2 |
 
 ### Łaziki i złoża rudy
@@ -231,7 +239,8 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 Na początku rudę zbierają łaziki, a kopalnia w kraterze przychodzi później (warsztat poz. 2).
 - Po wylądowaniu na mapie pojawia się kilka złóż rudy na powierzchni (po 4–8 t). Złoża się wyczerpują.
 - Łazik buduje się w warsztacie albo w garażu łazików (klik w budynek → „Zbuduj łazik”): koszt płacony od razu.
-  W warsztacie składanie idzie tylko z obsługą, garaż składa sam (bez obsługi). Limit: 3 łaziki na warsztat, garaż dodaje 2
+  W warsztacie składanie idzie tylko z obsługą, garaż składa sam (bez obsługi). Pierwszy łazik jest w cenie garażu –
+  zaczyna się składać sam zaraz po zbudowaniu (gdy garaż ma prąd). Limit: 3 łaziki na warsztat, garaż dodaje 2
   (ulepszony 3 / 4).
 - Łazik sam jeździ do najbliższego złoża (rozkładają się po różnych złożach), ładuje rudę, wraca do warsztatu lub garażu
   i oddaje ją do magazynu. Zużywa prąd w czasie jazdy; bez prądu staje, w burzę wraca do bazy, przy pełnym magazynie rudy czeka.
@@ -262,16 +271,19 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 | --- | --- | --- |
 | Panele słoneczne | Wzniesienia (do 150%, w dolinie ~60%) | Kabel |
 | Bateria | Dowolny | Kabel (węzeł: panele → bateria → baza) |
+| Wiatrak | Wzniesienia (jak panele) | Kabel; 2×2 pola, prąd dzień i noc: 9 kWh/sol (połowa średniej panelu), w burzy i cyklonie ×3 (27 kWh/sol); koszt 2 t materiałów + 1 część (panel: 1 t) |
 | Ekstraktor wody | Dno doliny (do 150%, na równinie 40%) | Kabel (prąd) + rura (woda) |
 | Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory (ruda, wagonik); dostępna od warsztatu poz. 2 |
 | Lądowisko | Płaski teren | –; płyta 10×10 pól |
 | Stacja meteo | Dowolny | Kabel; prognoza burzy o 3 sole wcześniej i burza krótsza o 1 sol (min. 1 sol) |
-| Garaż łazików | Dowolny | Kabel (ładowanie); składa łaziki (bez obsługi), +2 łaziki, baza dla łazików |
-| Zbiornik tlenu | Dowolny | Rura (tlen płynie rurami); +150 kg tlenu (rakieta mieści 120 kg) |
-| Wieża ciśnień | Dowolny (2×2) | Rura; +800 L wody (rakieta mieści 500 L) |
+| Garaż łazików | Dowolny | Kabel (ładowanie); pierwszy łazik w cenie garażu (składa się sam), kolejne zleca się ręcznie (bez obsługi); +2 łaziki, baza dla łazików |
+| Zbiornik tlenu | Dowolny (4×4, kula na nogach, ok. 8 m – podobny do wieży ciśnień) | Rura (tlen płynie rurami); +400 kg tlenu (rakieta mieści 120 kg) |
+| Wieża ciśnień | Dowolny (4×4, ok. 8,6 m wysokości) | Rura; +800 L wody (rakieta mieści 500 L) |
 | Fabryka robotów | Płaski teren | Kabel; obsługa 1–2 osoby, składa roboty (do 4 na fabrykę) |
 
 - Instalacja niepodłączona do bazy stoi („niepodłączony – poprowadź kabel do bazy”), a bateria bez kabla nie daje magazynu.
+- **Budynki stykające się ścianami są połączone bez kabla i rury** – prąd, woda i tlen przechodzą z budynku na budynek
+  (np. garaż postawiony przy podłączonym warsztacie od razu ma prąd). Wystarczy wspólna krawędź pola, sam narożnik nie wystarcza.
 - Połączenie można prowadzić przez inne budynki tego samego rodzaju sieci (np. panel → panel → bateria → baza).
 - Kładzenie: „klik źródło → klik cel”, trasa sama omija budynki; koszt = materiały za każde pole trasy, a załoga układa je pole po polu (działa po ułożeniu całości).
   Wybranie dwóch połączonych już budynków pozwala zlecić rozbiórkę połączenia (zwrot połowy kosztu).
@@ -289,19 +301,28 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
   nieukończone połączenie znika od razu z pełnym zwrotem).
 - Nie da się rozebrać rakiety, segmentu, do którego podpięte są dalsze segmenty, ani lądowiska ze statkiem.
 
-### Poziomy budynków
+### Poziomy budynków i poziom bazy
 
-Każdy budynek (poza rakietą) ma co najmniej **3 poziomy**; dane pozwalają dodać kolejne.
-Klik w budynek (albo w segment na liście w panelu bazy) otwiera panel budynku z przyciskiem „Ulepsz” i opisem, co da
-następny poziom. Ulepszenie kosztuje materiały i części, a potem załoga (albo robot) pracuje przy nim jak przy budowie
-(budynek działa dalej). Poziomy 2 i 3:
+Są dwa rodzaje ulepszeń:
+- **Budynki wolnostojące** (panele, ekstraktor, szklarnia, warsztat, magazyny, garaż...) ulepsza się **każdy z osobna** –
+  klik w budynek → „Ulepsz”.
+- **Segmenty połączone z bazą** (sypialnie, kuchnia, prysznice, pokój relaksu, siłownia, ambulatorium, kino, szkoła)
+  mają **wspólny poziom bazy** (1–10). Ulepsza się go z panelu dowolnego segmentu („Ulepsz bazę”), a załoga pracuje przy
+  rakiecie (centrum bazy). Nowo zbudowany segment od razu ma poziom bazy. Koszt rośnie z poziomem (poz. 2: 3 t materiałów,
+  1 część, 14 h pracy … poz. 10: 9 t, 5 części, 38 h).
+- **Sypialnie rosną w górę:** każdy poziom bazy to kolejne piętro, na piętrze mieszkają **3 osoby**, najwyżej **10 pięter**
+  (30 osób w jednej sypialni) – marsjańskie wieżowce. Pozostałe segmenty mają z poziomem bazy lepsze efekty (do poz. 3).
+
+Ulepszenie kosztuje materiały i części, a potem załoga (albo robot) pracuje przy nim jak przy budowie (budynek działa dalej).
+Poziomy 2 i 3:
 
 | Budynek | Co daje wyższy poziom |
 | --- | --- |
 | Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody, centrum badań | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
 | Bateria, magazyn rudy, magazyn jedzenia, zbiornik tlenu, wieża ciśnień | Magazyn ×1,5 / ×2 |
-| Sypialnia / habitat | 6 / 8 łóżek (habitat 8 / 10) |
-| Kuchnia, prysznice | Czynności ×1,3 / ×1,6 szybciej |
+| Sypialnia | Poziom bazy = liczba pięter, 3 osoby na piętro (do 10 pięter) |
+| Habitat | 8 / 10 miejsc (poziom bazy) |
+| Kuchnia, prysznice (poziom bazy) | Czynności ×1,3 / ×1,6 szybciej |
 | Pokój relaksu, kino | Czynności ×1,3 / ×1,6 szybciej, morale kolonii ×1,25 / ×1,5 |
 | Siłownia | Czynności ×1,3 / ×1,6 szybciej, morale kolonii ×1,5 / ×2 |
 | Szkoła | Morale kolonii i tempo dorastania dzieci ×1,25 / ×1,5 |
@@ -325,7 +346,7 @@ Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wypr
 
 | Zdarzenie | Ostrzeżenie | Skutki | Jak się przygotować |
 | --- | --- | --- | --- |
-| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu, zakaz wyjść i budowy na zewnątrz, zapylone panele po burzy | Naładowana bateria, zapasy pod dachem, czyszczenie paneli |
+| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×3), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje | Naładowana bateria, wiatraki, zapasy pod dachem |
 | Cyklon piaskowy | 2–3 sole (stacja meteo +3) | Co 3–6 miesięcy (90–180 soli) zamiast zwykłej burzy; trwa 5–7 soli (meteo nie skróci poniżej 5): panele bez prądu, zakaz wyjść, ok. 35% budynków się psuje (dłuższa naprawa), ok. 35% kabli, rur i torów zostaje rozerwanych w połowie – trzeba je ułożyć ponownie; po cyklonie panele całkiem zasypane | Pełne baterie, części zamienne, roboty (naprawiają mimo cyklonu) |
 | Trzęsienie ziemi | Brak | Uszkodzone moduły i korytarze, wycieki wody lub tlenu | Części zamienne, inżynier w gotowości |
 | Burza słoneczna | 1 sol | Promieniowanie dla osób na zewnątrz, opóźnienie dostawy | Schron, praca wewnątrz |
@@ -366,6 +387,16 @@ losowane, a szanse zależą od lądowiska:
 | Poziom 2 | 10% | 2% |
 | Poziom 3 | 4% | 0,5% |
 
+**Lądowanie to kluczowy moment misji:**
+
+- **Przypomnienia:** 5 soli przed terminem i 1 sol przed (ważny komunikat z dźwiękiem ostrzeżenia), ze stanem lądowiska i szansami na twarde lądowanie / katastrofę. Po opóźnieniu startu przypomnienia przychodzą od nowa.
+- **Kamera** sama przesuwa się nad miejsce lądowania, gdy statek zaczyna schodzić.
+- **Zejście (8 s):** spadek na słabym ciągu, potem pełne hamowanie silnikami: trzy płomienie z dysz, słup ognia, pomarańczowa poświata, smuga dymu; nisko nad ziemią silniki zdmuchują pył, a ogień rozlewa się po gruncie. Ryk silników narasta z ciągiem.
+- **Przyziemienie:** fala uderzeniowa – pierścień pyłu rozchodzi się na boki, nad miejscem wznosi się chmura, rozbłysk ognia, huk i wstrząs kamery; silniki gasną. Twarde lądowanie: statek chwieje się przed przyziemieniem, mocniejszy wstrząs.
+- **Katastrofa:** od połowy zejścia statek traci panowanie (przechył, dławiący się płomień, znoszenie w stronę upadku), potem wybuch – kula ognia, iskry, błysk, fala pyłu, mocny wstrząs; wrak jest osmalony, płonie ok. 30 s, a słup czarnego dymu tli się jeszcze dłużej.
+- **Start po 2 solach:** rozruch na ziemi (statek drży, pył i ogień), potem statek odrywa się i przyspiesza.
+- Ta sama oprawa (silniki, pył, fala, huk) jest przy lądowaniu pierwszej rakiety.
+
 Na później: zamawianie ładunku z limitem masy, rozrzucony ładunek i łazik do jego zbierania.
 
 ## Etapy gry
@@ -380,6 +411,48 @@ Gra dzieli się na trzy etapy rozdzielone progami: dostawą drugiej ekipy i samo
 
 **W prototypie:** gra jest ciągła – łańcuch misji (samouczek, lądowisko, łóżka, naprawy) i dostawy co 90 soli,
 bez ekranu wygranej. **Porażka:** ginie cała załoga.
+
+## Wygląd i grafika
+
+Kierunek: realistyczny Mars, czytelny z kamery izometrycznej.
+
+Krok 1 – planeta, światło, atmosfera:
+- **Teren:** gładka powierzchnia i tekstura całej mapy liczona z rzeźby terenu – rdzawo-beżowy regolit i jasny pył,
+  ciemny bazaltowy piasek na dnie doliny i kraterów oraz w smugach wiatru, skała z warstwami na stromych zboczach,
+  jasne promienie wyrzutów wokół kraterów, przyciemnienie w zagłębieniach; na wierzchu drobna tekstura ziarna i kamyków.
+- **Światło i atmosfera:** ciepłe słońce nisko nad horyzontem (długie cienie), maślano-rdzawe niebo, pył w powietrzu
+  (mgiełka; w nocy ciemna, w burzy gęsta i ruda), filmowe mapowanie tonów (ACES), korekta kolorów (chłodne cienie,
+  ciepłe światła), delikatna poświata, winieta i ziarno.
+- **Materiały:** prawdziwe parametry PBR – stal nierdzewna i metal odbijają otoczenie (sonda odbić odświeżana co kilka
+  sekund), panele malowane i tkanina są matowe, szkło i ogniwa słoneczne błyszczą.
+- **Jakość:** wygładzanie krawędzi (MSAA 4× na PC, 2× na telefonie), cienie 4096 px, okluzja otoczenia (SSAO) na PC.
+  Przeglądarka/telefon: lżejsze ustawienia (tekstura mapy 512 px, bez SSAO).
+
+Krok 2 – pył na budynkach: shader „Dusty Lit” (kopia URP Lit + warstwa pyłu) na budynkach, pojazdach i skałach –
+kurz na dole ścian (do ok. 0,9 m, nierówny), pył na dachach i półkach, ciemne zacieki na ścianach. W czasie burzy pyłu
+przybywa, po burzy powoli opada. Szkło, ogniwa słoneczne, lampki i skafandry zostają czyste.
+
+Krok 3 – astronauci: realistyczny skafander – gładkie bryły z fakturą tkaniny, hełm ze złotą lustrzaną szybą i lampkami,
+panel sterowania na piersi z przewodami do plecaka podtrzymywania życia, metalowe łożyska w barkach, nadgarstkach i pasie,
+harmonijki na kolanach i łokciach, rękawice, masywne buty, opaski w kolorze specjalizacji.
+
+Krok 4 – skały i efekty: głazy bazaltowe (nieregularne bryły z płaskimi przełamaniami, przysypane pyłem), pył spod kół
+łazików i robotów, burza piaskowa na ekranie (kłęby pyłu i smugi piasku niesione wiatrem; cyklon gęstszy).
+
+Krok 5 – więcej detali i lepsza jakość:
+- **Światło:** mocne słońce i słabe światło otoczenia (rzadka atmosfera) – głębokie cienie i wyraźna bryła; mocniejsze
+  SSAO, większy kontrast, chłodniejsza korekta kolorów (grunt „maślany”, nie pomarańczowy). Noc niebieskawa, ale grywalna.
+- **Modele:** walce i kopuły są gładkie i gęste (zamiast kanciastych), skrzynki mają wąskie fazki na krawędziach
+  (łapią światło jak blacha) – dotyczy wszystkich budynków, pojazdów i robotów.
+- **Rakieta:** nowy model z kodu – srebrna stal nierdzewna, spawy między sekcjami, ostrołukowy nos, płetwy, cztery nogi
+  lądownicze, trzy dysze, silniczki manewrowe, okna w ramkach, właz z lampką, drabina i płyta lądowiska.
+- **Grunt:** płaty jasnej skały macierzystej popękanej na płyty, zmarszczki wiatru na ciemnym piasku, jaśniejsze zbocza.
+- **Kamienie:** tysiące drobnych kamieni (8–40 cm) w skupiskach na całej mapie, także przy bazie, plus głazy na zboczach;
+  tekstura bazaltu (rdzawy nalot, pęknięcia, pęcherzyki). Kamienie z jednego fragmentu mapy 16×16 m są złączone w jedną
+  siatkę (wydajność); pod budynkiem znikają. Telefon i przeglądarka: 40% drobnych i 60% dużych kamieni.
+- **Pył przy gruncie:** przy spokojnej pogodzie nisko nad terenem płyną delikatne smugi pyłu.
+
+Wszystko ustawia menu Mars Colony → Grafika: realistyczny wygląd; podgląd bez trybu Play: Grafika: podgląd bazy.
 
 ## Interfejs i sterowanie
 
@@ -407,6 +480,22 @@ Obrót kamery: mysz – przeciągnięcie środkowym albo lewym i prawym przycisk
 | Pauza | Przycisk | Spacja |
 
 Przyciski mają co najmniej 44 px, żeby dało się w nie trafić palcem, a pauza jest zawsze pod ręką, bo w tej grze to podstawowe narzędzie planowania.
+
+### Ekran początkowy i menu gry
+
+- **Ekran początkowy** (po uruchomieniu gry): Kontynuuj (najnowszy zapis, z opisem: sol, liczba osób, data) / Nowa gra / Wczytaj grę / Ustawienia / Wyjdź z gry. W tle powoli obraca się mapa Marsa; lądowanie zaczyna się dopiero po „Nowa gra”.
+- **Menu pauzy** (przycisk „Menu” na górnym pasku albo Esc / przycisk wstecz na Androidzie, gdy nie ma otwartego panelu): Wróć do gry / Zapisz grę / Wczytaj grę / Ustawienia / Menu główne / Wyjdź z gry. Gdy menu jest otwarte, czas stoi.
+- **Ustawienia:** głośność muzyki i efektów, pełny ekran (PC i przeglądarka), autozapis (wyłączony / 5 / 10 / 15 min). Jakość grafiki – tylko gdy platforma ma więcej niż jeden poziom.
+- W przeglądarce nie ma przycisku „Wyjdź z gry” (strony nie da się zamknąć z gry).
+
+### Zapis gry
+
+- **Sloty:** 5 ręcznych + autozapis. Ręczny zapis nadpisuje slot po potwierdzeniu; każdy zapis można usunąć.
+- **Autozapis:** domyślnie co 10 minut prawdziwego czasu gry (pauza się nie liczy), na telefonie także przy zejściu aplikacji w tło.
+- **Kiedy nie można zapisać:** przed wylądowaniem rakiety, w trakcie podchodzenia statku do lądowania (kilka sekund) i po końcu gry. Autozapis czeka wtedy na pierwszą możliwą chwilę.
+- **Co jest zapisywane:** czas, zasoby, wszystkie budynki (place budowy z postępem, działające z poziomem, awarią, kurzem, uprawą, ulepszaniem, rozbiórki w toku), kable, rury i tory (z ułożoną częścią), kapsuły i kontenery, wraki, złoża rudy, załoga (potrzeby, zdrowie, morale, dzieci, przydziały, niesione paczki), roboty, łaziki i ich budowy, misja, dostawy (także statek stojący na lądowisku), burze i cyklony, priorytety zadań, widok kamery.
+- **Czego nie zapisujemy:** bieżących czynności załogi i pojazdów – po wczytaniu każdy sam wybiera, co robić (tablica zadań odbudowuje się ze stanu świata). Zmarłych nie odtwarzamy.
+- **Technicznie:** JSON w PlayerPrefs (działa też w przeglądarce, gdzie limit to ok. 1 MB – zapis bazy z prototypu ma ok. 8 KB). Wczytanie ładuje scenę od nowa i odtwarza w niej świat.
 
 ## Zakres prototypu (MVP)
 

@@ -51,6 +51,10 @@ namespace MarsColony.Mission
         [SerializeField] private ModuleDefinition landingPadModule;
         [Tooltip("Rodzic kontenerów z ładunkiem (porządek w Hierarchy)")]
         [SerializeField] private Transform containersParent;
+        [Tooltip("Ogień silników, pył, fala uderzeniowa i wybuch")]
+        [SerializeField] private RocketEffects effects;
+        [Tooltip("Kamera – przy lądowaniu sama pokazuje miejsce")]
+        [SerializeField] private MarsColony.CameraControl.IsometricCameraController cameraController;
 
         /// <summary>Statek z dostawą wylądował (numer dostawy: 1, 2, 3...).</summary>
         public event Action<int> Arrived;
@@ -68,6 +72,12 @@ namespace MarsColony.Mission
         public ModuleDefinition LandingPadModule => landingPadModule;
 
         private bool delayDecided;
+        /// <summary>Przypomnienia „za 5 soli” i „jutro ląduje” już wysłane (dla najbliższej dostawy).</summary>
+        private bool reminded5;
+        private bool reminded1;
+        private RocketExhaust exhaust;
+        /// <summary>Ile sekund silniki pracują na ziemi przed oderwaniem się przy starcie.</summary>
+        private const float IgnitionSeconds = 1.8f;
         private ShipPhase phase;
         private GameObject ship;
         private Vector3 shipTarget;
@@ -91,14 +101,104 @@ namespace MarsColony.Mission
             if (phase != ShipPhase.None && phase != ShipPhase.Departing) return;
 
             DecideDelay();
+            CheckReminders();
             if (clock.TotalSols >= NextDeliverySol) StartLanding();
         }
+
+        // ---------- Zapis gry ----------
+
+        /// <summary>Statek właśnie schodzi do lądowania – wtedy nie zapisujemy (to trwa kilka sekund).</summary>
+        public bool CanSaveNow => phase != ShipPhase.Descending;
+
+        public SaveSystem.DeliverySave CaptureState(Func<ModuleRuntime, int> idOf)
+        {
+            var state = new SaveSystem.DeliverySave
+            {
+                nextDeliverySol = NextDeliverySol,
+                arrived = DeliveriesArrived,
+                delayed = IsDelayed,
+                delayDecided = delayDecided,
+                nextNewcomer = nextNewcomer,
+                lastOutcome = (int)LastOutcome,
+                reminded5 = reminded5,
+                reminded1 = reminded1
+            };
+
+            // Statek stojący na ziemi zapisujemy; odlatujący po prostu znika.
+            if (phase == ShipPhase.Landed && ship != null)
+            {
+                state.shipLanded = true;
+                state.shipName = ship.name;
+                state.shipPosition = ship.transform.position;
+                state.shipRotation = ship.transform.rotation;
+                state.shipTarget = shipTarget;
+                state.shipArea = new SaveSystem.CellRect(shipArea);
+                state.shipOccupiesGrid = shipOccupiesGrid;
+                state.landingPad = landingPad != null ? idOf(landingPad) : -1;
+                state.landedAtSol = landedAtSol;
+                state.fallDirection = fallDirection;
+                state.wreckArea = new SaveSystem.CellRect(wreckArea);
+            }
+
+            return state;
+        }
+
+        public void RestoreState(SaveSystem.DeliverySave state, Func<int, ModuleRuntime> moduleOf)
+        {
+            NextDeliverySol = state.nextDeliverySol;
+            DeliveriesArrived = Mathf.Max(0, state.arrived);
+            IsDelayed = state.delayed;
+            delayDecided = state.delayDecided;
+            nextNewcomer = Mathf.Max(0, state.nextNewcomer);
+            LastOutcome = (LandingOutcome)state.lastOutcome;
+            reminded5 = state.reminded5;
+            reminded1 = state.reminded1;
+            if (!state.shipLanded) return;
+
+            ship = Instantiate(rocket.transform.Find("Visual").gameObject, state.shipPosition, state.shipRotation);
+            ship.name = string.IsNullOrEmpty(state.shipName) ? ShipName(DeliveriesArrived) : state.shipName;
+            shipTarget = state.shipTarget;
+            shipArea = state.shipArea.ToRect();
+            landingPad = moduleOf(state.landingPad);
+            landedAtSol = state.landedAtSol;
+            fallDirection = state.fallDirection;
+            wreckArea = state.wreckArea.ToRect();
+            shipOccupiesGrid = state.shipOccupiesGrid;
+            if (shipOccupiesGrid) grid.Occupy(shipArea, this);
+            phase = ShipPhase.Landed;
+        }
+
+        /// <summary>Wczytanie zapisu: wrak statku (ciemny, przewrócony) z rozbiórką w toku.</summary>
+        public void RestoreWreck(SaveSystem.WreckSave state, ResourceAmount[] yields)
+        {
+            GameObject wreck = Instantiate(rocket.transform.Find("Visual").gameObject, state.position, state.rotation);
+            wreck.name = string.IsNullOrEmpty(state.salvage.name) ? "Wrak statku" : state.salvage.name;
+            RocketEffects.Scorch(wreck);
+
+            var salvage = wreck.AddComponent<Salvageable>();
+            var ownedCells = new List<RectInt>();
+            foreach (SaveSystem.CellRect cells in state.salvage.cells)
+            {
+                RectInt rect = cells.ToRect();
+                grid.Occupy(rect, salvage);
+                ownedCells.Add(rect);
+            }
+
+            RectInt area = state.area.ToRect();
+            salvage.Init(wreck.name, area, ownedCells, grid, resources, yields, state.salvage.hoursTotal, true);
+            salvage.RestoreProgress(state.salvage.hoursLeft);
+            NavObstacle.AddFor(wreck, grid, area);
+        }
+
+        /// <summary>Rodzic kontenerów i kapsuł odtwarzanych z zapisu.</summary>
+        public Transform ContainersParent => containersParent;
 
         /// <summary>Do testów: najbliższa dostawa przyleci za podaną liczbę soli (bez losowania opóźnienia).</summary>
         public void ForceDeliveryIn(int sols)
         {
             NextDeliverySol = clock.CurrentSol + Mathf.Max(1, sols);
             delayDecided = true;
+            reminded5 = reminded1 = false;
             MessageLog.Post($"(test) Dostawa przyleci w solu {NextDeliverySol}.", 5f);
         }
 
@@ -130,6 +230,7 @@ namespace MarsColony.Mission
                 int delay = UnityEngine.Random.Range(settings.DelaySols.x, settings.DelaySols.y + 1);
                 NextDeliverySol += delay;
                 IsDelayed = true;
+                reminded5 = reminded1 = false;
                 MessageLog.Post($"Start: {ShipName(NextDeliveryNumber)} przesunięty o {TextFormat.Sols(delay)} (problem z rakietą). " +
                                 $"Nowy termin: sol {NextDeliverySol}. Racjonujcie zapasy.", 14f);
             }
@@ -137,6 +238,45 @@ namespace MarsColony.Mission
             {
                 MessageLog.Post($"{ShipName(NextDeliveryNumber)} wystartował z Ziemi. Przylot: sol {NextDeliverySol}.", 10f);
             }
+        }
+
+        // ---------- Przypomnienia ----------
+
+        /// <summary>Lądowanie statku to kluczowy moment: przypomnienie 5 soli i 1 sol przed terminem.</summary>
+        private void CheckReminders()
+        {
+            if (crew.Members.Count == 0) return; // przed wylądowaniem naszej rakiety
+            double left = NextDeliverySol - clock.TotalSols;
+            if (!reminded1 && left <= 1.0)
+            {
+                reminded1 = reminded5 = true;
+                Remind(false);
+            }
+            else if (!reminded5 && left <= 5.0)
+            {
+                reminded5 = true;
+                Remind(true);
+            }
+        }
+
+        private void Remind(bool fiveSols)
+        {
+            string ship = ShipName(NextDeliveryNumber);
+            ship = char.ToLowerInvariant(ship[0]) + ship.Substring(1);
+            ModuleRuntime pad = FindLandingPad(false);
+            string padText;
+            if (pad != null && !pad.IsBroken)
+                padText = $"Lądowisko poz. {pad.Level} gotowe ({DescribeChances(pad.Level)}).";
+            else if (pad != null)
+                padText = $"Lądowisko jest USZKODZONE – napraw je, inaczej statek siądzie obok bazy ({DescribeChances(0)}).";
+            else
+                padText = $"Nie ma lądowiska – statek siądzie obok bazy ({DescribeChances(0)}). Zbuduj lądowisko!";
+
+            string text = fiveSols
+                ? $"Za 5 soli (sol {NextDeliverySol}) ląduje {ship}. {padText} Zrób miejsce w magazynach na ładunek."
+                : $"Jutro ląduje {ship} (sol {NextDeliverySol})! {padText}";
+            GameSounds.Play(GameSound.Warning);
+            MessageLog.Post(text, 14f, true);
         }
 
         // ---------- Lądowanie ----------
@@ -174,6 +314,14 @@ namespace MarsColony.Mission
             ship.name = ShipName(NextDeliveryNumber);
             phase = ShipPhase.Descending;
             phaseStartTime = Time.unscaledTime;
+            if (effects != null)
+            {
+                exhaust = effects.AttachExhaust(ship);
+                exhaust.Thrust = 0.5f;
+            }
+
+            // Kluczowy moment – kamera sama pokazuje miejsce lądowania.
+            if (cameraController != null) cameraController.FocusOn(shipTarget);
             MessageLog.Post($"{ShipName(NextDeliveryNumber)} podchodzi do lądowania" +
                             (landingPad != null ? " na lądowisku!" : " – nie ma lądowiska, siada obok bazy!"), 6f);
         }
@@ -186,21 +334,83 @@ namespace MarsColony.Mission
             switch (phase)
             {
                 case ShipPhase.Descending:
-                    float eased = 1f - (1f - t) * (1f - t) * (1f - t);
-                    ship.transform.position = shipTarget + Vector3.up * (ShipStartHeight * (1f - eased));
+                    UpdateDescent(t);
                     if (t >= 1f) OnLanded();
                     break;
                 case ShipPhase.Landed:
                     if (clock.TotalSols - landedAtSol < settings.StayOnGroundSols) break;
-                    phase = ShipPhase.Departing;
-                    phaseStartTime = Time.unscaledTime;
-                    ship.transform.rotation = Quaternion.identity;
+                    BeginDeparture();
                     break;
                 case ShipPhase.Departing:
-                    ship.transform.position = shipTarget + Vector3.up * (ShipStartHeight * t * t);
-                    if (t >= 1f) RemoveShip();
+                    UpdateDeparture();
                     break;
             }
+        }
+
+        /// <summary>
+        /// Zejście: najpierw szybki spadek na słabym ciągu, potem pełne hamowanie silnikami nad samą ziemią.
+        /// Przed twardym lądowaniem statek się chwieje, przed katastrofą traci panowanie i przechyla się coraz mocniej.
+        /// </summary>
+        private void UpdateDescent(float t)
+        {
+            float eased = 1f - (1f - t) * (1f - t) * (1f - t);
+            Vector3 position = shipTarget + Vector3.up * (ShipStartHeight * (1f - eased));
+            Quaternion rotation = Quaternion.identity;
+            float burn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.45f, t));
+            float thrust = Mathf.Lerp(0.45f, 1f, burn);
+
+            Quaternion facingAway = fallDirection != Vector2Int.zero
+                ? Quaternion.LookRotation(new Vector3(fallDirection.x, 0f, fallDirection.y))
+                : Quaternion.identity;
+            float time = Time.unscaledTime;
+            if (LastOutcome == LandingOutcome.Catastrophe)
+            {
+                // Awaria silnika: płomień się dławi, statek przechyla się i znosi w stronę upadku.
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1f, t));
+                float wobble = Mathf.Sin(time * 9f) * 7f * k;
+                rotation = facingAway * Quaternion.Euler(32f * k + wobble, 0f, Mathf.Sin(time * 6.3f) * 6f * k);
+                position += new Vector3(fallDirection.x, 0f, fallDirection.y) * (2f * k);
+                thrust *= Mathf.Lerp(1f, 0.35f + 0.65f * Mathf.PerlinNoise(time * 6f, 1.7f), k);
+            }
+            else if (LastOutcome == LandingOutcome.Hard)
+            {
+                float k = Mathf.InverseLerp(0.7f, 1f, t);
+                rotation = facingAway * Quaternion.Euler(Mathf.Sin(time * 8f) * 5f * k + 6f * k, 0f, Mathf.Sin(time * 5.7f) * 3f * k);
+            }
+
+            ship.transform.SetPositionAndRotation(position, rotation);
+            if (exhaust != null) exhaust.Thrust = thrust;
+        }
+
+        /// <summary>Start do powrotu: silniki ruszają na ziemi (pył, huk), po chwili statek odrywa się i przyspiesza.</summary>
+        private void BeginDeparture()
+        {
+            phase = ShipPhase.Departing;
+            phaseStartTime = Time.unscaledTime;
+            ship.transform.rotation = Quaternion.identity;
+            ship.transform.position = shipTarget;
+            if (effects == null) return;
+            exhaust = effects.AttachExhaust(ship);
+            exhaust.Thrust = 1f;
+            effects.Shockwave(shipTarget, 0.7f);
+            effects.Shake(0.2f, IgnitionSeconds + 1f);
+        }
+
+        private void UpdateDeparture()
+        {
+            float elapsed = Time.unscaledTime - phaseStartTime;
+            if (elapsed < IgnitionSeconds)
+            {
+                // Rozruch: statek drży na podporach.
+                float jitter = 0.04f * Mathf.InverseLerp(0f, IgnitionSeconds, elapsed);
+                ship.transform.position = shipTarget + new Vector3(Mathf.PerlinNoise(elapsed * 30f, 0f) - 0.5f, 0f,
+                    Mathf.PerlinNoise(0f, elapsed * 30f) - 0.5f) * jitter * 2f;
+                return;
+            }
+
+            float t = Mathf.Clamp01((elapsed - IgnitionSeconds) / (settings.DescentSeconds + 2f));
+            ship.transform.position = shipTarget + Vector3.up * (ShipStartHeight * 1.4f * t * t);
+            if (t >= 1f) RemoveShip();
         }
 
         private void OnLanded()
@@ -211,11 +421,8 @@ namespace MarsColony.Mission
             int number = DeliveriesArrived;
 
             ShowOutcome(LastOutcome);
-            if (LastOutcome == LandingOutcome.Catastrophe)
-            {
-                LeaveWreck();
-                GameSounds.Play(GameSound.Alarm);
-            }
+            PlayTouchdown(LastOutcome);
+            if (LastOutcome == LandingOutcome.Catastrophe) LeaveWreck();
 
             var report = new StringBuilder();
             report.Append(OutcomeHeadline(number, LastOutcome));
@@ -250,6 +457,7 @@ namespace MarsColony.Mission
             NextDeliverySol += settings.IntervalSols;
             delayDecided = false;
             IsDelayed = false;
+            reminded5 = reminded1 = false;
 
             MessageLog.Post(report.ToString(), 14f, true);
             Arrived?.Invoke(number);
@@ -296,10 +504,30 @@ namespace MarsColony.Mission
             else if (outcome == LandingOutcome.Catastrophe)
             {
                 ship.transform.SetPositionAndRotation(shipTarget + Vector3.up * 1.2f, facingAway * Quaternion.Euler(78f, 0f, 0f));
-                var block = new MaterialPropertyBlock();
-                block.SetColor("_BaseColor", new Color(0.18f, 0.16f, 0.15f));
-                foreach (Renderer r in ship.GetComponentsInChildren<Renderer>()) r.SetPropertyBlock(block);
+                RocketEffects.Scorch(ship);
             }
+        }
+
+        /// <summary>Przyziemienie: fala pyłu i huk; twarde – mocniej; katastrofa – wybuch i płonący wrak.</summary>
+        private void PlayTouchdown(LandingOutcome outcome)
+        {
+            if (effects == null) return;
+            if (outcome == LandingOutcome.Catastrophe)
+            {
+                if (exhaust != null) exhaust.Release();
+                exhaust = null;
+                effects.Explosion(shipTarget + Vector3.up * 2f, grid.AreaCenter(wreckArea));
+                effects.Shake(1.1f, 2.6f);
+                GameSounds.Play(GameSound.Explosion);
+                return;
+            }
+
+            bool hard = outcome == LandingOutcome.Hard;
+            effects.Shockwave(shipTarget, hard ? 1.35f : 1f);
+            effects.Shake(hard ? 0.6f : 0.3f, hard ? 1.4f : 1f);
+            GameSounds.Play(GameSound.Touchdown);
+            if (exhaust != null) exhaust.ShutDown(hard ? 0.4f : 1.4f);
+            exhaust = null;
         }
 
         /// <summary>Statek staje się wrakiem: zajmuje pola, blokuje przejście i czeka na rozbiórkę.</summary>
@@ -505,6 +733,8 @@ namespace MarsColony.Mission
 
         private void RemoveShip()
         {
+            if (exhaust != null) exhaust.Release();
+            exhaust = null;
             if (ship != null) Destroy(ship);
             ship = null;
             phase = ShipPhase.None;

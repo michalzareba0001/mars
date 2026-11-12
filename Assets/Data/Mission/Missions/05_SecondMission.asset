@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 05_SecondMission
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "Przygotowania na drug\u0105 misj\u0119"
-  hint: "W solu 30 przylatuje druga misja \u2013 3 osoby i zapasy na kolejne miesi\u0105ce. Przygotuj dla nich \u0142\xF3\u017Cka (sypialnia ma 4), pr\u0105d i wod\u0119. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni \u2013 generator tlenu warto postawi\u0107 ju\u017C teraz."
+  hint: "W solu 30 przylatuje druga misja \u2013 3 osoby i zapasy na kolejne miesi\u0105ce. Przygotuj dla nich \u0142\xF3\u017Cka (sypialnia ma 3 miejsca na pi\u0119tro \u2013 zbuduj drug\u0105 albo rozbuduj baz\u0119 do poziomu 2), pr\u0105d i wod\u0119. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni \u2013 generator tlenu warto postawi\u0107 ju\u017C teraz."
   objectives:
   - type: 3
     label: 

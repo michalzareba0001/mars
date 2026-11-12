@@ -20,8 +20,6 @@ namespace MarsColony.Events
         [SerializeField] private Vector2 stormIntervalSols = new Vector2(10f, 16f);
         [Tooltip("Ile słońca dociera do paneli w czasie burzy (0 = panele nie dają prądu, 0.1 = 10%)")]
         [SerializeField, Range(0f, 1f)] private float stormSolarFactor = 0f;
-        [Tooltip("Zapylenie paneli po burzy (0.6 = panele tracą 60% mocy, dopóki ich nie wyczyścisz)")]
-        [SerializeField, Range(0f, 1f)] private float dustAfterStorm = 0.6f;
         [Tooltip("Ile godzin trwa wyczyszczenie jednych paneli")]
         [SerializeField, Min(0f)] private float cleanHours = 3f;
 
@@ -50,7 +48,6 @@ namespace MarsColony.Events
         public Vector2 StormDurationSols => stormDurationSols;
         public Vector2 StormIntervalSols => stormIntervalSols;
         public float StormSolarFactor => stormSolarFactor;
-        public float DustAfterStorm => dustAfterStorm;
         public float CleanHours => cleanHours;
         public Vector2 CycloneIntervalSols => cycloneIntervalSols;
         public Vector2 CycloneDurationSols => cycloneDurationSols;

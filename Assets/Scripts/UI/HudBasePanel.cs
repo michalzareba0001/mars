@@ -75,6 +75,18 @@ namespace MarsColony.UI
 
         public void Close() => screen.AddToClassList("hidden");
 
+        private MarsColony.Building.ModuleSimulation simulation;
+
+        /// <summary>Poziom bazy (rakiety) – wspólny dla segmentów połączonych z bazą.</summary>
+        private int BaseLevel
+        {
+            get
+            {
+                if (simulation == null) simulation = Object.FindAnyObjectByType<MarsColony.Building.ModuleSimulation>();
+                return simulation != null ? simulation.BaseLevel : 1;
+            }
+        }
+
         public void Refresh()
         {
             if (!IsOpen) return;
@@ -90,7 +102,7 @@ namespace MarsColony.UI
 
             summary.text = crew.Members.Count == 0
                 ? "Załoga jeszcze nie wylądowała."
-                : $"W bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "");
+                : $"Poziom bazy {BaseLevel} · w bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "");
             RefreshSegments();
         }
 

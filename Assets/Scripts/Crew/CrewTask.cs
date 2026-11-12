@@ -32,6 +32,11 @@ namespace MarsColony.Crew
         public virtual bool IsDoneFor(Astronaut astronaut) => IsComplete;
         /// <summary>Ważność przy samodzielnym wyborze zadań (więcej = ważniejsze).</summary>
         public virtual float BasePriority => 50f;
+        /// <summary>
+        /// Obiekt, którego dotyczy zadanie (budynek, plac budowy, kabel, wrak) – gracz może go oznaczyć jako priorytet
+        /// (CrewManager.SetPriority) i wtedy załoga i roboty zajmują się nim najpierw. null = zadania nie da się oznaczyć.
+        /// </summary>
+        public virtual GameObject PriorityTarget => null;
         /// <summary>Czy praca jest na zewnątrz (w czasie burzy piaskowej zakazana).</summary>
         public virtual bool IsOutdoor => true;
         /// <summary>Np. „45%” – postęp do pokazania przy zadaniu.</summary>
@@ -103,6 +108,7 @@ namespace MarsColony.Crew
 
         public ConstructionSite Site => site;
         public override TaskType Type => TaskType.Build;
+        public override GameObject PriorityTarget => site != null ? site.gameObject : null;
         public override string Title => site != null ? $"Budowa: {site.Definition.DisplayName}" : "Budowa";
         public override bool IsValid => site != null;
         public override bool IsComplete => site == null || site.IsComplete;
@@ -126,6 +132,7 @@ namespace MarsColony.Crew
 
         public NetworkLink Link => link;
         public override TaskType Type => TaskType.Build;
+        public override GameObject PriorityTarget => link != null ? link.gameObject : null;
         public override string Title => $"Układanie: {link.Definition.DisplayName}";
         public override bool IsValid => link != null;
         public override bool IsComplete => link == null || link.IsBuilt || link.IsDismantling;
@@ -161,6 +168,7 @@ namespace MarsColony.Crew
 
         public NetworkLink Link => link;
         public override TaskType Type => TaskType.Build;
+        public override GameObject PriorityTarget => link != null ? link.gameObject : null;
         public override string Title => link != null ? $"Rozbiórka: {link.Definition.DisplayName}" : "Rozbiórka";
         public override bool IsValid => link != null;
         public override bool IsComplete => link == null || link.Progress01 <= 0f;
@@ -202,6 +210,7 @@ namespace MarsColony.Crew
 
         public Salvageable Salvage => target;
         public override TaskType Type => TaskType.Build;
+        public override GameObject PriorityTarget => target != null ? target.gameObject : null;
         public override string Title => target != null ? $"Rozbiórka: {target.DisplayName}" : "Rozbiórka";
         public override bool IsValid => target != null;
         public override bool IsComplete => target == null || target.IsDone;
@@ -227,7 +236,10 @@ namespace MarsColony.Crew
 
         public ModuleRuntime Module => module;
         public override TaskType Type => TaskType.Build;
-        public override string Title => module != null ? $"Ulepszanie: {module.Definition.DisplayName} → poz. {module.Level + 1}" : "Ulepszanie";
+        public override GameObject PriorityTarget => module != null ? module.gameObject : null;
+        public override string Title => module == null ? "Ulepszanie"
+            : module.IsRocket ? $"Rozbudowa bazy → poz. {module.Level + 1}"
+            : $"Ulepszanie: {module.Definition.DisplayName} → poz. {module.Level + 1}";
         public override bool IsValid => module != null;
         public override bool IsComplete => module == null || !module.IsUpgrading;
         public override float BasePriority => 45f;
@@ -405,6 +417,7 @@ namespace MarsColony.Crew
 
         public SupplyCapsule Capsule => capsule;
         public override TaskType Type => TaskType.Unload;
+        public override GameObject PriorityTarget => capsule != null ? capsule.gameObject : null;
         public override string Title => $"Rozładunek: {capsule.Definition.DisplayName}";
         public override bool IsValid => capsule != null;
         public override bool IsComplete => capsule == null || capsule.PackagesLeft <= 0;
@@ -486,6 +499,7 @@ namespace MarsColony.Crew
         public ModuleRuntime Module => module;
         public bool IsCleaning => cleaning;
         public override TaskType Type => TaskType.Repair;
+        public override GameObject PriorityTarget => module != null ? module.gameObject : null;
         public override string Title => $"{(cleaning ? "Czyszczenie" : "Naprawa")}: {(module != null ? module.Definition.DisplayName : "moduł")}";
         public override bool IsValid => module != null;
         public override bool IsComplete => module == null || (cleaning ? module.Dust <= 0f : !module.IsBroken);

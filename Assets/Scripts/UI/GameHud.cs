@@ -48,6 +48,8 @@ namespace MarsColony.UI
         [SerializeField] private TransportManager transports;
         [Tooltip("Dźwięk – przycisk muzyki na górnym pasku")]
         [SerializeField] private AudioManager audioManager;
+        [Tooltip("Menu gry (pauza, zapis, ustawienia) – przycisk „Menu” i Esc")]
+        [SerializeField] private GameMenus menus;
 
         [Header("Menu budowy")]
         [Tooltip("Połączenia w menu budowy (kabel, rura, tory)")]
@@ -67,6 +69,7 @@ namespace MarsColony.UI
         private HudMission missionView;
         private HudBasePanel basePanel;
         private HudBuildingPanel buildingPanel;
+        private HudTasksPanel tasksPanel;
         private Label toast;
         private Button musicButton;
         private float toastHideTime;
@@ -87,6 +90,12 @@ namespace MarsColony.UI
             basePanel = new HudBasePanel(root, crew, modules);
             buildingPanel = new HudBuildingPanel(root, crew, resources, clock, mission != null ? mission.Deliveries : null,
                 networks, demolisher, rovers, robots, transports);
+            // Panel zadań zajmuje to samo miejsce co panel budynku – otwarcie jednego zamyka drugi.
+            tasksPanel = new HudTasksPanel(root, crew, cameraController, () =>
+            {
+                buildingPanel.Close();
+                basePanel.Close();
+            });
 
             musicButton = root.Q<Button>("music-toggle");
             if (musicButton != null)
@@ -95,6 +104,16 @@ namespace MarsColony.UI
                 musicButton.clicked += () =>
                 {
                     if (audioManager != null) audioManager.ToggleMusic();
+                };
+            }
+
+            Button menuButton = root.Q<Button>("menu-open");
+            if (menuButton != null)
+            {
+                menuButton.EnableInClassList("hidden", menus == null);
+                menuButton.clicked += () =>
+                {
+                    if (menus != null) menus.OpenPause();
                 };
             }
 
@@ -139,6 +158,7 @@ namespace MarsColony.UI
             missionView?.Unsubscribe();
             basePanel?.Unsubscribe();
             buildingPanel?.Unsubscribe();
+            tasksPanel?.Unsubscribe();
             // Panel zapamiętany przy włączeniu – przy zamykaniu gry dokument UI może już nie istnieć.
             if (panel != null) UiHitTest.UnregisterPanel(panel);
             panel = null;
@@ -149,10 +169,15 @@ namespace MarsColony.UI
             // Pasek akcji reaguje od razu (kursor przy budowie), reszta – kilka razy na sekundę.
             buildMenu.Refresh();
             missionView.UpdateStormOverlay();
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            // Esc: najpierw okno na wierzchu (menu, panel), a gdy nic nie jest otwarte – menu pauzy.
+            // Anulowanie budowy (BuildingPlacer, LinkPlacer) „zjada” Esc wcześniej w tej klatce.
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !EscapeKey.WasConsumedThisFrame)
             {
-                if (buildingPanel.IsOpen) buildingPanel.Close();
+                if (menus != null && menus.IsOpen) menus.Back();
+                else if (buildingPanel.IsOpen) buildingPanel.Close();
                 else if (basePanel.IsOpen) basePanel.Close();
+                else if (tasksPanel.IsOpen) tasksPanel.Close();
+                else if (menus != null) menus.OpenPause();
             }
 
             if (toast.ClassListContains("hidden") == false && Time.unscaledTime > toastHideTime)
@@ -179,6 +204,7 @@ namespace MarsColony.UI
             missionView.Refresh();
             basePanel.Refresh();
             buildingPanel.Refresh();
+            tasksPanel.Refresh();
         }
 
         /// <summary>Komunikaty czekające, aż zniknie ważny komunikat.</summary>

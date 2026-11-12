@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4899773315807304792}
   - component: {fileID: 5087129193164822332}
+  - component: {fileID: 3195385121646196121}
   m_Layer: 0
   m_Name: TransportRover
   m_TagString: Untagged
@@ -55,6 +56,23 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 2
+--- !u!114 &3195385121646196121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3513612016746590992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f07fa22a2b2db09f09130e0fd9cfe93b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.World.DustTrail
+  material: {fileID: 2100000, guid: 490513160d625b38793aea9106f7ed7c, type: 2}
+  perMeter: 3
+  size: {x: 0.35, y: 0.8}
+  offset: {x: 0, y: 0.12, z: -0.6}
+  color: {r: 0.74, g: 0.54, b: 0.4, a: 0.35}
 --- !u!1 &6715508938875278126
 GameObject:
   m_ObjectHideFlags: 0

@@ -68,7 +68,7 @@ namespace MarsColony.EditorTools
                 AssetDatabase.CreateAsset(rock, rockPath);
             }
 
-            rock.SetColor("_BaseColor", new Color(0.4f, 0.24f, 0.17f));
+            rock.SetColor("_BaseColor", new Color(0.98f, 0.94f, 0.92f)); // kolor daje tekstura T_Rock (ModuleTextures)
             rock.SetFloat("_Smoothness", 0.12f);
             rock.SetFloat("_Metallic", 0f);
             rock.enableInstancing = true;
@@ -120,6 +120,8 @@ namespace MarsColony.EditorTools
             material.SetTexture("_BumpMap", normal);
             material.SetFloat("_BumpScale", bump);
             material.EnableKeyword("_NORMALMAP");
+            // Realistyczne parametry PBR (metal/połysk) – jedna tabela w RealisticLookSetup.
+            RealisticLookSetup.OverridePbr(name, ref metallic, ref smoothness);
             material.SetFloat("_Metallic", metallic);
             material.SetFloat("_Smoothness", smoothness);
             EditorUtility.SetDirty(material);

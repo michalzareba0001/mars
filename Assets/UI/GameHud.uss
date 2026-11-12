@@ -147,6 +147,12 @@ Button:disabled {
     opacity: 0.4;
 }
 
+/* Przycisk menu gry (pauza, zapis, ustawienia) */
+.menu-open-btn {
+    width: 96px;
+    font-size: 19px;
+}
+
 .resources {
     flex-grow: 1;
     flex-direction: row;
@@ -417,6 +423,107 @@ Button:disabled {
 
 .build-toggle--open {
     background-color: var(--accent-dark);
+}
+
+/* Przyciski w prawym dolnym rogu: „Zadania” obok „Budowa” */
+.build-buttons {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.tasks-toggle {
+    min-width: 160px;
+    height: 72px;
+    padding: 0 16px;
+    margin-right: 10px;
+    font-size: 22px;
+    border-radius: 14px;
+    background-color: var(--panel-bg);
+    border-width: 1px;
+    border-color: var(--panel-border);
+}
+
+.tasks-toggle--open {
+    background-color: var(--accent-dark);
+}
+
+/* ---------- Panel zadań (priorytety) ---------- */
+.tasks-panel {
+    position: absolute;
+    right: 12px;
+    top: 104px;
+    bottom: 100px;
+    width: 520px;
+    padding: 14px 16px;
+}
+
+.tasks-panel__hint {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--text-dim);
+    white-space: normal;
+}
+
+.tasks-panel__list {
+    flex-grow: 1;
+    margin-top: 10px;
+}
+
+.tasks-panel__empty {
+    margin-top: 12px;
+    font-size: 16px;
+    color: var(--text-dim);
+}
+
+.task-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    border-left-width: 5px;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.task-row--priority {
+    border-color: var(--accent);
+}
+
+/* Przycisk priorytetu: co najmniej 44 px wysokości (palec) */
+.task-row__priority {
+    width: 140px;
+    height: 48px;
+    flex-shrink: 0;
+    font-size: 16px;
+    color: var(--text-dim);
+    background-color: rgba(80, 72, 78, 0.95);
+}
+
+.task-row__priority--on {
+    background-color: var(--accent);
+    color: rgb(30, 18, 10);
+}
+
+.task-row__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 12px;
+}
+
+.task-row__texts:hover {
+    opacity: 0.8;
+}
+
+.task-row__title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.task-row__details {
+    font-size: 14px;
+    color: var(--text-dim);
 }
 
 .build-menu {
@@ -925,6 +1032,19 @@ Button:disabled {
 .building-panel__upgrade {
     margin-top: 10px;
     height: 48px;
+}
+
+/* Priorytet napraw/ulepszenia budynku – pomarańczowy, gdy włączony */
+.building-panel__priority {
+    margin-top: 10px;
+    margin-left: 0;
+    height: 48px;
+    font-size: 18px;
+}
+
+.building-panel__priority--on {
+    background-color: var(--accent);
+    color: rgb(30, 18, 10);
 }
 
 /* Obsługa budynku (szklarnia, warsztat) – przycisk na każdego astronautę, wciśnięty = przydzielony */

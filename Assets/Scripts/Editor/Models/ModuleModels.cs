@@ -30,6 +30,22 @@ namespace MarsColony.EditorTools
         /// <summary>Wysokość osi korytarza między segmentami.</summary>
         private const float CorridorY = 0.62f;
 
+        /// <summary>Tylko budynki poprawione w kroku „śluzy i wieżowce” (bez przebudowy pojazdów i tekstur).</summary>
+        [MenuItem("Mars Colony/Modele/Śluzy i wieżowiec")]
+        public static void AirlocksAndTower()
+        {
+            Bedroom();
+            Workshop();
+            OxygenGenerator();
+            Storage();
+            WaterRecycler();
+            FoodStorage();
+            GreenhouseModelSetup.Run();
+            LevelVisualsSetup.Run();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: śluzy wejściowe i sypialnia-wieżowiec gotowe.");
+        }
+
         [MenuItem("Mars Colony/Modele/Wszystkie moduły")]
         public static void RunAll()
         {
@@ -61,11 +77,15 @@ namespace MarsColony.EditorTools
             FishFarm();
             TransportRoverModel();
             WaterTower();
+            WindTurbine();
             Cinema();
             School();
             ResearchCenter();
+            RocketModel.Run();
             // Zapis modeli usuwa dodatkowe części prefabów – wygląd poziomów dokładamy na końcu.
             LevelVisualsSetup.Run();
+            // Prefaby pojazdów powstały od nowa – podpinamy z powrotem pył spod kół.
+            RealisticLookSetup.ApplyEffects();
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: modele modułów gotowe.");
         }
@@ -74,23 +94,25 @@ namespace MarsColony.EditorTools
         // Segmenty bazy
         // =====================================================================
 
+        /// <summary>
+        /// Sypialnia – marsjański wieżowiec: parter (twardy pierścień, pikowane ściany, okienka kajut, korytarz),
+        /// osobne piętro (pas stropu, ściany, okna dookoła) i dach (spłaszczona kopułka, właz, antena).
+        /// BedroomTower układa tyle pięter, ile wynosi poziom bazy (do 10), i przesuwa dach na szczyt.
+        /// </summary>
         private static void Bedroom()
         {
+            const float groundTop = 2.02f, floorHeight = 1.3f;
+
+            // ---------- Parter ----------
             var b = new ModelBuilder();
-            int panels = b.Mat(M.Panels), soft = b.Mat(M.Insulation), dark = b.Mat(M.Dark);
-            int accent = b.Mat(M.Load("M_AccentBedroom")), steel = b.Mat(M.Steel);
+            int panels = b.Mat(M.Panels), soft = b.Mat(M.Insulation);
+            int accent = b.Mat(M.Load("M_AccentBedroom"));
             const float h = 1.8f;
 
             Plinth(b, h, h);
-            // Twardy pierścień na dole, nad nim miękka, pikowana powłoka i spłaszczona kopułka.
             b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.28f, 0f), new Vector3(3.6f, 0.56f, 3.6f), 0.75f);
             b.ChamferBox(accent, new Vector3(0f, 0.74f, 0f), new Vector3(3.64f, 0.08f, 3.64f), 0.76f);
             b.ChamferBox(soft, new Vector3(0f, 0.78f + 0.62f, 0f), new Vector3(3.5f, 1.24f, 3.5f), 0.74f);
-            b.Push(new Vector3(0f, 2.02f, 0f), Quaternion.Euler(0f, 22.5f, 0f), new Vector3(1.62f, 0.5f, 1.62f));
-            b.Dome(soft, Vector3.zero, 1f, 1f, 8, 3);
-            b.Pop();
-
-            // Okienka kajut: po trzy na bokach, większe od frontu.
             foreach (float z in new[] { -0.75f, 0.05f, 0.85f })
             {
                 Window(b, new Vector3(1.75f, 1.45f, z), 90f, 0.38f, 0.38f);
@@ -98,14 +120,66 @@ namespace MarsColony.EditorTools
             }
 
             Window(b, new Vector3(0f, 1.4f, 1.75f), 0f, 0.95f, 0.45f);
-
-            // Właz na dachu i antena.
-            b.Cylinder(dark, new Vector3(0f, 2.45f, 0f), new Vector3(0f, 2.6f, 0f), 0.28f, 8);
-            b.Cylinder(steel, new Vector3(0.8f, 2.2f, -0.6f), new Vector3(0.8f, 2.95f, -0.6f), 0.03f, 4);
-            b.Box(steel, new Vector3(0.8f, 2.95f, -0.6f), new Vector3(0.08f, 0.08f, 0.08f));
-
             Corridor(b, -1.75f);
             Save("Bedroom", b);
+
+            // ---------- Piętro ----------
+            var f = new ModelBuilder();
+            int fPanels = f.Mat(M.Panels), fSoft = f.Mat(M.Insulation), fAccent = f.Mat(M.Load("M_AccentBedroom")), fDark = f.Mat(M.Dark);
+            f.ChamferBox(fPanels, new Vector3(0f, 0.06f, 0f), new Vector3(3.62f, 0.12f, 3.62f), 0.76f);   // strop
+            f.ChamferBox(fAccent, new Vector3(0f, 0.14f, 0f), new Vector3(3.6f, 0.05f, 3.6f), 0.75f);     // pas w kolorze sypialni
+            f.ChamferBox(fSoft, new Vector3(0f, 0.16f + 0.57f, 0f), new Vector3(3.5f, 1.14f, 3.5f), 0.74f);
+            foreach (float x in new[] { -1.2f, 1.2f })
+            {
+                foreach (float z in new[] { -1.2f, 1.2f })
+                {
+                    // Słupki konstrukcji na ściętych narożnikach.
+                    f.Box(fDark, new Vector3(x * 1.08f, 0.7f, z * 1.08f), new Vector3(0.08f, 1.2f, 0.08f));
+                }
+            }
+
+            foreach (float t in new[] { -0.75f, 0.05f, 0.85f })
+            {
+                Window(f, new Vector3(1.75f, 0.72f, t), 90f, 0.38f, 0.38f);
+                Window(f, new Vector3(-1.75f, 0.72f, t), -90f, 0.38f, 0.38f);
+                Window(f, new Vector3(t, 0.72f, 1.75f), 0f, 0.38f, 0.38f);
+                Window(f, new Vector3(t, 0.72f, -1.75f), 180f, 0.38f, 0.38f);
+            }
+
+            Mesh floorMesh = SaveMesh("BedroomFloor", f, MeshFolder);
+
+            // ---------- Dach ----------
+            var r = new ModelBuilder();
+            int rSoft = r.Mat(M.Insulation), rDark = r.Mat(M.Dark), rSteel = r.Mat(M.Steel);
+            r.Push(Vector3.zero, Quaternion.Euler(0f, 22.5f, 0f), new Vector3(1.62f, 0.5f, 1.62f));
+            r.Dome(rSoft, Vector3.zero, 1f, 1f, 8, 3);
+            r.Pop();
+            r.Cylinder(rDark, new Vector3(0f, 0.43f, 0f), new Vector3(0f, 0.58f, 0f), 0.28f, 8);
+            r.Cylinder(rSteel, new Vector3(0.8f, 0.18f, -0.6f), new Vector3(0.8f, 0.93f, -0.6f), 0.03f, 4);
+            r.Box(rSteel, new Vector3(0.8f, 0.93f, -0.6f), new Vector3(0.08f, 0.08f, 0.08f));
+            Mesh roofMesh = SaveMesh("BedroomRoof", r, MeshFolder);
+
+            // Dach jako dziecko „Roof” i komponent wieżowca w prefabie.
+            const string prefabPath = PrefabFolder + "/Bedroom.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            Transform oldRoof = root.transform.Find("Roof");
+            if (oldRoof != null) Object.DestroyImmediate(oldRoof.gameObject);
+            AddRendererChild(root, "Roof", roofMesh, r);
+            root.transform.Find("Roof").localPosition = new Vector3(0f, groundTop, 0f);
+
+            var tower = root.GetComponent<MarsColony.Building.BedroomTower>();
+            if (tower == null) tower = root.AddComponent<MarsColony.Building.BedroomTower>();
+            var so = new SerializedObject(tower);
+            so.FindProperty("floorMesh").objectReferenceValue = floorMesh;
+            SerializedProperty materials = so.FindProperty("floorMaterials");
+            materials.arraySize = f.Materials.Count;
+            for (int i = 0; i < f.Materials.Count; i++) materials.GetArrayElementAtIndex(i).objectReferenceValue = f.Materials[i];
+            so.FindProperty("groundHeight").floatValue = groundTop;
+            so.FindProperty("floorHeight").floatValue = floorHeight;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         private static void Showers()
@@ -276,7 +350,7 @@ namespace MarsColony.EditorTools
             b.Box(metal, new Vector3(hx + 0.24f, 0.4f, -0.6f), new Vector3(0.38f, 0.48f, 1.0f));
             b.Dome(b.Mat(M.Rock), new Vector3(hx + 0.24f, 0.64f, -0.6f), 0.18f, 0.1f, 6, 1);
 
-            Corridor(b, -hz);
+            Airlock(b, -hz);
             Save("Workshop", b);
         }
 
@@ -358,7 +432,7 @@ namespace MarsColony.EditorTools
             for (int i = 0; i < 3; i++)
                 b.Box(status, new Vector3(-0.15f + i * 0.15f, 1.15f, 0.97f), new Vector3(0.08f, 0.05f, 0.03f));
 
-            Corridor(b, -1.25f);
+            Airlock(b, -1.25f);
             Save("OxygenGenerator", b);
         }
 
@@ -486,7 +560,7 @@ namespace MarsColony.EditorTools
                 b.Box(dark, pos + Vector3.up * 0.21f, new Vector3(0.52f, 0.03f, 0.42f));
             }
 
-            Corridor(b, -hz + 0.6f);
+            Airlock(b, -hz + 0.6f);
             Save("Storage", b);
         }
 
@@ -515,7 +589,7 @@ namespace MarsColony.EditorTools
             b.Box(status, new Vector3(-0.6f, 0.85f, 0.21f), new Vector3(0.08f, 0.05f, 0.02f));
             b.Box(status, new Vector3(-0.45f, 0.85f, 0.21f), new Vector3(0.08f, 0.05f, 0.02f));
 
-            Corridor(b, -1.2f);
+            Airlock(b, -1.2f);
             Save("WaterRecycler", b);
         }
 
@@ -644,47 +718,164 @@ namespace MarsColony.EditorTools
                 b.Box(dark, p + Vector3.up * 0.17f, new Vector3(0.44f, 0.03f, 0.32f));
             }
 
-            Corridor(b, -hz);
+            Airlock(b, -hz);
             Save("FoodStorage", b);
         }
 
-        /// <summary>Zbiornik tlenu 2×2: duży poziomy zbiornik na siodłach, zawory, manometr, przyłącze rury, pasy ostrzegawcze.</summary>
+        /// <summary>
+        /// Zbiornik tlenu 4×4 (ok. 8 m, podobny rozmiarem do wieży ciśnień): wielka kula ciekłego tlenu na sześciu nogach
+        /// z krzyżowymi stężeniami, pas na równiku, pomost z barierką na szczycie, zawory bezpieczeństwa i maszt odpowietrzający
+        /// z lampą, rura spustowa do stacji zaworów z kontrolką i przyłącze rury.
+        /// </summary>
         private static void OxygenTank()
         {
             var b = new ModelBuilder();
             int oxygen = b.Mat(M.Oxygen), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
-            int status = b.Mat(M.StatusGreen);
+            int status = b.Mat(M.StatusGreen), light = b.Mat(M.Light), panels = b.Mat(M.Panels), grating = b.Mat(M.Grating);
+            const float r = 1.8f, cy = 4.9f;
+            var center = new Vector3(0f, cy, 0f);
 
-            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(1.9f, 0.12f, 1.9f));
-            foreach (float z in new[] { -0.5f, 0.5f })
+            // Płyta fundamentowa.
+            b.Box(dark, new Vector3(0f, 0.09f, 0f), new Vector3(3.8f, 0.18f, 3.8f));
+
+            // Sześć nóg do równika kuli, stopy i krzyżowe stężenia między sąsiednimi nogami.
+            var feet = new Vector3[6];
+            for (int i = 0; i < 6; i++)
             {
-                b.Box(steel, new Vector3(0f, 0.32f, z), new Vector3(1.0f, 0.4f, 0.14f));
-                b.Box(hazard, new Vector3(0f, 0.15f, z), new Vector3(1.04f, 0.06f, 0.16f));
+                float a = Mathf.PI * 2f * (i + 0.5f) / 6f;
+                feet[i] = new Vector3(Mathf.Cos(a) * (r - 0.02f), 0.18f, Mathf.Sin(a) * (r - 0.02f));
+                b.Cylinder(steel, feet[i], feet[i] + Vector3.up * (cy - 0.18f), 0.11f, 10);
+                b.Box(dark, feet[i] + Vector3.up * 0.1f, new Vector3(0.42f, 0.2f, 0.42f));
+                b.Box(hazard, feet[i] + Vector3.up * 0.32f, new Vector3(0.26f, 0.14f, 0.26f));
             }
 
-            // Zbiornik leży wzdłuż Z, z kopułkami na końcach.
-            var a = new Vector3(0f, 0.85f, -0.7f);
-            var c = new Vector3(0f, 0.85f, 0.7f);
-            b.Cylinder(oxygen, a, c, 0.55f, 12, false);
-            b.Push(a, Quaternion.Euler(-90f, 0f, 0f));
-            b.Dome(oxygen, Vector3.zero, 0.55f, 0.22f, 12, 2);
-            b.Pop();
-            b.Push(c, Quaternion.Euler(90f, 0f, 0f));
-            b.Dome(oxygen, Vector3.zero, 0.55f, 0.22f, 12, 2);
-            b.Pop();
-            foreach (float z in new[] { -0.35f, 0.35f })
-                b.Tube(dark, new Vector3(0f, 0.85f, z - 0.03f), new Vector3(0f, 0.85f, z + 0.03f), 0.57f, 0.57f, 12, false, false);
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 p = feet[i], q = feet[(i + 1) % 6];
+                b.Beam(steel, p + Vector3.up * 0.5f, q + Vector3.up * 2.6f, 0.06f);
+                b.Beam(steel, q + Vector3.up * 0.5f, p + Vector3.up * 2.6f, 0.06f);
+                b.Beam(steel, p + Vector3.up * 2.6f, q + Vector3.up * 2.6f, 0.07f);
+            }
 
-            // Zawory i manometr na górze, przyłącze rury z boku.
-            b.Cylinder(steel, new Vector3(0f, 1.38f, 0.2f), new Vector3(0f, 1.6f, 0.2f), 0.06f, 6);
-            b.Cylinder(hazard, new Vector3(-0.12f, 1.6f, 0.2f), new Vector3(0.12f, 1.6f, 0.2f), 0.03f, 6);
-            b.Cylinder(steel, new Vector3(0f, 1.38f, -0.3f), new Vector3(0f, 1.52f, -0.3f), 0.05f, 6);
-            b.Tube(steel, new Vector3(0f, 1.55f, -0.3f), new Vector3(0f, 1.55f, -0.22f), 0.09f, 0.09f, 8);
-            b.Box(status, new Vector3(0f, 1.55f, -0.21f), new Vector3(0.06f, 0.06f, 0.01f));
-            b.Cylinder(dark, new Vector3(0.5f, 0.6f, 0f), new Vector3(0.95f, 0.6f, 0f), 0.07f, 8);
-            b.Tube(steel, new Vector3(0.82f, 0.6f, 0f), new Vector3(0.88f, 0.6f, 0f), 0.11f, 0.11f, 8);
+            // Kula: dwie półkule, pas na równiku i spawy.
+            b.Dome(oxygen, center, r, r, 16, 6);
+            b.Push(center, Quaternion.Euler(180f, 0f, 0f));
+            b.Dome(oxygen, Vector3.zero, r, r, 16, 6);
+            b.Pop();
+            b.Tube(dark, center - Vector3.up * 0.09f, center + Vector3.up * 0.09f, r + 0.04f, r + 0.04f, 16, false, false);
+            b.Tube(panels, center + Vector3.up * 0.55f, center + Vector3.up * 0.75f, r * 0.93f + 0.012f, r * 0.9f + 0.012f, 16, false, false);
+
+            // Szczyt: pomost z kratą i barierką, zawory bezpieczeństwa, maszt odpowietrzający z lampą.
+            float top = cy + r;
+            b.Cylinder(dark, new Vector3(0f, top - 0.12f, 0f), new Vector3(0f, top + 0.02f, 0f), 0.75f, 16);
+            b.Tube(grating, new Vector3(0f, top + 0.02f, 0f), new Vector3(0f, top + 0.04f, 0f), 0.72f, 0.72f, 16, false, true);
+            for (int i = 0; i < 10; i++)
+            {
+                float a0 = Mathf.PI * 2f * i / 10f, a1 = Mathf.PI * 2f * (i + 1) / 10f;
+                var p0 = new Vector3(Mathf.Cos(a0) * 0.7f, top + 0.04f, Mathf.Sin(a0) * 0.7f);
+                var p1 = new Vector3(Mathf.Cos(a1) * 0.7f, top + 0.04f, Mathf.Sin(a1) * 0.7f);
+                b.Beam(steel, p0, p0 + Vector3.up * 0.7f, 0.04f);
+                b.Beam(steel, p0 + Vector3.up * 0.7f, p1 + Vector3.up * 0.7f, 0.04f);
+            }
+
+            foreach (float x in new[] { -0.3f, 0.3f })
+            {
+                b.Cylinder(steel, new Vector3(x, top + 0.04f, 0.15f), new Vector3(x, top + 0.4f, 0.15f), 0.07f, 8);
+                b.Cylinder(hazard, new Vector3(x, top + 0.4f, 0.15f), new Vector3(x, top + 0.48f, 0.15f), 0.1f, 8);
+            }
+
+            b.Cylinder(steel, new Vector3(0.2f, top + 0.04f, -0.35f), new Vector3(0.2f, top + 1.4f, -0.35f), 0.05f, 8);
+            b.Box(light, new Vector3(0.2f, top + 1.48f, -0.35f), new Vector3(0.16f, 0.16f, 0.16f));
+
+            // Rura spustowa z dołu kuli do stacji zaworów, przyłącze rury na krawędzi.
+            b.Cylinder(steel, new Vector3(0f, cy - r + 0.05f, 0f), new Vector3(0f, 0.9f, 0f), 0.12f, 10);
+            b.Cylinder(steel, new Vector3(0f, 0.9f, 0f), new Vector3(1.0f, 0.9f, -1.0f), 0.12f, 10);
+            b.ChamferBox(panels, new Vector3(1.25f, 0.62f, -1.25f), new Vector3(0.8f, 0.88f, 0.7f), 0.1f);
+            b.Box(dark, new Vector3(1.25f, 1.08f, -1.25f), new Vector3(0.86f, 0.05f, 0.76f));
+            b.Box(status, new Vector3(1.25f, 0.85f, -1.61f), new Vector3(0.1f, 0.1f, 0.03f));
+            b.Box(hazard, new Vector3(1.25f, 0.24f, -1.25f), new Vector3(0.84f, 0.08f, 0.74f));
+            b.Cylinder(dark, new Vector3(1.65f, 0.55f, -1.25f), new Vector3(1.95f, 0.55f, -1.25f), 0.1f, 8);
+            b.Tube(steel, new Vector3(1.86f, 0.55f, -1.25f), new Vector3(1.92f, 0.55f, -1.25f), 0.15f, 0.15f, 10);
 
             Save("OxygenTank", b);
+        }
+
+        /// <summary>
+        /// Wiatrak 2×2: biała, zwężająca się wieża (ok. 6,5 m) z kołnierzami i drzwiczkami, szafka elektryczna,
+        /// gondola z masztem pomiarowym i lampą. Wirnik (piasta, kołpak, trzy łopaty z ostrzegawczymi końcówkami)
+        /// to osobna siatka „Rotor” – obraca ją WindTurbineRotor, szybciej w czasie burzy.
+        /// Wirnik patrzy w stronę −Z (do kamery), żeby było widać, jak się kręci.
+        /// </summary>
+        private static void WindTurbine()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
+            int status = b.Mat(M.StatusGreen), light = b.Mat(M.Light);
+            const float hubY = 6.5f;
+            var hub = new Vector3(0f, hubY, -0.55f);
+
+            // Fundament i wieża.
+            b.ChamferBox(dark, new Vector3(0f, 0.1f, 0f), new Vector3(1.9f, 0.2f, 1.9f), 0.25f);
+            b.Box(hazard, new Vector3(0f, 0.22f, 0f), new Vector3(0.9f, 0.05f, 0.9f));
+            b.Tube(panels, new Vector3(0f, 0.2f, 0f), new Vector3(0f, hubY - 0.2f, 0f), 0.34f, 0.18f, 16, false, true);
+            foreach (float y in new[] { 0.25f, 2.2f, 4.2f })
+            {
+                float rr = Mathf.Lerp(0.34f, 0.18f, (y - 0.2f) / (hubY - 0.4f)) + 0.03f;
+                b.Cylinder(dark, new Vector3(0f, y, 0f), new Vector3(0f, y + 0.08f, 0f), rr, 16, false);
+            }
+
+            b.Box(dark, new Vector3(0f, 0.75f, -0.33f), new Vector3(0.3f, 0.65f, 0.06f));      // drzwiczki
+            b.Box(panels, new Vector3(0.62f, 0.5f, -0.45f), new Vector3(0.36f, 0.6f, 0.3f));    // szafka elektryczna
+            b.Box(status, new Vector3(0.62f, 0.68f, -0.61f), new Vector3(0.07f, 0.07f, 0.02f));
+            b.Cylinder(dark, new Vector3(0.62f, 0.2f, -0.45f), new Vector3(0.2f, 0.2f, -0.1f), 0.04f, 6);
+
+            // Gondola na łożysku obrotowym.
+            b.Cylinder(dark, new Vector3(0f, hubY - 0.32f, 0f), new Vector3(0f, hubY - 0.2f, 0f), 0.24f, 16);
+            b.ChamferBox(panels, new Vector3(0f, hubY, 0.15f), new Vector3(0.52f, 0.46f, 1.25f), 0.12f);
+            b.Box(dark, new Vector3(0f, hubY + 0.24f, 0.35f), new Vector3(0.3f, 0.04f, 0.5f));
+            b.Cylinder(panels, hub + Vector3.forward * 0.35f, hub + Vector3.forward * 0.12f, 0.2f, 16);
+            // Maszt pomiarowy (wiatromierz) i lampa ostrzegawcza z tyłu gondoli.
+            b.Cylinder(steel, new Vector3(0f, hubY + 0.23f, 0.65f), new Vector3(0f, hubY + 0.6f, 0.65f), 0.02f, 6);
+            b.Cylinder(dark, new Vector3(-0.08f, hubY + 0.6f, 0.65f), new Vector3(0.08f, hubY + 0.6f, 0.65f), 0.015f, 4);
+            b.Box(light, new Vector3(0f, hubY + 0.28f, 0.72f), new Vector3(0.1f, 0.08f, 0.1f));
+
+            Save("WindTurbine", b);
+
+            // Wirnik: osobna siatka z punktem obrotu w środku piasty (oś Z).
+            var r = new ModelBuilder();
+            int rPanels = r.Mat(M.Panels), rDark = r.Mat(M.Dark), rHazard = r.Mat(M.Hazard);
+            r.Cylinder(rDark, new Vector3(0f, 0f, 0.12f), new Vector3(0f, 0f, -0.08f), 0.2f, 16);
+            r.Tube(rPanels, new Vector3(0f, 0f, -0.08f), new Vector3(0f, 0f, -0.42f), 0.2f, 0f, 16, false, false);
+            for (int i = 0; i < 3; i++)
+            {
+                // Łopata wzdłuż X (od piasty na zewnątrz), obrócona o 120° i lekko skręcona (kąt natarcia).
+                r.Push(Vector3.zero, Quaternion.Euler(0f, 0f, i * 120f) * Quaternion.Euler(12f, 0f, 0f));
+                RocketModel.Plate(r, rPanels, new[]
+                {
+                    new Vector2(0.16f, -0.11f), new Vector2(0.55f, -0.19f), new Vector2(2.05f, -0.07f),
+                    new Vector2(2.05f, 0.08f), new Vector2(0.55f, 0.17f), new Vector2(0.16f, 0.11f)
+                }, 0.06f);
+                RocketModel.Plate(r, rHazard, new[]
+                {
+                    new Vector2(2.05f, -0.07f), new Vector2(2.45f, -0.04f), new Vector2(2.45f, 0.05f), new Vector2(2.05f, 0.08f)
+                }, 0.05f);
+                r.Cylinder(rDark, new Vector3(0.1f, 0f, 0f), new Vector3(0.28f, 0f, 0f), 0.09f, 10);
+                r.Pop();
+            }
+
+            Mesh rotorMesh = SaveMesh("WindTurbine_Rotor", r, MeshFolder);
+            const string prefabPath = PrefabFolder + "/WindTurbine.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            var rotor = new GameObject("Rotor", typeof(MeshFilter), typeof(MeshRenderer));
+            rotor.transform.SetParent(root.transform, false);
+            rotor.transform.localPosition = hub;
+            rotor.GetComponent<MeshFilter>().sharedMesh = rotorMesh;
+            var rotorMaterials = new Material[r.Materials.Count];
+            for (int i = 0; i < rotorMaterials.Length; i++) rotorMaterials[i] = r.Materials[i];
+            rotor.GetComponent<MeshRenderer>().sharedMaterials = rotorMaterials;
+            if (root.GetComponent<MarsColony.Building.WindTurbineRotor>() == null) root.AddComponent<MarsColony.Building.WindTurbineRotor>();
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         /// <summary>Fabryka robotów 4×4 (na zewnątrz): hala z bramą, ramię robota na dachu, przenośnik, komin, kontrolki.</summary>
@@ -892,57 +1083,122 @@ namespace MarsColony.EditorTools
             Object.DestroyImmediate(root);
         }
 
-        /// <summary>Wieża ciśnień 2×2: zbiornik wody na czterech nogach, stożkowy dach, drabinka, rura zejściowa.</summary>
+        /// <summary>Wieża ciśnień, zbiornik tlenu i wiatrak (i wyposażenie poziomów, które zapis modelu usuwa z prefabu).</summary>
+        [MenuItem("Mars Colony/Modele/Zbiorniki i wiatrak")]
+        public static void WaterTowerOnly()
+        {
+            WaterTower();
+            OxygenTank();
+            WindTurbine();
+            LevelVisualsSetup.Run();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Skala wieży ciśnień względem pierwszej wersji (6×6, 12 m) – teraz 4×4 pola, ok. 8,6 m.</summary>
+        private const float WaterTowerScale = 0.7f;
+
+        /// <summary>
+        /// Wieża ciśnień 4×4 (ok. 8,6 m – widać ją z daleka; model w skali 0,7 pierwszej wersji 6×6): duży zbiornik wody na kratownicowych nogach z krzyżowymi
+        /// stężeniami, pomost z barierką dookoła zbiornika, stożkowy dach z lampą, centralna rura (pion),
+        /// drabina, rura zejściowa z pompownią.
+        /// </summary>
         private static void WaterTower()
         {
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), extractor = b.Mat(M.Extractor), panels = b.Mat(M.Panels);
-            int light = b.Mat(M.Light), hazard = b.Mat(M.Hazard);
-            const float legTop = 2.2f, tankH = 1.3f, r = 0.8f;
+            int light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), grating = b.Mat(M.Grating), status = b.Mat(M.StatusGreen);
+            const float legTop = 6.6f, tankH = 3.9f, r = 2.4f, foot = 2.1f, lean = 0.75f;
+            // Cały model w skali 0,7 – współrzędne poniżej są w „starych” metrach wersji 6×6.
+            b.Push(Vector3.zero, Quaternion.identity, Vector3.one * WaterTowerScale);
 
-            b.Box(dark, new Vector3(0f, 0.06f, 0f), new Vector3(1.9f, 0.12f, 1.9f));
+            // Płyta fundamentowa i nogi.
+            b.Box(dark, new Vector3(0f, 0.09f, 0f), new Vector3(5.7f, 0.18f, 5.7f));
             var feet = new Vector3[4];
+            var tops = new Vector3[4];
             int k = 0;
-            foreach (float x in new[] { -0.7f, 0.7f })
-                foreach (float z in new[] { -0.7f, 0.7f })
+            foreach (float x in new[] { -foot, foot })
+                foreach (float z in new[] { -foot, foot })
                 {
-                    feet[k] = new Vector3(x, 0.12f, z);
-                    b.Beam(steel, feet[k], new Vector3(x * 0.75f, legTop, z * 0.75f), 0.08f);
-                    b.Box(dark, feet[k] + Vector3.up * 0.05f, new Vector3(0.2f, 0.1f, 0.2f));
+                    feet[k] = new Vector3(x, 0.18f, z);
+                    tops[k] = new Vector3(x * lean, legTop, z * lean);
+                    b.Beam(steel, feet[k], tops[k], 0.2f);
+                    b.Box(dark, feet[k] + Vector3.up * 0.1f, new Vector3(0.55f, 0.2f, 0.55f));
                     k++;
                 }
 
-            // Zastrzały na dwóch wysokościach.
+            // Stężenia: poziome pasy i krzyżowe zastrzały między nimi (kratownica).
             int[,] sides = { { 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 } };
-            foreach (float t in new[] { 0.35f, 0.7f })
-                for (int s = 0; s < 4; s++)
-                {
-                    Vector3 a = Vector3.Lerp(feet[sides[s, 0]], new Vector3(feet[sides[s, 0]].x * 0.75f, legTop, feet[sides[s, 0]].z * 0.75f), t);
-                    Vector3 c = Vector3.Lerp(feet[sides[s, 1]], new Vector3(feet[sides[s, 1]].x * 0.75f, legTop, feet[sides[s, 1]].z * 0.75f), t);
-                    b.Beam(steel, a, c, 0.04f);
-                }
-
-            // Zbiornik z pasami, stożkowy dach, pomost.
-            b.Cylinder(dark, new Vector3(0f, legTop - 0.05f, 0f), new Vector3(0f, legTop + 0.05f, 0f), r + 0.15f, 12);
-            b.Cylinder(extractor, new Vector3(0f, legTop + 0.05f, 0f), new Vector3(0f, legTop + tankH, 0f), r, 12, false);
-            foreach (float y in new[] { 0.4f, 0.9f })
-                b.Tube(dark, new Vector3(0f, legTop + y, 0f), new Vector3(0f, legTop + y + 0.06f, 0f), r + 0.02f, r + 0.02f, 12, false, false);
-            b.Tube(panels, new Vector3(0f, legTop + tankH, 0f), new Vector3(0f, legTop + tankH + 0.45f, 0f), r + 0.05f, 0.12f, 12, true, true);
-            b.Box(light, new Vector3(0f, legTop + tankH + 0.5f, 0f), new Vector3(0.08f, 0.08f, 0.08f));
-
-            // Drabinka i rura zejściowa.
-            for (int i = 0; i < 2; i++)
+            float[] levels = { 0.04f, 0.28f, 0.52f, 0.76f, 0.98f };
+            for (int s = 0; s < 4; s++)
             {
-                float x = i == 0 ? -0.12f : 0.12f;
-                b.Beam(steel, new Vector3(x, 0.12f, 0.82f), new Vector3(x, legTop + tankH, r + 0.04f), 0.025f);
+                int i0 = sides[s, 0], i1 = sides[s, 1];
+                for (int l = 0; l < levels.Length; l++)
+                {
+                    Vector3 a = Vector3.Lerp(feet[i0], tops[i0], levels[l]);
+                    Vector3 c = Vector3.Lerp(feet[i1], tops[i1], levels[l]);
+                    if (l > 0 && l < levels.Length - 1) b.Beam(steel, a, c, 0.1f);
+                    if (l == levels.Length - 1) continue;
+                    Vector3 a2 = Vector3.Lerp(feet[i0], tops[i0], levels[l + 1]);
+                    Vector3 c2 = Vector3.Lerp(feet[i1], tops[i1], levels[l + 1]);
+                    b.Beam(steel, a, c2, 0.07f);
+                    b.Beam(steel, c, a2, 0.07f);
+                }
             }
 
-            for (float y = 0.4f; y < legTop + tankH; y += 0.3f)
-                b.Beam(steel, new Vector3(-0.12f, y, Mathf.Lerp(0.82f, r + 0.04f, y / (legTop + tankH))), new Vector3(0.12f, y, Mathf.Lerp(0.82f, r + 0.04f, y / (legTop + tankH))), 0.02f);
-            b.Cylinder(steel, new Vector3(0.45f, legTop + 0.1f, -0.45f), new Vector3(0.45f, 0.4f, -0.45f), 0.07f, 6);
-            b.Cylinder(steel, new Vector3(0.45f, 0.4f, -0.45f), new Vector3(0.95f, 0.4f, -0.45f), 0.07f, 6);
-            b.Box(hazard, new Vector3(0f, 0.2f, 0f), new Vector3(0.3f, 0.06f, 0.3f));
+            // Pomost dookoła zbiornika z barierką.
+            const float deck = r + 0.75f;
+            b.Cylinder(dark, new Vector3(0f, legTop - 0.12f, 0f), new Vector3(0f, legTop + 0.06f, 0f), deck, 16);
+            b.Tube(grating, new Vector3(0f, legTop + 0.06f, 0f), new Vector3(0f, legTop + 0.08f, 0f), deck - 0.05f, deck - 0.05f, 16);
+            for (int i = 0; i < 16; i++)
+            {
+                float a0 = Mathf.PI * 2f * i / 16f, a1 = Mathf.PI * 2f * (i + 1) / 16f;
+                var p0 = new Vector3(Mathf.Cos(a0) * (deck - 0.08f), legTop + 0.06f, Mathf.Sin(a0) * (deck - 0.08f));
+                var p1 = new Vector3(Mathf.Cos(a1) * (deck - 0.08f), legTop + 0.06f, Mathf.Sin(a1) * (deck - 0.08f));
+                b.Beam(steel, p0, p0 + Vector3.up * 0.9f, 0.05f);
+                b.Beam(steel, p0 + Vector3.up * 0.9f, p1 + Vector3.up * 0.9f, 0.05f);
+                b.Beam(steel, p0 + Vector3.up * 0.45f, p1 + Vector3.up * 0.45f, 0.03f);
+            }
 
+            // Zbiornik z obręczami, stożkowy dach, lampa ostrzegawcza.
+            b.Cylinder(extractor, new Vector3(0f, legTop + 0.06f, 0f), new Vector3(0f, legTop + tankH, 0f), r, 16, false);
+            foreach (float y in new[] { 0.5f, 1.35f, 2.2f, 3.05f, 3.8f })
+                b.Tube(dark, new Vector3(0f, legTop + y, 0f), new Vector3(0f, legTop + y + 0.12f, 0f), r + 0.04f, r + 0.04f, 16, false, false);
+            b.Tube(panels, new Vector3(0f, legTop + tankH, 0f), new Vector3(0f, legTop + tankH + 1.35f, 0f), r + 0.15f, 0.3f, 16, true, true);
+            b.Cylinder(dark, new Vector3(0f, legTop + tankH + 1.35f, 0f), new Vector3(0f, legTop + tankH + 1.6f, 0f), 0.18f, 8);
+            b.Box(light, new Vector3(0f, legTop + tankH + 1.7f, 0f), new Vector3(0.22f, 0.22f, 0.22f));
+            // Wskaźnik poziomu wody na boku zbiornika.
+            b.Box(dark, new Vector3(0f, legTop + tankH * 0.5f, r + 0.03f), new Vector3(0.3f, tankH * 0.7f, 0.06f));
+            b.Box(status, new Vector3(0f, legTop + tankH * 0.4f, r + 0.07f), new Vector3(0.14f, tankH * 0.45f, 0.03f));
+
+            // Centralny pion (rura do zbiornika) z kołnierzami.
+            b.Cylinder(extractor, new Vector3(0f, 0.18f, 0f), new Vector3(0f, legTop - 0.12f, 0f), 0.42f, 10, false);
+            foreach (float y in new[] { 0.5f, 2.3f, 4.1f, 5.9f })
+                b.Cylinder(dark, new Vector3(0f, y, 0f), new Vector3(0f, y + 0.12f, 0f), 0.5f, 10);
+            b.Box(hazard, new Vector3(0f, 0.22f, 0f), new Vector3(1.3f, 0.08f, 1.3f));
+
+            // Drabina (z pomostu na ziemię) po stronie +Z.
+            float top = legTop + 0.06f;
+            for (int i = 0; i < 2; i++)
+            {
+                float x = i == 0 ? -0.25f : 0.25f;
+                b.Beam(steel, new Vector3(x, 0.18f, 2.6f), new Vector3(x, top + 1f, deck - 0.02f), 0.05f);
+            }
+
+            for (float y = 0.5f; y < top; y += 0.38f)
+            {
+                float z = Mathf.Lerp(2.6f, deck - 0.02f, (y - 0.18f) / (top + 1f - 0.18f));
+                b.Beam(steel, new Vector3(-0.25f, y, z), new Vector3(0.25f, y, z), 0.035f);
+            }
+
+            // Rura zejściowa i pompownia przy narożniku.
+            b.Cylinder(steel, new Vector3(1.3f, legTop - 0.1f, -1.3f), new Vector3(1.3f, 0.75f, -1.3f), 0.16f, 8);
+            b.Cylinder(steel, new Vector3(1.3f, 0.75f, -1.3f), new Vector3(2.3f, 0.75f, -1.3f), 0.16f, 8);
+            b.ChamferBox(panels, new Vector3(2.25f, 0.18f + 0.55f, -1.3f), new Vector3(0.9f, 1.1f, 1.3f), 0.12f);
+            b.Box(dark, new Vector3(2.25f, 1.31f, -1.3f), new Vector3(0.96f, 0.06f, 1.36f));
+            b.Box(status, new Vector3(2.71f, 0.95f, -1.0f), new Vector3(0.03f, 0.1f, 0.1f));
+            b.Cylinder(steel, new Vector3(2.25f, 0.75f, -1.95f), new Vector3(2.25f, 0.75f, -2.75f), 0.14f, 8);
+
+            b.Pop();
             Save("WaterTower", b);
         }
 
@@ -1124,6 +1380,23 @@ namespace MarsColony.EditorTools
             b.Tube(dark, new Vector3(0f, CorridorY, startZ - length + 0.25f), new Vector3(0f, CorridorY, startZ - length + 0.15f), radius + 0.07f, radius + 0.07f, 8, true, true, 22.5f);
             b.Box(dark, new Vector3(0f, CorridorY + radius + 0.06f, startZ - 0.5f), new Vector3(0.2f, 0.06f, 0.5f));
             b.Box(light, new Vector3(0f, CorridorY + radius + 0.12f, startZ - 0.1f), new Vector3(0.14f, 0.06f, 0.08f));
+        }
+
+        /// <summary>
+        /// Śluza wejściowa budynku wolnostojącego (od strony −Z, startZ = ściana): niski przedsionek z drzwiami,
+        /// lampką nad wejściem i stopniem w pasy ostrzegawcze. Bez łącznika do bazy – ludzie wchodzą z zewnątrz.
+        /// </summary>
+        private static void Airlock(ModelBuilder b, float startZ)
+        {
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), light = b.Mat(M.Light), hazard = b.Mat(M.Hazard);
+            const float depth = 0.34f;
+            float front = startZ - depth;
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.56f, startZ - depth / 2f + 0.04f), new Vector3(1f, 1.12f, depth + 0.08f), 0.12f);
+            b.Box(dark, new Vector3(0f, 0.68f, front - 0.01f), new Vector3(0.64f, 0.9f, 0.04f));   // ościeżnica
+            b.Box(steel, new Vector3(0f, 0.66f, front - 0.03f), new Vector3(0.52f, 0.8f, 0.02f));  // drzwi
+            b.Box(dark, new Vector3(0.17f, 0.68f, front - 0.05f), new Vector3(0.04f, 0.12f, 0.03f)); // klamka
+            b.Box(light, new Vector3(0f, 1.2f, front - 0.02f), new Vector3(0.2f, 0.06f, 0.06f));    // lampka
+            b.Box(hazard, new Vector3(0f, 0.12f, front - 0.12f), new Vector3(0.72f, 0.08f, 0.2f));  // stopień
         }
 
         /// <summary>Okno: ramka ze stali i szyba, zwrócone w kierunku yaw (0 = +Z, 90 = +X).</summary>

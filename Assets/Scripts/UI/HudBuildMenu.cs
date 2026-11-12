@@ -233,6 +233,7 @@ namespace MarsColony.UI
 
             var extras = new List<string> { $"budowa {TextFormat.Number(module.BuildHours)} h" };
             if (module.NeedsSunlight) extras.Add("tylko w dzień");
+            if (module.WindPowered) extras.Add($"dzień i noc, w burzy ×{TextFormat.Number(module.StormPowerBoost)}");
             if (module.ProductionDelaySols > 0f) extras.Add($"plony po {TextFormat.Sols((int)module.ProductionDelaySols)}");
             if (module.CareHoursPerSol > 0f) extras.Add($"opieka {TextFormat.Number(module.CareHoursPerSol)} h/sol");
             if (module.NeedsStaff) extras.Add($"obsługa {module.MinWorkers}–{module.MaxWorkers} os.");

@@ -10,7 +10,10 @@ namespace MarsColony.Events
     /// <summary>
     /// Zdarzenia na Marsie:
     ///  - Burza piaskowa: ok. 2 razy w miesiącu, zapowiadana 2–3 sole wcześniej, trwa 2–5 soli. Panele nie dają prądu,
-    ///    a załoga nie wychodzi na zewnątrz. Po burzy panele są zapylone i trzeba je wyczyścić.
+    ///    a załoga nie wychodzi na zewnątrz. Zwykła burza paneli nie niszczy – po niej znów działają;
+    ///    turbiny wiatrowe dają w burzy kilka razy więcej prądu.
+    ///  - Cyklon piaskowy: rzadszy i dłuższy – psuje część budynków, rwie połączenia i zasypuje panele
+    ///    (trzeba je wyczyścić, żeby odzyskały moc).
     ///    Pierwsza burza jest w stałym terminie (GDD), kolejne w losowych odstępach.
     ///  - Awarie: bez ostrzeżenia losowy moduł się psuje i stoi do naprawy.
     /// Liczby są w EventSettings.
@@ -61,6 +64,37 @@ namespace MarsColony.Events
             // Efekt wizualny liczony w czasie gry – na pauzie zostaje bez zmian.
             float target = IsStormActive ? 1f : 0f;
             StormIntensity01 = Mathf.MoveTowards(StormIntensity01, target, clock.DeltaSols / stormFadeSols);
+            if (dayNight != null) dayNight.Storm01 = StormIntensity01;
+        }
+
+        // ---------- Zapis gry ----------
+
+        public SaveSystem.EventSave CaptureState() => new SaveSystem.EventSave
+        {
+            nextCycloneSol = nextCycloneSol,
+            stormStart = stormStart,
+            stormEnd = stormEnd,
+            warningSols = warningSols,
+            forecastAnnounced = forecastAnnounced,
+            cyclone = IsCyclone,
+            stormActive = IsStormActive,
+            intensity = StormIntensity01
+        };
+
+        /// <summary>Wczytanie zapisu: plan burz, a trwająca burza działa od razu (bez komunikatów i ponownych zniszczeń).</summary>
+        public void RestoreState(SaveSystem.EventSave state)
+        {
+            nextCycloneSol = state.nextCycloneSol;
+            stormStart = state.stormStart;
+            stormEnd = state.stormEnd;
+            warningSols = state.warningSols;
+            forecastAnnounced = state.forecastAnnounced;
+            IsCyclone = state.cyclone;
+            IsStormActive = state.stormActive;
+            StormIntensity01 = Mathf.Clamp01(state.intensity);
+            modules.SolarFactor = IsStormActive ? settings.StormSolarFactor : 1f;
+            modules.StormActive = IsStormActive;
+            crew.OutdoorBanned = IsStormActive;
             if (dayNight != null) dayNight.Storm01 = StormIntensity01;
         }
 
@@ -149,6 +183,7 @@ namespace MarsColony.Events
             if (shorten > 0f) stormEnd = System.Math.Max(stormStart + MinDuration, stormEnd - shorten);
             GameSounds.Play(GameSound.Alarm);
             modules.SolarFactor = settings.StormSolarFactor;
+            modules.StormActive = true;
             crew.OutdoorBanned = true;
             if (IsCyclone)
             {
@@ -157,24 +192,28 @@ namespace MarsColony.Events
             }
 
             MessageLog.Post(settings.StormSolarFactor <= 0f
-                ? "Burza piaskowa! Panele nie dają prądu, wyjścia i budowa na zewnątrz wstrzymane."
-                : "Burza piaskowa! Panele prawie bez mocy, wyjścia i budowa na zewnątrz wstrzymane.", 10f);
+                ? "Burza piaskowa! Panele nie dają prądu (wiatraki – więcej), wyjścia i budowa na zewnątrz wstrzymane."
+                : "Burza piaskowa! Panele prawie bez mocy (wiatraki – więcej), wyjścia i budowa na zewnątrz wstrzymane.", 10f);
         }
 
         private void EndStorm(double now)
         {
             IsStormActive = false;
             modules.SolarFactor = 1f;
+            modules.StormActive = false;
             crew.OutdoorBanned = false;
 
             bool wasCyclone = IsCyclone;
             int dusty = 0;
-            foreach (ModuleRuntime module in modules.Modules)
+            // Zwykła burza paneli nie niszczy. Dopiero cyklon zasypuje je całkiem – trzeba je wyczyścić.
+            if (wasCyclone)
             {
-                if (!module.Definition.NeedsSunlight) continue;
-                // Po cyklonie panele są całkiem zasypane.
-                module.AddDust(wasCyclone ? 1f : settings.DustAfterStorm, settings.CleanHours * (wasCyclone ? 2f : 1f));
-                dusty++;
+                foreach (ModuleRuntime module in modules.Modules)
+                {
+                    if (!module.Definition.NeedsSunlight) continue;
+                    module.AddDust(1f, settings.CleanHours * 2f);
+                    dusty++;
+                }
             }
 
             string what = wasCyclone ? "Cyklon" : "Burza";

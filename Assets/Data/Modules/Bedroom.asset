@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Bedroom
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Sypialnia
-  description: "Kwatery dla 4 os\xF3b: koje, szafki, ma\u0142e okna."
+  description: "Segment bazy \u2013 marsja\u0144ski wie\u017Cowiec: 3 osoby na pi\u0119tro, a pi\u0119ter jest tyle, ile poziom bazy (do 10). Ulepszasz baz\u0119, nie sam\u0105 sypialni\u0119. Mo\u017Cna budowa\u0107 wiele sypialni."
   footprint: {x: 4, y: 4}
   placement: 0
   category: 3
@@ -34,12 +34,16 @@ MonoBehaviour:
   priority: 45
   productionDelaySols: 0
   needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
   buildHours: 14
   careHoursPerSol: 0
   maxWorkers: 0
   minWorkers: 1
   staffTaskType: 3
-  quartersCapacity: 4
+  quartersCapacity: 3
+  bedsPerFloor: 3
+  maxFloors: 10
   quartersMoralePerSol: 1
   healingBonus: 0
   stormWarningBonusSols: 0
@@ -47,6 +51,7 @@ MonoBehaviour:
   childGrowthBonus: 0
   stormShortenSols: 0
   buildsRovers: 0
+  firstRoverFree: 0
   roverCapacity: 0
   buildsRobots: 0
   robotCapacity: 0

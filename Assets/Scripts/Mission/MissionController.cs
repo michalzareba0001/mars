@@ -248,10 +248,22 @@ namespace MarsColony.Mission
                    $"zbudowane moduły: {built}";
         }
 
-        /// <summary>Od nowa: ładuje scenę jeszcze raz.</summary>
+        /// <summary>Od nowa: ładuje scenę jeszcze raz i od razu zaczyna nową grę (bez ekranu początkowego).</summary>
         public void Restart()
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SaveSystem.GameSession.StartNewGame();
+        }
+
+        // ---------- Zapis gry ----------
+
+        /// <summary>Numer bieżącej misji od zera (do zapisu).</summary>
+        public int MissionIndex => index;
+
+        /// <summary>Wczytanie zapisu: bieżąca misja (komunikat o niej pokaże się jeszcze raz jako przypomnienie).</summary>
+        public void RestoreMission(int missionIndex)
+        {
+            index = Mathf.Clamp(missionIndex, 0, settings.Missions.Count);
+            announced = false;
         }
     }
 }

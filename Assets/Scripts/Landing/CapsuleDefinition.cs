@@ -43,6 +43,10 @@ namespace MarsColony.Landing
         /// Kapsuła tworzona w trakcie gry (np. kontener z dostawy – ładunek zależy od przebiegu lądowania).
         /// Żyje tylko w pamięci, nie jest zapisywana jako plik.
         /// </summary>
+        /// <summary>Kapsuła-wzór, z której wzięto wygląd (dla kontenerów tworzonych w grze); dla assetu – on sam.</summary>
+        public CapsuleDefinition Look => look != null ? look : this;
+        [System.NonSerialized] private CapsuleDefinition look;
+
         public static CapsuleDefinition CreateRuntime(string name, CapsuleDefinition look,
             IEnumerable<ResourceAmount> cargo, int packageCount)
         {
@@ -56,6 +60,7 @@ namespace MarsColony.Landing
             definition.pickupHours = look.pickupHours;
             definition.salvageYield = new List<ResourceAmount>(look.salvageYield);
             definition.salvageHours = look.salvageHours;
+            definition.look = look.Look;
             return definition;
         }
     }

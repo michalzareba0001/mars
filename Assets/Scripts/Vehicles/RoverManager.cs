@@ -43,6 +43,10 @@ namespace MarsColony.Vehicles
         /// <summary>Budowa łazika w warsztacie: ile godzin pracy już zrobiono.</summary>
         private readonly Dictionary<ModuleRuntime, float> builds = new Dictionary<ModuleRuntime, float>();
         private readonly List<ModuleRuntime> finished = new List<ModuleRuntime>();
+        /// <summary>Budynki, które dostały już darmowego pierwszego łazika (garaże).</summary>
+        private readonly HashSet<ModuleRuntime> freeGranted = new HashSet<ModuleRuntime>();
+        /// <summary>Budowy za darmo (bez zwrotu materiałów, gdy budynek zostanie rozebrany).</summary>
+        private readonly HashSet<ModuleRuntime> freeBuilds = new HashSet<ModuleRuntime>();
         private bool depositsSpawned;
         private int nextNumber = 1;
 
@@ -72,7 +76,27 @@ namespace MarsColony.Vehicles
                 SpawnDeposits();
             }
 
+            StartFreeRovers();
             AdvanceBuilds();
+        }
+
+        /// <summary>
+        /// Pierwszy łazik w cenie garażu: nowo zbudowany garaż sam zaczyna składać jednego łazika za darmo.
+        /// Kolejne gracz zleca ręcznie w panelu budynku.
+        /// </summary>
+        private void StartFreeRovers()
+        {
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module == null || !module.Definition.FirstRoverFree || freeGranted.Contains(module)) continue;
+                if (IsBuilding(module) || CountWithBuilds >= Capacity) continue; // spróbujemy później
+                freeGranted.Add(module);
+                freeBuilds.Add(module);
+                builds[module] = 0f;
+                MessageLog.Post($"{module.Definition.DisplayName}: pierwszy łazik jest w cenie – składa się sam. " +
+                                "Kolejne zlecisz w panelu budynku.", 7f);
+                break; // lista budów się zmieniła – resztę w następnej klatce
+            }
         }
 
         // ---------- Budowa łazików ----------
@@ -89,7 +113,7 @@ namespace MarsColony.Vehicles
             if (workshop == null || !workshop.Definition.BuildsRovers) return false;
             if (IsBuilding(workshop))
             {
-                reason = "Ten warsztat już składa łazik.";
+                reason = "Ten budynek już składa łazik.";
                 return false;
             }
 
@@ -135,10 +159,11 @@ namespace MarsColony.Vehicles
             {
                 if (workshop == null)
                 {
-                    // Warsztat rozebrany w trakcie – zwracamy koszt.
+                    // Budynek rozebrany w trakcie – zwracamy koszt (darmowy łazik z garażu przepada bez zwrotu).
                     builds.Remove(workshop);
+                    if (freeBuilds.Remove(workshop)) continue;
                     foreach (ResourceAmount a in settings.Cost) resources.Add(a.Resource, a.Amount);
-                    MessageLog.Post("Warsztat rozebrany – składanie łazika przerwane, materiały wróciły do magazynu.", 5f);
+                    MessageLog.Post("Budynek rozebrany – składanie łazika przerwane, materiały wróciły do magazynu.", 5f);
                     continue;
                 }
 
@@ -151,6 +176,7 @@ namespace MarsColony.Vehicles
             foreach (ModuleRuntime workshop in finished)
             {
                 builds.Remove(workshop);
+                freeBuilds.Remove(workshop);
                 SpawnRover(workshop);
             }
         }
@@ -169,6 +195,102 @@ namespace MarsColony.Vehicles
             rovers.Add(rover);
             MessageLog.Post($"{rover.DisplayName} gotowy – rusza po rudę.", 6f);
             GameSounds.Play(GameSound.Complete);
+        }
+
+        // ---------- Zapis gry ----------
+
+        public SaveSystem.VehiclesSave CaptureState(System.Func<ModuleRuntime, int> idOf)
+        {
+            var state = new SaveSystem.VehiclesSave { nextNumber = nextNumber };
+            foreach (Rover rover in rovers)
+            {
+                if (rover == null) continue;
+                state.vehicles.Add(new SaveSystem.VehicleSave
+                {
+                    name = rover.DisplayName,
+                    position = rover.transform.position,
+                    rotationY = rover.transform.eulerAngles.y,
+                    home = rover.Home != null ? idOf(rover.Home) : -1,
+                    cargo = rover.CargoTons
+                });
+            }
+
+            foreach (KeyValuePair<ModuleRuntime, float> build in builds)
+            {
+                if (build.Key != null) state.builds.Add(new SaveSystem.VehicleBuildSave { building = idOf(build.Key), hours = build.Value });
+            }
+
+            return state;
+        }
+
+        public void CaptureFreeRovers(System.Func<ModuleRuntime, int> idOf, List<int> granted, List<int> freeBuildList)
+        {
+            foreach (ModuleRuntime module in freeGranted) if (module != null) granted.Add(idOf(module));
+            foreach (ModuleRuntime module in freeBuilds) if (module != null) freeBuildList.Add(idOf(module));
+        }
+
+        public void CaptureDeposits(List<SaveSystem.DepositSave> list)
+        {
+            foreach (OreDeposit deposit in OreDeposit.Active)
+            {
+                if (deposit == null) continue;
+                list.Add(new SaveSystem.DepositSave
+                {
+                    area = new SaveSystem.CellRect(deposit.Area),
+                    position = deposit.transform.position,
+                    rotation = deposit.transform.rotation,
+                    tonsLeft = deposit.TonsLeft,
+                    tonsTotal = deposit.TonsTotal
+                });
+            }
+        }
+
+        /// <summary>Wczytanie zapisu: złoża dokładnie jak w zapisie (zamiast losowania przy pierwszej klatce).</summary>
+        public void RestoreDeposits(IEnumerable<SaveSystem.DepositSave> list)
+        {
+            depositsSpawned = true;
+            if (depositPrefab == null) return;
+            foreach (SaveSystem.DepositSave saved in list)
+            {
+                RectInt area = saved.area.ToRect();
+                GameObject go = Instantiate(depositPrefab, saved.position, saved.rotation, parent);
+                go.name = "Złoże rudy";
+                var deposit = go.AddComponent<OreDeposit>();
+                deposit.Init(area, saved.tonsTotal, grid);
+                deposit.RestoreTons(saved.tonsLeft, saved.tonsTotal);
+                NavObstacle.AddFor(go, grid, area);
+            }
+        }
+
+        public void RestoreState(SaveSystem.VehiclesSave state, System.Func<int, ModuleRuntime> moduleOf,
+            IEnumerable<int> granted, IEnumerable<int> freeBuildList)
+        {
+            nextNumber = Mathf.Max(1, state.nextNumber);
+            foreach (int id in granted)
+            {
+                ModuleRuntime module = moduleOf(id);
+                if (module != null) freeGranted.Add(module);
+            }
+
+            var free = new HashSet<int>(freeBuildList);
+            foreach (SaveSystem.VehicleBuildSave build in state.builds)
+            {
+                ModuleRuntime workshop = moduleOf(build.building);
+                if (workshop == null) continue;
+                builds[workshop] = build.hours;
+                if (free.Contains(build.building)) freeBuilds.Add(workshop);
+            }
+
+            if (settings.Prefab == null) return;
+            foreach (SaveSystem.VehicleSave saved in state.vehicles)
+            {
+                GameObject go = Instantiate(settings.Prefab, saved.position, Quaternion.Euler(0f, saved.rotationY, 0f), parent);
+                var rover = go.GetComponent<Rover>();
+                if (rover == null) rover = go.AddComponent<Rover>();
+                rover.Init(this, saved.name, moduleOf(saved.home));
+                rover.RestoreCargo(saved.cargo);
+                rovers.Add(rover);
+            }
         }
 
         // ---------- Podpowiedzi dla łazików ----------

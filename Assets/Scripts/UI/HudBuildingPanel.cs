@@ -28,6 +28,7 @@ namespace MarsColony.UI
         private readonly Label next;
         private readonly Button upgradeButton;
         private readonly Button demolishButton;
+        private readonly Button priorityButton;
         private readonly VisualElement linksContainer;
         private readonly VisualElement staffSection;
         private readonly Label staffTitle;
@@ -84,6 +85,8 @@ namespace MarsColony.UI
             next = root.Q<Label>("building-next");
             upgradeButton = root.Q<Button>("building-upgrade");
             demolishButton = root.Q<Button>("building-demolish");
+            priorityButton = root.Q<Button>("building-priority");
+            priorityButton.clicked += TogglePriority;
             linksContainer = root.Q("building-links");
             staffSection = root.Q("building-staff");
             staffTitle = root.Q<Label>("building-staff-title");
@@ -139,8 +142,14 @@ namespace MarsColony.UI
 
             ModuleDefinition def = module.Definition;
             title.text = def.DisplayName;
-            level.text = def.MaxLevel > 1 ? $"Poziom {module.Level}/{def.MaxLevel}" : "Bez ulepszeń";
+            ModuleRuntime target = UpgradeTarget;
+            if (target != module && target != null)
+                level.text = $"Poziom bazy {target.Level}/{target.Definition.MaxLevel}" +
+                             (def.BedsPerFloor > 0 ? $" · {module.Floors} pięter, {module.QuartersCapacity} miejsc" : "");
+            else
+                level.text = def.MaxLevel > 1 ? $"Poziom {module.Level}/{def.MaxLevel}" : "Bez ulepszeń";
             status.text = module.GetStatusText(clock);
+            RefreshPriority();
             RefreshStaff();
             RefreshRovers();
             RefreshRobots();
@@ -150,23 +159,99 @@ namespace MarsColony.UI
             RefreshUpgrade(def);
         }
 
+        /// <summary>
+        /// Co ulepszamy: budynek wolnostojący – siebie; segment połączony z bazą – całą bazę (rakietę),
+        /// bo segmenty mają wspólny poziom bazy.
+        /// </summary>
+        private ModuleRuntime UpgradeTarget =>
+            module != null && module.FollowsBaseLevel && module.Simulation != null && module.Simulation.RocketModule != null
+                ? module.Simulation.RocketModule
+                : module;
+
         private void RefreshUpgrade(ModuleDefinition def)
         {
-            if (!module.CanUpgradeFurther)
+            ModuleRuntime target = UpgradeTarget;
+            bool baseUpgrade = target != module || target.IsRocket;
+            string verb = baseUpgrade ? "Ulepsz bazę" : "Ulepsz";
+            if (!target.CanUpgradeFurther)
             {
-                next.text = def.MaxLevel > 1 ? "Najwyższy poziom." : "";
-                SetButton("Ulepsz", false);
+                next.text = baseUpgrade ? "Baza ma najwyższy poziom." : def.MaxLevel > 1 ? "Najwyższy poziom." : "";
+                SetButton(verb, false);
                 return;
             }
 
-            ModuleLevel nextLevel = def.GetLevel(module.Level + 1);
-            next.text = $"Poziom {module.Level + 1}: {DescribeEffects(module, nextLevel)}\n" +
-                        $"Koszt: {FormatCost(nextLevel.cost)} · praca {TextFormat.Number(nextLevel.buildHours)} h";
+            ModuleLevel nextLevel = target.Definition.GetLevel(target.Level + 1);
+            string effects = baseUpgrade ? DescribeBaseLevel(target.Level + 1) : DescribeEffects(target, nextLevel);
+            next.text = $"{(baseUpgrade ? "Poziom bazy" : "Poziom")} {target.Level + 1}: {effects}\n" +
+                        $"Koszt: {FormatCost(nextLevel.cost)} · praca {TextFormat.Number(nextLevel.buildHours)} h" +
+                        (baseUpgrade && target != module ? " (przy rakiecie)" : "");
 
-            if (module.IsUpgrading) SetButton($"Ulepszanie {Mathf.FloorToInt(module.UpgradeProgress01 * 100f)}%", false);
-            else if (module.IsBroken) SetButton("Najpierw napraw", false);
+            if (target.IsUpgrading) SetButton($"Ulepszanie {Mathf.FloorToInt(target.UpgradeProgress01 * 100f)}%", false);
+            else if (target.IsBroken) SetButton("Najpierw napraw", false);
             else if (!CanAfford(nextLevel.cost)) SetButton("Brak zasobów", false);
-            else SetButton("Ulepsz", true);
+            else SetButton(verb, true);
+        }
+
+        /// <summary>Co da kolejny poziom bazy: piętra sypialni, lepsze segmenty.</summary>
+        private string DescribeBaseLevel(int nextLevel)
+        {
+            var parts = new List<string>();
+            int beds = 0, bedrooms = 0, perFloor = 0, maxFloors = 1;
+            if (module.Simulation != null)
+            {
+                foreach (ModuleRuntime m in module.Simulation.Modules)
+                {
+                    if (m == null || !m.FollowsBaseLevel || m.Definition.BedsPerFloor <= 0) continue;
+                    bedrooms++;
+                    perFloor = m.Definition.BedsPerFloor;
+                    maxFloors = m.Definition.MaxFloors;
+                    beds += m.Definition.BedsPerFloor * Mathf.Clamp(nextLevel, 1, m.Definition.MaxFloors);
+                }
+            }
+
+            if (bedrooms > 0)
+                parts.Add($"sypialnie: {Mathf.Min(nextLevel, maxFloors)} pięter po {perFloor} os. (razem {beds} miejsc)");
+            else
+                parts.Add($"każda sypialnia: {nextLevel} pięter (3 os. na piętro)");
+            if (nextLevel <= 3) parts.Add("kuchnia, prysznice, relaks, siłownia, kino, szkoła, ambulatorium – lepsze efekty");
+            return string.Join(" · ", parts);
+        }
+
+        // ---------- Priorytet zadań budynku ----------
+
+        /// <summary>
+        /// Czego dotyczy priorytet: zadań tego budynku (naprawa, czyszczenie, ulepszenie), a dla segmentu bazy
+        /// w czasie ulepszania bazy – zadania przy rakiecie. null = nic do zrobienia, przycisk ukryty.
+        /// </summary>
+        private GameObject PriorityKey
+        {
+            get
+            {
+                if (module == null) return null;
+                if (crew.HasTaskFor(module.gameObject)) return module.gameObject;
+                ModuleRuntime target = UpgradeTarget;
+                return target != null && target != module && crew.HasTaskFor(target.gameObject) ? target.gameObject : null;
+            }
+        }
+
+        private void RefreshPriority()
+        {
+            GameObject key = PriorityKey;
+            priorityButton.EnableInClassList("hidden", key == null);
+            if (key == null) return;
+            bool on = crew.IsPriority(key);
+            priorityButton.EnableInClassList("building-panel__priority--on", on);
+            priorityButton.text = on ? "! Priorytet – załoga zajmie się tym najpierw" : "Oznacz jako priorytet";
+        }
+
+        private void TogglePriority()
+        {
+            GameObject key = PriorityKey;
+            if (key == null) return;
+            crew.TogglePriority(key);
+            if (crew.IsPriority(key))
+                MessageLog.Post($"Priorytet: {module.Definition.DisplayName} – załoga i roboty zajmą się tym najpierw.", 4f);
+            Refresh();
         }
 
         private void SetButton(string text, bool enabled)
@@ -177,13 +262,15 @@ namespace MarsColony.UI
 
         private void Upgrade()
         {
-            if (module == null || !module.CanUpgradeFurther || module.IsUpgrading || module.IsBroken) return;
-            ModuleLevel nextLevel = module.Definition.GetLevel(module.Level + 1);
+            ModuleRuntime target = UpgradeTarget;
+            if (target == null || !target.CanUpgradeFurther || target.IsUpgrading || target.IsBroken) return;
+            ModuleLevel nextLevel = target.Definition.GetLevel(target.Level + 1);
             if (nextLevel.cost != null && !resources.TrySpend(nextLevel.cost)) return;
 
-            module.StartUpgrade();
-            if (module.IsUpgrading) crew.GetUpgradeTask(module);
-            MessageLog.Post($"{module.Definition.DisplayName}: ulepszanie do poziomu {module.Level + 1} – załoga zabierze się do pracy.", 5f);
+            target.StartUpgrade();
+            if (target.IsUpgrading) crew.GetUpgradeTask(target);
+            string what = target.IsRocket ? "Baza" : target.Definition.DisplayName;
+            MessageLog.Post($"{what}: ulepszanie do poziomu {target.Level + 1} – załoga zabierze się do pracy.", 5f);
             Refresh();
         }
 

@@ -75,5 +75,5 @@ MonoBehaviour:
   delaysFromDelivery: 2
   delayChance: 0.3
   delaySols: {x: 10, y: 30}
-  descentSeconds: 6
+  descentSeconds: 8
   stayOnGroundSols: 2

@@ -76,14 +76,16 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.6f;
                 });
 
-            Module("RoverGarage", "Garaż łazików", "Na zewnątrz. Składa łaziki (kliknij garaż → „Zbuduj łazik”, bez obsługi), " +
-                                                  "+2 do limitu łazików, łaziki mają tu bazę. Potrzebuje kabla (ładowanie).",
+            Module("RoverGarage", "Garaż łazików", "Na zewnątrz. Pierwszy łazik w cenie – składa się sam po zbudowaniu garażu. " +
+                                                  "Kolejne: kliknij garaż → „Zbuduj łazik” (bez obsługi). +2 do limitu łazików. " +
+                                                  "Potrzebuje prądu: kabel albo postaw garaż przy podłączonym budynku (np. warsztacie).",
                 new Vector2Int(3, 3), ModulePlacement.Freestanding, 10f,
                 cost: new[] { (Materials, 2f) }, consumption: new[] { (Energy, 2f) },
                 configure: so =>
                 {
                     so.FindProperty("roverCapacity").intValue = 2;
                     so.FindProperty("buildsRovers").boolValue = true;
+                    so.FindProperty("firstRoverFree").boolValue = true;
                     so.FindProperty("maxHeightDifference").floatValue = 0.4f;
                 });
 
@@ -91,10 +93,11 @@ namespace MarsColony.EditorTools
                 new Vector2Int(4, 4), ModulePlacement.Docked, 10f,
                 cost: new[] { (Materials, 1.5f) }, consumption: new[] { (Energy, 2f) }, storage: new[] { (Res("Food"), 400f) });
 
-            Module("OxygenTank", "Zbiornik tlenu", "Na zewnątrz. +150 kg tlenu (rakieta mieści 120 kg). Podłącz rurą do bazy.",
-                new Vector2Int(2, 2), ModulePlacement.Freestanding, 8f,
-                cost: new[] { (Materials, 1.2f), (Parts, 1f) }, storage: new[] { (Res("Oxygen"), 150f) },
-                configure: so => so.FindProperty("maxHeightDifference").floatValue = 0.4f);
+            Module("OxygenTank", "Zbiornik tlenu", "Na zewnątrz – podłącz rurą do bazy. Wielka kula ciekłego tlenu na nogach (4×4 pola): " +
+                                                  "+400 kg tlenu (rakieta mieści 120 kg).",
+                new Vector2Int(4, 4), ModulePlacement.Freestanding, 10f,
+                cost: new[] { (Materials, 1.8f), (Parts, 1f) }, storage: new[] { (Res("Oxygen"), 400f) },
+                configure: so => so.FindProperty("maxHeightDifference").floatValue = 0.5f);
 
             Module("RobotFactory", "Fabryka robotów", "Na zewnątrz. Składa roboty (budują i naprawiają, także w burzy; do 4) " +
                                                      "i łaziki transportowe (podwożą ludzi i roboty na dalekie budowy; do 2). " +
@@ -126,8 +129,9 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.3f;
                 });
 
-            Module("WaterTower", "Wieża ciśnień", "Na zewnątrz – podłącz rurą. Magazyn wody: +800 L (rakieta mieści 500 L).",
-                new Vector2Int(2, 2), ModulePlacement.Freestanding, 8f,
+            Module("WaterTower", "Wieża ciśnień", "Na zewnątrz – podłącz rurą. Wysoka wieża z dużym zbiornikiem (4×4 pola): " +
+                                                  "magazyn wody +800 L (rakieta mieści 500 L).",
+                new Vector2Int(4, 4), ModulePlacement.Freestanding, 8f,
                 cost: new[] { (Materials, 1.5f) }, storage: new[] { (Water, 800f) },
                 configure: so => so.FindProperty("maxHeightDifference").floatValue = 0.5f);
 
@@ -175,10 +179,28 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.3f;
                 });
 
+            // Wiatrak: dzień i noc połowa mocy panelu (9 zamiast średnio 18 kWh/sol), w burzy ×3 – gdy panele stoją.
+            Module("WindTurbine", "Wiatrak", "Na zewnątrz – podłącz kablem. Prąd w dzień i w nocy, ale o połowę mniej niż panel " +
+                                             "(9 kWh/sol). W burzy piaskowej mocno wieje: ×3 (27 kWh/sol), gdy panele nie dają prądu. " +
+                                             "Najlepiej na wzniesieniach. Droższy od panelu.",
+                new Vector2Int(2, 2), ModulePlacement.Freestanding, 8f,
+                cost: new[] { (Materials, 2f), (Parts, 1f) }, production: new[] { (Energy, 9f) },
+                configure: so =>
+                {
+                    so.FindProperty("windPowered").boolValue = true;
+                    so.FindProperty("stormPowerBoost").floatValue = 3f;
+                    so.FindProperty("terrainPreference").enumValueIndex = (int)TerrainPreference.HighGround;
+                    so.FindProperty("canBreakDown").boolValue = true;
+                    so.FindProperty("maxHeightDifference").floatValue = 0.6f;
+                });
+
             Capacities();
             DoctorBonus();
             BuildMenuDataSetup.Run();
-            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School", "ResearchCenter");
+            AddToBuildMenu("Gym", "MedBay", "Storage", "WaterRecycler", "WeatherStation", "RoverGarage", "FoodStorage", "OxygenTank", "RobotFactory", "FishFarm", "WaterTower", "Cinema", "School", "ResearchCenter", "WindTurbine");
+            // Nowe budynki dostają poziomy ulepszeń i ich wygląd (definicje powstały dopiero teraz).
+            UpgradeDataSetup.Run();
+            LevelVisualsSetup.Run();
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: nowe budynki gotowe.");
         }

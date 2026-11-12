@@ -68,10 +68,19 @@ namespace MarsColony.Simulation
             Time.timeScale = 1f; // nie zostawiamy zatrzymanego czasu np. po zmianie sceny
         }
 
+        /// <summary>Menu na ekranie – klawisze prędkości nie działają (spacja nie wznawia gry pod menu).</summary>
+        public bool InputLocked { get; set; }
+
+        /// <summary>Wczytanie zapisu: czas gry (w solach od lądowania).</summary>
+        public void RestoreTime(double totalSols)
+        {
+            TotalSols = System.Math.Max(0.0, totalSols);
+        }
+
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null)
+            if (keyboard != null && !InputLocked)
             {
                 if (keyboard.spaceKey.wasPressedThisFrame) TogglePause();
                 if (keyboard.digit1Key.wasPressedThisFrame) SetSpeed(GameSpeed.Normal);

@@ -26,7 +26,7 @@ namespace MarsColony.EditorTools
         /// <summary>Instalacje bez „dachu” – wyposażenie stawiamy na krawędziach.</summary>
         private static readonly HashSet<string> EdgeProfile = new HashSet<string>
         {
-            "SolarPanels", "LandingPad", "Mine", "WaterExtractor", "FishFarm"
+            "SolarPanels", "LandingPad", "Mine", "WaterExtractor", "FishFarm", "WindTurbine"
         };
 
         [MenuItem("Mars Colony/Modele/Wygląd poziomów")]
@@ -63,12 +63,14 @@ namespace MarsColony.EditorTools
             float hx = def.Footprint.x / 2f, hz = def.Footprint.y / 2f;
             var layout = new Layout(surface, hx, hz);
             bool edge = EdgeProfile.Contains(name);
+            // Wieżowiec (sypialnia): całe wyposażenie poziomów jedzie z dachem w górę – bez lamp przy ziemi.
+            bool tower = root.GetComponent<BedroomTower>() != null;
 
             for (int level = 2; level <= Mathf.Min(def.MaxLevel, 3); level++)
             {
                 var b = new ModelBuilder();
                 if (edge) EdgeParts(b, layout, level);
-                else RoofParts(b, layout, level);
+                else RoofParts(b, layout, level, !tower);
                 if (b.VertexCount == 0) continue;
 
                 string meshPath = $"{MeshFolder}/{name}_L{level}.asset";
@@ -101,7 +103,7 @@ namespace MarsColony.EditorTools
         // Budynki z dachem
         // =====================================================================
 
-        private static void RoofParts(ModelBuilder b, Layout layout, int level)
+        private static void RoofParts(ModelBuilder b, Layout layout, int level, bool cornerLamps)
         {
             float size = Mathf.Clamp(Mathf.Min(layout.Hx, layout.Hz) / 1.2f, 0.8f, 1.6f);
             if (level == 2)
@@ -116,7 +118,10 @@ namespace MarsColony.EditorTools
             else Dish(b, layout.Near(layout.Top, 0.7f), size);
             if (layout.Spots.Count > 2) SolarRack(b, layout.Spots[2], size);
             if (layout.Spots.Count > 3) AirUnit(b, layout.Spots[3], size * 0.85f);
-            foreach (Vector3 corner in layout.Corners) Lamp(b, corner, 0.35f);
+            if (cornerLamps)
+            {
+                foreach (Vector3 corner in layout.Corners) Lamp(b, corner, 0.35f);
+            }
         }
 
         // =====================================================================

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RoverGarage
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Gara\u017C \u0142azik\xF3w"
-  description: "Na zewn\u0105trz. Sk\u0142ada \u0142aziki (kliknij gara\u017C \u2192 \u201EZbuduj \u0142azik\u201D, bez obs\u0142ugi), +2 do limitu \u0142azik\xF3w, \u0142aziki maj\u0105 tu baz\u0119. Potrzebuje kabla (\u0142adowanie)."
+  description: "Na zewn\u0105trz. Pierwszy \u0142azik w cenie \u2013 sk\u0142ada si\u0119 sam po zbudowaniu gara\u017Cu. Kolejne: kliknij gara\u017C \u2192 \u201EZbuduj \u0142azik\u201D (bez obs\u0142ugi). +2 do limitu \u0142azik\xF3w. Potrzebuje pr\u0105du: kabel albo postaw gara\u017C przy pod\u0142\u0105czonym budynku (np. warsztacie)."
   footprint: {x: 3, y: 3}
   placement: 1
   category: 4
@@ -36,12 +36,16 @@ MonoBehaviour:
   priority: 45
   productionDelaySols: 0
   needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
   buildHours: 10
   careHoursPerSol: 0
   maxWorkers: 0
   minWorkers: 1
   staffTaskType: 3
   quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 0
   stormWarningBonusSols: 0
@@ -49,6 +53,7 @@ MonoBehaviour:
   childGrowthBonus: 0
   stormShortenSols: 0
   buildsRovers: 1
+  firstRoverFree: 1
   roverCapacity: 2
   buildsRobots: 0
   robotCapacity: 0

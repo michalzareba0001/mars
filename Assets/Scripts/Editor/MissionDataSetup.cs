@@ -106,7 +106,7 @@ namespace MarsColony.EditorTools
                 Build("Showers", 1, false, "", optional: true));
             MissionDefinition second = Mission("05_SecondMission", "Przygotowania na drugą misję",
                 "W solu 30 przylatuje druga misja – 3 osoby i zapasy na kolejne miesiące. Przygotuj dla nich łóżka " +
-                "(sypialnia ma 4), prąd i wodę. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni – " +
+                "(sypialnia ma 3 miejsca na piętro – zbuduj drugą albo rozbuduj bazę do poziomu 2), prąd i wodę. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni – " +
                 "generator tlenu warto postawić już teraz.",
                 Build("OxygenGenerator", 1, false, "Generator tlenu (na zapas)", optional: true),
                 new ObjectiveSpec { type = ObjectiveType.BedsAtLeast, count = 6, deliveryNumber = 1, optional = true },
@@ -130,7 +130,8 @@ namespace MarsColony.EditorTools
             padLevel2.mustWork = true;
             MissionDefinition safer = Mission("09_SaferLandings", "Bezpieczniejsze lądowania",
                 "Kliknij lądowisko i wybierz „Ulepsz”. Wyższy poziom lądowiska to mniejsza szansa na twarde " +
-                "lądowanie i katastrofę. Ulepszać można też inne budynki – więcej produkcji, łóżek, rzadsze awarie.",
+                "lądowanie i katastrofę. Budynki wolnostojące ulepsza się osobno, a segmenty połączone z bazą – " +
+                "przez rozbudowę bazy (sypialnie dostają wtedy kolejne piętra).",
                 padLevel2);
 
             // Misje ze starego scenariusza.

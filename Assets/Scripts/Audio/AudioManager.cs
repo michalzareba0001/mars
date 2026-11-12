@@ -29,6 +29,7 @@ namespace MarsColony.Audio
         private AudioSource music;
         private AudioSource sfx;
         private AudioSource wind;
+        private AudioSource engine;
         private float lastSoundTime = -10f;
         private bool musicMuted;
 
@@ -37,6 +38,9 @@ namespace MarsColony.Audio
             music = CreateSource("Music", true);
             sfx = CreateSource("Sfx", false);
             wind = CreateSource("Wind", true);
+            engine = CreateSource("Rocket Engine", true);
+            engine.ignoreListenerPause = true;
+            GameSounds.EngineLevel = 0f;
             // Dźwięki grają także na pauzie (klik w menu), ale nie zależą od Time.timeScale.
             sfx.ignoreListenerPause = true;
             try
@@ -51,6 +55,7 @@ namespace MarsColony.Audio
 
         private void OnEnable()
         {
+            SaveSystem.GameSettings.Changed += ApplyVolumes;
             GameSounds.Requested += Play;
             MessageLog.Posted += OnMessage;
             if (hud != null) hud.rootVisualElement?.RegisterCallback<ClickEvent>(OnUiClick, TrickleDown.TrickleDown);
@@ -58,6 +63,7 @@ namespace MarsColony.Audio
 
         private void OnDisable()
         {
+            SaveSystem.GameSettings.Changed -= ApplyVolumes;
             GameSounds.Requested -= Play;
             MessageLog.Posted -= OnMessage;
             if (hud != null) hud.rootVisualElement?.UnregisterCallback<ClickEvent>(OnUiClick, TrickleDown.TrickleDown);
@@ -67,11 +73,13 @@ namespace MarsColony.Audio
         {
             if (library == null) return;
             music.clip = library.Music;
-            music.volume = musicMuted ? 0f : library.MusicVolume;
+            music.volume = MusicVolume;
             if (music.clip != null) music.Play();
             wind.clip = library.Wind;
             wind.volume = 0f;
             if (wind.clip != null) wind.Play();
+            engine.clip = library.Engine;
+            engine.volume = 0f;
         }
 
         private void Update()
@@ -80,7 +88,9 @@ namespace MarsColony.Audio
 
             // Wiatr: głośność według siły burzy (narasta i cichnie płynnie).
             float storm = events != null ? events.StormIntensity01 : 0f;
-            wind.volume = Mathf.MoveTowards(wind.volume, storm * library.WindVolume, Time.unscaledDeltaTime * 0.5f);
+            UpdateEngine();
+            float windTarget = storm * library.WindVolume * SaveSystem.GameSettings.EffectsVolume;
+            wind.volume = Mathf.MoveTowards(wind.volume, windTarget, Time.unscaledDeltaTime * 0.5f);
 
             // M – wycisz / włącz muzykę.
             Keyboard keyboard = Keyboard.current;
@@ -93,7 +103,7 @@ namespace MarsColony.Audio
         public void ToggleMusic()
         {
             musicMuted = !musicMuted;
-            if (library != null) music.volume = musicMuted ? 0f : library.MusicVolume;
+            ApplyVolumes();
             try
             {
                 PlayerPrefs.SetInt(MusicMutedKey, musicMuted ? 1 : 0);
@@ -112,8 +122,29 @@ namespace MarsColony.Audio
             if (library == null) return;
             (AudioClip clip, float volume) = library.Get(sound);
             if (clip == null) return;
-            sfx.PlayOneShot(clip, volume);
+            sfx.PlayOneShot(clip, volume * SaveSystem.GameSettings.EffectsVolume);
             lastSoundTime = Time.unscaledTime;
+        }
+
+        /// <summary>Ryk silników rakiety: pętla włącza się, gdy silniki pracują; wyżej i głośniej przy pełnym ciągu.</summary>
+        private void UpdateEngine()
+        {
+            if (engine.clip == null) return;
+            float level = Mathf.Clamp01(GameSounds.EngineLevel);
+            float target = level * library.EngineVolume * SaveSystem.GameSettings.EffectsVolume;
+            engine.volume = Mathf.MoveTowards(engine.volume, target, Time.unscaledDeltaTime * 1.5f);
+            engine.pitch = 0.8f + 0.3f * level;
+            if (engine.volume > 0.001f && !engine.isPlaying) engine.Play();
+            else if (engine.volume <= 0.001f && engine.isPlaying) engine.Stop();
+        }
+
+        /// <summary>Głośność muzyki: z biblioteki × suwak w ustawieniach (0, gdy wyciszona klawiszem M).</summary>
+        private float MusicVolume => musicMuted || library == null ? 0f : library.MusicVolume * SaveSystem.GameSettings.MusicVolume;
+
+        /// <summary>Zmiana w ustawieniach (suwaki) albo wyciszenie – od razu nowa głośność muzyki.</summary>
+        private void ApplyVolumes()
+        {
+            if (music != null) music.volume = MusicVolume;
         }
 
         private void OnMessage(string text, float seconds, bool important)

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: WaterTower
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Wie\u017Ca ci\u015Bnie\u0144"
-  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz rur\u0105. Magazyn wody: +800 L (rakieta mie\u015Bci 500 L)."
-  footprint: {x: 2, y: 2}
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz rur\u0105. Wysoka wie\u017Ca z du\u017Cym zbiornikiem (4\xD74 pola): magazyn wody +800 L (rakieta mie\u015Bci 500 L)."
+  footprint: {x: 4, y: 4}
   placement: 1
   category: 1
   requirements:
@@ -36,12 +36,16 @@ MonoBehaviour:
   priority: 45
   productionDelaySols: 0
   needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
   buildHours: 8
   careHoursPerSol: 0
   maxWorkers: 0
   minWorkers: 1
   staffTaskType: 3
   quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 0
   stormWarningBonusSols: 0
@@ -49,6 +53,7 @@ MonoBehaviour:
   childGrowthBonus: 0
   stormShortenSols: 0
   buildsRovers: 0
+  firstRoverFree: 0
   roverCapacity: 0
   buildsRobots: 0
   robotCapacity: 0

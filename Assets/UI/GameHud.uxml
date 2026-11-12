@@ -26,6 +26,7 @@
                 <ui:Button name="speed-normal" text="×1" class="speed-btn" />
                 <ui:Button name="speed-fast" text="×3" class="speed-btn" />
                 <ui:Button name="music-toggle" text="♫" tooltip="Muzyka – włącz / wycisz (M)" class="speed-btn music-btn" />
+                <ui:Button name="menu-open" text="Menu" tooltip="Pauza, zapis i wczytanie gry, ustawienia (Esc)" class="speed-btn menu-open-btn" />
             </ui:VisualElement>
             <ui:VisualElement name="resources" class="resources" />
         </ui:VisualElement>
@@ -45,7 +46,10 @@
                 <ui:VisualElement name="build-tabs" class="build-tabs" />
                 <ui:VisualElement name="build-cards" class="build-cards" />
             </ui:VisualElement>
-            <ui:Button name="build-toggle" text="Budowa" class="build-toggle" />
+            <ui:VisualElement class="build-buttons" picking-mode="Ignore">
+                <ui:Button name="tasks-toggle" text="Zadania" tooltip="Lista prac załogi – oznacz, co ma być zrobione najpierw" class="tasks-toggle" />
+                <ui:Button name="build-toggle" text="Budowa" class="build-toggle" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- Pasek akcji: dół, środek (budowa / lądowanie) -->
@@ -71,6 +75,7 @@
                 <ui:Button name="building-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
             </ui:VisualElement>
             <ui:Label name="building-status" class="building-panel__status" />
+            <ui:Button name="building-priority" text="Oznacz jako priorytet" class="btn building-panel__priority hidden" />
             <ui:VisualElement name="building-staff" class="building-panel__staff hidden">
                 <ui:Label name="building-staff-title" class="building-panel__section" />
                 <ui:VisualElement name="building-staff-list" class="building-staff__list" />
@@ -97,6 +102,19 @@
         </ui:VisualElement>
 
         <!-- Panel bazy: co robi załoga (klik w segment bazy) -->
+        <!-- Panel zadań załogi: prawa strona, z oznaczaniem priorytetu -->
+        <ui:VisualElement name="tasks-panel" class="tasks-panel panel hidden">
+            <ui:VisualElement class="building-panel__header">
+                <ui:VisualElement class="building-panel__titles">
+                    <ui:Label text="Zadania załogi" class="building-panel__title" />
+                    <ui:Label text="Priorytet = załoga i roboty zajmą się tym najpierw. Klik w nazwę pokazuje miejsce." class="tasks-panel__hint" />
+                </ui:VisualElement>
+                <ui:Button name="tasks-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
+            </ui:VisualElement>
+            <ui:ScrollView name="tasks-list" class="tasks-panel__list" />
+            <ui:Label name="tasks-empty" text="Brak zadań – załoga zajmuje się sobą." class="tasks-panel__empty hidden" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="base-screen" class="base-screen hidden">
             <ui:VisualElement class="base-panel panel">
                 <ui:VisualElement class="base-panel__header">

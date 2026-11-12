@@ -54,7 +54,18 @@ namespace MarsColony.Building
         /// <summary>Poziom modułu (1 = podstawowy).</summary>
         public int Level { get; private set; } = 1;
         /// <summary>Ile osób może tu spać (sypialnia; wyższy poziom = więcej łóżek).</summary>
-        public int QuartersCapacity => Definition.QuartersCapacity > 0 ? Definition.QuartersCapacity + LevelData.extraBeds : 0;
+        public int QuartersCapacity => Definition.BedsPerFloor > 0
+            ? Definition.BedsPerFloor * Floors
+            : Definition.QuartersCapacity > 0 ? Definition.QuartersCapacity + LevelData.extraBeds : 0;
+        /// <summary>Piętra wieżowca (sypialnia): tyle, ile poziom bazy (do maxFloors). Inne budynki: 1.</summary>
+        public int Floors => Definition.BedsPerFloor > 0 ? Mathf.Clamp(Level, 1, Definition.MaxFloors) : 1;
+        /// <summary>Rakieta – centrum bazy; jej poziom to poziom bazy.</summary>
+        public bool IsRocket => GetComponent<Rocket>() != null;
+        /// <summary>
+        /// Segment połączony z bazą (sypialnia, kuchnia, prysznice...): nie ulepsza się osobno – ma zawsze poziom bazy.
+        /// Budynki wolnostojące ulepsza się każdy z osobna.
+        /// </summary>
+        public bool FollowsBaseLevel => !IsRocket && Definition.Placement == ModulePlacement.Docked;
         /// <summary>Dane obecnego poziomu.</summary>
         public ModuleLevel LevelData => Definition.GetLevel(Level);
         /// <summary>Szybkość czynności w segmencie (kuchnia poziomu 2 – szybsze posiłki).</summary>
@@ -80,6 +91,9 @@ namespace MarsColony.Building
         /// </summary>
         public void ApplyLevelVisual()
         {
+            var tower = GetComponent<BedroomTower>();
+            if (tower != null) tower.SetFloors(Floors);
+
             foreach (Transform child in transform)
             {
                 if (!child.name.StartsWith("Level") || !int.TryParse(child.name.Substring(5), out int level)) continue;
@@ -87,7 +101,7 @@ namespace MarsColony.Building
             }
         }
 
-        public bool CanUpgradeFurther => Level < Definition.MaxLevel;
+        public bool CanUpgradeFurther => !FollowsBaseLevel && Level < Definition.MaxLevel;
         /// <summary>Trwa ulepszanie (załoga pracuje, moduł działa dalej).</summary>
         public bool IsUpgrading => UpgradeHoursLeft > 0f;
         public float UpgradeHoursLeft { get; private set; }
@@ -208,12 +222,19 @@ namespace MarsColony.Building
 
         /// <summary>
         /// Mnożnik produkcji teraz: 0 gdy stoi, jest zepsuty, nie ma opieki albo jeszcze rośnie;
-        /// panele – według słońca, burzy i zapylenia.
+        /// panele – według słońca, burzy i zapylenia; wiatrak – stale, w burzy mocniej.
         /// </summary>
         public float GetProductionMultiplier(SolClock clock)
         {
             if (!HasInputs || IsBroken || !HasCare || !IsStaffed || !IsReady) return 0f;
             float level = LevelData.Production * StaffProductionFactor;
+            if (Definition.WindPowered)
+            {
+                // Wiatrak kręci się dzień i noc; w burzy piaskowej wieje mocno – produkcja kilka razy większa.
+                bool storm = simulation != null && simulation.StormActive;
+                return TerrainEfficiency * level * (storm ? Definition.StormPowerBoost : 1f);
+            }
+
             if (!Definition.NeedsSunlight) return TerrainEfficiency * level;
             float solarFactor = simulation != null ? simulation.SolarFactor : 1f;
             return clock.SolarMultiplier * solarFactor * DustEfficiency * TerrainEfficiency * level;
@@ -301,6 +322,13 @@ namespace MarsColony.Building
             if (simulation != null) simulation.OnLevelChanged(this);
         }
 
+        /// <summary>Poziom ustawiony z zewnątrz (segment bazy dostaje poziom bazy).</summary>
+        internal void SetLevel(int level)
+        {
+            Level = Mathf.Max(1, level);
+            ApplyLevelVisual();
+        }
+
         /// <summary>Nowy numer przepływu zasobów (po zmianie poziomu magazyn jest większy).</summary>
         internal void SetFlowId(int flowId) => FlowId = flowId;
 
@@ -376,6 +404,37 @@ namespace MarsColony.Building
 
             // Uprawa rośnie tylko, gdy ktoś się nią zajmuje.
             if (HasCare && IsStaffed) WorkedSols += deltaSols;
+        }
+
+        // ---------- Zapis gry ----------
+
+        /// <summary>Stan do zapisu (poziom, uprawa, awaria, kurz, ulepszanie).</summary>
+        public SaveSystem.ModuleSave CaptureState() => new SaveSystem.ModuleSave
+        {
+            level = Level,
+            workedSols = WorkedSols,
+            careHours = CareHours,
+            repairLeft = RepairHoursLeft,
+            repairTotal = repairHoursTotal,
+            dust = Dust,
+            cleanLeft = CleanHoursLeft,
+            upgradeLeft = UpgradeHoursLeft,
+            upgradeTotal = upgradeHoursTotal
+        };
+
+        /// <summary>Odtwarza stan z zapisu (poziom ustawia osobno ModuleSimulation.RestoreLevel).</summary>
+        public void RestoreState(SaveSystem.ModuleSave state)
+        {
+            if (state == null) return;
+            WorkedSols = state.workedSols;
+            CareHours = Mathf.Clamp(state.careHours, 0f, CareCapacity);
+            RepairHoursLeft = state.repairLeft;
+            repairHoursTotal = Mathf.Max(state.repairTotal, state.repairLeft);
+            Dust = Mathf.Clamp01(state.dust);
+            CleanHoursLeft = state.cleanLeft;
+            UpgradeHoursLeft = CanUpgradeFurther ? state.upgradeLeft : 0f;
+            upgradeHoursTotal = Mathf.Max(state.upgradeTotal, UpgradeHoursLeft);
+            RefreshIndicator();
         }
 
         private void OnDestroy()

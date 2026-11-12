@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MarsColony.SaveSystem
+{
+    // Dane zapisu gry. JsonUtility zapisuje tylko publiczne pola klas oznaczonych [Serializable]
+    // (bez słowników i bez null – puste obiekty zapisują się z wartościami domyślnymi).
+    // Definicje (moduły, zasoby, kable...) zapisujemy po nazwie pliku assetu – patrz SaveRegistry.
+
+    /// <summary>Prostokąt pól na siatce (RectInt w wersji do JSON-a).</summary>
+    [Serializable]
+    public struct CellRect
+    {
+        public int x, y, w, h;
+
+        public CellRect(RectInt r)
+        {
+            x = r.x;
+            y = r.y;
+            w = r.width;
+            h = r.height;
+        }
+
+        public RectInt ToRect() => new RectInt(x, y, w, h);
+    }
+
+    /// <summary>Ilość zasobu, np. „Materials: 3,5”.</summary>
+    [Serializable]
+    public class AmountSave
+    {
+        public string resource;
+        public float amount;
+    }
+
+    /// <summary>Cały stan rozgrywki w jednym slocie.</summary>
+    [Serializable]
+    public class SaveGame
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        public double totalSols;
+        public Vector3 rocketPosition;
+        public ModuleSave rocket = new ModuleSave();
+        public List<AmountSave> resources = new List<AmountSave>();
+        public List<BuildingSave> buildings = new List<BuildingSave>();
+        public List<LinkSave> links = new List<LinkSave>();
+        public List<CapsuleSave> capsules = new List<CapsuleSave>();
+        public List<WreckSave> wrecks = new List<WreckSave>();
+        public List<DepositSave> deposits = new List<DepositSave>();
+        public List<AstronautSave> crew = new List<AstronautSave>();
+        public int childCounter;
+        public VehiclesSave robots = new VehiclesSave();
+        public VehiclesSave rovers = new VehiclesSave();
+        public VehiclesSave transports = new VehiclesSave();
+        public List<int> freeRoverGranted = new List<int>();
+        public List<int> freeRoverBuilds = new List<int>();
+        public int missionIndex;
+        public DeliverySave delivery = new DeliverySave();
+        public EventSave events = new EventSave();
+        /// <summary>Zadania z priorytetem: klucze obiektów („b3” = budynek 3, „l0” = połączenie 0, „c1” = kapsuła, „w0” = wrak).</summary>
+        public List<string> priorities = new List<string>();
+        public CameraSave camera = new CameraSave();
+    }
+
+    /// <summary>Stan działającego modułu (poziom, uprawa, awaria, kurz, ulepszanie).</summary>
+    [Serializable]
+    public class ModuleSave
+    {
+        public int level = 1;
+        public float workedSols;
+        public float careHours;
+        public float repairLeft;
+        public float repairTotal;
+        public float dust;
+        public float cleanLeft;
+        public float upgradeLeft;
+        public float upgradeTotal;
+    }
+
+    public enum BuildingPhase
+    {
+        Construction = 0,
+        Working = 1,
+        Demolishing = 2
+    }
+
+    /// <summary>Budynek postawiony przez gracza. Numer budynku = indeks na liście + 1 (0 to rakieta).</summary>
+    [Serializable]
+    public class BuildingSave
+    {
+        public string definition;
+        public CellRect area;
+        public float rotationY;
+        /// <summary>Segment, do którego ten jest podpięty (numer budynku, -1 = wolnostojący).</summary>
+        public int host = -1;
+        /// <summary>Kierunek złącza gospodarza (np. (0,1) = północ).</summary>
+        public Vector2Int hostDirection;
+        public BuildingPhase phase;
+        public float workDone;
+        public ModuleSave module = new ModuleSave();
+        public SalvageSave salvage = new SalvageSave();
+    }
+
+    /// <summary>Rozbiórka (budynek, pusta kapsuła, wrak): ile pracy zostało i co odzyskamy.</summary>
+    [Serializable]
+    public class SalvageSave
+    {
+        public string name;
+        public string label;
+        public float priority;
+        public float hoursTotal;
+        public float hoursLeft;
+        public List<AmountSave> yields = new List<AmountSave>();
+        public List<CellRect> cells = new List<CellRect>();
+    }
+
+    /// <summary>Kabel, rura albo tory między dwoma budynkami.</summary>
+    [Serializable]
+    public class LinkSave
+    {
+        public string definition;
+        public int a;
+        public int b;
+        /// <summary>Pola trasy: x0, y0, x1, y1... (krócej niż lista obiektów).</summary>
+        public List<int> cells = new List<int>();
+        public float paidCost;
+        public float workDone;
+        public bool dismantling;
+    }
+
+    /// <summary>Kapsuła albo kontener z ładunkiem (pusta – do rozbiórki).</summary>
+    [Serializable]
+    public class CapsuleSave
+    {
+        /// <summary>Asset kapsuły, z którego bierzemy wygląd (model, kolor).</summary>
+        public string look;
+        public string displayName;
+        public List<AmountSave> cargo = new List<AmountSave>();
+        public int packageCount;
+        public int packagesLeft;
+        public CellRect area;
+        public Vector3 position;
+        public Quaternion rotation;
+        public bool hasSalvage;
+        public SalvageSave salvage = new SalvageSave();
+    }
+
+    /// <summary>Wrak statku po katastrofie.</summary>
+    [Serializable]
+    public class WreckSave
+    {
+        public Vector3 position;
+        public Quaternion rotation;
+        public CellRect area;
+        public SalvageSave salvage = new SalvageSave();
+    }
+
+    /// <summary>Złoże rudy.</summary>
+    [Serializable]
+    public class DepositSave
+    {
+        public CellRect area;
+        public Vector3 position;
+        public Quaternion rotation;
+        public float tonsLeft;
+        public float tonsTotal;
+    }
+
+    /// <summary>Astronauta albo dziecko (zmarłych nie zapisujemy).</summary>
+    [Serializable]
+    public class AstronautSave
+    {
+        public string name;
+        public string specialization;
+        public float health;
+        public float fatigue;
+        public float morale;
+        public float food;
+        public float hygiene;
+        public float fun;
+        public bool child;
+        public float growthSols;
+        public Vector3 position;
+        /// <summary>Przydział do budynku (numer budynku, -1 = brak).</summary>
+        public int workplace = -1;
+        public bool carrying;
+        public string carriedFrom;
+        public List<AmountSave> carried = new List<AmountSave>();
+    }
+
+    /// <summary>Roboty, łaziki albo łaziki transportowe: pojazdy, budowy w toku i licznik nazw.</summary>
+    [Serializable]
+    public class VehiclesSave
+    {
+        public int nextNumber = 1;
+        public List<VehicleSave> vehicles = new List<VehicleSave>();
+        public List<VehicleBuildSave> builds = new List<VehicleBuildSave>();
+    }
+
+    [Serializable]
+    public class VehicleSave
+    {
+        public string name;
+        public Vector3 position;
+        public float rotationY;
+        /// <summary>Budynek macierzysty łazika (numer budynku, -1 = brak).</summary>
+        public int home = -1;
+        public float cargo;
+    }
+
+    [Serializable]
+    public class VehicleBuildSave
+    {
+        public int building;
+        public float hours;
+    }
+
+    /// <summary>Statki z Ziemi: termin, licznik dostaw, statek stojący na ziemi.</summary>
+    [Serializable]
+    public class DeliverySave
+    {
+        public int nextDeliverySol;
+        public int arrived;
+        public bool delayed;
+        public bool delayDecided;
+        public int nextNewcomer;
+        public int lastOutcome;
+        public bool reminded5;
+        public bool reminded1;
+        public bool shipLanded;
+        public string shipName;
+        public Vector3 shipPosition;
+        public Quaternion shipRotation;
+        public Vector3 shipTarget;
+        public CellRect shipArea;
+        public bool shipOccupiesGrid;
+        public int landingPad = -1;
+        public double landedAtSol;
+        public Vector2Int fallDirection;
+        public CellRect wreckArea;
+    }
+
+    /// <summary>Burze i cyklony.</summary>
+    [Serializable]
+    public class EventSave
+    {
+        public double nextCycloneSol;
+        public double stormStart;
+        public double stormEnd;
+        public float warningSols;
+        public bool forecastAnnounced;
+        public bool cyclone;
+        public bool stormActive;
+        public float intensity;
+    }
+
+    [Serializable]
+    public class CameraSave
+    {
+        public Vector3 position;
+        public float zoom;
+        public float yaw;
+    }
+
+    /// <summary>Krótki opis slotu do listy zapisów (bez wczytywania całej gry).</summary>
+    [Serializable]
+    public class SaveInfo
+    {
+        public string slot;
+        /// <summary>Czas zapisu (DateTime.ToBinary – do sortowania i wyświetlania).</summary>
+        public long savedAt;
+        public string time;
+        public int population;
+        public int buildings;
+        public string mission;
+        public int sizeBytes;
+
+        public DateTime SavedAt => DateTime.FromBinary(savedAt);
+    }
+}

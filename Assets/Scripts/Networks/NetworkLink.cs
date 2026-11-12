@@ -111,6 +111,26 @@ namespace MarsColony.Networks
             if (owner != null) owner.OnLinkBuilt(this);
         }
 
+        // ---------- Zapis gry ----------
+
+        /// <summary>Ile godzin pracy już włożono (przy rozbiórce maleje do zera).</summary>
+        public float WorkDone => workDone;
+
+        /// <summary>Wczytanie zapisu (po Init): ułożona część trasy i ewentualna rozbiórka w toku.</summary>
+        internal void RestoreProgress(float work, bool dismantling)
+        {
+            workDone = Mathf.Clamp(work, 0f, workRequired);
+            if (IsBuilt)
+            {
+                PendingLinks.Remove(this);
+                if (planLine != null) Destroy(planLine);
+                planLine = null;
+            }
+
+            if (dismantling) BeginDismantle();
+            ShowProgress();
+        }
+
         // ---------- Zniszczenia (cyklon) ----------
 
         /// <summary>

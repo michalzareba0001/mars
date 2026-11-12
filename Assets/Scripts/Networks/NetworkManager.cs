@@ -12,6 +12,8 @@ namespace MarsColony.Networks
     /// Baza = rakieta + wszystkie segmenty dokowane (w środku wszystko jest połączone).
     /// Budynek na zewnątrz jest „podłączony” danym rodzajem sieci, jeśli łańcuch połączeń tego rodzaju
     /// prowadzi od niego do bazy – bezpośrednio albo przez inne budynki (np. panel → bateria → baza).
+    /// Budynki, które stykają się ścianami, są połączone bez kabla i rury: instalacje przechodzą
+    /// z budynku na budynek (np. garaż postawiony przy warsztacie korzysta z jego kabla).
     /// </summary>
     public class NetworkManager : MonoBehaviour
     {
@@ -32,6 +34,7 @@ namespace MarsColony.Networks
         private readonly List<NetworkLink> links = new List<NetworkLink>();
         private readonly Queue<GameObject> queue = new Queue<GameObject>();
         private readonly HashSet<GameObject> visited = new HashSet<GameObject>();
+        private readonly List<GameObject> neighbours = new List<GameObject>();
 
         // ---------- Kto jest podłączony ----------
 
@@ -65,9 +68,58 @@ namespace MarsColony.Networks
                     visited.Add(other);
                     queue.Enqueue(other);
                 }
+
+                // Budynki stykające się ścianami: instalacje przechodzą dalej bez kabla i rury.
+                CollectNeighbours(current);
+                foreach (GameObject other in neighbours)
+                {
+                    if (visited.Contains(other)) continue;
+                    if (IsBaseNode(other)) return true;
+                    visited.Add(other);
+                    queue.Enqueue(other);
+                }
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Gotowe budynki, które stykają się ścianą z podanym (wspólna krawędź pola, nie sam narożnik).
+        /// Place budowy i budynki w rozbiórce nie przewodzą.
+        /// </summary>
+        private void CollectNeighbours(GameObject building)
+        {
+            neighbours.Clear();
+            RectInt area = GetArea(building);
+            if (area.width <= 0 || area.height <= 0) return;
+
+            for (int x = area.xMin; x < area.xMax; x++)
+            {
+                AddNeighbour(building, new Vector2Int(x, area.yMin - 1));
+                AddNeighbour(building, new Vector2Int(x, area.yMax));
+            }
+
+            for (int y = area.yMin; y < area.yMax; y++)
+            {
+                AddNeighbour(building, new Vector2Int(area.xMin - 1, y));
+                AddNeighbour(building, new Vector2Int(area.xMax, y));
+            }
+        }
+
+        private void AddNeighbour(GameObject building, Vector2Int cell)
+        {
+            GameObject other = BuildingAt(cell);
+            if (other == null || other == building || neighbours.Contains(other)) return;
+            if (other.GetComponent<Salvageable>() != null) return;
+            bool ready = other.GetComponent<Rocket>() != null || other.GetComponent<ModuleRuntime>() != null;
+            if (ready) neighbours.Add(other);
+        }
+
+        /// <summary>Czy budynek styka się ścianą z innym gotowym budynkiem (do opisu w panelu).</summary>
+        public bool TouchesBuilding(GameObject building)
+        {
+            CollectNeighbours(building);
+            return neighbours.Count > 0;
         }
 
         // ---------- Końce połączeń ----------
@@ -199,6 +251,21 @@ namespace MarsColony.Networks
         }
 
         /// <summary>Wszystkie połączenia, które dochodzą do budynku.</summary>
+        /// <summary>Wczytanie zapisu: połączenie po zapisanej trasie, bez płacenia, z ułożoną częścią pracy.</summary>
+        public NetworkLink RestoreLink(LinkDefinition definition, GameObject a, GameObject b, IReadOnlyList<Vector2Int> path,
+            float paidCost, float workDone, bool dismantling)
+        {
+            if (definition == null || a == null || b == null || path == null || path.Count == 0) return null;
+            var go = new GameObject(definition.DisplayName);
+            go.transform.SetParent(linksParent, false);
+            var link = go.AddComponent<NetworkLink>();
+            link.Init(definition, a, b, path, BuildPolyline(a, b, path, definition.Lift), paidCost, this);
+            link.RestoreProgress(workDone, dismantling);
+            links.Add(link);
+            OnChanged();
+            return link;
+        }
+
         public List<NetworkLink> LinksOf(GameObject building)
         {
             var result = new List<NetworkLink>();

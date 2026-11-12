@@ -193,6 +193,50 @@ namespace MarsColony.Vehicles
             }
         }
 
+        // ---------- Zapis gry ----------
+
+        public SaveSystem.VehiclesSave CaptureState(System.Func<ModuleRuntime, int> idOf)
+        {
+            var state = new SaveSystem.VehiclesSave { nextNumber = nextNumber };
+            foreach (TransportRover rover in rovers)
+            {
+                if (rover == null) continue;
+                state.vehicles.Add(new SaveSystem.VehicleSave
+                {
+                    name = rover.DisplayName,
+                    position = rover.transform.position,
+                    rotationY = rover.transform.eulerAngles.y
+                });
+            }
+
+            foreach (KeyValuePair<ModuleRuntime, float> build in builds)
+            {
+                if (build.Key != null) state.builds.Add(new SaveSystem.VehicleBuildSave { building = idOf(build.Key), hours = build.Value });
+            }
+
+            return state;
+        }
+
+        public void RestoreState(SaveSystem.VehiclesSave state, System.Func<int, ModuleRuntime> moduleOf)
+        {
+            nextNumber = Mathf.Max(1, state.nextNumber);
+            foreach (SaveSystem.VehicleBuildSave build in state.builds)
+            {
+                ModuleRuntime factory = moduleOf(build.building);
+                if (factory != null) builds[factory] = build.hours;
+            }
+
+            if (settings.Prefab == null) return;
+            foreach (SaveSystem.VehicleSave saved in state.vehicles)
+            {
+                GameObject go = Instantiate(settings.Prefab, saved.position, Quaternion.Euler(0f, saved.rotationY, 0f), parent);
+                var rover = go.GetComponent<TransportRover>();
+                if (rover == null) rover = go.AddComponent<TransportRover>();
+                rover.Init(this, saved.name);
+                rovers.Add(rover);
+            }
+        }
+
         private void Spawn(ModuleRuntime factory)
         {
             if (settings.Prefab == null) return;

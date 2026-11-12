@@ -148,6 +148,50 @@ namespace MarsColony.Vehicles
             GameSounds.Play(GameSound.Complete);
         }
 
+        // ---------- Zapis gry ----------
+
+        public SaveSystem.VehiclesSave CaptureState(System.Func<ModuleRuntime, int> idOf)
+        {
+            var state = new SaveSystem.VehiclesSave { nextNumber = nextNumber };
+            foreach (Robot robot in robots)
+            {
+                if (robot == null) continue;
+                state.vehicles.Add(new SaveSystem.VehicleSave
+                {
+                    name = robot.DisplayName,
+                    position = robot.transform.position,
+                    rotationY = robot.transform.eulerAngles.y
+                });
+            }
+
+            foreach (KeyValuePair<ModuleRuntime, float> build in builds)
+            {
+                if (build.Key != null) state.builds.Add(new SaveSystem.VehicleBuildSave { building = idOf(build.Key), hours = build.Value });
+            }
+
+            return state;
+        }
+
+        public void RestoreState(SaveSystem.VehiclesSave state, System.Func<int, ModuleRuntime> moduleOf)
+        {
+            nextNumber = Mathf.Max(1, state.nextNumber);
+            foreach (SaveSystem.VehicleBuildSave build in state.builds)
+            {
+                ModuleRuntime factory = moduleOf(build.building);
+                if (factory != null) builds[factory] = build.hours;
+            }
+
+            if (settings.Prefab == null) return;
+            foreach (SaveSystem.VehicleSave saved in state.vehicles)
+            {
+                GameObject go = Instantiate(settings.Prefab, saved.position, Quaternion.Euler(0f, saved.rotationY, 0f), parent);
+                var robot = go.GetComponent<Robot>();
+                if (robot == null) robot = go.AddComponent<Robot>();
+                robot.Init(this, saved.name);
+                robots.Add(robot);
+            }
+        }
+
         // ---------- Praca ----------
 
         /// <summary>Czy robot umie wykonać to zadanie (budowa, ulepszenie, kable/rury, naprawa, czyszczenie).</summary>
@@ -166,7 +210,8 @@ namespace MarsColony.Vehicles
                 claims.TryGetValue(task, out int taken);
                 if (taken >= 2) continue; // najwyżej dwa roboty przy jednym zadaniu
                 float score = Vector3.Distance(from, task.GetWorkPosition(from)) + taken * 25f + task.Workers.Count * 10f
-                              - task.BasePriority * 0.2f;
+                              - task.BasePriority * 0.2f
+                              - (crew.IsPriority(task) ? 500f : 0f); // priorytet gracza – najpierw, nawet z daleka
                 if (score < bestScore)
                 {
                     bestScore = score;

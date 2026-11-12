@@ -144,7 +144,11 @@ namespace MarsColony.Networks
             if (!IsActive) return;
 
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Back();
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                Back();
+                EscapeKey.Consume();
+            }
 
             HandleTouch();
             HandleMouse();

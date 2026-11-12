@@ -223,6 +223,14 @@ namespace MarsColony.ResourceSystem
             return accepted;
         }
 
+        /// <summary>Wczytanie zapisu: ustawia zapas (nadmiar ponad magazyn obetnie się sam przy następnej klatce).</summary>
+        public void RestoreAmount(ResourceDefinition resource, float amount)
+        {
+            if (!TryGetStock(resource, out Stock s)) return;
+            s.Amount = Mathf.Max(0f, amount);
+            Changed?.Invoke();
+        }
+
         // ---------- Pomocnicze ----------
 
         /// <summary>Liczba po polsku: przecinek dziesiętny, max 1 miejsce po przecinku.</summary>

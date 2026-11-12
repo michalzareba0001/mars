@@ -60,6 +60,14 @@ namespace MarsColony.Building
             if (IsComplete) Complete();
         }
 
+        /// <summary>Wczytanie zapisu: ile pracy już zrobiono (pełna praca od razu kończy budowę).</summary>
+        public void RestoreWork(float hours)
+        {
+            if (IsComplete) return;
+            WorkDone = Mathf.Max(0f, hours);
+            if (IsComplete) Complete();
+        }
+
         public string StatusTitle => Definition.DisplayName;
 
         public string GetStatusText()

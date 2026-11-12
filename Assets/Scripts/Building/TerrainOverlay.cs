@@ -62,9 +62,9 @@ namespace MarsColony.Building
             // Siatkę terenu bierzemy dopiero teraz – teren buduje ją przy starcie gry.
             overlayFilter.sharedMesh = ground.GetComponent<MeshFilter>().sharedMesh;
 
-            // UV siatki terenu = numer pola, więc skalujemy je do 0..1.
+            // UV siatki terenu obejmują całą mapę (0..1), a tekstura ma jeden piksel na pole – pasują bez skalowania.
             block.SetTexture("_BaseMap", texture);
-            block.SetVector("_BaseMap_ST", new Vector4(1f / grid.Width, 1f / grid.Depth, 0f, 0f));
+            block.SetVector("_BaseMap_ST", new Vector4(1f, 1f, 0f, 0f));
             block.SetColor("_BaseColor", new Color(1f, 1f, 1f, opacity));
             overlayRenderer.SetPropertyBlock(block);
             overlayRenderer.enabled = true;

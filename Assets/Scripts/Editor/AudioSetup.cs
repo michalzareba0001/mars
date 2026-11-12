@@ -46,6 +46,9 @@ namespace MarsColony.EditorTools
             so.FindProperty("death").objectReferenceValue = Save(SfxFolder, "death", Death(), false);
             so.FindProperty("deny").objectReferenceValue = Save(SfxFolder, "deny", Deny(), false);
             so.FindProperty("wind").objectReferenceValue = Save(SfxFolder, "storm_wind_loop", Wind(), true);
+            so.FindProperty("touchdown").objectReferenceValue = Save(SfxFolder, "rocket_touchdown", Touchdown(), false);
+            so.FindProperty("explosion").objectReferenceValue = Save(SfxFolder, "rocket_explosion", Explosion(), false);
+            so.FindProperty("engine").objectReferenceValue = Save(SfxFolder, "rocket_engine_loop", EngineRoar(), true);
             so.FindProperty("music").objectReferenceValue = Save(MusicFolder, "space_ambient_loop", SpaceAmbient(), true);
             // Stara pętla lo-fi (zastąpiona ambientem).
             if (AssetDatabase.LoadAssetAtPath<AudioClip>($"{MusicFolder}/lofi_mars_loop.wav") != null)
@@ -175,6 +178,83 @@ namespace MarsColony.EditorTools
             }
 
             return MakeLoop(s, 0.5f);
+        }
+
+        // =====================================================================
+        // Rakiety
+        // =====================================================================
+
+        /// <summary>
+        /// Ryk silników rakiety (pętla 4 s): głęboki, dudniący szum (podwójnie filtrowany), trzaski spalania
+        /// i niski pulsujący pomruk. Głośność i wysokość zmienia w grze ciąg silników.
+        /// </summary>
+        private static float[] EngineRoar()
+        {
+            float[] s = Buffer(4.5f);
+            var rnd = new System.Random(21);
+            float lp1 = 0f, lp2 = 0f, lp3 = 0f, mid = 0f, crackle = 0f;
+            for (int i = 0; i < s.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float white = (float)(rnd.NextDouble() * 2 - 1);
+                // Dudnienie: szum mocno przefiltrowany (prawie sam bas).
+                lp1 += 0.05f * (white - lp1);
+                lp2 += 0.05f * (lp1 - lp2);
+                lp3 += 0.08f * (lp2 - lp3);
+                // Szum średnich tonów – „syk” wylotu.
+                mid += 0.3f * (white - mid);
+                // Trzaski: krótkie losowe impulsy, które szybko gasną.
+                if (rnd.NextDouble() < 0.0025) crackle = (float)(rnd.NextDouble() * 0.8 + 0.4) * (rnd.NextDouble() < 0.5 ? -1f : 1f);
+                crackle *= 0.985f;
+                float pulse = 0.8f + 0.2f * Mathf.Sin(2f * Mathf.PI * 7f * t) * Mathf.Sin(2f * Mathf.PI * 0.5f * t);
+                float rumble = Mathf.Sin(2f * Mathf.PI * 38f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 55f * t) * 0.15f;
+                s[i] = (lp3 * 9f + mid * 0.22f + crackle * 0.35f + rumble) * pulse;
+            }
+
+            return Normalize(MakeLoop(LowPass(s, 0.45f), 0.6f), 0.85f);
+        }
+
+        /// <summary>Przyziemienie: głuchy huk (niski „bum” opadający w dół) i długie dudnienie pyłu.</summary>
+        private static float[] Touchdown()
+        {
+            float[] s = Buffer(3f);
+            var rnd = new System.Random(31);
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < s.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float boom = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(70f, 28f, Mathf.Clamp01(t * 2.5f)) * t) * Mathf.Exp(-t * 3.2f);
+                float white = (float)(rnd.NextDouble() * 2 - 1);
+                lp += 0.06f * (white - lp);
+                lp2 += 0.06f * (lp - lp2);
+                float rumble = lp2 * 6f * Mathf.Exp(-t * 1.2f) * Mathf.Clamp01(t * 20f);
+                s[i] = boom * 0.9f + rumble;
+            }
+
+            return LowPass(s, 0.5f);
+        }
+
+        /// <summary>Wybuch: ostry trzask, potężne „bum” i długi, trzeszczący pomruk ognia.</summary>
+        private static float[] Explosion()
+        {
+            float[] s = Buffer(5f);
+            var rnd = new System.Random(41);
+            float lp = 0f, lp2 = 0f, crackle = 0f;
+            for (int i = 0; i < s.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float white = (float)(rnd.NextDouble() * 2 - 1);
+                float crack = white * Mathf.Exp(-t * 30f) * 0.8f;
+                float boom = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(55f, 22f, Mathf.Clamp01(t * 1.5f)) * t) * Mathf.Exp(-t * 1.6f);
+                lp += 0.04f * (white - lp);
+                lp2 += 0.04f * (lp - lp2);
+                float roar = lp2 * 9f * Mathf.Exp(-t * 0.7f);
+                if (rnd.NextDouble() < 0.004 * Mathf.Exp(-t * 0.6f)) crackle = (float)(rnd.NextDouble() * 0.6 + 0.2);
+                crackle *= 0.97f;
+                s[i] = crack + boom + roar + crackle * 0.4f;
+            }
+
+            return LowPass(s, 0.4f);
         }
 
         // =====================================================================

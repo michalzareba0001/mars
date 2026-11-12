@@ -38,12 +38,16 @@ MonoBehaviour:
   priority: 45
   productionDelaySols: 0
   needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
   buildHours: 14
   careHoursPerSol: 0
   maxWorkers: 0
   minWorkers: 1
   staffTaskType: 3
   quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
   quartersMoralePerSol: 0
   healingBonus: 0
   stormWarningBonusSols: 0
@@ -51,6 +55,7 @@ MonoBehaviour:
   childGrowthBonus: 0
   stormShortenSols: 0
   buildsRovers: 0
+  firstRoverFree: 0
   roverCapacity: 0
   buildsRobots: 0
   robotCapacity: 0

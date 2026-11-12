@@ -14,8 +14,12 @@ namespace MarsColony.UI
 
         public static string Last { get; private set; } = "";
 
+        /// <summary>Wyciszenie na czas wczytywania zapisu (odtwarzanie budynków nie zasypuje gracza komunikatami).</summary>
+        public static bool Muted { get; set; }
+
         public static void Post(string message, float seconds = 6f, bool important = false)
         {
+            if (Muted) return;
             Last = message;
             Posted?.Invoke(message, seconds, important);
         }

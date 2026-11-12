@@ -53,11 +53,22 @@ namespace MarsColony.Building
         /// </summary>
         public float SolarFactor { get; set; } = 1f;
 
+        /// <summary>Czy trwa burza piaskowa albo cyklon (ustawia system zdarzeń) – turbiny wiatrowe dają wtedy więcej prądu.</summary>
+        public bool StormActive { get; set; }
+
         /// <summary>Dodaje moduł do symulacji: rejestruje jego zasoby i od razu sprawdza zasilanie.</summary>
         public ModuleRuntime AddModule(GameObject moduleObject, ModuleDefinition definition, RectInt area)
         {
             var module = moduleObject.AddComponent<ModuleRuntime>();
             module.Init(definition, area, definition.RegisterFlow(resources), indicatorMaterial, this);
+            // Nowy segment bazy od razu ma poziom bazy (np. sypialnia od razu z piętrami).
+            if (module.FollowsBaseLevel && BaseLevel > 1)
+            {
+                module.SetLevel(BaseLevel);
+                resources.RemoveFlow(module.FlowId);
+                module.SetFlowId(definition.RegisterFlow(resources, module.Level));
+            }
+
             if (grid != null) module.SetTerrainEfficiency(grid.GetTerrainEfficiency(area, definition.TerrainPreference));
             modules.Add(module);
             Tick();
@@ -102,13 +113,75 @@ namespace MarsColony.Building
             }
         }
 
+        /// <summary>Rakieta – centrum bazy (jej poziom to poziom bazy).</summary>
+        public ModuleRuntime RocketModule
+        {
+            get
+            {
+                foreach (ModuleRuntime module in modules)
+                {
+                    if (module != null && module.IsRocket) return module;
+                }
+
+                return null;
+            }
+        }
+
+        /// <summary>Poziom bazy: wspólny dla wszystkich segmentów połączonych z bazą.</summary>
+        public int BaseLevel => RocketModule != null ? RocketModule.Level : 1;
+
         /// <summary>Moduł wszedł na wyższy poziom: magazyn (np. bateria) rośnie – rejestrujemy przepływ od nowa.</summary>
         internal void OnLevelChanged(ModuleRuntime module)
         {
             resources.RemoveFlow(module.FlowId);
             module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level));
+
+            if (module.IsRocket)
+            {
+                // Poziom bazy: wszystkie segmenty połączone z bazą idą w górę razem z rakietą.
+                int beds = 0, bedrooms = 0;
+                foreach (ModuleRuntime segment in modules)
+                {
+                    if (segment == null || !segment.FollowsBaseLevel) continue;
+                    segment.SetLevel(module.Level);
+                    resources.RemoveFlow(segment.FlowId);
+                    segment.SetFlowId(segment.Definition.RegisterFlow(resources, segment.Level));
+                    if (segment.Definition.BedsPerFloor > 0)
+                    {
+                        bedrooms++;
+                        beds += segment.QuartersCapacity;
+                    }
+                }
+
+                Tick();
+                string towers = bedrooms > 0 ? $" Sypialnie rosną: {module.Level} pięter, razem {beds} miejsc." : "";
+                MarsColony.UI.MessageLog.Post($"Baza: poziom {module.Level}.{towers}", 7f);
+                return;
+            }
+
             Tick();
             MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: ulepszono do poziomu {module.Level}.", 5f);
+        }
+
+        /// <summary>
+        /// Wczytanie zapisu: ustawia poziom bez komunikatów. Poziom rakiety (= bazy) przechodzi na segmenty,
+        /// a nowe segmenty dostaną go same w AddModule.
+        /// </summary>
+        public void RestoreLevel(ModuleRuntime module, int level)
+        {
+            if (module == null || level <= 1 || module.Level == level) return;
+            module.SetLevel(level);
+            resources.RemoveFlow(module.FlowId);
+            module.SetFlowId(module.Definition.RegisterFlow(resources, module.Level));
+            if (!module.IsRocket) return;
+
+            foreach (ModuleRuntime segment in modules)
+            {
+                if (segment == null || !segment.FollowsBaseLevel) continue;
+                segment.SetLevel(module.Level);
+                resources.RemoveFlow(segment.FlowId);
+                segment.SetFlowId(segment.Definition.RegisterFlow(resources, segment.Level));
+            }
         }
 
         // ---------- Efekty specjalne ----------

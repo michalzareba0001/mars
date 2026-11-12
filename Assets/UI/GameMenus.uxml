@@ -1,0 +1,122 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Menu gry: ekran początkowy, pauza, lista zapisów, ustawienia, okno „Na pewno?” i „Wczytywanie…”.
+         Leży nad HUD-em (osobny UIDocument z wyższym Sort Order). Logika: Assets/Scripts/UI/GameMenus.cs -->
+    <Style src="GameHud.uss" />
+    <Style src="GameMenus.uss" />
+    <ui:VisualElement name="menus-root" class="menus-root" picking-mode="Ignore">
+
+        <!-- Ekran początkowy: po lewej panel z przyciskami, w tle powoli obracająca się kolonia -->
+        <ui:VisualElement name="main-menu" class="main-menu hidden">
+            <ui:VisualElement class="main-menu__side">
+                <ui:Label text="MARS COLONY" class="main-menu__title" />
+                <ui:Label text="Pierwsza kolonia na Czerwonej Planecie" class="main-menu__subtitle" />
+                <ui:VisualElement class="main-menu__buttons">
+                    <ui:Button name="menu-continue" class="menu-btn menu-btn--primary">
+                        <ui:Label text="Kontynuuj" class="menu-btn__label" />
+                        <ui:Label name="menu-continue-info" class="menu-btn__info" />
+                    </ui:Button>
+                    <ui:Button name="menu-new" class="menu-btn">
+                        <ui:Label text="Nowa gra" class="menu-btn__label" />
+                    </ui:Button>
+                    <ui:Button name="menu-load" class="menu-btn">
+                        <ui:Label text="Wczytaj grę" class="menu-btn__label" />
+                    </ui:Button>
+                    <ui:Button name="menu-settings" class="menu-btn">
+                        <ui:Label text="Ustawienia" class="menu-btn__label" />
+                    </ui:Button>
+                    <ui:Button name="menu-quit" class="menu-btn menu-btn--quiet">
+                        <ui:Label text="Wyjdź z gry" class="menu-btn__label" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Label name="menu-error" class="menu-error hidden" />
+                <ui:Label text="Prototyp · Unity 6" class="main-menu__version" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Menu pauzy (Esc albo przycisk „Menu” na górnym pasku) -->
+        <ui:VisualElement name="pause-menu" class="menu-overlay hidden">
+            <ui:VisualElement class="menu-panel panel">
+                <ui:Label text="Pauza" class="menu-panel__title" />
+                <ui:Label name="pause-info" class="menu-panel__info" />
+                <ui:Button name="pause-resume" class="menu-btn menu-btn--primary">
+                    <ui:Label text="Wróć do gry" class="menu-btn__label" />
+                </ui:Button>
+                <ui:Button name="pause-save" class="menu-btn">
+                    <ui:Label text="Zapisz grę" class="menu-btn__label" />
+                </ui:Button>
+                <ui:Button name="pause-load" class="menu-btn">
+                    <ui:Label text="Wczytaj grę" class="menu-btn__label" />
+                </ui:Button>
+                <ui:Button name="pause-settings" class="menu-btn">
+                    <ui:Label text="Ustawienia" class="menu-btn__label" />
+                </ui:Button>
+                <ui:Button name="pause-main-menu" class="menu-btn menu-btn--quiet">
+                    <ui:Label text="Menu główne" class="menu-btn__label" />
+                </ui:Button>
+                <ui:Button name="pause-quit" class="menu-btn menu-btn--quiet">
+                    <ui:Label text="Wyjdź z gry" class="menu-btn__label" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Lista zapisów: tryb „Zapisz” albo „Wczytaj” (wiersze tworzone z kodu) -->
+        <ui:VisualElement name="slots-screen" class="menu-overlay hidden">
+            <ui:VisualElement class="menu-panel menu-panel--wide panel">
+                <ui:Label name="slots-title" text="Zapisz grę" class="menu-panel__title" />
+                <ui:Label name="slots-hint" class="menu-panel__info" />
+                <ui:ScrollView name="slots-list" class="slots-list" />
+                <ui:Button name="slots-back" class="menu-btn menu-btn--quiet menu-btn--back">
+                    <ui:Label text="Wróć" class="menu-btn__label" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Ustawienia (wspólne dla wszystkich zapisów) -->
+        <ui:VisualElement name="settings-screen" class="menu-overlay hidden">
+            <ui:VisualElement class="menu-panel menu-panel--wide panel">
+                <ui:Label text="Ustawienia" class="menu-panel__title" />
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Muzyka" class="settings-row__label" />
+                    <ui:Slider name="settings-music" low-value="0" high-value="100" class="settings-row__slider" />
+                    <ui:Label name="settings-music-value" class="settings-row__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Efekty dźwiękowe" class="settings-row__label" />
+                    <ui:Slider name="settings-effects" low-value="0" high-value="100" class="settings-row__slider" />
+                    <ui:Label name="settings-effects-value" class="settings-row__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Jakość grafiki" class="settings-row__label" />
+                    <ui:VisualElement name="settings-quality" class="settings-row__options" />
+                </ui:VisualElement>
+                <ui:VisualElement name="settings-fullscreen-row" class="settings-row">
+                    <ui:Label text="Pełny ekran" class="settings-row__label" />
+                    <ui:VisualElement name="settings-fullscreen" class="settings-row__options" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
+                    <ui:Label text="Autozapis" class="settings-row__label" />
+                    <ui:VisualElement name="settings-autosave" class="settings-row__options" />
+                </ui:VisualElement>
+                <ui:Button name="settings-back" class="menu-btn menu-btn--quiet menu-btn--back">
+                    <ui:Label text="Wróć" class="menu-btn__label" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- „Na pewno?” – nadpisanie, usunięcie zapisu, wyjście bez zapisu -->
+        <ui:VisualElement name="confirm-dialog" class="menu-overlay menu-overlay--dark hidden">
+            <ui:VisualElement class="menu-panel confirm-panel panel">
+                <ui:Label name="confirm-text" class="confirm-text" />
+                <ui:VisualElement class="confirm-buttons">
+                    <ui:Button name="confirm-no" text="Anuluj" class="confirm-btn" />
+                    <ui:Button name="confirm-yes" text="Tak" class="confirm-btn confirm-btn--yes" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Wczytywanie zapisu -->
+        <ui:VisualElement name="loading-screen" class="loading-screen hidden">
+            <ui:Label text="Wczytywanie…" class="loading-screen__label" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -19,6 +19,11 @@ namespace MarsColony.Audio
         [SerializeField] private AudioClip demolish;
         [SerializeField] private AudioClip death;
         [SerializeField] private AudioClip deny;
+        [SerializeField] private AudioClip touchdown;
+        [SerializeField] private AudioClip explosion;
+        [Tooltip("Ryk silników rakiety (pętla)")]
+        [SerializeField] private AudioClip engine;
+        [SerializeField, Range(0f, 1f)] private float engineVolume = 0.9f;
         [Tooltip("Pętla wiatru w czasie burzy piaskowej")]
         [SerializeField] private AudioClip wind;
 
@@ -32,6 +37,8 @@ namespace MarsColony.Audio
         [SerializeField, Range(0f, 1f)] private float musicVolume = 0.45f;
 
         public AudioClip Wind => wind;
+        public AudioClip Engine => engine;
+        public float EngineVolume => engineVolume;
         public AudioClip Music => music;
         public float SfxVolume => sfxVolume;
         public float WindVolume => windVolume;
@@ -49,6 +56,8 @@ namespace MarsColony.Audio
             GameSound.Demolish => (demolish, sfxVolume),
             GameSound.Death => (death, sfxVolume),
             GameSound.Deny => (deny, sfxVolume * 0.7f),
+            GameSound.Touchdown => (touchdown, 1f),
+            GameSound.Explosion => (explosion, 1f),
             _ => (null, 0f)
         };
     }
