@@ -33,7 +33,8 @@ namespace MarsColony.EditorTools
             // 1,5 kg tlenu i 6 L wody → netto 1,05 kg tlenu i 6 L wody na sol. Bez prądu tlen kończy się po ok. 18 solach.
             // Druga misja (sol 30) miała przywieźć resztę, ale się rozbija – trzeba szybko produkować samemu.
             SetCargo("CapsuleA", (oxygen, 50f), (water, 300f), (food, 220f));
-            SetCargo("CapsuleB", (materials, 14f));
+            // Kapsuła B (budowa): materiały i części na pierwsze budynki (+10 t i +10 części po testach – start był za ciasny).
+            SetCargo("CapsuleB", (materials, 24f), (parts, 10f));
 
             // Puste kapsuły można rozebrać na materiały.
             foreach (string capsule in new[] { "CapsuleA", "CapsuleB" })

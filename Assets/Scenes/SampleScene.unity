@@ -1123,6 +1123,7 @@ MonoBehaviour:
   containersParent: {fileID: 1550624336}
   effects: {fileID: 76864260}
   cameraController: {fileID: 1141003675}
+  events: {fileID: 0}
 --- !u!1 &856759742
 GameObject:
   m_ObjectHideFlags: 0

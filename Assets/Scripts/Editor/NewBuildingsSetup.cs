@@ -119,11 +119,11 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.3f;
                 });
 
-            Module("FishFarm", "Hodowla ryb", "Na zewnątrz – kabel i rura. Baseny z rybami: dużo jedzenia (12/sol na pracownika), " +
+            Module("FishFarm", "Hodowla ryb", "Na zewnątrz – kabel i rura. Baseny z rybami: sporo jedzenia (6/sol na pracownika), " +
                                               "ale zużywa dużo wody (40/sol – potrzebne ok. 2 ekstraktory). Dla bazy od 6 mieszkańców.",
                 new Vector2Int(6, 6), ModulePlacement.Freestanding, 18f,
                 cost: new[] { (Materials, 4f), (Parts, 2f) },
-                consumption: new[] { (Water, 40f), (Energy, 15f) }, production: new[] { (Res("Food"), 24f) },
+                consumption: new[] { (Water, 40f), (Energy, 15f) }, production: new[] { (Res("Food"), 12f) },
                 configure: so =>
                 {
                     so.FindProperty("maxWorkers").intValue = 2;
@@ -183,16 +183,16 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.3f;
                 });
 
-            // Wiatrak: dzień i noc połowa mocy panelu (9 zamiast średnio 18 kWh/sol), w burzy ×3 – gdy panele stoją.
+            // Wiatrak: dzień i noc połowa mocy panelu (9 zamiast średnio 18 kWh/sol), w burzy ×1,5 – gdy panele stoją.
             Module("WindTurbine", "Wiatrak", "Na zewnątrz – podłącz kablem. Prąd w dzień i w nocy, ale o połowę mniej niż panel " +
-                                             "(9 kWh/sol). W burzy piaskowej mocno wieje: ×3 (27 kWh/sol), gdy panele nie dają prądu. " +
+                                             "(9 kWh/sol). W burzy piaskowej mocniej wieje: ×1,5 (13,5 kWh/sol), gdy panele nie dają prądu. " +
                                              "Najlepiej na wzniesieniach. Droższy od panelu.",
                 new Vector2Int(2, 2), ModulePlacement.Freestanding, 8f,
                 cost: new[] { (Materials, 2f), (Parts, 1f) }, production: new[] { (Energy, 9f) },
                 configure: so =>
                 {
                     so.FindProperty("windPowered").boolValue = true;
-                    so.FindProperty("stormPowerBoost").floatValue = 3f;
+                    so.FindProperty("stormPowerBoost").floatValue = 1.5f;
                     so.FindProperty("terrainPreference").enumValueIndex = (int)TerrainPreference.HighGround;
                     so.FindProperty("canBreakDown").boolValue = true;
                     so.FindProperty("maxHeightDifference").floatValue = 0.6f;

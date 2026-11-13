@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ChickenCoop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Kurnik
-  description: "Na zewn\u0105trz \u2013 kabel i rura (woda, tlen). Kury jedz\u0105 odpady organiczne i daj\u0105 jajka: 4 kg jedzenia na sol (3 kg odpad\xF3w, 3 L wody, 0,5 kg tlenu), a obornik (1,5 kg) wraca do kompostownika. Zwierz\u0119ta poprawiaj\u0105 nastr\xF3j ca\u0142ej za\u0142ogi (+0,5 morale/sol). Pierwsze jajka po 3 solach. Obs\u0142uga 1 osoba."
+  description: "Na zewn\u0105trz \u2013 kabel i rura (woda, tlen). Kury jedz\u0105 odpady organiczne i daj\u0105 jajka: 2 kg jedzenia na sol (3 kg odpad\xF3w, 3 L wody, 0,5 kg tlenu), a obornik (1,5 kg) wraca do kompostownika. Zwierz\u0119ta poprawiaj\u0105 nastr\xF3j ca\u0142ej za\u0142ogi (+0,5 morale/sol). Pierwsze jajka po 3 solach. Obs\u0142uga 1 osoba."
   footprint: {x: 4, y: 4}
   placement: 1
   category: 2
@@ -30,7 +30,7 @@ MonoBehaviour:
     amount: 2.5
   production:
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
-    amount: 4
+    amount: 2
   - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
     amount: 1.5
   consumption:
@@ -45,6 +45,7 @@ MonoBehaviour:
   storage: []
   recipes: []
   railPartners: []
+  optionalConnections: 
   boostResource: {fileID: 0}
   boostPerSol: 0
   boostMultiplier: 1

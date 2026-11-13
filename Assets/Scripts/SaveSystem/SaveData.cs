@@ -41,6 +41,8 @@ namespace MarsColony.SaveSystem
 
         public int version = CurrentVersion;
         public double totalSols;
+        /// <summary>Ziarno mapy (0 = stary zapis – mapa ze sceny).</summary>
+        public int worldSeed;
         public Vector3 rocketPosition;
         public ModuleSave rocket = new ModuleSave();
         public List<AmountSave> resources = new List<AmountSave>();

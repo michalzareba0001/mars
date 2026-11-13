@@ -20,7 +20,9 @@ namespace MarsColony.Mission
     ///    z tabeli szans zależnej od poziomu lądowiska; scenariuszowe „normalnie” wymaga lądowiska,
     ///  - ładunek trafia do kontenera obok statku (załoga go rozładowuje), przylatują też ludzie,
     ///  - twarde lądowanie niszczy część ładunku, katastrofa – większość, zabija część przybyszów
-    ///    i uszkadza lądowisko; wrak zostaje na miejscu, można go rozebrać na materiały.
+    ///    i uszkadza lądowisko; wrak zostaje na miejscu, można go rozebrać na materiały,
+    ///  - w burzy piaskowej (i cyklonie) statki nie lądują ani nie startują: przylatujący krąży na orbicie
+    ///    i siada zaraz po burzy, a stojący na lądowisku czeka z odlotem.
     /// </summary>
     public class DeliveryManager : MonoBehaviour
     {
@@ -55,6 +57,8 @@ namespace MarsColony.Mission
         [SerializeField] private RocketEffects effects;
         [Tooltip("Kamera – przy lądowaniu sama pokazuje miejsce")]
         [SerializeField] private MarsColony.CameraControl.IsometricCameraController cameraController;
+        [Tooltip("Zdarzenia (burza piaskowa) – w burzy statki nie lądują ani nie startują")]
+        [SerializeField] private MarsColony.Events.EventManager events;
 
         /// <summary>Statek z dostawą wylądował (numer dostawy: 1, 2, 3...).</summary>
         public event Action<int> Arrived;
@@ -65,6 +69,10 @@ namespace MarsColony.Mission
         public int NextDeliveryNumber => DeliveriesArrived + 1;
         public int DeliveriesArrived { get; private set; }
         public bool IsDelayed { get; private set; }
+        /// <summary>Statek jest już nad Marsem, ale czeka na orbicie, aż minie burza piaskowa.</summary>
+        public bool WaitingForStorm { get; private set; }
+        /// <summary>Czy teraz wolno lądować i startować (nie trwa burza piaskowa ani cyklon).</summary>
+        public bool FlightsAllowed => events == null || !events.IsStormActive;
         public bool ShipInProgress => phase == ShipPhase.Descending;
         /// <summary>Czy na tym lądowisku siada albo stoi statek (wtedy nie można go rozebrać).</summary>
         public bool IsPadInUse(ModuleRuntime pad) => pad != null && phase != ShipPhase.None && landingPad == pad;
@@ -90,9 +98,12 @@ namespace MarsColony.Mission
         private Vector2Int fallDirection;
         private RectInt wreckArea;
 
+        private bool departureHeld;
+
         private void Awake()
         {
             NextDeliverySol = colony.DeliverySol;
+            if (events == null) events = FindAnyObjectByType<MarsColony.Events.EventManager>();
         }
 
         private void Update()
@@ -102,7 +113,29 @@ namespace MarsColony.Mission
 
             DecideDelay();
             CheckReminders();
-            if (clock.TotalSols >= NextDeliverySol) StartLanding();
+            if (clock.TotalSols < NextDeliverySol) return;
+
+            // Burza piaskowa: nie da się bezpiecznie wylądować – statek krąży na orbicie i czeka.
+            if (!FlightsAllowed)
+            {
+                if (!WaitingForStorm)
+                {
+                    WaitingForStorm = true;
+                    GameSounds.Play(GameSound.Warning);
+                    MessageLog.Post($"{ShipName(NextDeliveryNumber)} krąży na orbicie – w burzy piaskowej nie da się wylądować. " +
+                                    "Wyląduje zaraz po burzy.", 12f, true);
+                }
+
+                return;
+            }
+
+            if (WaitingForStorm)
+            {
+                WaitingForStorm = false;
+                MessageLog.Post("Burza minęła – statek schodzi do lądowania!", 6f);
+            }
+
+            StartLanding();
         }
 
         // ---------- Zapis gry ----------
@@ -275,6 +308,10 @@ namespace MarsColony.Mission
             string text = fiveSols
                 ? $"Za 5 soli (sol {NextDeliverySol}) ląduje {ship}. {padText} Zrób miejsce w magazynach na ładunek."
                 : $"Jutro ląduje {ship} (sol {NextDeliverySol})! {padText}";
+            // Prognoza burzy na termin lądowania – statek będzie musiał poczekać na orbicie.
+            double left = NextDeliverySol - clock.TotalSols;
+            if (events != null && (events.IsStormActive || (events.IsStormForecast && events.SolsUntilStorm <= left + 0.5)))
+                text += " Prognoza burzy piaskowej – lądowanie może się opóźnić (w burzy statki nie lądują).";
             GameSounds.Play(GameSound.Warning);
             MessageLog.Post(text, 14f, true);
         }
@@ -339,6 +376,19 @@ namespace MarsColony.Mission
                     break;
                 case ShipPhase.Landed:
                     if (clock.TotalSols - landedAtSol < settings.StayOnGroundSols) break;
+                    // W burzy piaskowej nie wolno startować – statek czeka na lądowisku.
+                    if (!FlightsAllowed)
+                    {
+                        if (!departureHeld)
+                        {
+                            departureHeld = true;
+                            MessageLog.Post("Statek czeka z odlotem – w burzy piaskowej nie wolno startować.", 6f);
+                        }
+
+                        break;
+                    }
+
+                    departureHeld = false;
                     BeginDeparture();
                     break;
                 case ShipPhase.Departing:

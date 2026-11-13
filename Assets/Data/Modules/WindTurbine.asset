@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WindTurbine
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Wiatrak
-  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Pr\u0105d w dzie\u0144 i w nocy, ale o po\u0142ow\u0119 mniej ni\u017C panel (9 kWh/sol). W burzy piaskowej mocno wieje: \xD73 (27 kWh/sol), gdy panele nie daj\u0105 pr\u0105du. Najlepiej na wzniesieniach. Dro\u017Cszy od panelu."
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Pr\u0105d w dzie\u0144 i w nocy, ale o po\u0142ow\u0119 mniej ni\u017C panel (9 kWh/sol). W burzy piaskowej mocniej wieje: \xD71,5 (13,5 kWh/sol), gdy panele nie daj\u0105 pr\u0105du. Najlepiej na wzniesieniach. Dro\u017Cszy od panelu."
   footprint: {x: 2, y: 2}
   placement: 1
   category: 0
@@ -45,7 +45,7 @@ MonoBehaviour:
   productionDelaySols: 0
   needsSunlight: 0
   windPowered: 1
-  stormPowerBoost: 3
+  stormPowerBoost: 1.5
   buildHours: 8
   careHoursPerSol: 0
   maxWorkers: 0

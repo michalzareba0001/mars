@@ -228,7 +228,12 @@ namespace MarsColony.SaveSystem
 
         private SaveGame Capture()
         {
-            var game = new SaveGame { totalSols = clock.TotalSols, rocketPosition = rocket.transform.position };
+            var game = new SaveGame
+            {
+                totalSols = clock.TotalSols,
+                rocketPosition = rocket.transform.position,
+                worldSeed = MarsColony.World.WorldSeed.Current
+            };
             var ids = new Dictionary<GameObject, int> { [rocket.gameObject] = 0 };
             var keys = new Dictionary<GameObject, string> { [rocket.gameObject] = "b0" };
             int IdOf(ModuleRuntime module) => module != null && ids.TryGetValue(module.gameObject, out int id) ? id : -1;

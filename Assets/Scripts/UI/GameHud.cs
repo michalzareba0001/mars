@@ -82,7 +82,8 @@ namespace MarsColony.UI
             // Puste miejsca interfejsu przepuszczają kliknięcia do świata gry.
             root.pickingMode = PickingMode.Ignore;
 
-            topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.Deliveries.NextDeliverySol : colony.DeliverySol);
+            topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.Deliveries.NextDeliverySol : colony.DeliverySol,
+                () => mission != null && mission.Deliveries.WaitingForStorm);
             warnings = new HudWarnings(root, resources, modules, crew, clock, cameraController, events, mission);
             crewPanel = new HudCrewPanel(root, crew, cameraController);
             buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules, modules);

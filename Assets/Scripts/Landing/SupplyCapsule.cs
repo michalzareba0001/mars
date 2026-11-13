@@ -112,12 +112,22 @@ namespace MarsColony.Landing
         {
             if (PackagesLeft <= 0) return null;
 
-            // Każda paczka to równa część całego ładunku.
-            float share = 1f / Definition.PackageCount;
+            // Każda paczka to równa część całego ładunku. Rzeczy liczone w sztukach (części) – całe sztuki:
+            // pierwsze paczki dostają o jedną więcej, aż reszta się wyczerpie (np. 10 części w 8 paczkach: 2,2,1,1,1,1,1,1).
+            int count = Mathf.Max(1, Definition.PackageCount);
+            int index = count - PackagesLeft; // która to paczka (0 = pierwsza)
             var items = new List<ResourceAmount>();
             foreach (ResourceAmount a in Definition.Cargo)
             {
-                items.Add(new ResourceAmount(a.Resource, a.Amount * share));
+                if (a.Resource == null) continue;
+                float amount = a.Amount / count;
+                if (a.Resource.Unit == "szt.")
+                {
+                    int total = Mathf.RoundToInt(a.Amount);
+                    amount = total / count + (index < total % count ? 1 : 0);
+                }
+
+                if (amount > 0f) items.Add(new ResourceAmount(a.Resource, amount));
             }
 
             PackagesLeft--;

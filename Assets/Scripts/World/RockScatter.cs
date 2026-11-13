@@ -56,7 +56,8 @@ namespace MarsColony.World
 
         private void Start()
         {
-            var rng = new System.Random(seed);
+            // Inna mapa = inne kamienie (ziarno mapy z bieżącej gry).
+            var rng = new System.Random(seed + ground.Seed * 7919);
             // 0–5: głazy (gęstsza siatka), 6–11: drobne kamienie (lżejsza siatka).
             shapes = new Mesh[12];
             for (int i = 0; i < 6; i++) shapes[i] = CreateRockMesh(rng, 0.7f + i * 0.12f, 7, 11);

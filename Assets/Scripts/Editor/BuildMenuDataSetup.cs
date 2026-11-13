@@ -126,15 +126,16 @@ namespace MarsColony.EditorTools
                 // Plony stałe, bez czekania na zbiory (wzrost roślin widać w szklarni – PlantGrowthVisual).
                 so.FindProperty("productionDelaySols").floatValue = 0f;
                 so.FindProperty("description").stringValue =
-                    "Na zewnątrz – podłącz kablem (prąd) i rurą (woda). Stałe plony: jeden pracownik wyżywi 4 osoby " +
-                    "z małym zapasem (+1/sol), botanik więcej. Obsługa 1–3 osoby.";
-                // 22,2/sol przy pełnej obsadzie (3 os.): jeden pracownik = 7,4/sol, a 4 osoby jedzą 6,4/sol → +1/sol.
+                    "Na zewnątrz – podłącz kablem (prąd) i rurą (woda). Stałe plony: jeden pracownik wyżywi ok. 2 osoby, " +
+                    "botanik więcej, nawóz +25%. Obsługa 1–3 osoby.";
+                // 11,1/sol przy pełnej obsadzie (3 os.): jeden pracownik = 3,7/sol, a osoba je 1,6/sol → ok. 2 osoby na pracownika.
+                // (Połowa wcześniejszych 22,2 – jedzenia było za łatwo.)
                 SerializedProperty production = so.FindProperty("production");
                 for (int i = 0; i < production.arraySize; i++)
                 {
                     SerializedProperty item = production.GetArrayElementAtIndex(i);
                     var resource = item.FindPropertyRelative("resource").objectReferenceValue as ResourceDefinition;
-                    if (resource != null && resource.name == "Food") item.FindPropertyRelative("amount").floatValue = 22.2f;
+                    if (resource != null && resource.name == "Food") item.FindPropertyRelative("amount").floatValue = 11.1f;
                 }
             });
 

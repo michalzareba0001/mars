@@ -50,7 +50,7 @@ Zapasy starczają 3 osobom na ok. 45 soli, jeśli rakieta ma prąd (odzyskuje cz
 | Kapsuła | Zawartość |
 | --- | --- |
 | A · Przetrwanie | 50 kg tlenu, 300 L wody, 220 kg jedzenia (3 osoby × 45 soli przy działającej rakiecie) |
-| B · Budowa | 14 t materiałów budowlanych |
+| B · Budowa | 24 t materiałów budowlanych i 10 części zamiennych (do tego 3 części w rakiecie) |
 
 Kuchnia i prysznice zużywają dodatkową wodę, więc ekstraktor i tak jest potrzebny.
 
@@ -96,10 +96,10 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 - **Woda + energia + światło → jedzenie.** Szklarnia daje pierwsze plony dopiero po kilkudziesięciu solach, więc trzeba ją postawić wcześnie.
 - **Odpady → kompost → nawóz → jedzenie.** Załoga i kuchnia wytwarzają odpady organiczne. Kompostownik (2×2, bez obsługi)
   robi z nich nawóz. Nawóz zwiększa plony szklarni o 25% (status „nawóz +25%” / „bez: nawóz”) i jest podstawą hodowli grzybów
-  (grzyby rosną w ciemności – 7 kg jedzenia/sol, pierwszy zbiór po 5 solach). Kurnik je odpady, daje jajka (4 kg/sol),
+  (grzyby rosną w ciemności – 3,5 kg jedzenia/sol, pierwszy zbiór po 5 solach). Kurnik je odpady, daje jajka (2 kg/sol),
   obornik wraca do kompostownika, a zwierzęta poprawiają nastrój całej załogi (+0,5 morale/sol).
 - **Słońce i wiatr → energia → bateria.** W czasie burzy piaskowej panele dają prawie zero – przetrwanie zależy od baterii
-  i wiatraków (na co dzień połowa mocy panelu, ale w burzy trzy razy więcej).
+  i wiatraków (na co dzień połowa mocy panelu, w burzy ×1,5).
 - **Złoża / krater → ruda → warsztat → materiały albo części.** Łaziki zbierają rudę ze złóż, a kopalnia w kraterze wydobywa
   jej dużo więcej i wysyła torami (wagonik) do warsztatu. Warsztat robi z rudy do wyboru materiały budowlane albo części
   zamienne (przełącznik „Co produkuje” w panelu warsztatu). Stali i huty nie ma (zrezygnowaliśmy).
@@ -231,7 +231,7 @@ i odpoczywać. Kto w chwili burzy jest w hali, zostaje i pracuje; na zewnątrz n
 | Prysznice | Higiena (zużywa wodę) |
 | Pokój relaksu | Rozrywka; duża kopuła 6×6 pól |
 | Generator tlenu | Tlen z wody, duże zużycie energii (na zewnątrz: kabel + rura) |
-| Szklarnia | Na zewnątrz (kabel + rura). Stałe plony (bez czekania na zbiory; w szklarni widać, jak rośliny rosną i są zbierane). Jeden pracownik = 7,4/sol, czyli jedzenie dla 4 osób z zapasem +1/sol; wymaga obsługi (1–3 osoby; jedna osoba wyżywi ok. 4 astronautów). Większa od innych segmentów: 4×8 pól (długi przeszklony tunel) |
+| Szklarnia | Na zewnątrz (kabel + rura). Stałe plony (bez czekania na zbiory; w szklarni widać, jak rośliny rosną i są zbierane). Jeden pracownik = 3,7/sol, czyli jedzenie dla ok. 2 osób (osoba je 1,6/sol); wymaga obsługi (1–3 osoby). Większa od innych segmentów: 4×8 pól (długi przeszklony tunel) |
 | Warsztat | Na zewnątrz (kabel; rudę dowożą łaziki). Z rudy robi materiały budowlane (części zamienne robi centrum badań), wymaga obsługi (1–2 osoby). Duży: 4×8 pól (hala z bramą, biuro z oknami) |
 
 Nowe segmenty (rozbudowa):
@@ -243,11 +243,11 @@ Nowe segmenty (rozbudowa):
 | Cmentarz (na zewnątrz, 6×6) | Bez prądu. 12 grobów, poz. 2 – kolumbarium (+12 nisz), poz. 3 – pawilon pamięci i druga ściana (+12 nisz); załoga przenosi tu i chowa zmarłych; pomnik upamiętnia ofiary katastrof. Cmentarza z grobami nie da się rozebrać |
 | Magazyn rudy | +12 t miejsca na rudę (baza bez magazynu mieści 4 t) |
 | Magazyn jedzenia | Chłodzona spiżarnia: +400 kg jedzenia (rakieta mieści 300 kg) |
-| Hodowla ryb (na zewnątrz, 6×6) | 12 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców |
+| Hodowla ryb (na zewnątrz, 6×6) | 6 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców |
 | Taras widokowy (segment bazy, 6×6) | Szklana kopuła na podniesionej podłodze: ławki, rośliny, teleskop. Czynność „podziwia widok” (rozrywka, dużo morale), +1,5 morale/sol dla całej kolonii; dostępny, gdy pokój relaksu ma poziom 2; jeden na bazę |
 | Kompostownik (na zewnątrz, 2×2) | Kabel; bez obsługi. 6 kg odpadów organicznych → 4 kg nawozu na sol; magazyn odpadów i nawozu |
-| Hodowla grzybów (na zewnątrz, 4×4) | Kabel + rura. Hala bez okien: 3 kg nawozu + 4 L wody → 7 kg jedzenia/sol, pierwszy zbiór po 5 solach; obsługa 1–2 os. (botanik) |
-| Kurnik (na zewnątrz, 4×4) | Kabel + rura (woda, tlen). Kury pod szklaną kopułą: 3 kg odpadów → 4 kg jedzenia (jajka) + 1,5 kg obornika na sol, +0,5 morale/sol dla wszystkich; obsługa 1 os. |
+| Hodowla grzybów (na zewnątrz, 4×4) | Kabel + rura. Hala bez okien: 3 kg nawozu + 4 L wody → 3,5 kg jedzenia/sol, pierwszy zbiór po 5 solach; obsługa 1–2 os. (botanik) |
+| Kurnik (na zewnątrz, 4×4) | Kabel + rura (woda, tlen). Kury pod szklaną kopułą: 3 kg odpadów → 2 kg jedzenia (jajka) + 1,5 kg obornika na sol, +0,5 morale/sol dla wszystkich; obsługa 1 os. |
 | Recykler wody | Woda z prądu (odzysk z pryszniców i kuchni), odciąża ekstraktor |
 | Centrum badań (na zewnątrz, 4×4) | Laboratoria i drukarki 3D: z materiałów robi części zamienne (2/sol przy pełnej obsadzie, 1–2 osoby, inżynier +25%). Jedyne stałe źródło części. Kabel. Koszt bez części (3 t materiałów) |
 | Kino (4×4) | Wieczorny seans: rozrywka; +2 morale/sol dla całej kolonii; jedno na kolonię, od 8 mieszkańców |
@@ -324,7 +324,7 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 | --- | --- | --- |
 | Panele słoneczne | Wzniesienia (do 150%, w dolinie ~60%) | Kabel |
 | Bateria | Dowolny | Kabel (węzeł: panele → bateria → baza) |
-| Wiatrak | Wzniesienia (jak panele) | Kabel; 2×2 pola, prąd dzień i noc: 9 kWh/sol (połowa średniej panelu), w burzy i cyklonie ×3 (27 kWh/sol); koszt 2 t materiałów + 1 część (panel: 1 t) |
+| Wiatrak | Wzniesienia (jak panele) | Kabel; 2×2 pola, prąd dzień i noc: 9 kWh/sol (połowa średniej panelu), w burzy i cyklonie ×1,5 (13,5 kWh/sol); koszt 2 t materiałów + 1 część (panel: 1 t) |
 | Ekstraktor wody | Dno doliny (do 150%, na równinie 40%) | Kabel (prąd) + rura (woda) |
 | Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory **do warsztatu** (ruda, wagonik); 4 t rudy/sol; dostępna od warsztatu poz. 2 |
 | Warsztat | Dowolny (4×8) | Kabel; tory z kopalni przyjmuje, ale ich nie wymaga (rudę dowożą też łaziki) |
@@ -349,6 +349,12 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 - **Wagonik:** podwozie z kołami (kręcą się w czasie jazdy), pomarańczowa skrzynia lejowa, zderzaki, lampka. Jedzie pełny
   od nadawcy (bryły rudy z kopalni) i wraca pusty; stoi, gdy nadawca nie pracuje.
 - Mapa ma 192×192 pola (złoża rudy, kratery i wzgórza rozsiane szerzej).
+- **Każda gra ma inną mapę** (losowe ziarno przy starcie i przy nowej grze; zapis gry pamięta ziarno, więc wczytana gra
+  ma tę samą mapę). Każda mapa zawsze ma:
+  - płaskie miejsce na rakietę i pierwsze moduły w środku,
+  - dolinę z wodą blisko bazy (oś doliny 25–35 m od rakiety; żaden krater jej nie przecina),
+  - co najmniej 2 wzgórza 25–45 m od bazy (panele, wiatraki) i 2 kratery 30–60 m od bazy, o promieniu od 5 m (kopalnia),
+  - resztę wzgórz i kraterów w losowych miejscach (ich liczba też się trochę zmienia), inne kamienie i złoża rudy.
 
 ### Rozbiórka
 
@@ -419,7 +425,7 @@ Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wypr
 
 | Zdarzenie | Ostrzeżenie | Skutki | Jak się przygotować |
 | --- | --- | --- | --- |
-| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×3), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje | Naładowana bateria, wiatraki, zapasy pod dachem |
+| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×1,5), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje | Naładowana bateria, wiatraki, zapasy pod dachem |
 | Cyklon piaskowy | 2–3 sole (stacja meteo +3) | Co 3–6 miesięcy (90–180 soli) zamiast zwykłej burzy; trwa 5–7 soli (meteo nie skróci poniżej 5): panele bez prądu, zakaz wyjść, ok. 35% budynków się psuje (dłuższa naprawa), ok. 35% kabli, rur i torów zostaje rozerwanych w połowie – trzeba je ułożyć ponownie; po cyklonie panele całkiem zasypane | Pełne baterie, części zamienne, roboty (naprawiają mimo cyklonu) |
 | Trzęsienie ziemi | Brak | Uszkodzone moduły i korytarze, wycieki wody lub tlenu | Części zamienne, inżynier w gotowości |
 | Burza słoneczna | 1 sol | Promieniowanie dla osób na zewnątrz, opóźnienie dostawy | Schron, praca wewnątrz |
@@ -440,6 +446,10 @@ Dostawa przylatuje co ok. 90 soli i przywozi zamówiony ładunek oraz nowych lud
 - Ludzie też zajmują masę, więc więcej osób oznacza mniej ładunku.
 
 ### Przebieg lądowania (prototyp)
+
+**Burza piaskowa a loty:** w czasie burzy piaskowej (i cyklonu) statki nie lądują ani nie startują. Statek, który przylatuje
+w burzy, krąży na orbicie (komunikat, w górnym pasku „statek czeka na koniec burzy”) i siada zaraz po burzy. Statek stojący
+na lądowisku czeka z odlotem do końca burzy. Przypomnienie przed lądowaniem ostrzega, gdy prognoza zapowiada burzę.
 
 Każdy statek przywozi zapasy (jedzenie, wodę, tlen, materiały, części) i 3 nowych astronautów. Ładunek trafia do kontenera obok statku – załoga go rozładowuje.
 

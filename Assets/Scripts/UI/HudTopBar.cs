@@ -29,6 +29,7 @@ namespace MarsColony.UI
         private readonly SolClock clock;
         private readonly ResourceManager resources;
         private readonly Func<int> deliverySol;
+        private readonly Func<bool> deliveryOnHold;
         private readonly Label solLabel;
         private readonly Label deliveryLabel;
         private readonly Dictionary<GameSpeed, Button> speedButtons = new Dictionary<GameSpeed, Button>();
@@ -36,11 +37,13 @@ namespace MarsColony.UI
         private readonly List<ResourceDefinition> secondary = new List<ResourceDefinition>();
         private Label secondaryLines;
 
-        public HudTopBar(VisualElement root, SolClock clock, ResourceManager resources, ColonySettings colony, Func<int> deliverySol)
+        public HudTopBar(VisualElement root, SolClock clock, ResourceManager resources, ColonySettings colony, Func<int> deliverySol,
+            Func<bool> deliveryOnHold = null)
         {
             this.clock = clock;
             this.resources = resources;
             this.deliverySol = deliverySol;
+            this.deliveryOnHold = deliveryOnHold;
 
             root.Q<Label>("mission-name").text = colony.MissionName;
             solLabel = root.Q<Label>("sol-label");
@@ -150,7 +153,9 @@ namespace MarsColony.UI
         {
             solLabel.text = clock.FormatTime();
             int solsToDelivery = Mathf.Max(0, deliverySol() - clock.CurrentSol);
-            deliveryLabel.text = solsToDelivery > 0 ? $"statek za {TextFormat.Sols(solsToDelivery)}" : "statek dziś!";
+            deliveryLabel.text = deliveryOnHold != null && deliveryOnHold()
+                ? "statek czeka na koniec burzy"
+                : solsToDelivery > 0 ? $"statek za {TextFormat.Sols(solsToDelivery)}" : "statek dziś!";
 
             foreach (KeyValuePair<GameSpeed, Button> pair in speedButtons)
             {

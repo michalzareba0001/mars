@@ -352,7 +352,8 @@ namespace MarsColony.Vehicles
         private void SpawnDeposits()
         {
             if (depositPrefab == null || settings.DepositCount <= 0) return;
-            var random = new System.Random(settings.Seed);
+            // Złoża też inne na każdej mapie (ziarno mapy z bieżącej gry).
+            var random = new System.Random(settings.Seed + MarsColony.World.WorldSeed.Current * 31);
             RectInt rocketArea = rocket.Footprint;
             Vector2 center = rocketArea.center;
             var placed = new List<Vector2>();

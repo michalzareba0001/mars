@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MushroomFarm
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Hodowla grzyb\xF3w"
-  description: "Na zewn\u0105trz \u2013 kabel i rura (woda). Grzyby rosn\u0105 w ciemno\u015Bci na nawozie z kompostownika: pierwszy zbi\xF3r po 5 solach, potem 7 kg jedzenia na sol (3 kg nawozu, 4 L wody). Obs\u0142uga 1\u20132 osoby (botanik szybciej)."
+  description: "Na zewn\u0105trz \u2013 kabel i rura (woda). Grzyby rosn\u0105 w ciemno\u015Bci na nawozie z kompostownika: pierwszy zbi\xF3r po 5 solach, potem 3,5 kg jedzenia na sol (3 kg nawozu, 4 L wody). Obs\u0142uga 1\u20132 osoby (botanik szybciej)."
   footprint: {x: 4, y: 4}
   placement: 1
   category: 2
@@ -32,7 +32,7 @@ MonoBehaviour:
     amount: 1
   production:
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
-    amount: 7
+    amount: 3.5
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 5
@@ -43,6 +43,7 @@ MonoBehaviour:
   storage: []
   recipes: []
   railPartners: []
+  optionalConnections: 
   boostResource: {fileID: 0}
   boostPerSol: 0
   boostMultiplier: 1

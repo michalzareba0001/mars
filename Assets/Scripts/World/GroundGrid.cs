@@ -12,7 +12,9 @@ namespace MarsColony.World
     ///  - kratery (miska z podniesionym wałem),
     ///  - dolina (kręte obniżenie przecinające mapę),
     /// a w środku jest wyrównana do zera strefa lądowania (miejsce na rakietę i moduły).
-    /// Te same liczby z tego samego ziarna (seed) dają zawsze tę samą mapę.
+    /// Te same liczby z tego samego ziarna (seed) dają zawsze tę samą mapę. W grze ziarno jest losowane
+    /// dla każdej nowej gry (WorldSeed), a każda mapa ma zawsze: płaskie miejsce na rakietę w środku,
+    /// dolinę z wodą blisko bazy (25–40 m), co najmniej 2 wzgórza i 2 kratery w zasięgu (pod panele i kopalnię).
     ///
     /// [ExecuteAlways] = skrypt działa też w edytorze, więc teren widać bez trybu Play.
     /// </summary>
@@ -89,6 +91,11 @@ namespace MarsColony.World
         [SerializeField, Range(0f, 3f)] private float bumpStrength = 1.2f;
         [Tooltip("Siła przyciemnienia w zagłębieniach (okluzja wypalona w teksturze)")]
         [SerializeField, Range(0f, 2f)] private float cavityStrength = 1f;
+
+        /// <summary>
+        /// Ziarno, z którego powstała mapa: w grze – ziarno bieżącej gry (WorldSeed), w edytorze – ustawione na scenie.
+        /// </summary>
+        public int Seed => Application.isPlaying && WorldSeed.Current != 0 ? WorldSeed.Current : seed;
 
         /// <summary>Rozmiar mapy w metrach (X, Z).</summary>
         public Vector2 SizeWorld => new Vector2(cellsX * cellSize, cellsZ * cellSize);
@@ -254,22 +261,55 @@ namespace MarsColony.World
             return t * t * (3f - 2f * t);
         }
 
-        /// <summary>Losuje położenie wzgórz, kraterów i doliny z ziarna (zawsze tak samo dla tego samego seed).</summary>
+        /// <summary>
+        /// Losuje położenie wzgórz, kraterów i doliny z ziarna (zawsze tak samo dla tego samego ziarna).
+        /// Gwarancje każdej mapy (żeby dało się przeżyć start):
+        ///  - płaska strefa lądowania w środku (rakieta, pierwsze moduły),
+        ///  - dolina (woda – ekstraktor) blisko bazy: oś doliny 25–40 m od środka,
+        ///  - co najmniej 2 wzgórza w odległości ok. 25–45 m (panele słoneczne, wiatraki),
+        ///  - co najmniej 2 kratery w odległości ok. 30–60 m, promień od 5 m (kopalnia),
+        /// a reszta wzgórz i kraterów (ich liczba też trochę się zmienia) – gdziekolwiek na mapie.
+        /// </summary>
         private void EnsureFeatures()
         {
             if (featuresReady) return;
             featuresReady = true;
 
             // System.Random z ziarnem – nie rusza globalnego UnityEngine.Random.
-            var rng = new System.Random(seed);
+            var rng = new System.Random(Seed);
             float Range(float min, float max) => min + (float)rng.NextDouble() * (max - min);
+            Vector2 OnRing(float min, float max, float angle) => landingZoneCenter + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Range(min, max);
 
             Vector2 half = SizeWorld * 0.5f;
             float keepOut = landingZoneRadius + landingZoneBlend * 0.5f;
             noiseOffset = new Vector2(Range(0f, 1000f), Range(0f, 1000f));
 
+            // 1. Dolina z wodą: losowy kierunek i strona, ale zawsze blisko bazy (omija strefę lądowania).
+            valleyAngle = Range(0f, Mathf.PI);
+            float side = rng.NextDouble() < 0.5 ? -1f : 1f;
+            float minOffset = keepOut + valleyHalfWidth * 0.5f + valleyMeander * 0.5f;
+            valleyOffset = side * Range(minOffset, minOffset + 10f);
+            valleyPhase = Range(0f, Mathf.PI * 2f);
+            bool InValley(Vector2 p, float margin) => valley && (ValleyFactor(p.x, p.y) > 0.05f || ValleyFactorAround(p, margin));
+
+            // 2. Wzgórza: dwa blisko bazy (w różnych kierunkach, poza doliną), reszta gdziekolwiek.
             hills.Clear();
-            for (int attempt = 0; attempt < 200 && hills.Count < hillCount; attempt++)
+            int totalHills = Mathf.Max(2, hillCount + rng.Next(-1, 3));
+            float firstAngle = Range(0f, Mathf.PI * 2f);
+            for (int i = 0; i < 2; i++)
+            {
+                for (int attempt = 0; attempt < 60; attempt++)
+                {
+                    float radius = Range(hillRadius.x, Mathf.Lerp(hillRadius.x, hillRadius.y, 0.7f));
+                    float angle = firstAngle + i * Mathf.PI * Range(0.6f, 1.4f) + Range(-0.4f, 0.4f) + attempt * 0.37f;
+                    Vector2 center = OnRing(keepOut + radius * 0.6f + 4f, keepOut + radius * 0.6f + 22f, angle);
+                    if (InValley(center, radius * 0.6f) || IsFarOutside(center, half, radius)) continue;
+                    hills.Add(new Hill { Center = center, Radius = radius, Height = Range(Mathf.Lerp(hillHeight.x, hillHeight.y, 0.3f), hillHeight.y) });
+                    break;
+                }
+            }
+
+            for (int attempt = 0; attempt < 200 && hills.Count < totalHills; attempt++)
             {
                 var hill = new Hill
                 {
@@ -277,43 +317,73 @@ namespace MarsColony.World
                     Radius = Range(hillRadius.x, hillRadius.y),
                     Height = Range(hillHeight.x, hillHeight.y)
                 };
-                if (Vector2.Distance(hill.Center, landingZoneCenter) > keepOut + hill.Radius * 0.5f)
+                if (Vector2.Distance(hill.Center, landingZoneCenter) > keepOut + hill.Radius * 0.5f) hills.Add(hill);
+            }
+
+            // 3. Kratery: dwa w zasięgu (pod kopalnię – nie za małe, poza doliną i wzgórzami), reszta gdziekolwiek.
+            craters.Clear();
+            int totalCraters = Mathf.Max(2, craterCount + rng.Next(-2, 3));
+            for (int i = 0; i < 2; i++)
+            {
+                for (int attempt = 0; attempt < 120; attempt++)
                 {
-                    hills.Add(hill);
+                    float radius = Range(Mathf.Max(5f, craterRadius.x), Mathf.Max(5.5f, craterRadius.y * 0.8f));
+                    Vector2 center = OnRing(keepOut + radius * 1.4f + 2f, keepOut + radius * 1.4f + 26f, Range(0f, Mathf.PI * 2f));
+                    if (!CraterFits(center, radius, half) || InValley(center, radius)) continue;
+                    craters.Add(NewCrater(center, radius));
+                    break;
                 }
             }
 
-            craters.Clear();
-            for (int attempt = 0; attempt < 400 && craters.Count < craterCount; attempt++)
+            for (int attempt = 0; attempt < 400 && craters.Count < totalCraters; attempt++)
             {
                 float radius = Range(craterRadius.x, craterRadius.y);
                 Vector2 center = new Vector2(Range(-half.x, half.x), Range(-half.y, half.y));
-                // Krater nie może zahaczać o strefę lądowania ani mocno nachodzić na inny krater.
-                bool ok = Vector2.Distance(center, landingZoneCenter) > keepOut + radius * 1.4f;
-                foreach (Crater other in craters)
-                {
-                    if (Vector2.Distance(center, other.Center) < (radius + other.Radius) * 0.8f) ok = false;
-                }
-
-                if (ok)
-                {
-                    craters.Add(new Crater
-                    {
-                        Center = center,
-                        Radius = radius,
-                        Depth = radius * craterDepthRatio,
-                        Rim = radius * craterRimRatio
-                    });
-                }
+                if (CraterFits(center, radius, half)) craters.Add(NewCrater(center, radius));
             }
 
-            // Dolina: losowy kierunek, przesunięta od środka tak, żeby omijała strefę lądowania.
-            valleyAngle = Range(0f, Mathf.PI);
-            float side = rng.NextDouble() < 0.5 ? -1f : 1f;
-            float minOffset = keepOut + valleyHalfWidth + valleyMeander;
-            valleyOffset = side * Mathf.Max(minOffset, Range(minOffset, Mathf.Min(half.x, half.y) * 0.8f));
-            valleyPhase = Range(0f, Mathf.PI * 2f);
+            bool CraterFits(Vector2 center, float radius, Vector2 mapHalf)
+            {
+                // Krater nie może zahaczać o strefę lądowania ani mocno nachodzić na inny krater czy bliskie wzgórze.
+                if (Vector2.Distance(center, landingZoneCenter) <= keepOut + radius * 1.4f) return false;
+                if (IsFarOutside(center, mapHalf, radius)) return false;
+                // Krater nie przecina doliny (woda zostaje dostępna na całej długości).
+                if (InValley(center, radius * 0.9f)) return false;
+                foreach (Crater other in craters)
+                {
+                    if (Vector2.Distance(center, other.Center) < (radius + other.Radius) * 0.8f) return false;
+                }
+
+                for (int h = 0; h < Mathf.Min(2, hills.Count); h++)
+                {
+                    if (Vector2.Distance(center, hills[h].Center) < (radius + hills[h].Radius) * 0.7f) return false;
+                }
+
+                return true;
+            }
         }
+
+        private Crater NewCrater(Vector2 center, float radius) => new Crater
+        {
+            Center = center, Radius = radius, Depth = radius * craterDepthRatio, Rim = radius * craterRimRatio
+        };
+
+        /// <summary>Czy w promieniu wokół punktu jest dno doliny (żeby wzgórze/krater nie zasypał wody).</summary>
+        private bool ValleyFactorAround(Vector2 p, float radius)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                float a = Mathf.PI * 2f * i / 8f;
+                Vector2 q = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                if (ValleyFactor(q.x, q.y) > 0.05f) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Czy obiekt wychodzi poza mapę (z zapasem).</summary>
+        private static bool IsFarOutside(Vector2 center, Vector2 half, float radius) =>
+            Mathf.Abs(center.x) > half.x - radius * 0.5f || Mathf.Abs(center.y) > half.y - radius * 0.5f;
 
         // ---------- Budowa siatki (mesh) ----------
 
@@ -475,10 +545,10 @@ namespace MarsColony.World
             float sx = world.x / size, sz = world.y / size;
             var colors = new Color32[size * size];
             var relief = new float[size * size];
-            var rng = new System.Random(seed * 13 + 3);
+            var rng = new System.Random(Seed * 13 + 3);
             float o1 = (float)rng.NextDouble() * 500f, o2 = (float)rng.NextDouble() * 500f, o3 = (float)rng.NextDouble() * 500f;
             float o4 = (float)rng.NextDouble() * 500f;
-            int crackSeed = seed * 7 + 11;
+            int crackSeed = Seed * 7 + 11;
             Color bedrock = new Color(0.78f, 0.62f, 0.47f).linear;
             float windAngle = (float)rng.NextDouble() * Mathf.PI;
             float wc = Mathf.Cos(windAngle), ws = Mathf.Sin(windAngle);
@@ -718,7 +788,7 @@ namespace MarsColony.World
                 }
             }
 
-            var rng = new System.Random(seed * 31 + 7);
+            var rng = new System.Random(Seed * 31 + 7);
             for (int p = 0; p < pebbleCount; p++)
             {
                 float cx = (float)rng.NextDouble() * size, cy = (float)rng.NextDouble() * size;

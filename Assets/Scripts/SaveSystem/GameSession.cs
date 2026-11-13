@@ -1,3 +1,4 @@
+using MarsColony.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -19,6 +20,8 @@ namespace MarsColony.SaveSystem
     /// Co ma się stać po (ponownym) załadowaniu sceny gry. Statyczne pole przeżywa zmianę sceny,
     /// więc „Wczytaj grę” ustawia tryb i slot, a potem ładuje scenę od nowa – świat startuje czysty
     /// i SaveManager odtwarza w nim zapisany stan.
+    /// Mapa: przy starcie aplikacji, w menu i przy nowej grze losowane jest nowe ziarno mapy (WorldSeed),
+    /// a przy wczytaniu zapisu – ziarno z zapisu (ta sama mapa co w zapisanej grze).
     /// </summary>
     public static class GameSession
     {
@@ -33,6 +36,7 @@ namespace MarsColony.SaveSystem
         {
             Mode = LaunchMode.MainMenu;
             SlotToLoad = null;
+            WorldSeed.Current = WorldSeed.NewRandom();
         }
 
         public static void StartNewGame() => Reload(LaunchMode.NewGame, null);
@@ -45,6 +49,17 @@ namespace MarsColony.SaveSystem
         {
             Mode = mode;
             SlotToLoad = slot;
+            // Nowa gra / menu – nowa mapa; wczytanie – mapa z zapisu (stare zapisy bez ziarna: mapa ze sceny).
+            if (mode == LaunchMode.LoadSave)
+            {
+                SaveGame game = SaveStorage.Read(slot, out _);
+                WorldSeed.Current = game != null ? game.worldSeed : 0;
+            }
+            else
+            {
+                WorldSeed.Current = WorldSeed.NewRandom();
+            }
+
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
