@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: ChickenCoop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Kurnik
-  description: "Na zewn\u0105trz \u2013 kabel i rura (woda, tlen). Kury jedz\u0105 odpady organiczne i daj\u0105 jajka: 2 kg jedzenia na sol (3 kg odpad\xF3w, 3 L wody, 0,5 kg tlenu), a obornik (1,5 kg) wraca do kompostownika. Zwierz\u0119ta poprawiaj\u0105 nastr\xF3j ca\u0142ej za\u0142ogi (+0,5 morale/sol). Pierwsze jajka po 3 solach. Obs\u0142uga 1 osoba."
+  description: "Na zewn\u0105trz \u2013 kabel i rura (woda, tlen). Kury daj\u0105 jajka: 2 kg jedzenia na sol (3 L wody, 0,5 kg tlenu). Zwierz\u0119ta poprawiaj\u0105 nastr\xF3j ca\u0142ej za\u0142ogi (+0,5 morale/sol). Pierwsze jajka po 3 solach. Obs\u0142uga 1 osoba."
   footprint: {x: 4, y: 4}
   placement: 1
   category: 2
   requirements:
-  - module: {fileID: 11400000, guid: 1bcb3cc0e6c5e909e9c7e00b5fd4b3d5, type: 2}
+  - module: {fileID: 11400000, guid: 3dafd7c4c2b69b059ae2bf7f91808577, type: 2}
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 689339135246970557, guid: 23ccb05d8759271d79d281ecc0c47d98, type: 3}
@@ -31,8 +32,6 @@ MonoBehaviour:
   production:
   - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
     amount: 2
-  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
-    amount: 1.5
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 3
@@ -40,14 +39,11 @@ MonoBehaviour:
     amount: 3
   - resource: {fileID: 11400000, guid: 533f4621f9937a127a8b36b05b9b7828, type: 2}
     amount: 0.5
-  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
-    amount: 3
   storage: []
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 50
   productionDelaySols: 3

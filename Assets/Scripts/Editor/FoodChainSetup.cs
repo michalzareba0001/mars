@@ -7,9 +7,10 @@ using UnityEngine;
 namespace MarsColony.EditorTools
 {
     /// <summary>
-    /// Łańcuch z odpadów: załoga i kuchnia wytwarzają odpady organiczne → kompostownik robi z nich nawóz →
-    /// nawóz zwiększa plony szklarni (+25%) i karmi hodowlę grzybów (szybkie jedzenie bez światła).
-    /// Kurnik je odpady, daje jajka (jedzenie), obornik (znów odpady do kompostu) i trochę morale.
+    /// Dodatkowe jedzenie (bez odpadów i nawozu – zrezygnowaliśmy z nich):
+    ///  - kompostownik: każdy działający wzmacnia JEDNĄ szklarnię o 25% (1 kompostownik = 1 szklarnia),
+    ///  - hodowla grzybów: jedzenie z wody i prądu (bez światła),
+    ///  - kurnik: jedzenie (jajka) z wody, tlenu i prądu, trochę morale.
     /// Menu: Mars Colony → Dane: kompost, grzyby, kurnik. Można uruchomić ponownie – liczby zmieniasz potem w Inspektorze.
     /// (Skrypt edytora – nie trafia do gry.)
     /// </summary>
@@ -20,11 +21,6 @@ namespace MarsColony.EditorTools
         [MenuItem("Mars Colony/Dane: kompost, grzyby, kurnik")]
         public static void Run()
         {
-            ResourceDefinition waste = Resource("Waste", "Odpady", "kg", 60f, new Color(0.62f, 0.52f, 0.3f), "brak odpadów");
-            ResourceDefinition fertilizer = Resource("Fertilizer", "Nawóz", "kg", 40f, new Color(0.45f, 0.78f, 0.35f), "brak nawozu");
-            IndustrySetup.AddToResourceManager(waste, "Ore");
-            IndustrySetup.AddToResourceManager(fertilizer, "Waste");
-
             ModuleModels.Composter();
             ModuleModels.MushroomFarm();
             ModuleModels.ChickenCoop();
@@ -33,61 +29,46 @@ namespace MarsColony.EditorTools
             ResourceDefinition oxygen = IndustrySetup.Res("Oxygen"), materials = IndustrySetup.Res("Materials"), parts = IndustrySetup.Res("SpareParts");
 
             Module("Composter", "Kompostownik",
-                "Na zewnątrz – podłącz kablem. Z odpadów organicznych (resztki jedzenia załogi i kuchni, obornik z kurnika) robi nawóz: " +
-                "6 kg odpadów → 4 kg nawozu na sol. Nawóz zwiększa plony szklarni o 25% i jest paszą dla hodowli grzybów. Bez obsługi.",
+                "Na zewnątrz – podłącz kablem. Kompost z resztek roślin użyźnia glebę: każdy działający kompostownik zwiększa plony " +
+                "jednej szklarni o 25% (dwie szklarnie = dwa kompostowniki). Bez obsługi.",
                 new Vector2Int(2, 2), 6f, 0, 1, TaskType.Tend,
                 cost: new[] { (materials, 1f) },
-                consumption: new[] { (energy, 2f), (waste, 6f) },
-                production: new[] { (fertilizer, 4f) },
-                storage: new[] { (waste, 40f), (fertilizer, 30f) });
+                consumption: new[] { (energy, 2f) },
+                production: new (ResourceDefinition, float)[0]);
 
             Module("MushroomFarm", "Hodowla grzybów",
-                "Na zewnątrz – kabel i rura (woda). Grzyby rosną w ciemności na nawozie z kompostownika: pierwszy zbiór po 5 solach, " +
-                "potem 3,5 kg jedzenia na sol (3 kg nawozu, 4 L wody). Obsługa 1–2 osoby (botanik szybciej).",
+                "Na zewnątrz – kabel i rura (woda). Grzyby rosną w ciemności: pierwszy zbiór po 5 solach, " +
+                "potem 3,5 kg jedzenia na sol (4 L wody). Obsługa 1–2 osoby (botanik szybciej).",
                 new Vector2Int(4, 4), 12f, 2, 1, TaskType.Tend,
                 cost: new[] { (materials, 3f), (parts, 1f) },
-                consumption: new[] { (energy, 5f), (water, 4f), (fertilizer, 3f) },
+                consumption: new[] { (energy, 5f), (water, 4f) },
                 production: new[] { (food, 3.5f) },
                 configure: so => so.FindProperty("productionDelaySols").floatValue = 5f);
 
             Module("ChickenCoop", "Kurnik",
-                "Na zewnątrz – kabel i rura (woda, tlen). Kury jedzą odpady organiczne i dają jajka: 2 kg jedzenia na sol " +
-                "(3 kg odpadów, 3 L wody, 0,5 kg tlenu), a obornik (1,5 kg) wraca do kompostownika. Zwierzęta poprawiają nastrój " +
-                "całej załogi (+0,5 morale/sol). Pierwsze jajka po 3 solach. Obsługa 1 osoba.",
+                "Na zewnątrz – kabel i rura (woda, tlen). Kury dają jajka: 2 kg jedzenia na sol " +
+                "(3 L wody, 0,5 kg tlenu). Zwierzęta poprawiają nastrój całej załogi (+0,5 morale/sol). " +
+                "Pierwsze jajka po 3 solach. Obsługa 1 osoba.",
                 new Vector2Int(4, 4), 10f, 1, 1, TaskType.Tend,
                 cost: new[] { (materials, 2.5f) },
-                consumption: new[] { (energy, 3f), (water, 3f), (oxygen, 0.5f), (waste, 3f) },
-                production: new[] { (food, 2f), (waste, 1.5f) },
+                consumption: new[] { (energy, 3f), (water, 3f), (oxygen, 0.5f) },
+                production: new[] { (food, 2f) },
                 configure: so =>
                 {
                     so.FindProperty("productionDelaySols").floatValue = 3f;
                     so.FindProperty("moraleAuraPerSol").floatValue = 0.5f;
                 });
 
-            // Szklarnia: nawóz +25% plonów (2 kg/sol przy pełnej obsadzie).
+            // Szklarnia: każdy kompostownik daje +25% plonów jednej szklarni.
             IndustrySetup.Edit(Load("Greenhouse"), so =>
             {
-                so.FindProperty("boostResource").objectReferenceValue = fertilizer;
-                so.FindProperty("boostPerSol").floatValue = 2f;
+                so.FindProperty("boostProvider").objectReferenceValue = Load("Composter");
                 so.FindProperty("boostMultiplier").floatValue = 1.25f;
             });
 
-            // Kuchnia: resztki z gotowania (2 kg/sol).
-            IndustrySetup.Edit(Load("Kitchen"), so => IndustrySetup.SetAmounts(so.FindProperty("production"), (waste, 2f)));
-
-            // Załoga: odpady organiczne 0,8 kg/sol na osobę.
-            var crew = AssetDatabase.LoadAssetAtPath<CrewSettings>("Assets/Data/Crew/CrewSettings.asset");
-            if (crew != null)
-            {
-                var so = new SerializedObject(crew);
-                IndustrySetup.SetAmounts(so.FindProperty("productionPerPerson"), (waste, 0.8f));
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(crew);
-            }
-
             BuildMenuDataSetup.Set("Composter", BuildCategory.Food, ("Greenhouse", 1));
-            BuildMenuDataSetup.Set("MushroomFarm", BuildCategory.Food, ("Composter", 1));
-            BuildMenuDataSetup.Set("ChickenCoop", BuildCategory.Food, ("Composter", 1));
+            BuildMenuDataSetup.Set("MushroomFarm", BuildCategory.Food, ("Greenhouse", 1));
+            BuildMenuDataSetup.Set("ChickenCoop", BuildCategory.Food, ("Greenhouse", 1));
             Upgrades("MushroomFarm");
             Upgrades("ChickenCoop");
             Upgrades("Composter");
@@ -95,31 +76,6 @@ namespace MarsColony.EditorTools
             SaveSystemSetup.RefreshRegistry(false);
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: kompostownik, hodowla grzybów i kurnik gotowe.");
-        }
-
-        private static ResourceDefinition Resource(string file, string displayName, string unit, float capacity, Color color, string shortage)
-        {
-            string path = $"Assets/Data/ResourceTypes/{file}.asset";
-            var resource = AssetDatabase.LoadAssetAtPath<ResourceDefinition>(path);
-            if (resource == null)
-            {
-                resource = ScriptableObject.CreateInstance<ResourceDefinition>();
-                AssetDatabase.CreateAsset(resource, path);
-            }
-
-            var so = new SerializedObject(resource);
-            so.FindProperty("displayName").stringValue = displayName;
-            so.FindProperty("unit").stringValue = unit;
-            so.FindProperty("startingAmount").floatValue = 0f;
-            so.FindProperty("hasCapacity").boolValue = true;
-            so.FindProperty("baseCapacity").floatValue = capacity;
-            so.FindProperty("color").colorValue = color;
-            so.FindProperty("shortageLabel").stringValue = shortage;
-            so.FindProperty("transport").enumValueIndex = (int)TransportType.None;
-            so.FindProperty("secondary").boolValue = true;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(resource);
-            return resource;
         }
 
         private static void Module(string file, string displayName, string description, Vector2Int footprint, float buildHours,

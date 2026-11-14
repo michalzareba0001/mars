@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e59e32cd9f994555a5cdca39a928e2a, type: 3}
+  m_Name: Bonus_Materials
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Research.ResearchDefinition
+  displayName: "Recykling z\u0142omu"
+  description: "Jednorazowo: odzysk materia\u0142\xF3w ze z\u0142omu i wrak\xF3w."
+  branch: Jednorazowe
+  tier: 1
+  workPersonSols: 120
+  prerequisites:
+  - {fileID: 11400000, guid: 29c053a20505d07ef8ddf7b6463aabca, type: 2}
+  bonusResource: {fileID: 0}
+  bonusPercent: 0
+  reward:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 20

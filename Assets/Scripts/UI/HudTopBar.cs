@@ -10,7 +10,7 @@ namespace MarsColony.UI
     /// <summary>
     /// Górny pasek: nazwa misji, sol i godzina, odliczanie do dostawy, prędkość czasu
     /// oraz kafelki zasobów (stan, bilans na sol, prognoza, pasek magazynu).
-    /// Surowce pośrednie (odpady, nawóz) dzielą jeden kafelek „Surowce”, żeby pasek się mieścił.
+    /// Surowce pośrednie dzielą jeden kafelek „Surowce”, żeby pasek się mieścił.
     /// </summary>
     public class HudTopBar
     {

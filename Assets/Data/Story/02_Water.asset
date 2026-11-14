@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 02_Water
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: f0b534f624b439cf5901bc3c1684b7e7, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Mamy pr\u0105d \u2013 odczyty z rakiety s\u0105 stabilne. \u015Awietna robota! Teraz woda: radar z orbity widzi l\xF3d pod dnem doliny. Ekstraktor potrzebuje kabla (pr\u0105d) i rury do bazy, \u017Ceby woda trafi\u0142a do zbiornik\xF3w."

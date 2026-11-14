@@ -40,12 +40,16 @@ namespace MarsColony.Building
         private readonly List<ModuleRuntime> modules = new List<ModuleRuntime>();
         private readonly List<ModuleRuntime> sorted = new List<ModuleRuntime>();
         private readonly Dictionary<ResourceDefinition, float> pool = new Dictionary<ResourceDefinition, float>();
+        /// <summary>Ile budynków danego typu może jeszcze wzmocnić działający wzmacniacz (np. kompostowniki → szklarnie).</summary>
+        private readonly Dictionary<ModuleDefinition, int> boostSlots = new Dictionary<ModuleDefinition, int>();
         private float sinceLastTick;
 
         public IReadOnlyList<ModuleRuntime> Modules => modules;
         public SolClock Clock => clock;
         /// <summary>Ilu mieszkańców ma baza (żywi astronauci) – ustawia CrewManager; odblokowuje np. hodowlę ryb.</summary>
         public int Population { get; set; }
+        /// <summary>Ile dzieci urodziło się w kolonii od początku gry (szkoła odblokowuje się od pierwszego).</summary>
+        public int ChildrenBorn { get; set; }
 
         /// <summary>
         /// Ile słońca dociera do paneli (1 = normalnie, np. 0.1 w czasie burzy piaskowej).
@@ -61,12 +65,6 @@ namespace MarsColony.Building
         {
             var module = moduleObject.AddComponent<ModuleRuntime>();
             module.Init(definition, area, definition.RegisterFlow(resources), indicatorMaterial, this);
-            if (definition.BoostResource != null)
-            {
-                // Wzmocnienie (np. nawóz) – osobny przepływ, włączany tylko, gdy zasobu wystarcza.
-                module.SetBoostFlowId(resources.AddFlow($"{definition.DisplayName}: {definition.BoostResource.DisplayName}", null,
-                    new[] { new ResourceAmount(definition.BoostResource, definition.BoostPerSol) }, null));
-            }
             if (grid != null) module.SetTerrainEfficiency(grid.GetTerrainEfficiency(area, definition.TerrainPreference));
             modules.Add(module);
             Tick();
@@ -81,7 +79,6 @@ namespace MarsColony.Building
         {
             if (module == null || !modules.Remove(module)) return;
             resources.RemoveFlow(module.FlowId);
-            if (module.BoostFlowId >= 0) resources.RemoveFlow(module.BoostFlowId);
             Destroy(module);
             Tick();
         }
@@ -109,11 +106,6 @@ namespace MarsColony.Building
                 // Zepsuty moduł (albo bez obsady) nic nie produkuje i nic nie zużywa.
                 resources.SetFlowState(module.FlowId, module.IsOperational && module.IsStaffed,
                     module.GetProductionMultiplier(clock), module.StaffConsumptionFactor);
-                if (module.BoostFlowId >= 0)
-                {
-                    resources.SetFlowState(module.BoostFlowId, module.IsOperational && module.IsStaffed && module.IsBoosted,
-                        1f, module.StaffConsumptionFactor);
-                }
             }
         }
 
@@ -143,7 +135,7 @@ namespace MarsColony.Building
             MarsColony.UI.MessageLog.Post($"{module.Definition.DisplayName}: ulepszono do poziomu {module.Level}.{towers}", 5f);
         }
 
-        /// <summary>Gracz wybrał inny przepis (np. warsztat: części zamiast materiałów).</summary>
+        /// <summary>Gracz wybrał inny przepis (budynek z kilkoma przepisami).</summary>
         public void SetRecipe(ModuleRuntime module, int index, bool announce = true)
         {
             if (module == null || module.Definition.Recipes.Count == 0) return;
@@ -289,6 +281,8 @@ namespace MarsColony.Building
 
             if (definition.MinPopulation > 0 && Population < definition.MinPopulation)
                 parts.Add($"{definition.MinPopulation} mieszkańców (teraz {Population})");
+            if (definition.RequiresChild && ChildrenBorn <= 0)
+                parts.Add("narodziny pierwszego dziecka");
 
             missing = string.Join(", ", parts);
             return parts.Count == 0;
@@ -398,6 +392,15 @@ namespace MarsColony.Building
                 pool[resource] = resources.GetAmount(resource);
             }
 
+            // Wzmocnienia: każdy działający budynek-wzmacniacz (np. kompostownik) obsługuje jeden budynek (szklarnię).
+            boostSlots.Clear();
+            foreach (ModuleRuntime module in modules)
+            {
+                if (!module.IsOperational) continue;
+                boostSlots.TryGetValue(module.Definition, out int count);
+                boostSlots[module.Definition] = count + 1;
+            }
+
             // 1. Moduły bez zużycia pracują zawsze.
             sorted.Clear();
             foreach (ModuleRuntime module in modules)
@@ -468,14 +471,13 @@ namespace MarsColony.Building
 
         private void AddProduction(ModuleRuntime module, float interval)
         {
-            // Wzmocnienie (np. nawóz w szklarni): bierzemy z puli, jeśli wystarcza – produkcja rośnie.
-            ResourceDefinition boost = module.Definition.BoostResource;
-            if (boost != null)
+            // Wzmocnienie (np. kompostownik przy szklarni): bierze jedno wolne „miejsce” od działającego wzmacniacza.
+            ModuleDefinition provider = module.Definition.BoostProvider;
+            if (provider != null)
             {
-                float need = module.Definition.BoostPerSol * interval * module.StaffConsumptionFactor;
-                pool.TryGetValue(boost, out float have);
-                bool boosted = have >= need && need > 0f;
-                if (boosted) pool[boost] = have - need;
+                boostSlots.TryGetValue(provider, out int free);
+                bool boosted = free > 0;
+                if (boosted) boostSlots[provider] = free - 1;
                 module.SetBoosted(boosted);
             }
 

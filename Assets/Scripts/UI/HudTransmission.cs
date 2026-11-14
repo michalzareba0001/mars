@@ -1,0 +1,135 @@
+using MarsColony.Mission;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace MarsColony.UI
+{
+    /// <summary>
+    /// Okno transmisji (fabuła): nagłówek ze stacją i opóźnieniem sygnału, kółko z inicjałami, kto mówi
+    /// i tekst wpisywany litera po literze. „Dalej” (albo stuknięcie w okno, Enter, spacja) najpierw
+    /// pokazuje cały tekst, potem przechodzi do następnej wypowiedzi. Gra stoi, dopóki okno jest otwarte (StoryManager).
+    /// </summary>
+    public class HudTransmission
+    {
+        /// <summary>Tempo wpisywania tekstu (znaki na sekundę, czas rzeczywisty – gra jest wtedy na pauzie).</summary>
+        private const float CharsPerSecond = 60f;
+
+        private readonly StoryManager story;
+        private readonly GameMenus menus;
+        private readonly VisualElement overlay;
+        private readonly Label station;
+        private readonly Label delay;
+        private readonly VisualElement avatar;
+        private readonly Label initials;
+        private readonly Label speaker;
+        private readonly Label role;
+        private readonly Label text;
+        private readonly Label page;
+        private readonly Button next;
+
+        private string fullText = "";
+        private float shownChars;
+
+        public HudTransmission(VisualElement root, StoryManager story, GameMenus menus)
+        {
+            this.story = story;
+            this.menus = menus;
+            overlay = root.Q("transmission");
+            station = root.Q<Label>("transmission-station");
+            delay = root.Q<Label>("transmission-delay");
+            avatar = root.Q("transmission-avatar");
+            initials = root.Q<Label>("transmission-initials");
+            speaker = root.Q<Label>("transmission-speaker");
+            role = root.Q<Label>("transmission-role");
+            text = root.Q<Label>("transmission-text");
+            page = root.Q<Label>("transmission-page");
+            next = root.Q<Button>("transmission-next");
+            if (overlay == null) return;
+
+            // Bez fokusu: spacja/Enter obsługujemy sami (inaczej przycisk z fokusem dostałby je drugi raz).
+            next.focusable = false;
+            next.clicked += Continue;
+            // Stuknięcie w dowolne miejsce okna działa jak „Dalej” (wygodne na dotyk).
+            overlay.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (!(e.target is VisualElement target) || !next.Contains(target)) Continue();
+            });
+
+            if (story != null) story.Changed += Show;
+            Show();
+        }
+
+        public void Unsubscribe()
+        {
+            if (story != null) story.Changed -= Show;
+        }
+
+        /// <summary>Co klatkę: wpisywanie tekstu i klawisze Enter / spacja.</summary>
+        public void Update()
+        {
+            if (overlay == null || story == null || !story.IsShowing) return;
+            if (menus != null && menus.IsOpen) return; // menu pauzy na wierzchu – klawisze należą do menu
+
+            if (shownChars < fullText.Length)
+            {
+                shownChars = Mathf.Min(fullText.Length, shownChars + CharsPerSecond * Time.unscaledDeltaTime);
+                text.text = fullText.Substring(0, Mathf.FloorToInt(shownChars));
+                if (shownChars >= fullText.Length) UpdateButton();
+            }
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame ||
+                                     keyboard.spaceKey.wasPressedThisFrame))
+                Continue();
+        }
+
+        private bool IsTyping => shownChars < fullText.Length;
+
+        private void Continue()
+        {
+            if (story == null || !story.IsShowing) return;
+            if (IsTyping)
+            {
+                shownChars = fullText.Length;
+                text.text = fullText;
+                UpdateButton();
+                return;
+            }
+
+            story.Advance();
+        }
+
+        private void Show()
+        {
+            if (overlay == null) return;
+            bool showing = story != null && story.IsShowing;
+            overlay.EnableInClassList("hidden", !showing);
+            if (!showing) return;
+
+            StoryLine line = story.CurrentLine;
+            StorySpeaker who = line.speaker;
+            station.text = who != null ? $"TRANSMISJA · {story.FormatText(who.Station)}" : "TRANSMISJA";
+            delay.text = who != null && who.FromEarth
+                ? $"opóźnienie sygnału: {story.SignalDelayMinutes} min"
+                : "łącze bezpośrednie";
+            initials.text = who != null ? who.Initials : "?";
+            avatar.style.backgroundColor = who != null ? who.Color : Color.gray;
+            speaker.text = who != null ? who.DisplayName : "";
+            role.text = who != null ? story.FormatText(who.Role) : "";
+            role.EnableInClassList("hidden", string.IsNullOrEmpty(role.text));
+
+            fullText = story.FormatText(line.text);
+            shownChars = 0f;
+            text.text = "";
+            page.text = story.LineCount > 1 ? $"{story.LineIndex + 1}/{story.LineCount}" : "";
+            UpdateButton();
+        }
+
+        private void UpdateButton()
+        {
+            bool last = story.LineIndex + 1 >= story.LineCount;
+            next.text = IsTyping ? "Pokaż całość" : last ? "Odebrano" : "Dalej ▸";
+        }
+    }
+}

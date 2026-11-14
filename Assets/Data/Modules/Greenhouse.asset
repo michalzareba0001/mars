@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Greenhouse
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Szklarnia
-  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem (pr\u0105d) i rur\u0105 (woda). Sta\u0142e plony: jeden pracownik wy\u017Cywi ok. 2 osoby, botanik wi\u0119cej, naw\xF3z +25%. Obs\u0142uga 1\u20133 osoby."
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem (pr\u0105d) i rur\u0105 (woda). Sta\u0142e plony: jeden pracownik wy\u017Cywi ok. 2 osoby, botanik wi\u0119cej, kompostownik +25%. Obs\u0142uga 1\u20133 osoby."
   footprint: {x: 4, y: 8}
   placement: 1
   category: 2
@@ -22,6 +22,7 @@ MonoBehaviour:
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 1987528282236377596, guid: fc9902150157e764d970046808f5dbb5, type: 3}
@@ -40,8 +41,7 @@ MonoBehaviour:
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 11400000, guid: 0b5585539389df2968a02245d53c1d65, type: 2}
-  boostPerSol: 2
+  boostProvider: {fileID: 11400000, guid: 1bcb3cc0e6c5e909e9c7e00b5fd4b3d5, type: 2}
   boostMultiplier: 1.25
   priority: 50
   productionDelaySols: 0

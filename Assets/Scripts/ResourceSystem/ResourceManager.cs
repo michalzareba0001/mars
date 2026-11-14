@@ -125,6 +125,23 @@ namespace MarsColony.ResourceSystem
             totalsDirty = true;
         }
 
+        /// <summary>Stałe premie do produkcji zasobu (badania naukowe), np. energia ×1,08. Brak wpisu = ×1.</summary>
+        private readonly Dictionary<ResourceDefinition, float> productionBonus = new Dictionary<ResourceDefinition, float>();
+
+        /// <summary>Ustawia premię do całej produkcji zasobu (1 = bez premii, 1,18 = +18%).</summary>
+        public void SetProductionBonus(ResourceDefinition resource, float multiplier)
+        {
+            if (resource == null) return;
+            productionBonus.TryGetValue(resource, out float current);
+            if (current <= 0f) current = 1f;
+            if (Mathf.Approximately(current, multiplier)) return;
+            productionBonus[resource] = Mathf.Max(0f, multiplier);
+            totalsDirty = true;
+        }
+
+        public float GetProductionBonus(ResourceDefinition resource) =>
+            resource != null && productionBonus.TryGetValue(resource, out float bonus) ? bonus : 1f;
+
         private void Recalculate(bool notify = true)
         {
             totalsDirty = false;
@@ -139,7 +156,10 @@ namespace MarsColony.ResourceSystem
             {
                 if (!flow.Active) continue;
                 foreach (ResourceAmount a in flow.Storage) if (TryGetStock(a.Resource, out Stock s)) s.Capacity += a.Amount;
-                foreach (ResourceAmount a in flow.Production) if (TryGetStock(a.Resource, out Stock s)) s.Production += a.Amount * flow.ProductionMultiplier;
+                foreach (ResourceAmount a in flow.Production)
+                {
+                    if (TryGetStock(a.Resource, out Stock s)) s.Production += a.Amount * flow.ProductionMultiplier * GetProductionBonus(a.Resource);
+                }
                 foreach (ResourceAmount a in flow.Consumption) if (TryGetStock(a.Resource, out Stock s)) s.Consumption += a.Amount * flow.ConsumptionMultiplier;
             }
 

@@ -77,6 +77,9 @@ namespace MarsColony.Mission
         /// <summary>Czy na tym lądowisku siada albo stoi statek (wtedy nie można go rozebrać).</summary>
         public bool IsPadInUse(ModuleRuntime pad) => pad != null && phase != ShipPhase.None && landingPad == pad;
         public LandingOutcome LastOutcome { get; private set; }
+        /// <summary>Kto przyleciał (i przeżył) ostatnią dostawą – do transmisji po katastrofie. Nie jest zapisywane.</summary>
+        public IReadOnlyList<string> LastArrivedNames => lastArrivedNames;
+        private readonly List<string> lastArrivedNames = new List<string>();
         public ModuleDefinition LandingPadModule => landingPadModule;
 
         private bool delayDecided;
@@ -657,6 +660,8 @@ namespace MarsColony.Mission
                 arrived.Add(member.name);
             }
 
+            lastArrivedNames.Clear();
+            lastArrivedNames.AddRange(arrived);
             if (arrived.Count > 0) report.Append($" Przybywają: {string.Join(", ", arrived)}.");
             if (died.Count > 0)
             {

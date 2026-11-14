@@ -8,9 +8,9 @@ using UnityEngine;
 namespace MarsColony.EditorTools
 {
     /// <summary>
-    /// Przemysł: ruda → warsztat → materiały albo części.
+    /// Przemysł: ruda → warsztat → materiały (części robi centrum badań).
     ///  - rudę zbierają łaziki ze złóż, a kopalnia w kraterze wydobywa jej dużo więcej (4 t/sol) i wysyła torami do warsztatu,
-    ///  - warsztat robi z rudy do wyboru materiały budowlane albo części zamienne (przepisy – przełącznik w panelu),
+    ///  - warsztat robi z rudy tylko materiały budowlane (jeden przepis, bez przełącznika w panelu),
     ///  - tory muszą prowadzić kopalnia → warsztat (warsztat przyjmuje tory, ale ich nie wymaga – rudę dowożą też łaziki),
     ///  - ruda to zasób podstawowy (własny kafelek w górnym pasku); łaziki zbierają ją same, magazyn rudy tylko zwiększa limit,
     ///  - materiały wagonika.
@@ -29,20 +29,20 @@ namespace MarsColony.EditorTools
             RemoveSmelterAndSteel();
             SetSecondary("Ore", false);
 
-            ResourceDefinition ore = Res("Ore"), energy = Res("Energy"), materials = Res("Materials"), parts = Res("SpareParts");
+            ResourceDefinition ore = Res("Ore"), energy = Res("Energy"), materials = Res("Materials");
 
             Edit(Module("Workshop"), so =>
             {
                 so.FindProperty("description").stringValue =
-                    "Na zewnątrz – podłącz kablem. Z rudy robi do wyboru: materiały budowlane (1,2 t rudy → 1 t) albo części zamienne " +
-                    "(0,6 t rudy → 3 szt.) – przełączasz w panelu. Rudę dowożą łaziki, a z kopalni przyjeżdża torami. " +
+                    "Na zewnątrz – podłącz kablem. Z rudy robi materiały budowlane (1,2 t rudy → 1 t). Części zamienne robi " +
+                    "centrum badań. Rudę dowożą łaziki, a z kopalni przyjeżdża torami. " +
                     "Składa też łaziki. Obsługa 1–2 osoby (inżynier +25%).";
                 SetAmounts(so.FindProperty("production"));
                 SetAmounts(so.FindProperty("consumption"), (energy, 10f));
                 SerializedProperty recipes = so.FindProperty("recipes");
-                recipes.arraySize = 2;
+                // Tylko materiały – części zamienne robi wyłącznie centrum badań.
+                recipes.arraySize = 1;
                 Recipe(recipes.GetArrayElementAtIndex(0), "Materiały budowlane", (ore, 1.2f), (materials, 1f));
-                Recipe(recipes.GetArrayElementAtIndex(1), "Części zamienne", (ore, 0.6f), (parts, 3f));
                 so.FindProperty("overrideConnections").boolValue = true;
                 SerializedProperty required = so.FindProperty("requiredConnections");
                 required.arraySize = 1;

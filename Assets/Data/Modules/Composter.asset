@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Composter
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Kompostownik
-  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Z odpad\xF3w organicznych (resztki jedzenia za\u0142ogi i kuchni, obornik z kurnika) robi naw\xF3z: 6 kg odpad\xF3w \u2192 4 kg nawozu na sol. Naw\xF3z zwi\u0119ksza plony szklarni o 25% i jest pasz\u0105 dla hodowli grzyb\xF3w. Bez obs\u0142ugi."
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Kompost z resztek ro\u015Blin u\u017Cy\u017Ania gleb\u0119: ka\u017Cdy dzia\u0142aj\u0105cy kompostownik zwi\u0119ksza plony jednej szklarni o 25% (dwie szklarnie = dwa kompostowniki). Bez obs\u0142ugi."
   footprint: {x: 2, y: 2}
   placement: 1
   category: 2
@@ -22,29 +22,22 @@ MonoBehaviour:
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 3124388640530779863, guid: a3ed8b9748a46df4cb0500c65b7499ed, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
     amount: 1
-  production:
-  - resource: {fileID: 11400000, guid: 0b5585539389df2968a02245d53c1d65, type: 2}
-    amount: 4
+  production: []
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 2
-  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
-    amount: 6
-  storage:
-  - resource: {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
-    amount: 40
-  - resource: {fileID: 11400000, guid: 0b5585539389df2968a02245d53c1d65, type: 2}
-    amount: 30
+  storage: []
   recipes: []
   railPartners: []
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  optionalConnections: 
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 50
   productionDelaySols: 0

@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MarsColony.Mission
+{
+    /// <summary>Kiedy transmisja ma się pojawić.</summary>
+    public enum StoryTrigger
+    {
+        /// <summary>Gdy zaczyna się dana misja (też po wczytaniu zapisu, jeśli jeszcze jej nie pokazano).</summary>
+        MissionActive,
+        /// <summary>Gdy do lądowania danej dostawy zostało najwyżej „solsBefore” soli.</summary>
+        DeliveryApproaching,
+        /// <summary>Gdy minie dany sol.</summary>
+        SolReached,
+        /// <summary>Po wykonaniu wszystkich misji.</summary>
+        AllMissionsDone
+    }
+
+    /// <summary>Jedna wypowiedź w transmisji.</summary>
+    [Serializable]
+    public struct StoryLine
+    {
+        public StorySpeaker speaker;
+        [Tooltip("Tekst. Wstawki: {us} – nasza misja (ARES-1), {them} – druga misja (ARES-2), {food} – na ile starczy jedzenia („na ok. 40 soli”), {delivery} – za ile soli statek, " +
+                 "{sol} – bieżący sol, {lost} – kto zginął w katastrofie, {saved} – kto przeżył, {crew} – liczba osób")]
+        [TextArea(3, 8)] public string text;
+    }
+
+    /// <summary>
+    /// Transmisja w fabule (dane): kiedy się pojawia i co mówią postacie. Gra pokazuje ją w oknie i pauzuje,
+    /// każda pojawia się raz na grę (zapis pamięta, które już były). Lista transmisji jest w StoryManager.
+    /// Nowa: prawy klik w Project → Create → Mars Colony → Transmisja (fabuła).
+    /// </summary>
+    [CreateAssetMenu(fileName = "Transmission", menuName = "Mars Colony/Transmisja (fabuła)")]
+    public class StoryBeat : ScriptableObject
+    {
+        [SerializeField] private StoryTrigger trigger = StoryTrigger.MissionActive;
+        [Tooltip("MissionActive: która misja")]
+        [SerializeField] private MissionDefinition mission;
+        [Tooltip("DeliveryApproaching: numer dostawy (1 = statek drugiej misji)")]
+        [SerializeField, Min(1)] private int deliveryNumber = 1;
+        [Tooltip("DeliveryApproaching: ile soli przed lądowaniem")]
+        [SerializeField, Min(0f)] private float solsBefore = 3f;
+        [Tooltip("SolReached: który sol")]
+        [SerializeField, Min(0)] private int sol;
+        [Tooltip("Ile sekund (prawdziwych) odczekać po spełnieniu warunku – np. żeby gracz zobaczył wrak")]
+        [SerializeField, Min(0f)] private float delaySeconds = 1.5f;
+        [SerializeField] private List<StoryLine> lines = new List<StoryLine>();
+
+        public StoryTrigger Trigger => trigger;
+        public MissionDefinition Mission => mission;
+        public int DeliveryNumber => deliveryNumber;
+        public float SolsBefore => solsBefore;
+        public int Sol => sol;
+        public float DelaySeconds => delaySeconds;
+        public IReadOnlyList<StoryLine> Lines => lines;
+    }
+}

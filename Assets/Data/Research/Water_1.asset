@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e59e32cd9f994555a5cdca39a928e2a, type: 3}
+  m_Name: Water_1
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Research.ResearchDefinition
+  displayName: Filtry regolitu (I)
+  description: "Ekstraktor oddziela wi\u0119cej lodu z gruntu."
+  branch: Woda
+  tier: 1
+  workPersonSols: 150
+  prerequisites: []
+  bonusResource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
+  bonusPercent: 0.03
+  reward: []

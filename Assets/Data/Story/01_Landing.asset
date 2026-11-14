@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 01_Landing
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 9e3fc9da8f403c066b59ec3215538fd6, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 3
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "{us}, tu Kontrola Misji. Telemetria potwierdza: jeste\u015Bcie na powierzchni! Ca\u0142a sala wsta\u0142a z miejsc \u2013 pierwsi ludzie na Marsie. Gratulacje dla ca\u0142ej za\u0142ogi."
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Zapasy s\u0105 w dw\xF3ch kapsu\u0142ach obok rakiety \u2013 zaznaczcie astronaut\u0119 i wska\u017Ccie kapsu\u0142\u0119, \u017Ceby j\u0105 roz\u0142adowa\u0142. Butle z tlenem bez pr\u0105du starcz\u0105 tylko na ok. 18 soli."
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Dlatego najpierw pr\u0105d: postawcie panele s\u0142oneczne na wzniesieniu i po\u0142\u0105czcie je kablem z rakiet\u0105. Wtedy rakieta zacznie odzyskiwa\u0107 tlen i wod\u0119."
+  - speaker: {fileID: 11400000, guid: 2bfa0c438805f5c9b856701f30a840e0, type: 2}
+    text: "{us}, tu {them}! Lecimy tu\u017C za wami \u2013 l\u0105dujemy za {delivery}. Trzy osoby i pe\u0142ne \u0142adownie zapas\xF3w. Aiko pyta, czy b\u0119dzie na nas czeka\u0107 co\u015B ciep\u0142ego. Trzymajcie si\u0119!"

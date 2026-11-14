@@ -103,6 +103,7 @@ namespace MarsColony.Crew
         private void Update()
         {
             modules.Population = AliveCount;
+            modules.ChildrenBorn = childCounter;
             if (members.Count == 0) return;
             RefreshBoard();
             UpdateHealth();
@@ -121,15 +122,47 @@ namespace MarsColony.Crew
             set => childCounter = Mathf.Max(0, value);
         }
 
+        /// <summary>Numer bieżącego okresu narodzin (pół roku) i ile dzieci urodziło się w nim – zapis gry.</summary>
+        private int birthPeriod = -1;
+        private int birthsInPeriod;
+
+        public int BirthPeriod => birthPeriod;
+        public int BirthsInPeriod => birthsInPeriod;
+
+        public void RestoreBirths(int period, int births)
+        {
+            birthPeriod = period;
+            birthsInPeriod = Mathf.Max(0, births);
+        }
+
+        /// <summary>Ile dzieci może się urodzić w okresie: 1 na każde {PeoplePerBirth} mieszkańców (10 → 1, 20 → 2...).</summary>
+        public int BirthQuota => AliveCount / settings.PeoplePerBirth;
+
+        /// <summary>Przełącza licznik na bieżący okres (co pół roku liczymy od nowa).</summary>
+        private void UpdateBirthPeriod()
+        {
+            int period = Mathf.FloorToInt((float)(clock.TotalSols / settings.BirthPeriodSols));
+            if (period == birthPeriod) return;
+            birthPeriod = period;
+            birthsInPeriod = 0;
+        }
+
         /// <summary>
-        /// Od {BirthsFromPopulation} mieszkańców rodzą się dzieci: losowo (średnio raz na 40 soli),
-        /// gdy średnie morale jest dość wysokie i niczego nie brakuje (jedzenie, woda, tlen).
+        /// Narodziny: w każdym okresie (pół roku) rodzi się 1 dziecko na każde {PeoplePerBirth} mieszkańców,
+        /// w losowym momencie okresu – ale tylko, gdy średnie morale jest dość wysokie i niczego nie brakuje
+        /// (jedzenie, woda, tlen). Szansa rośnie pod koniec okresu, więc limit zwykle się wypełnia.
         /// </summary>
         private void TryBirth()
         {
             float sols = clock.DeltaSols;
-            if (sols <= 0f || AliveCount < settings.BirthsFromPopulation) return;
-            if (UnityEngine.Random.value >= settings.BirthChancePerSol * sols) return;
+            if (sols <= 0f) return;
+            UpdateBirthPeriod();
+            int remaining = BirthQuota - birthsInPeriod;
+            if (remaining <= 0) return;
+            float periodEnd = (birthPeriod + 1) * settings.BirthPeriodSols;
+            // Pozostałe narodziny rozkładamy na resztę okresu (min. 5 soli, żeby nie było „wysypu” na samym końcu).
+            float solsLeft = Mathf.Max(5f, periodEnd - (float)clock.TotalSols);
+            if (UnityEngine.Random.value >= remaining * sols / solsLeft) return;
             if (AverageMorale < settings.BirthMinMorale) return;
             foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
             {
@@ -145,6 +178,8 @@ namespace MarsColony.Crew
             string name = PickChildName();
             Vector3 position = grid.GetApproachPoint(rocket.Footprint, rocket.transform.position + Vector3.back * 10f);
             Astronaut child = AddMember(new CrewSettings.CrewMember { name = name }, position, true);
+            UpdateBirthPeriod();
+            birthsInPeriod++;
 
             foreach (Astronaut a in members)
             {
@@ -185,7 +220,8 @@ namespace MarsColony.Crew
             {
                 if (!a.IsChild || !a.Grow(sols)) continue;
 
-                SpecializationDefinition specialization = RandomSpecialization();
+                // Zawód wybrany w szkole, a jak nikt nie wybrał – losowy.
+                SpecializationDefinition specialization = a.PlannedSpecialization != null ? a.PlannedSpecialization : RandomSpecialization();
                 a.GrowUp(specialization);
                 SetConsumption(a, false);
                 GameSounds.Play(GameSound.Notify);
@@ -194,8 +230,8 @@ namespace MarsColony.Crew
             }
         }
 
-        /// <summary>Losowa specjalizacja spośród tych, które ma załoga startowa.</summary>
-        private SpecializationDefinition RandomSpecialization()
+        /// <summary>Zawody do wyboru dla dzieci (w szkole): te, które ma załoga startowa.</summary>
+        public List<SpecializationDefinition> ChildSpecializationOptions()
         {
             var options = new List<SpecializationDefinition>();
             foreach (CrewSettings.CrewMember member in settings.Roster)
@@ -203,10 +239,17 @@ namespace MarsColony.Crew
                 if (member.specialization != null && !options.Contains(member.specialization)) options.Add(member.specialization);
             }
 
+            return options;
+        }
+
+        /// <summary>Losowa specjalizacja spośród tych, które ma załoga startowa.</summary>
+        private SpecializationDefinition RandomSpecialization()
+        {
+            List<SpecializationDefinition> options = ChildSpecializationOptions();
             return options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : null;
         }
 
-        /// <summary>Zużycie zasobów osoby (dorosły pełna racja, dziecko część) i to, co wytwarza (odpady organiczne).</summary>
+        /// <summary>Zużycie zasobów osoby (dorosły pełna racja, dziecko część) i to, co wytwarza (ProductionPerPerson – teraz puste).</summary>
         private void SetConsumption(Astronaut astronaut, bool child)
         {
             if (consumptionFlows.TryGetValue(astronaut, out int old)) resources.RemoveFlow(old);
@@ -698,7 +741,7 @@ namespace MarsColony.Crew
             if (module != null)
             {
                 if (astronaut.IsDead || astronaut.IsChild || !module.Definition.NeedsStaff) return false;
-                if (astronaut.Workplace != module && CountAssigned(module) >= module.Definition.MaxWorkers) return false;
+                if (astronaut.Workplace != module && CountAssigned(module) >= module.MaxWorkers) return false;
             }
 
             astronaut.SetWorkplace(module);

@@ -127,7 +127,7 @@ namespace MarsColony.EditorTools
                 so.FindProperty("productionDelaySols").floatValue = 0f;
                 so.FindProperty("description").stringValue =
                     "Na zewnątrz – podłącz kablem (prąd) i rurą (woda). Stałe plony: jeden pracownik wyżywi ok. 2 osoby, " +
-                    "botanik więcej, nawóz +25%. Obsługa 1–3 osoby.";
+                    "botanik więcej, kompostownik +25%. Obsługa 1–3 osoby.";
                 // 11,1/sol przy pełnej obsadzie (3 os.): jeden pracownik = 3,7/sol, a osoba je 1,6/sol → ok. 2 osoby na pracownika.
                 // (Połowa wcześniejszych 22,2 – jedzenia było za łatwo.)
                 SerializedProperty production = so.FindProperty("production");
@@ -142,7 +142,7 @@ namespace MarsColony.EditorTools
             // Woda: przy dłuższej grze (60+ soli, więcej ludzi i budynków) brakowało jej – ekstraktor +15% (25 → 28,75 L/sol).
             Edit("WaterExtractor", so => SetAmount(so.FindProperty("production"), "Water", 28.75f));
 
-            // Warsztat (ruda → materiały albo części) i tory z kopalni: patrz IndustrySetup (Mars Colony → Dane: warsztat i tory).
+            // Warsztat (ruda → materiały) i tory z kopalni: patrz IndustrySetup (Mars Colony → Dane: warsztat i tory).
         }
 
         /// <summary>Ustawia ilość zasobu (po nazwie pliku) na liście produkcji/zużycia.</summary>

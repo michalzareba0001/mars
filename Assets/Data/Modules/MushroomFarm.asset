@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: MushroomFarm
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Hodowla grzyb\xF3w"
-  description: "Na zewn\u0105trz \u2013 kabel i rura (woda). Grzyby rosn\u0105 w ciemno\u015Bci na nawozie z kompostownika: pierwszy zbi\xF3r po 5 solach, potem 3,5 kg jedzenia na sol (3 kg nawozu, 4 L wody). Obs\u0142uga 1\u20132 osoby (botanik szybciej)."
+  description: "Na zewn\u0105trz \u2013 kabel i rura (woda). Grzyby rosn\u0105 w ciemno\u015Bci: pierwszy zbi\xF3r po 5 solach, potem 3,5 kg jedzenia na sol (4 L wody). Obs\u0142uga 1\u20132 osoby (botanik szybciej)."
   footprint: {x: 4, y: 4}
   placement: 1
   category: 2
   requirements:
-  - module: {fileID: 11400000, guid: 1bcb3cc0e6c5e909e9c7e00b5fd4b3d5, type: 2}
+  - module: {fileID: 11400000, guid: 3dafd7c4c2b69b059ae2bf7f91808577, type: 2}
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 4491937291678977217, guid: 5a1f036d263bb8bd1abadc9bfdd52a9a, type: 3}
@@ -38,14 +39,11 @@ MonoBehaviour:
     amount: 5
   - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
     amount: 4
-  - resource: {fileID: 11400000, guid: 0b5585539389df2968a02245d53c1d65, type: 2}
-    amount: 3
   storage: []
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 50
   productionDelaySols: 5

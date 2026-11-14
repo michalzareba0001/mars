@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 06_Crash
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 0e95976cae5e5cd118e44def5ac3eaa1, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 4
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "{us}\u2026 stracili\u015Bmy telemetri\u0119 {them} w ostatniej fazie l\u0105dowania. Widzicie ich? Powtarzam: czy widzicie statek?"
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Mamy potwierdzenie z orbity. Zgin\u0119li: {lost}. Prze\u017Cyli: {saved}. Bardzo mi przykro. Ca\u0142a Ziemia jest dzi\u015B z wami."
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Musimy dzia\u0142a\u0107 dalej. Wi\u0119kszo\u015B\u0107 \u0142adunku przepad\u0142a, ale wrak to teraz wasz magazyn: rozbierzcie go na materia\u0142y i cz\u0119\u015Bci. Ka\u017Cda tona si\u0119 liczy."

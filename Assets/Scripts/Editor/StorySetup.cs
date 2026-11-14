@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using MarsColony.Crew;
+using MarsColony.Landing;
+using MarsColony.Mission;
+using MarsColony.ResourceSystem;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace MarsColony.EditorTools
+{
+    /// <summary>
+    /// Fabuła: postacie (Kontrola Misji na Ziemi, dowódca drugiej misji), transmisje do kolejnych misji,
+    /// misja „Własne materiały” (warsztat) i obiekt „Story” na scenie.
+    /// Menu: Mars Colony → Dane: fabuła i transmisje. Można uruchomić ponownie – nadpisze teksty.
+    /// (Skrypt edytora – nie trafia do gry.)
+    /// </summary>
+    public static class StorySetup
+    {
+        private const string Folder = "Assets/Data/Story";
+        private const string MissionFolder = "Assets/Data/Mission/Missions";
+
+        [MenuItem("Mars Colony/Dane: fabuła i transmisje")]
+        public static void Run()
+        {
+            if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/Data", "Story");
+
+            StorySpeaker earth = Speaker("Speaker_MissionControl", "Marta Zielińska", "dyrektor lotu",
+                "Kontrola Misji · Ziemia", new Color(0.47f, 0.7f, 1f), true);
+            StorySpeaker secondCrew = Speaker("Speaker_SecondMission", "Tomasz Nowak", "dowódca drugiej misji, {them}",
+                "{them} · w drodze na Marsa", new Color(0.95f, 0.62f, 0.3f), false);
+
+            MissionDefinition workshop = MissionDataSetup.WorkshopMission();
+            AddToChain(workshop);
+
+            var beats = new List<StoryBeat>
+            {
+                OnMission("01_Landing", "01_Power", 3f,
+                    (earth, "{us}, tu Kontrola Misji. Telemetria potwierdza: jesteście na powierzchni! Cała sala wstała z miejsc – " +
+                            "pierwsi ludzie na Marsie. Gratulacje dla całej załogi."),
+                    (earth, "Zapasy są w dwóch kapsułach obok rakiety – zaznaczcie astronautę i wskażcie kapsułę, żeby ją rozładował. " +
+                            "Butle z tlenem bez prądu starczą tylko na ok. 18 soli."),
+                    (earth, "Dlatego najpierw prąd: postawcie panele słoneczne na wzniesieniu i połączcie je kablem z rakietą. " +
+                            "Wtedy rakieta zacznie odzyskiwać tlen i wodę."),
+                    (secondCrew, "{us}, tu {them}! Lecimy tuż za wami – lądujemy za {delivery}. Trzy osoby i pełne ładownie zapasów. " +
+                             "Aiko pyta, czy będzie na nas czekać coś ciepłego. Trzymajcie się!")),
+
+                OnMission("02_Water", "02_Water", 1.5f,
+                    (earth, "Mamy prąd – odczyty z rakiety są stabilne. Świetna robota! Teraz woda: radar z orbity widzi lód pod dnem " +
+                            "doliny. Ekstraktor potrzebuje kabla (prąd) i rury do bazy, żeby woda trafiła do zbiorników.")),
+
+                OnMission("03_Bedroom", "03_Bedroom", 1.5f,
+                    (earth, "Woda płynie, lekarze na Ziemi odetchnęli. Ale pytają też, jak śpicie: w rakiecie jest ciasno, " +
+                            "a niewyspana załoga popełnia błędy. Dobudujcie sypialnię do rakiety.")),
+
+                OnMission("04_Kitchen", "04_Kitchen", 1.5f,
+                    (secondCrew, "{us}, tu {them}. Widzimy już Marsa gołym okiem – czerwona kropka rośnie z dnia na dzień. " +
+                             "Słyszeliśmy, że macie sypialnię. Teraz kuchnia, prosimy! Wieziemy przyprawy."),
+                    (earth, "Kuchnia to nie luksus: posiłki z kuchni są lepsze niż racje, a prysznice poprawią higienę. " +
+                            "Załoga w dobrym nastroju pracuje szybciej.")),
+
+                OnMission("05_Prepare", "05_SecondMission", 1.5f,
+                    (earth, "{them} wejdzie na orbitę za {delivery}. Na pokładzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesiące. " +
+                            "Przygotujcie łóżka dla sześciu osób."),
+                    (earth, "Przy sześciu osobach recykling w rakiecie nie nadąży z tlenem. Generator tlenu warto postawić już teraz, " +
+                            "zanim zrobi się pilnie.")),
+
+                OnDelivery("05_Approach", 1, 2f,
+                    (secondCrew, "Tu {them}. Zaczynamy hamowanie przed wejściem na orbitę. Wszystkie systemy w normie, humory dopisują. " +
+                             "Lądujemy za {delivery} – nastawcie wodę na kawę!")),
+
+                OnMission("06_Crash", "06_Crash", 4f,
+                    (earth, "{us}… straciliśmy telemetrię {them} w ostatniej fazie lądowania. Widzicie ich? " +
+                            "Powtarzam: czy widzicie statek?"),
+                    (earth, "Mamy potwierdzenie z orbity. Zginęli: {lost}. Przeżyli: {saved}. Bardzo mi przykro. " +
+                            "Cała Ziemia jest dziś z wami."),
+                    (earth, "Musimy działać dalej. Większość ładunku przepadła, ale wrak to teraz wasz magazyn: rozbierzcie go " +
+                            "na materiały i części. Każda tona się liczy.")),
+
+                OnMission("07_Alone", "07_LifeSupport", 1.5f,
+                    (earth, "Następny statek dotrze do was dopiero za {delivery}. Do tego czasu jesteście zdani na siebie."),
+                    (earth, "Według naszych obliczeń jedzenia wystarczy wam {food}. Szklarnia daje pierwsze plony po ok. 30 solach – " +
+                            "zacznijcie natychmiast! I generator tlenu: rakieta nie utrzyma tylu osób.")),
+
+                OnMission("08_LandingPad", "08_LandingPad", 1.5f,
+                    (earth, "Szklarnia rośnie – brawo. Komisja badająca katastrofę ma wstępne wnioski: statek {them} siadł na nierównym " +
+                            "gruncie. Następny statek potrzebuje lądowiska – płaskiej, utwardzonej płyty. Bez niego lądowanie to loteria.")),
+
+                OnMission("09_SaferLandings", "09_SaferLandings", 3f,
+                    (earth, "Dostawa jest na miejscu! Na Ziemi ludzie wiwatowali na ulicach. Ładunek jest wasz. Ulepszcie teraz " +
+                            "lądowisko – im wyższy poziom, tym mniejsza szansa na twarde lądowanie.")),
+
+                OnMission("10_Workshop", "10_Workshop", 1.5f,
+                    (earth, "Każda tona wysłana z Ziemi kosztuje fortunę, a budżet misji nie jest bez dna. Musicie robić materiały " +
+                            "na miejscu. Warsztat przerabia rudę na materiały budowlane."),
+                    (earth, "Rudę zbierają łaziki ze złóż w okolicy. Łaziki składa warsztat, a garaż łazików pierwszy daje w cenie. " +
+                            "Gdy warsztat ruszy, kolonia zacznie budować z własnych zasobów.")),
+
+                Beat("11_Colony", StoryTrigger.AllMissionsDone, null, 1, 0f, 2f,
+                    (earth, "{us} – a właściwie już kolonia. Macie prąd, wodę, jedzenie i własne materiały. Od dziś to wy decydujecie, " +
+                            "jak rośnie baza. Dostawy z Ziemi będą przylatywać co ok. 90 soli."),
+                    (earth, "Mówię w imieniu wszystkich tutaj: jesteśmy z was dumni. Kontrola Misji, bez odbioru."))
+            };
+
+            SetupScene(beats);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Mars Colony: fabuła gotowa – {beats.Count} transmisji, misja „{workshop.Title}” w łańcuchu.");
+        }
+
+        // ---------- Dane ----------
+
+        private static StorySpeaker Speaker(string file, string name, string role, string station, Color color, bool fromEarth)
+        {
+            var speaker = LoadOrCreate<StorySpeaker>($"{Folder}/{file}.asset");
+            Set(speaker, so =>
+            {
+                so.FindProperty("displayName").stringValue = name;
+                so.FindProperty("role").stringValue = role;
+                so.FindProperty("station").stringValue = station;
+                so.FindProperty("color").colorValue = color;
+                so.FindProperty("fromEarth").boolValue = fromEarth;
+            });
+            return speaker;
+        }
+
+        private static StoryBeat OnMission(string file, string mission, float delay, params (StorySpeaker, string)[] lines)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"{MissionFolder}/{mission}.asset");
+            if (definition == null) Debug.LogWarning($"Fabuła: brak misji {mission}");
+            return Beat(file, StoryTrigger.MissionActive, definition, 1, 0f, delay, lines);
+        }
+
+        private static StoryBeat OnDelivery(string file, int number, float solsBefore, params (StorySpeaker, string)[] lines) =>
+            Beat(file, StoryTrigger.DeliveryApproaching, null, number, solsBefore, 0.5f, lines);
+
+        private static StoryBeat Beat(string file, StoryTrigger trigger, MissionDefinition mission, int delivery, float solsBefore,
+            float delay, params (StorySpeaker speaker, string text)[] lines)
+        {
+            var beat = LoadOrCreate<StoryBeat>($"{Folder}/{file}.asset");
+            Set(beat, so =>
+            {
+                so.FindProperty("trigger").enumValueIndex = (int)trigger;
+                so.FindProperty("mission").objectReferenceValue = mission;
+                so.FindProperty("deliveryNumber").intValue = delivery;
+                so.FindProperty("solsBefore").floatValue = solsBefore;
+                so.FindProperty("delaySeconds").floatValue = delay;
+                SerializedProperty list = so.FindProperty("lines");
+                list.arraySize = lines.Length;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    SerializedProperty item = list.GetArrayElementAtIndex(i);
+                    item.FindPropertyRelative("speaker").objectReferenceValue = lines[i].speaker;
+                    item.FindPropertyRelative("text").stringValue = lines[i].text;
+                }
+            });
+            return beat;
+        }
+
+        /// <summary>Dopisuje misję na koniec łańcucha (jeśli jej tam jeszcze nie ma).</summary>
+        private static void AddToChain(MissionDefinition mission)
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<MissionSettings>("Assets/Data/Mission/MissionSettings.asset");
+            Set(settings, so =>
+            {
+                SerializedProperty list = so.FindProperty("missions");
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == mission) return;
+                }
+
+                list.arraySize++;
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = mission;
+            });
+        }
+
+        // ---------- Scena ----------
+
+        private static void SetupScene(List<StoryBeat> beats)
+        {
+            var manager = Object.FindAnyObjectByType<StoryManager>(FindObjectsInactive.Include);
+            if (manager == null)
+            {
+                var go = new GameObject("Story");
+                manager = go.AddComponent<StoryManager>();
+            }
+
+            var so = new SerializedObject(manager);
+            so.FindProperty("clock").objectReferenceValue = Object.FindAnyObjectByType<Simulation.SolClock>();
+            so.FindProperty("colony").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Simulation.ColonySettings>("Assets/Data/ColonySettings.asset");
+            so.FindProperty("mission").objectReferenceValue = Object.FindAnyObjectByType<MissionController>();
+            so.FindProperty("deliveries").objectReferenceValue = Object.FindAnyObjectByType<DeliveryManager>();
+            so.FindProperty("crew").objectReferenceValue = Object.FindAnyObjectByType<CrewManager>();
+            so.FindProperty("resources").objectReferenceValue = Object.FindAnyObjectByType<ResourceManager>();
+            so.FindProperty("landing").objectReferenceValue = Object.FindAnyObjectByType<LandingSequence>();
+            so.FindProperty("menus").objectReferenceValue = Object.FindAnyObjectByType<UI.GameMenus>();
+            so.FindProperty("food").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<ResourceDefinition>("Assets/Data/ResourceTypes/Food.asset");
+            SerializedProperty list = so.FindProperty("beats");
+            list.arraySize = beats.Count;
+            for (int i = 0; i < beats.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = beats[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var hud = Object.FindAnyObjectByType<UI.GameHud>();
+            if (hud != null)
+            {
+                var hudSo = new SerializedObject(hud);
+                hudSo.FindProperty("story").objectReferenceValue = manager;
+                hudSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else Debug.LogWarning("Fabuła: brak GameHud na scenie");
+
+            var save = Object.FindAnyObjectByType<SaveSystem.SaveManager>();
+            if (save != null)
+            {
+                var saveSo = new SerializedObject(save);
+                saveSo.FindProperty("story").objectReferenceValue = manager;
+                saveSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else Debug.LogWarning("Fabuła: brak SaveManager na scenie");
+
+            EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+            EditorSceneManager.SaveScene(manager.gameObject.scene);
+        }
+
+        // ---------- Pomocnicze ----------
+
+        private static void Set(Object asset, System.Action<SerializedObject> change)
+        {
+            if (asset == null) return;
+            var so = new SerializedObject(asset);
+            change(so);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+        }
+
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+    }
+}

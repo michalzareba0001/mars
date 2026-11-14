@@ -34,7 +34,7 @@ namespace MarsColony.ResourceSystem
                  "tory (ruda). None = nie trzeba łączyć")]
         [SerializeField] private TransportType transport;
 
-        [Tooltip("Surowiec pośredni (odpady, nawóz) – w górnym pasku razem w jednym kafelku „Surowce”")]
+        [Tooltip("Surowiec pośredni – w górnym pasku razem w jednym kafelku „Surowce”")]
         [SerializeField] private bool secondary;
 
         public string DisplayName => displayName;

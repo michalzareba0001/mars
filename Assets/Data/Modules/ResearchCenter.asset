@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
   m_Name: ResearchCenter
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
-  displayName: "Centrum bada\u0144"
+  displayName: Laboratorium
   description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Laboratoria i drukarki 3D: z materia\u0142\xF3w robi\u0105 cz\u0119\u015Bci zamienne (naprawy, ulepszenia, nowe budynki). Obs\u0142uga 1\u20132 osoby (in\u017Cynier +25%)."
   footprint: {x: 4, y: 4}
   placement: 1
@@ -22,6 +22,7 @@ MonoBehaviour:
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 3351597406755388211, guid: 54345de1c959e257fa6ab78528cb13c6, type: 3}
@@ -40,8 +41,7 @@ MonoBehaviour:
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 45
   productionDelaySols: 0
@@ -63,6 +63,7 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
+  researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 0
   firstRoverFree: 0
@@ -88,6 +89,7 @@ MonoBehaviour:
     breakdownMultiplier: 0.75
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -101,4 +103,5 @@ MonoBehaviour:
     breakdownMultiplier: 0.5
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   activities: []

@@ -211,11 +211,11 @@ namespace MarsColony.Crew
             if (crew.AssignWorkplace(astronaut, module))
             {
                 MessageLog.Post($"{astronaut.DisplayName} przydzielony do pracy: {name} " +
-                                $"({crew.CountAssigned(module)}/{module.Definition.MaxWorkers}).", 4f);
+                                $"({crew.CountAssigned(module)}/{module.MaxWorkers}).", 4f);
             }
             else
             {
-                MessageLog.Post($"{name}: brak miejsc (maks. {module.Definition.MaxWorkers} os.). Zwolnij kogoś w panelu budynku.", 4f);
+                MessageLog.Post($"{name}: brak miejsc (maks. {module.MaxWorkers} os.). Zwolnij kogoś w panelu budynku.", 4f);
             }
         }
 

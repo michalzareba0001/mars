@@ -28,7 +28,7 @@ namespace MarsColony.Building
 
     /// <summary>Budynek, który musi już stać (i działać), żeby odblokować ten – np. prysznice wymagają sypialni.</summary>
     /// <summary>
-    /// Przepis: co budynek robi do wyboru (np. warsztat – materiały budowlane albo części zamienne z rudy).
+    /// Przepis: co budynek robi do wyboru (teraz żaden budynek nie ma kilku – warsztat robi tylko materiały).
     /// Zużycie i produkcja przepisu dochodzą do stałych (np. prądu) z definicji modułu.
     /// </summary>
     [Serializable]
@@ -95,6 +95,8 @@ namespace MarsColony.Building
         [Min(0f)] public float effectMultiplier;
         [Tooltip("Dodatkowe miejsca na pojazdy (garaż: łaziki, fabryka: roboty i łaziki transportowe)")]
         [Min(0)] public int extraVehicles;
+        [Tooltip("Dodatkowe miejsca pracy (obsługa) na tym poziomie, np. centrum badań: +3 na poziomie 2")]
+        [Min(0)] public int extraWorkers;
 
         // Nieustawione pole (0) traktujemy jak „bez zmian”.
         public float Production => productionMultiplier > 0f ? productionMultiplier : 1f;
@@ -132,6 +134,8 @@ namespace MarsColony.Building
         [SerializeField, Min(0)] private int maxCount;
         [Tooltip("Ilu mieszkańców musi mieć baza, żeby budynek się odblokował (0 = bez wymagania). Np. hodowla ryb: 6")]
         [SerializeField, Min(0)] private int minPopulation;
+        [Tooltip("Dostępny dopiero po narodzinach pierwszego dziecka w kolonii (np. szkoła)")]
+        [SerializeField] private bool requiresChild;
 
         [Header("Połączenia (budynki na zewnątrz)")]
         [Tooltip("Włącz, żeby samemu wybrać, jakich połączeń wymaga budynek (zamiast liczyć z zasobów). " +
@@ -164,11 +168,10 @@ namespace MarsColony.Building
         [Tooltip("Połączenia, które budynek przyjmuje, choć ich nie wymaga (np. warsztat – tory z kopalni; rudę dowożą też łaziki)")]
         [SerializeField] private List<TransportType> optionalConnections = new List<TransportType>();
 
-        [Header("Wzmocnienie (np. nawóz w szklarni)")]
-        [Tooltip("Zasób, który – gdy jest – zwiększa produkcję (np. nawóz). Pusty = bez wzmocnienia")]
-        [SerializeField] private ResourceDefinition boostResource;
-        [Tooltip("Ile wzmocnienia zużywa na sol (przy pełnej obsadzie)")]
-        [SerializeField, Min(0f)] private float boostPerSol;
+        [Header("Wzmocnienie (np. kompostownik dla szklarni)")]
+        [Tooltip("Budynek, który wzmacnia ten (np. kompostownik → szklarnia). Każdy działający taki budynek " +
+                 "wzmacnia JEDEN budynek tego typu. Pusty = bez wzmocnienia")]
+        [SerializeField] private ModuleDefinition boostProvider;
         [Tooltip("Mnożnik produkcji ze wzmocnieniem (np. 1.25 = +25%)")]
         [SerializeField, Min(1f)] private float boostMultiplier = 1f;
 
@@ -229,6 +232,8 @@ namespace MarsColony.Building
         [SerializeField] private float moraleAuraPerSol;
         [Tooltip("Szkoła: o ile szybciej dorastają dzieci (0.5 = o 50% szybciej)")]
         [SerializeField, Min(0f)] private float childGrowthBonus;
+        [Tooltip("Centrum badań naukowych: obsługa prowadzi badania (drzewko umiejętności) zamiast produkować")]
+        [SerializeField] private bool researchCenter;
         [Tooltip("Stacja meteo: o ile soli krótsza jest burza piaskowa, gdy budynek działa (burza trwa min. 1 sol)")]
         [SerializeField, Min(0f)] private float stormShortenSols;
 
@@ -276,6 +281,7 @@ namespace MarsColony.Building
         public IReadOnlyList<ModuleRequirement> Requirements => requirements;
         public int MaxCount => maxCount;
         public int MinPopulation => minPopulation;
+        public bool RequiresChild => requiresChild;
         public bool OverrideConnections => overrideConnections;
         public IReadOnlyList<TransportType> RequiredConnections => requiredConnections;
         public GameObject Prefab => prefab;
@@ -284,8 +290,7 @@ namespace MarsColony.Building
         public IReadOnlyList<ResourceAmount> Consumption => consumption;
         public IReadOnlyList<ResourceAmount> Storage => storage;
         public IReadOnlyList<ProductionRecipe> Recipes => recipes;
-        public ResourceDefinition BoostResource => boostPerSol > 0f ? boostResource : null;
-        public float BoostPerSol => boostPerSol;
+        public ModuleDefinition BoostProvider => boostMultiplier > 1f ? boostProvider : null;
         public float BoostMultiplier => boostMultiplier;
         public IReadOnlyList<ModuleDefinition> RailPartners => railPartners;
 
@@ -350,6 +355,7 @@ namespace MarsColony.Building
         public float StormShortenSols => stormShortenSols;
         public float MoraleAuraPerSol => moraleAuraPerSol;
         public float ChildGrowthBonus => childGrowthBonus;
+        public bool IsResearchCenter => researchCenter;
         public int RoverCapacity => roverCapacity;
         public IReadOnlyList<ActivityOffer> Activities => activities;
         public TerrainPreference TerrainPreference => terrainPreference;

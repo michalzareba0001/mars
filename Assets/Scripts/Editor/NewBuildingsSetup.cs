@@ -157,19 +157,21 @@ namespace MarsColony.EditorTools
                 });
 
             Module("School", "Szkoła", "Segment bazy. Lepsze morale dla wszystkich (+1,5/sol), a dzieci dorastają o 50% szybciej. " +
-                                       "Od 12 mieszkańców.",
+                                       "W szkole wybierasz dzieciom zawód (bez wyboru – losowy). Dostępna od narodzin pierwszego dziecka.",
                 new Vector2Int(4, 4), ModulePlacement.Docked, 16f,
                 cost: new[] { (Materials, 3f), (Parts, 1f) }, consumption: new[] { (Energy, 3f) },
                 configure: so =>
                 {
                     so.FindProperty("moraleAuraPerSol").floatValue = 1.5f;
                     so.FindProperty("childGrowthBonus").floatValue = 0.5f;
-                    so.FindProperty("minPopulation").intValue = 12;
+                    so.FindProperty("minPopulation").intValue = 0;
+                    so.FindProperty("requiresChild").boolValue = true;
                     so.FindProperty("maxCount").intValue = 1;
                 });
 
-            // Centrum badań: jedyne źródło części zamiennych (warsztat robi z rudy tylko materiały).
-            Module("ResearchCenter", "Centrum badań", "Na zewnątrz – podłącz kablem. Laboratoria i drukarki 3D: z materiałów robią " +
+            // Laboratorium (plik ResearchCenter): jedyne źródło części zamiennych (warsztat robi z rudy tylko materiały).
+            // Badania naukowe prowadzi osobny budynek – centrum badań naukowych (ResearchSetup).
+            Module("ResearchCenter", "Laboratorium", "Na zewnątrz – podłącz kablem. Laboratoria i drukarki 3D: z materiałów robią " +
                                                       "części zamienne (naprawy, ulepszenia, nowe budynki). Obsługa 1–2 osoby (inżynier +25%).",
                 new Vector2Int(4, 4), ModulePlacement.Freestanding, 16f,
                 cost: new[] { (Materials, 3f) },

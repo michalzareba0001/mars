@@ -302,11 +302,11 @@ namespace MarsColony.Crew
         public override bool IsComplete => module == null;
         /// <summary>Kończy się dla astronauty, którego odwołano z tego budynku.</summary>
         public override bool IsDoneFor(Astronaut astronaut) => module == null || astronaut.Workplace != module;
-        public override int MaxWorkers => module != null ? Mathf.Max(1, module.Definition.MaxWorkers) : 1;
+        public override int MaxWorkers => module != null ? Mathf.Max(1, module.MaxWorkers) : 1;
         public override bool IsOutdoor => module != null && module.Definition.Placement == ModulePlacement.Freestanding;
         /// <summary>Praca w środku budynku (segment bazy albo hala na zewnątrz – szklarnia, warsztat).</summary>
         public override bool WorksInside => module != null;
-        public override string Progress => module != null ? $"obsada {module.StaffPresent}/{module.Definition.MaxWorkers}" : "";
+        public override string Progress => module != null ? $"obsada {module.StaffPresent}/{module.MaxWorkers}" : "";
 
         /// <summary>Segment bazy: najbliższe wejście do bazy (dalej korytarzem); budynek na zewnątrz: jego drzwi.</summary>
         public override Vector3 GetWorkPosition(Vector3 from) =>

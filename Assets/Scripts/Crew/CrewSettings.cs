@@ -34,7 +34,7 @@ namespace MarsColony.Crew
         [SerializeField] private List<CrewMember> roster = new List<CrewMember>();
         [Tooltip("Zużycie zasobów na jedną żywą osobę na sol")]
         [SerializeField] private List<ResourceAmount> consumptionPerPerson = new List<ResourceAmount>();
-        [Tooltip("Co jedna żywa osoba wytwarza na sol (np. odpady organiczne – do kompostownika i kurnika)")]
+        [Tooltip("Co jedna żywa osoba wytwarza na sol (teraz nic – odpadów już nie ma)")]
         [SerializeField] private List<ResourceAmount> productionPerPerson = new List<ResourceAmount>();
         [Tooltip("Ile godzin trwa złożenie przyniesionej paczki w rakiecie")]
         [SerializeField, Min(0f)] private float deliverHours = 0.25f;
@@ -83,10 +83,10 @@ namespace MarsColony.Crew
         [SerializeField] private float moraleLossOnDeath = 25f;
 
         [Header("Narodziny i dzieci")]
-        [Tooltip("Od ilu żywych mieszkańców w kolonii rodzą się dzieci")]
-        [SerializeField, Min(2)] private int birthsFromPopulation = 10;
-        [Tooltip("Szansa na narodziny na sol (0.025 = średnio 1 dziecko na 40 soli)")]
-        [SerializeField, Range(0f, 1f)] private float birthChancePerSol = 0.025f;
+        [Tooltip("Na ilu mieszkańców przypada 1 dziecko na okres (10 = przy 10 osobach 1 dziecko, przy 20 – 2 itd.)")]
+        [SerializeField, Min(2)] private int peoplePerBirth = 10;
+        [Tooltip("Długość okresu narodzin w solach (180 ≈ pół roku, miesiąc = 30 soli)")]
+        [SerializeField, Min(1f)] private float birthPeriodSols = 180f;
         [Tooltip("Narodziny tylko, gdy średnie morale jest co najmniej takie")]
         [SerializeField, Range(0f, 100f)] private float birthMinMorale = 40f;
         [Tooltip("Po ilu solach dziecko dorasta (szkoła przyspiesza)")]
@@ -104,8 +104,8 @@ namespace MarsColony.Crew
             "Lena", "Olek", "Hania", "Staś", "Iga", "Tosia", "Wiktor", "Zosia", "Bruno", "Mila"
         };
 
-        public int BirthsFromPopulation => birthsFromPopulation;
-        public float BirthChancePerSol => birthChancePerSol;
+        public int PeoplePerBirth => peoplePerBirth;
+        public float BirthPeriodSols => birthPeriodSols;
         public float BirthMinMorale => birthMinMorale;
         public float ChildGrowSols => childGrowSols;
         public float ChildConsumptionFactor => childConsumptionFactor;

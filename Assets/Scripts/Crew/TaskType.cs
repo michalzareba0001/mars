@@ -11,6 +11,8 @@ namespace MarsColony.Crew
         /// <summary>Wyjęcie paczki z kapsuły i zaniesienie jej do rakiety.</summary>
         Unload,
         /// <summary>Praca medyczna (ambulatorium) – bonus lekarza.</summary>
-        Medical
+        Medical,
+        /// <summary>Badania naukowe (centrum badań naukowych) – żadna specjalizacja nie ma tu bonusu.</summary>
+        Research
     }
 }

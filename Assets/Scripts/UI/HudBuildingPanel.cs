@@ -4,6 +4,7 @@ using MarsColony.Building;
 using MarsColony.Crew;
 using MarsColony.Mission;
 using MarsColony.Networks;
+using MarsColony.Research;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
 using MarsColony.Vehicles;
@@ -34,6 +35,16 @@ namespace MarsColony.UI
         private readonly VisualElement recipeList;
         private readonly List<Button> recipeButtons = new List<Button>();
         private ModuleRuntime recipeModule;
+        private readonly ResearchManager research;
+        private readonly VisualElement researchSection;
+        private readonly Label researchStatus;
+        private readonly VisualElement researchList;
+        /// <summary>Przyciski badań (przebudowa tylko, gdy zmieni się lista dostępnych badań).</summary>
+        private readonly List<(ResearchDefinition research, Button button)> researchRows = new List<(ResearchDefinition, Button)>();
+        private readonly VisualElement childrenSection;
+        private readonly VisualElement childrenList;
+        /// <summary>Przyciski dzieci w szkole (przebudowa tylko, gdy zmieni się lista dzieci).</summary>
+        private readonly List<(Astronaut child, Button button)> childRows = new List<(Astronaut, Button)>();
         private readonly VisualElement staffSection;
         private readonly Label staffTitle;
         private readonly VisualElement staffList;
@@ -71,8 +82,9 @@ namespace MarsColony.UI
 
         public HudBuildingPanel(VisualElement root, CrewManager crew, ResourceManager resources, SolClock clock,
             DeliveryManager deliveries, NetworkManager networks, BuildingDemolisher demolisher, RoverManager rovers,
-            RobotManager robots, TransportManager transports)
+            RobotManager robots, TransportManager transports, ResearchManager research)
         {
+            this.research = research;
             this.robots = robots;
             this.transports = transports;
             this.rovers = rovers;
@@ -94,6 +106,11 @@ namespace MarsColony.UI
             linksContainer = root.Q("building-links");
             recipeSection = root.Q("building-recipes");
             recipeList = root.Q("building-recipes-list");
+            researchSection = root.Q("building-research");
+            researchStatus = root.Q<Label>("building-research-status");
+            researchList = root.Q("building-research-list");
+            childrenSection = root.Q("building-children");
+            childrenList = root.Q("building-children-list");
             staffSection = root.Q("building-staff");
             staffTitle = root.Q<Label>("building-staff-title");
             staffList = root.Q("building-staff-list");
@@ -135,6 +152,8 @@ namespace MarsColony.UI
             demolishConfirmUntil = 0f;
             ClearLinkRows();
             ClearStaffRows();
+            ClearChildRows();
+            ClearResearchRows();
         }
 
         public void Refresh()
@@ -153,6 +172,8 @@ namespace MarsColony.UI
             status.text = module.GetStatusText(clock) + crew.DescribeBuilding(module);
             RefreshPriority();
             RefreshRecipes();
+            RefreshChildren();
+            RefreshResearch();
             RefreshStaff();
             RefreshRovers();
             RefreshRobots();
@@ -185,13 +206,14 @@ namespace MarsColony.UI
             else SetButton("Ulepsz", true);
         }
 
-        // ---------- Przepisy (warsztat: materiały albo części) ----------
+        // ---------- Przepisy (budynki z kilkoma wariantami produkcji) ----------
 
         private void RefreshRecipes()
         {
             IReadOnlyList<ProductionRecipe> recipes = module.Definition.Recipes;
-            recipeSection.EnableInClassList("hidden", recipes.Count == 0);
-            if (recipes.Count == 0) return;
+            // Jeden przepis = nie ma czego wybierać, więc sekcję „Co produkuje” chowamy.
+            recipeSection.EnableInClassList("hidden", recipes.Count <= 1);
+            if (recipes.Count <= 1) return;
 
             // Przyciski tworzymy raz na budynek (przebudowa co odświeżenie „gubi” kliknięcia).
             if (recipeModule != module || recipeButtons.Count != recipes.Count)
@@ -230,6 +252,130 @@ namespace MarsColony.UI
             }
 
             return parts.Count > 0 ? string.Join(" + ", parts) : "nic";
+        }
+
+        // ---------- Centrum badań naukowych: drzewko badań ----------
+
+        private void RefreshResearch()
+        {
+            bool show = research != null && module.Definition.IsResearchCenter;
+            researchSection.EnableInClassList("hidden", !show);
+            if (!show) return;
+
+            ResearchDefinition current = research.Current;
+            string now;
+            if (current == null) now = "Teraz: nic – wybierz badanie poniżej (bez wyboru centrum nie bada).";
+            else
+            {
+                float left = research.SolsLeft(current);
+                string eta = float.IsInfinity(left) ? "stoi – brak obsady" : $"ok. {TextFormat.Sols(Mathf.CeilToInt(left))} przy obecnej obsadzie";
+                now = $"Teraz: {current.DisplayName} – {Mathf.FloorToInt(research.GetProgress01(current) * 100f)}% ({eta}).";
+            }
+
+            researchStatus.text = $"{now}\nBadacze: {TextFormat.Number(research.Workforce)} os. · ukończone {research.CompletedCount}/{research.All.Count} · " +
+                                  $"premie: {research.DescribeBonuses()}";
+
+            var available = new List<ResearchDefinition>();
+            foreach (ResearchDefinition r in research.All)
+            {
+                if (research.IsAvailable(r)) available.Add(r);
+            }
+
+            bool same = available.Count == researchRows.Count;
+            for (int i = 0; same && i < available.Count; i++) same = researchRows[i].research == available[i];
+            if (!same || researchList.childCount == 0)
+            {
+                ClearResearchRows();
+                foreach (ResearchDefinition r in available)
+                {
+                    ResearchDefinition target = r;
+                    var button = new Button(() =>
+                    {
+                        research.Select(target);
+                        Refresh();
+                    });
+                    button.AddToClassList("building-staff__person");
+                    researchList.Add(button);
+                    researchRows.Add((r, button));
+                }
+
+                if (available.Count == 0) researchList.Add(new Label("Wszystkie badania ukończone."));
+            }
+
+            foreach ((ResearchDefinition r, Button button) in researchRows)
+            {
+                int percent = Mathf.FloorToInt(research.GetProgress01(r) * 100f);
+                string started = percent > 0 ? $" · {percent}%" : "";
+                button.text = $"{r.DisplayName}: {r.DescribeEffect()}{started}";
+                button.tooltip = r.Description;
+                button.EnableInClassList("building-staff__person--assigned", r == current);
+            }
+        }
+
+        private void ClearResearchRows()
+        {
+            researchRows.Clear();
+            researchList.Clear();
+        }
+
+        // ---------- Szkoła: zawód dla dzieci ----------
+
+        private void RefreshChildren()
+        {
+            // Sekcja tylko w szkole (budynek, który przyspiesza dorastanie dzieci).
+            bool show = module.Definition.ChildGrowthBonus > 0f;
+            childrenSection.EnableInClassList("hidden", !show);
+            if (!show) return;
+
+            var children = new List<Astronaut>();
+            foreach (Astronaut a in crew.Members)
+            {
+                if (!a.IsDead && a.IsChild) children.Add(a);
+            }
+
+            bool same = children.Count == childRows.Count;
+            for (int i = 0; same && i < children.Count; i++) same = childRows[i].child == children[i];
+            if (!same || childrenList.childCount == 0)
+            {
+                ClearChildRows();
+                foreach (Astronaut child in children)
+                {
+                    Astronaut target = child;
+                    var button = new Button(() => CycleProfession(target));
+                    button.AddToClassList("building-staff__person");
+                    childrenList.Add(button);
+                    childRows.Add((child, button));
+                }
+
+                if (children.Count == 0) childrenList.Add(new Label("W kolonii nie ma teraz dzieci."));
+            }
+
+            foreach ((Astronaut child, Button button) in childRows)
+            {
+                int growth = Mathf.FloorToInt(child.GrowthSols / crew.Settings.ChildGrowSols * 100f);
+                string job = child.PlannedSpecialization != null ? child.PlannedSpecialization.DisplayName : "losowy zawód";
+                button.text = $"{child.DisplayName} · dorasta {growth}% → {job}";
+                button.EnableInClassList("building-staff__person--assigned", child.PlannedSpecialization != null);
+            }
+        }
+
+        /// <summary>Kolejny zawód z listy; po ostatnim wraca „losowy”.</summary>
+        private void CycleProfession(Astronaut child)
+        {
+            if (child == null || !child.IsChild) return;
+            List<SpecializationDefinition> options = crew.ChildSpecializationOptions();
+            int index = child.PlannedSpecialization != null ? options.IndexOf(child.PlannedSpecialization) : -1;
+            index++;
+            child.PlannedSpecialization = index < options.Count ? options[index] : null;
+            string job = child.PlannedSpecialization != null ? child.PlannedSpecialization.DisplayName : "losowy zawód";
+            MessageLog.Post($"{child.DisplayName}: przyszły zawód – {job}.", 3f);
+            Refresh();
+        }
+
+        private void ClearChildRows()
+        {
+            childRows.Clear();
+            childrenList.Clear();
         }
 
         // ---------- Priorytet zadań budynku ----------
@@ -335,7 +481,7 @@ namespace MarsColony.UI
 
             staffSection.RemoveFromClassList("hidden");
             int assigned = crew.CountAssigned(module);
-            staffTitle.text = $"Obsługa: {assigned}/{def.MaxWorkers} przydzielonych · na miejscu {module.StaffPresent} · " +
+            staffTitle.text = $"Obsługa: {assigned}/{module.MaxWorkers} przydzielonych · na miejscu {module.StaffPresent} · " +
                               $"min. {def.MinWorkers}, żeby działało. Kliknij osobę, żeby ją przydzielić lub zwolnić. " +
                               "Nieprzydzieleni budują.";
 
@@ -357,7 +503,7 @@ namespace MarsColony.UI
                 button.text = astronaut.DisplayName + spec + elsewhere;
                 button.EnableInClassList("building-staff__person--assigned", here);
                 // Pełna obsada – nowych osób już nie dodamy (przydzielonych można zwolnić).
-                button.SetEnabled(here || assigned < def.MaxWorkers);
+                button.SetEnabled(here || assigned < module.MaxWorkers);
             }
         }
 
@@ -611,6 +757,8 @@ namespace MarsColony.UI
                 parts.Add($"{floors} pięter po {def.BedsPerFloor} os. ({floors * def.BedsPerFloor} miejsc)");
             }
             else if (nextLevel.extraBeds != current.extraBeds) parts.Add($"łóżka: {def.QuartersCapacity + nextLevel.extraBeds}");
+            if (def.NeedsStaff && nextLevel.extraWorkers != current.extraWorkers)
+                parts.Add($"obsada do {def.MaxWorkers + nextLevel.extraWorkers} os.{(def.IsResearchCenter ? " (kolejne piętro)" : "")}");
             if (def.PatientBeds > 0) parts.Add($"łóżka dla chorych: {def.PatientBeds + target.Level * def.PatientBedsPerLevel}");
             if (def.Prefab != null && def.Prefab.GetComponent<Cemetery>() != null)
                 parts.Add($"miejsca: {Cemetery.GravesPerLevel * (target.Level + 1)} ({(target.Level + 1 == 2 ? "kolumbarium" : "pawilon pamięci")})");

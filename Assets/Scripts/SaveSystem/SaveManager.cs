@@ -9,6 +9,7 @@ using MarsColony.Events;
 using MarsColony.Landing;
 using MarsColony.Mission;
 using MarsColony.Networks;
+using MarsColony.Research;
 using MarsColony.ResourceSystem;
 using MarsColony.Simulation;
 using MarsColony.UI;
@@ -55,6 +56,9 @@ namespace MarsColony.SaveSystem
         [SerializeField] private RoverManager rovers;
         [SerializeField] private TransportManager transports;
         [SerializeField] private IsometricCameraController cameraController;
+        [SerializeField] private ResearchManager research;
+        [Tooltip("Fabuła – które transmisje już były")]
+        [SerializeField] private StoryManager story;
 
         /// <summary>Zapis się udał (nazwa slotu) – menu odświeża listę.</summary>
         public event Action<string> Saved;
@@ -378,6 +382,10 @@ namespace MarsColony.SaveSystem
             }
 
             game.childCounter = crew.ChildCounter;
+            if (research != null) game.research = research.CaptureState();
+            if (story != null) game.storyPlayed = story.CaptureState();
+            game.birthPeriod = crew.BirthPeriod;
+            game.birthsInPeriod = crew.BirthsInPeriod;
             game.fallen.AddRange(crew.Fallen);
             game.robots = robots.CaptureState(IdOf);
             game.rovers = rovers.CaptureState(IdOf);
@@ -512,6 +520,8 @@ namespace MarsColony.SaveSystem
 
             foreach (AstronautSave saved in game.crew) RestoreAstronaut(saved, ModuleOf);
             crew.ChildCounter = game.childCounter;
+            if (research != null) research.RestoreState(game.research);
+            crew.RestoreBirths(game.birthPeriod, game.birthsInPeriod);
             crew.RestoreFallen(game.fallen);
 
             foreach (VehicleSave vehicle in game.robots.vehicles) vehicle.position = OnNavMesh(vehicle.position);
@@ -522,6 +532,7 @@ namespace MarsColony.SaveSystem
             transports.RestoreState(game.transports, ModuleOf);
 
             mission.RestoreMission(game.missionIndex);
+            if (story != null) story.RestoreState(game.storyPlayed);
             deliveries.RestoreState(game.delivery, ModuleOf);
             events.RestoreState(game.events);
 
@@ -635,6 +646,8 @@ namespace MarsColony.SaveSystem
             }
 
             Astronaut astronaut = crew.AddMember(member, OnNavMesh(saved.position), saved.child);
+            if (saved.child && !string.IsNullOrEmpty(saved.specialization))
+                astronaut.PlannedSpecialization = registry.Specialization(saved.specialization);
             CargoPackage package = saved.carrying
                 ? new CargoPackage(saved.carriedFrom, new List<ResourceAmount>(ToAmounts(saved.carried)))
                 : null;

@@ -18,8 +18,9 @@ namespace MarsColony.World
         [Tooltip("Promień astronauty (jak blisko ścian może chodzić)")]
         [SerializeField, Min(0.05f)] private float agentRadius = 0.35f;
         [SerializeField, Min(0.5f)] private float agentHeight = 1.8f;
-        [Tooltip("Najbardziej stromy stok, na który da się wejść (stopnie)")]
-        [SerializeField, Range(5f, 60f)] private float maxSlope = 35f;
+        [Tooltip("Najbardziej stromy stok, na który da się wejść (stopnie). Zbocza doliny mają miejscami 37–45°, " +
+                 "więc przy 35° dno doliny było odcięte i ludzie obchodzili ją naokoło (budowa ekstraktorów stała)")]
+        [SerializeField, Range(5f, 60f)] private float maxSlope = 45f;
         [Tooltip("Najwyższy próg, na który da się wejść (m)")]
         [SerializeField, Min(0f)] private float stepHeight = 0.4f;
         [Tooltip("Dokładność NavMesh (m). Mniejsza = dokładniej, ale wolniej się buduje")]

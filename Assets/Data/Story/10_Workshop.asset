@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 10_Workshop
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 036bb6f6d394b9948bcd3f81cf8ad898, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Ka\u017Cda tona wys\u0142ana z Ziemi kosztuje fortun\u0119, a bud\u017Cet misji nie jest bez dna. Musicie robi\u0107 materia\u0142y na miejscu. Warsztat przerabia rud\u0119 na materia\u0142y budowlane."
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Rud\u0119 zbieraj\u0105 \u0142aziki ze z\u0142\xF3\u017C w okolicy. \u0141aziki sk\u0142ada warsztat, a gara\u017C \u0142azik\xF3w pierwszy daje w cenie. Gdy warsztat ruszy, kolonia zacznie budowa\u0107 z w\u0142asnych zasob\xF3w."

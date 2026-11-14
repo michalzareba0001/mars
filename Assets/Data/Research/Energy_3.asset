@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e59e32cd9f994555a5cdca39a928e2a, type: 3}
+  m_Name: Energy_3
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Research.ResearchDefinition
+  displayName: "Inteligentna sie\u0107 (III)"
+  description: "Automatyka rozdziela pr\u0105d tam, gdzie jest potrzebny."
+  branch: Energia
+  tier: 3
+  workPersonSols: 300
+  prerequisites:
+  - {fileID: 11400000, guid: abf2112361ffbec779a44fc08c828346, type: 2}
+  bonusResource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+  bonusPercent: 0.1
+  reward: []

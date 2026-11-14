@@ -53,13 +53,10 @@ namespace MarsColony.Building
         public float TerrainEfficiency { get; private set; } = 1f;
         /// <summary>Poziom modułu (1 = podstawowy).</summary>
         public int Level { get; private set; } = 1;
-        /// <summary>Czy dostaje wzmocnienie (np. szklarnia z nawozem – więcej plonów).</summary>
+        /// <summary>Czy dostaje wzmocnienie (np. szklarnia z kompostownikiem – więcej plonów).</summary>
         public bool IsBoosted { get; private set; }
-        /// <summary>Przepływ zużycia wzmocnienia (nawóz) w ResourceManager; −1 = brak.</summary>
-        public int BoostFlowId { get; private set; } = -1;
-        internal void SetBoostFlowId(int id) => BoostFlowId = id;
         internal void SetBoosted(bool boosted) => IsBoosted = boosted;
-        /// <summary>Wybrany przepis (warsztat: 0 = materiały, 1 = części); bez przepisów – 0.</summary>
+        /// <summary>Wybrany przepis; bez przepisów – 0 (warsztat ma jeden: materiały).</summary>
         public int RecipeIndex { get; private set; }
         /// <summary>Wybrany przepis albo null (budynek bez wyboru).</summary>
         public ProductionRecipe Recipe => Definition.Recipes.Count > 0 ? Definition.Recipes[Mathf.Clamp(RecipeIndex, 0, Definition.Recipes.Count - 1)] : null;
@@ -164,7 +161,10 @@ namespace MarsColony.Building
         /// <summary>Mnożnik produkcji od obsady (1 dla budynków bez obsługi).</summary>
         public float StaffProductionFactor => Definition.NeedsStaff ? StaffEfficiency : 1f;
         /// <summary>Mnożnik zużycia od obsady: liczy się liczba osób, nie ich bonusy (1 dla budynków bez obsługi).</summary>
-        public float StaffConsumptionFactor => Definition.NeedsStaff ? (float)StaffPresent / Definition.MaxWorkers : 1f;
+        public float StaffConsumptionFactor => Definition.NeedsStaff ? (float)StaffPresent / MaxWorkers : 1f;
+
+        /// <summary>Ile osób najwyżej pracuje tu na obecnym poziomie (np. centrum badań: 5 → 8 → 12).</summary>
+        public int MaxWorkers => Definition.MaxWorkers + (Definition.NeedsStaff ? Mathf.Max(0, LevelData.extraWorkers) : 0);
 
         /// <summary>
         /// Meldunek z pracy przydzielonego astronauty (co klatkę, gdy pracuje na miejscu).
@@ -198,8 +198,8 @@ namespace MarsColony.Building
             }
 
             foreach (Object key in staffExpired) staffWork.Remove(key);
-            StaffPresent = Mathf.Min(present, Definition.MaxWorkers);
-            StaffEfficiency = efficiency / Definition.MaxWorkers;
+            StaffPresent = Mathf.Min(present, MaxWorkers);
+            StaffEfficiency = efficiency / MaxWorkers;
         }
 
         /// <summary>Symulacja, do której należy moduł (zegar, mnożniki).</summary>
@@ -258,13 +258,15 @@ namespace MarsColony.Building
         public string GetStatusText(SolClock clock)
         {
             string care = NeedsCareAtAll ? $" · opieka {Mathf.RoundToInt(CareHours / CareCapacity * 100f)}%" : "";
-            if (Definition.NeedsStaff) care += $" · obsada {StaffPresent}/{Definition.MaxWorkers}, wydajność {Mathf.RoundToInt(StaffEfficiency * 100f)}%";
+            if (Definition.NeedsStaff) care += $" · obsada {StaffPresent}/{MaxWorkers}, wydajność {Mathf.RoundToInt(StaffEfficiency * 100f)}%";
             string dust = Dust > 0f ? $" · zapylone (moc {Mathf.RoundToInt(DustEfficiency * 100f)}%)" : "";
             if (Definition.TerrainPreference != TerrainPreference.None) dust += $" · teren {Mathf.RoundToInt(TerrainEfficiency * 100f)}%";
-            if (Definition.BoostResource != null)
-                dust += IsBoosted
-                    ? $" · {Definition.BoostResource.DisplayName.ToLowerInvariant()} +{Mathf.RoundToInt((Definition.BoostMultiplier - 1f) * 100f)}%"
-                    : $" · bez: {Definition.BoostResource.DisplayName.ToLowerInvariant()}";
+            if (Definition.BoostProvider != null)
+            {
+                int percent = Mathf.RoundToInt((Definition.BoostMultiplier - 1f) * 100f);
+                string provider = Definition.BoostProvider.DisplayName.ToLowerInvariant();
+                dust += IsBoosted ? $" · {provider} +{percent}%" : $" · bez: {provider} (+{percent}%)";
+            }
             if (Definition.MaxLevel > 1) dust += $" · poz. {Level}";
             if (IsUpgrading) dust += $" · ulepszanie {Mathf.FloorToInt(UpgradeProgress01 * 100f)}%";
             switch (GetState(clock))

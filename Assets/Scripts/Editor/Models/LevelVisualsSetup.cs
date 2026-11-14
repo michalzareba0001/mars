@@ -52,6 +52,19 @@ namespace MarsColony.EditorTools
             Debug.Log($"Mars Colony: wygląd poziomów gotowy ({count} budynków).");
         }
 
+        /// <summary>Wygląd poziomów tylko wybranych budynków (np. nowy budynek – bez przebudowy wszystkich).</summary>
+        public static void RunFor(params string[] modules)
+        {
+            if (!AssetDatabase.IsValidFolder(MeshFolder)) AssetDatabase.CreateFolder("Assets/Models/Modules", "Levels");
+            foreach (string file in modules)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<ModuleDefinition>($"Assets/Data/Modules/{file}.asset");
+                if (def != null && def.Prefab != null && def.MaxLevel >= 2) Build(def);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
         private static bool Build(ModuleDefinition def)
         {
             string prefabPath = AssetDatabase.GetAssetPath(def.Prefab);
@@ -75,6 +88,7 @@ namespace MarsColony.EditorTools
             {
                 var b = new ModelBuilder();
                 if (def.name == "Cemetery") CemeteryParts(b, level);
+                else if (def.name == "ScienceCenter") ModuleModels.ScienceCenterFloor(b, level); // kolejne piętra
                 else if (rocket) RocketParts(b, layout, level);
                 else if (def.name == "LandingPad") PadParts(b, layout, level);
                 else if (GroundProfile.Contains(def.name)) GroundParts(b, layout, level);

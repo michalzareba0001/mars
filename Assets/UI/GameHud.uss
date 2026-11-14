@@ -762,6 +762,118 @@ Button:disabled {
     color: var(--good);
 }
 
+/* ---------- Transmisja (fabuła) ---------- */
+.transmission {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.35);
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 150px;
+}
+
+.transmission__panel {
+    width: 900px;
+    max-width: 92%;
+    padding: 18px 24px 18px 24px;
+    border-color: rgba(120, 180, 255, 0.35);
+}
+
+.transmission__header {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom-width: 1px;
+    border-color: var(--panel-border);
+}
+
+.transmission__signal {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background-color: var(--good);
+    margin-right: 10px;
+}
+
+.transmission__station {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: var(--info);
+    flex-grow: 1;
+}
+
+.transmission__delay {
+    font-size: 15px;
+    color: var(--text-dim);
+}
+
+.transmission__body {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.transmission__avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 36px;
+    margin-right: 18px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.transmission__initials {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: rgb(20, 18, 22);
+}
+
+.transmission__content {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.transmission__speaker {
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+
+.transmission__role {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-top: 2px;
+}
+
+.transmission__text {
+    font-size: 20px;
+    white-space: normal;
+    margin-top: 10px;
+    min-height: 130px;
+}
+
+.transmission__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.transmission__page {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-right: 16px;
+}
+
+.transmission__next {
+    min-width: 200px;
+    height: 48px;
+    font-size: 19px;
+}
+
 /* ---------- Ekran końca ---------- */
 .end-screen {
     position: absolute;

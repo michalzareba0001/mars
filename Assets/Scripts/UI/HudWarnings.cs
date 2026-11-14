@@ -109,7 +109,7 @@ namespace MarsColony.UI
             // Zasoby
             foreach (ResourceDefinition r in resources.Resources)
             {
-                // Surowce pośrednie (odpady, nawóz): brak widać przy budynku, który ich potrzebuje.
+                // Surowce pośrednie: brak widać przy budynku, który ich potrzebuje.
                 if (r.Secondary) continue;
                 float amount = resources.GetAmount(r);
                 float balance = resources.GetBalancePerSol(r);

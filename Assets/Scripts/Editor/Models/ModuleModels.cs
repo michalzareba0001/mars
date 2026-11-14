@@ -81,6 +81,7 @@ namespace MarsColony.EditorTools
             Cinema();
             School();
             ResearchCenter();
+            ScienceCenter();
             Cemetery();
             Composter();
             MushroomFarm();
@@ -1774,6 +1775,96 @@ namespace MarsColony.EditorTools
             b.Box(light, tank + Vector3.up * 1.36f, new Vector3(0.08f, 0.08f, 0.08f));
 
             Save("ResearchCenter", b);
+        }
+
+        // ---------- Centrum badań naukowych (6×6): parter, kolejne piętra to części poziomów ----------
+
+        private const float ScienceGroundH = 2.0f, ScienceFloorH = 1.5f;
+
+        private static Material ScienceAccent()
+        {
+            Material accent = M.Load("M_AccentScience");
+            if (accent != null) return accent;
+            // Turkusowy akcent (kopia zielonego z ambulatorium).
+            accent = new Material(M.Load("M_AccentMed"));
+            accent.SetColor("_BaseColor", new Color(0.2f, 0.75f, 0.85f));
+            AssetDatabase.CreateAsset(accent, "Assets/Materials/Modules/M_AccentScience.mat");
+            return accent;
+        }
+
+        /// <summary>Parter: duża hala laboratoriów z oknami dookoła, wejście od −Z, maszty z antenami przy narożnikach.</summary>
+        public static void ScienceCenter()
+        {
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal);
+            int accent = b.Mat(ScienceAccent()), light = b.Mat(M.Light), status = b.Mat(M.StatusGreen);
+
+            Plinth(b, 2.9f, 2.9f);
+            const float half = 2.5f;
+            float top = 0.16f + ScienceGroundH;
+            b.ChamferBox(panels, new Vector3(0f, 0.16f + ScienceGroundH / 2f, 0f), new Vector3(half * 2f, ScienceGroundH, half * 2f), 0.45f);
+            b.ChamferBox(accent, new Vector3(0f, 0.7f, 0f), new Vector3(half * 2f + 0.04f, 0.14f, half * 2f + 0.04f), 0.46f);
+            b.ChamferBox(dark, new Vector3(0f, top + 0.03f, 0f), new Vector3(half * 2f - 0.1f, 0.06f, half * 2f - 0.1f), 0.4f);
+            ScienceWindows(b, half, 1.45f);
+
+            // Wejście: śluza z daszkiem i kontrolką.
+            b.Box(dark, new Vector3(0f, 0.7f, -half - 0.03f), new Vector3(0.9f, 1.1f, 0.08f));
+            b.Box(metal, new Vector3(0f, 0.7f, -half - 0.07f), new Vector3(0.78f, 1.0f, 0.02f));
+            b.Box(steel, new Vector3(0f, 1.32f, -half - 0.3f), new Vector3(1.3f, 0.06f, 0.6f));
+            b.Box(status, new Vector3(0.6f, 1.15f, -half - 0.05f), new Vector3(0.08f, 0.08f, 0.03f));
+
+            // Maszty z antenami i lampkami w narożnikach cokołu.
+            foreach (float x in new[] { -2.75f, 2.75f })
+            {
+                b.Cylinder(steel, new Vector3(x, 0.16f, 2.75f), new Vector3(x, 2.6f, 2.75f), 0.05f, 6);
+                b.Box(light, new Vector3(x, 2.64f, 2.75f), new Vector3(0.1f, 0.08f, 0.1f));
+            }
+
+            Save("ScienceCenter", b);
+        }
+
+        /// <summary>
+        /// Piętro centrum badań (część poziomu 2 albo 3): węższa kondygnacja na dachu poprzedniej, okna dookoła,
+        /// a na najwyższym piętrze kopuła obserwatorium i antena.
+        /// </summary>
+        internal static void ScienceCenterFloor(ModelBuilder b, int level)
+        {
+            if (level < 2 || level > 3) return;
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal);
+            int accent = b.Mat(ScienceAccent()), light = b.Mat(M.Light);
+
+            float half = level == 2 ? 2.2f : 1.9f;
+            float bottom = 0.16f + ScienceGroundH + 0.06f + (level - 2) * (ScienceFloorH + 0.06f);
+            b.ChamferBox(panels, new Vector3(0f, bottom + ScienceFloorH / 2f, 0f), new Vector3(half * 2f, ScienceFloorH, half * 2f), 0.4f);
+            b.ChamferBox(accent, new Vector3(0f, bottom + 0.12f, 0f), new Vector3(half * 2f + 0.04f, 0.1f, half * 2f + 0.04f), 0.41f);
+            b.ChamferBox(dark, new Vector3(0f, bottom + ScienceFloorH + 0.03f, 0f), new Vector3(half * 2f - 0.1f, 0.06f, half * 2f - 0.1f), 0.35f);
+            ScienceWindows(b, half, bottom + ScienceFloorH * 0.55f);
+
+            if (level == 3)
+            {
+                Vector3 roof = new Vector3(0.4f, bottom + ScienceFloorH + 0.06f, 0.3f);
+                b.Tube(panels, roof, roof + Vector3.up * 0.25f, 0.9f, 0.9f, 12, false, true);
+                b.Dome(metal, roof + Vector3.up * 0.25f, 0.9f, 0.8f, 12, 3);
+                b.Box(dark, roof + new Vector3(0f, 0.75f, 0.2f), new Vector3(0.26f, 0.6f, 1.3f));
+                b.Tube(accent, roof + Vector3.up * 0.22f, roof + Vector3.up * 0.3f, 0.93f, 0.93f, 12);
+                var mast = new Vector3(-1.2f, roof.y, -1.1f);
+                b.Cylinder(steel, mast, mast + Vector3.up * 1.6f, 0.05f, 6);
+                b.Cylinder(steel, mast + new Vector3(-0.3f, 1.2f, 0f), mast + new Vector3(0.3f, 1.2f, 0f), 0.025f, 4);
+                b.Box(light, mast + Vector3.up * 1.64f, new Vector3(0.1f, 0.08f, 0.1f));
+            }
+        }
+
+        /// <summary>Okna na każdej ścianie kondygnacji (po 3 na ścianę, od frontu tylko po bokach wejścia).</summary>
+        private static void ScienceWindows(ModelBuilder b, float half, float y)
+        {
+            float step = half * 0.62f;
+            foreach (float t in new[] { -step, 0f, step })
+            {
+                Window(b, new Vector3(half, y, t), 90f, 0.6f, 0.45f);
+                Window(b, new Vector3(-half, y, t), -90f, 0.6f, 0.45f);
+                Window(b, new Vector3(t, y, half), 0f, 0.6f, 0.45f);
+                if (Mathf.Abs(t) > 0.1f || y > 2f) Window(b, new Vector3(t, y, -half), 180f, 0.6f, 0.45f);
+            }
         }
 
         /// <summary>Niski cokół z ciemnej stali i stopy w narożnikach.</summary>

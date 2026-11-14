@@ -80,6 +80,15 @@
                 <ui:Label text="Co produkuje (wybierz):" class="building-panel__section" />
                 <ui:VisualElement name="building-recipes-list" class="building-staff__list" />
             </ui:VisualElement>
+            <ui:VisualElement name="building-research" class="building-panel__staff hidden">
+                <ui:Label name="building-research-status" class="building-panel__section" />
+                <ui:Label text="Badania do wyboru (kliknij, żeby badać):" class="building-panel__section" />
+                <ui:VisualElement name="building-research-list" class="building-staff__list" />
+            </ui:VisualElement>
+            <ui:VisualElement name="building-children" class="building-panel__staff hidden">
+                <ui:Label text="Dzieci – przyszły zawód (kliknij, żeby zmienić; bez wyboru – losowy):" class="building-panel__section" />
+                <ui:VisualElement name="building-children-list" class="building-staff__list" />
+            </ui:VisualElement>
             <ui:VisualElement name="building-staff" class="building-panel__staff hidden">
                 <ui:Label name="building-staff-title" class="building-panel__section" />
                 <ui:VisualElement name="building-staff-list" class="building-staff__list" />
@@ -143,6 +152,31 @@
                 <ui:ScrollView class="base-scroll">
                     <ui:VisualElement name="base-tiles" class="base-tiles" />
                 </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Transmisja (fabuła): wiadomość z Ziemi albo od załogi drugiej misji – gra stoi, dopóki gracz nie przeczyta -->
+        <ui:VisualElement name="transmission" class="transmission hidden">
+            <ui:VisualElement class="transmission__panel panel">
+                <ui:VisualElement class="transmission__header" picking-mode="Ignore">
+                    <ui:VisualElement class="transmission__signal" picking-mode="Ignore" />
+                    <ui:Label name="transmission-station" class="transmission__station" picking-mode="Ignore" />
+                    <ui:Label name="transmission-delay" class="transmission__delay" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="transmission__body" picking-mode="Ignore">
+                    <ui:VisualElement name="transmission-avatar" class="transmission__avatar" picking-mode="Ignore">
+                        <ui:Label name="transmission-initials" class="transmission__initials" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="transmission__content" picking-mode="Ignore">
+                        <ui:Label name="transmission-speaker" class="transmission__speaker" picking-mode="Ignore" />
+                        <ui:Label name="transmission-role" class="transmission__role" picking-mode="Ignore" />
+                        <ui:Label name="transmission-text" class="transmission__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="transmission__footer" picking-mode="Ignore">
+                    <ui:Label name="transmission-page" class="transmission__page" picking-mode="Ignore" />
+                    <ui:Button name="transmission-next" text="Dalej" class="btn btn--primary transmission__next" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

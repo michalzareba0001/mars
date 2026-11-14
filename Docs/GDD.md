@@ -71,6 +71,20 @@ Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 7. Trzy miesiące samotności – szklarnia i generator tlenu.
 8. Lądowisko – gotowe na przylot pierwszej dostawy.
 9. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
+10. Własne materiały – warsztat podłączony kablem (garaż łazików opcjonalnie).
+
+**Fabuła – transmisje.** Historię opowiadają transmisje radiowe w oknie na dole ekranu (gra stoi, dopóki gracz nie
+przeczyta; „Dalej”, stuknięcie w okno, Enter lub spacja). Mówią dwie postacie:
+- **Marta Zielińska, dyrektor lotu (Kontrola Misji, Ziemia)** – prowadzi fabułę i misje; okno pokazuje opóźnienie sygnału (4–24 min).
+- **Tomasz Nowak, dowódca drugiej misji** – odzywa się z lotu (po lądowaniu, przy kuchni, 2 sole przed przylotem),
+  żeby jego katastrofa była dla gracza czymś osobistym.
+
+Kolejność: lądowanie (gratulacje, kapsuły, prąd) → woda → sypialnia → kuchnia → przygotowania na drugą misję →
+podejście do lądowania → katastrofa (kto zginął, kto przeżył – z prawdziwego przebiegu) → „jedzenia starczy wam na ok. X soli”
+(liczone z zapasów) – szklarnia i tlen → lądowisko (wnioski komisji) → ulepszenie lądowiska → warsztat (materiały z Ziemi są drogie)
+→ pożegnanie Kontroli Misji po ostatniej misji. Presja czasu jest tylko w słowach – bez twardych terminów i kar.
+Nazwy statków biorą się z nazwy misji (ARES-1 → druga misja ARES-2). Każda transmisja pojawia się raz na grę (zapis to pamięta).
+Teksty i warunki są w danych (`Assets/Data/Story`), menu: Mars Colony → Dane: fabuła i transmisje.
 
 Wrak (25 t materiałów, 8 części) i puste kapsuły (po 2 t) załoga rozbiera, gdy nie ma pilniejszej pracy albo gdy wskaże je gracz.
 
@@ -82,29 +96,27 @@ Cztery zasoby utrzymują załogę przy życiu, dwa pozwalają budować, a energi
 | --- | --- | --- | --- |
 | Tlen | Butle (kapsuła A), recykling rakiety | Generator tlenu (elektroliza wody) | Załoga, wyjścia na zewnątrz |
 | Woda | Zbiorniki (kapsuła A) | Ekstraktor lodu z gruntu (28,75 L/sol na poz. 1), recykling | Załoga, szklarnia, generator tlenu |
-| Jedzenie | Racje (kapsuła A) | Szklarnia (z nawozem +25%), hodowla grzybów, kurnik (jajka), hodowla ryb | Załoga |
-| Odpady organiczne | – | Załoga (0,8 kg/sol na osobę), kuchnia (2 kg/sol), kurnik (obornik 1,5 kg/sol) | Kompostownik, kurnik (pasza) |
-| Nawóz | – | Kompostownik (6 kg odpadów → 4 kg/sol) | Szklarnia (2 kg/sol, plony +25%), hodowla grzybów (3 kg/sol) |
+| Jedzenie | Racje (kapsuła A) | Szklarnia (z kompostownikiem +25%), hodowla grzybów, kurnik (jajka), hodowla ryb | Załoga |
 | Energia | Ogniwa awaryjne rakiety | Panele słoneczne, wiatraki (dzień i noc, mocniej w burzy), później reaktor | Prawie każdy moduł |
-| Materiały budowlane | Kapsuła B | Warsztat (z rudy: 1,2 t → 1 t/sol) | Budowa, kable, rury, tory, centrum badań |
+| Materiały budowlane | Kapsuła B | Warsztat (z rudy: 1,2 t → 1 t/sol) | Budowa, kable, rury, tory, laboratorium |
 | Ruda metali ziem rzadkich | – | Łaziki ze złóż (ok. 0,4 t na kurs), kopalnia w kraterze (4 t/sol – tyle co kilka łazików, torami do warsztatu) | Warsztat |
-| Części zamienne | Zapas startowy | Warsztat (z rudy: 0,6 t → 3 szt./sol) albo centrum badań (z materiałów: 0,3 t → 2 części/sol) | Naprawy awarii (bez części naprawa trwa dużo dłużej), ulepszenia, droższe budynki |
+| Części zamienne | Zapas startowy | Tylko laboratorium (z materiałów: 0,3 t → 2 części/sol) | Naprawy awarii (bez części naprawa trwa dużo dłużej), ulepszenia, droższe budynki |
 
 ### Łańcuchy, które się zazębiają
 
 - **Lód → woda → tlen.** Ekstraktor daje wodę, generator robi z niej tlen, ale zjada dużo energii.
 - **Woda + energia + światło → jedzenie.** Szklarnia daje pierwsze plony dopiero po kilkudziesięciu solach, więc trzeba ją postawić wcześnie.
-- **Odpady → kompost → nawóz → jedzenie.** Załoga i kuchnia wytwarzają odpady organiczne. Kompostownik (2×2, bez obsługi)
-  robi z nich nawóz. Nawóz zwiększa plony szklarni o 25% (status „nawóz +25%” / „bez: nawóz”) i jest podstawą hodowli grzybów
-  (grzyby rosną w ciemności – 3,5 kg jedzenia/sol, pierwszy zbiór po 5 solach). Kurnik je odpady, daje jajka (2 kg/sol),
-  obornik wraca do kompostownika, a zwierzęta poprawiają nastrój całej załogi (+0,5 morale/sol).
+- **Kompostownik → szklarnia +25%.** Odpadów i nawozu nie ma (zrezygnowaliśmy). Kompostownik (2×2, kabel, bez obsługi)
+  zwiększa plony **jednej** szklarni o 25% – dwie szklarnie potrzebują dwóch kompostowników (status „kompostownik +25%” /
+  „bez: kompostownik (+25%)”). Hodowla grzybów robi jedzenie z wody i prądu (w ciemności – 3,5 kg/sol, pierwszy zbiór po
+  5 solach), kurnik daje jajka (2 kg/sol) z wody i tlenu, a zwierzęta poprawiają nastrój całej załogi (+0,5 morale/sol).
 - **Słońce i wiatr → energia → bateria.** W czasie burzy piaskowej panele dają prawie zero – przetrwanie zależy od baterii
   i wiatraków (na co dzień połowa mocy panelu, w burzy ×1,5).
-- **Złoża / krater → ruda → warsztat → materiały albo części.** Łaziki zbierają rudę ze złóż, a kopalnia w kraterze wydobywa
-  jej dużo więcej i wysyła torami (wagonik) do warsztatu. Warsztat robi z rudy do wyboru materiały budowlane albo części
-  zamienne (przełącznik „Co produkuje” w panelu warsztatu). Stali i huty nie ma (zrezygnowaliśmy).
+- **Złoża / krater → ruda → warsztat → materiały → laboratorium → części.** Łaziki zbierają rudę ze złóż, a kopalnia w kraterze wydobywa
+  jej dużo więcej i wysyła torami (wagonik) do warsztatu. Warsztat robi z rudy tylko materiały budowlane, a części zamienne
+  robi wyłącznie laboratorium (z materiałów). Stali i huty nie ma (zrezygnowaliśmy).
 - **Zasoby podstawowe** (każdy ma własny kafelek w górnym pasku): tlen, woda, jedzenie, energia, materiały, części, ruda.
-  Odpady i nawóz to surowce pośrednie – dzielą jeden kafelek „Surowce”.
+  (Odpadów i nawozu już nie ma.)
 
 Zasada przystępności: gracz widzi przy każdym zasobie stan i bilans na sol (np. „Woda 412 L, −3 / sol”) oraz ostrzeżenie, za ile soli się skończy.
 
@@ -179,14 +191,32 @@ najpierw (może pracować pełna obsada, np. 3 osoby przy budowie), roboty też 
 
 ### Narodziny i dzieci
 
-Gdy kolonia ma co najmniej **10 mieszkańców**, zaczynają się rodzić dzieci: średnio jedno na 40 soli, ale tylko wtedy, gdy
-średnie morale jest co najmniej 40 i niczego nie brakuje (tlen, woda, jedzenie). Narodziny podnoszą morale wszystkich o 5.
+W każdym półroczu (180 soli) rodzi się **1 dziecko na każde 10 mieszkańców**: przy 10 osobach 1 dziecko, przy 20 – 2,
+przy 30 – 3 itd. Dziecko przychodzi na świat w losowym momencie półrocza (pod koniec szansa rośnie, więc limit zwykle się
+wypełnia), ale tylko wtedy, gdy średnie morale jest co najmniej 40 i niczego nie brakuje (tlen, woda, jedzenie).
+Narodziny podnoszą morale wszystkich o 5.
 - Dziecko je, śpi, myje się i bawi w bazie (zużywa połowę racji), ale nie pracuje: nie bierze zadań, nie da się go przydzielić
   do budynku, a rozkaz gracza może je tylko przeprowadzić albo wysłać do kuchni, sypialni itp.
 - Po ok. **360 solach** (rok marsjański to ok. 670 soli, ale gra skraca dorastanie) dziecko staje się dorosłym członkiem kolonii
-  z losową specjalizacją i pełną racją. **Szkoła przyspiesza dorastanie o 50%.**
+  z wybranym zawodem i pełną racją. **Szkoła przyspiesza dorastanie o 50%.** W panelu szkoły wybierasz każdemu dziecku
+  przyszły zawód (kliknięcie zmienia zawód po kolei); jeśli nikt nie wybierze, zawód jest losowy.
 - Karta postaci pokazuje „Dziecko · dorasta X%”; panel bazy liczy dzieci osobno.
-- Dzieci liczą się do liczby mieszkańców (odblokowania: hodowla ryb od 6, kino od 8, szkoła od 12).
+- Dzieci liczą się do liczby mieszkańców (odblokowania: hodowla ryb od 6, kino od 8). Szkoła odblokowuje się po narodzinach pierwszego dziecka.
+
+### Centrum badań naukowych i drzewko badań
+
+Duży budynek na zewnątrz (6×6 pól, kabel, 12 kWh/sol), jeden na kolonię, od laboratorium i 8 mieszkańców.
+Obsługa do **5 osób**; poziom 2 dokłada drugie piętro (do 8 osób), poziom 3 – trzecie piętro z obserwatorium (do 12 osób).
+Żadna specjalizacja nie bada szybciej.
+- Gracz wybiera w panelu centrum **jedno badanie naraz**. Postęp to osobo-sole pracy obsady (z jej wydajnością),
+  więc więcej osób = szybciej. Postęp rozpoczętego badania nie przepada przy zmianie wyboru. Bez wyboru centrum nie bada.
+- **Gałęzie** (każda: poziom I → II → III, kolejny wymaga poprzedniego): energia, tlen, woda, jedzenie, materiały, części.
+  Premie do całej produkcji danego zasobu: **+3% / +5% / +10%** (razem +18%).
+- Tempo (celowo wolne): poziom I = 150 osobo-soli (ok. 30 soli przy 5 osobach), II = 225 (45 soli), III = 300 (60 soli).
+- **Badania jednorazowe** (po poziomie I gałęzi, 120 osobo-soli): +500 kg jedzenia, +20 t materiałów, +10 części,
+  +300 L wody, +80 kg tlenu. Nadmiar ponad magazyn przepada.
+- Dane: `Assets/Data/Research/` (ScriptableObject „Badanie”), lista w `ResearchManager` na scenie; zapis gry pamięta
+  ukończone badania, postęp i bieżące badanie.
 
 ### Obsługa budynków
 
@@ -232,7 +262,7 @@ i odpoczywać. Kto w chwili burzy jest w hali, zostaje i pracuje; na zewnątrz n
 | Pokój relaksu | Rozrywka; duża kopuła 6×6 pól |
 | Generator tlenu | Tlen z wody, duże zużycie energii (na zewnątrz: kabel + rura) |
 | Szklarnia | Na zewnątrz (kabel + rura). Stałe plony (bez czekania na zbiory; w szklarni widać, jak rośliny rosną i są zbierane). Jeden pracownik = 3,7/sol, czyli jedzenie dla ok. 2 osób (osoba je 1,6/sol); wymaga obsługi (1–3 osoby). Większa od innych segmentów: 4×8 pól (długi przeszklony tunel) |
-| Warsztat | Na zewnątrz (kabel; rudę dowożą łaziki). Z rudy robi materiały budowlane (części zamienne robi centrum badań), wymaga obsługi (1–2 osoby). Duży: 4×8 pól (hala z bramą, biuro z oknami) |
+| Warsztat | Na zewnątrz (kabel; rudę dowożą łaziki). Z rudy robi materiały budowlane (części zamienne robi laboratorium), wymaga obsługi (1–2 osoby). Duży: 4×8 pól (hala z bramą, biuro z oknami) |
 
 Nowe segmenty (rozbudowa):
 
@@ -245,13 +275,13 @@ Nowe segmenty (rozbudowa):
 | Magazyn jedzenia | Chłodzona spiżarnia: +400 kg jedzenia (rakieta mieści 300 kg) |
 | Hodowla ryb (na zewnątrz, 6×6) | 6 jedzenia/sol na pracownika (1–2 os.), ale 40 wody/sol (ok. 2 ekstraktory) + prąd; od 6 mieszkańców |
 | Taras widokowy (segment bazy, 6×6) | Szklana kopuła na podniesionej podłodze: ławki, rośliny, teleskop. Czynność „podziwia widok” (rozrywka, dużo morale), +1,5 morale/sol dla całej kolonii; dostępny, gdy pokój relaksu ma poziom 2; jeden na bazę |
-| Kompostownik (na zewnątrz, 2×2) | Kabel; bez obsługi. 6 kg odpadów organicznych → 4 kg nawozu na sol; magazyn odpadów i nawozu |
-| Hodowla grzybów (na zewnątrz, 4×4) | Kabel + rura. Hala bez okien: 3 kg nawozu + 4 L wody → 3,5 kg jedzenia/sol, pierwszy zbiór po 5 solach; obsługa 1–2 os. (botanik) |
-| Kurnik (na zewnątrz, 4×4) | Kabel + rura (woda, tlen). Kury pod szklaną kopułą: 3 kg odpadów → 2 kg jedzenia (jajka) + 1,5 kg obornika na sol, +0,5 morale/sol dla wszystkich; obsługa 1 os. |
+| Kompostownik (na zewnątrz, 2×2) | Kabel; bez obsługi. Każdy działający kompostownik daje +25% plonów jednej szklarni |
+| Hodowla grzybów (na zewnątrz, 4×4) | Kabel + rura. Hala bez okien: 4 L wody → 3,5 kg jedzenia/sol, pierwszy zbiór po 5 solach; obsługa 1–2 os. (botanik) |
+| Kurnik (na zewnątrz, 4×4) | Kabel + rura (woda, tlen). Kury pod szklaną kopułą: 3 L wody + 0,5 kg tlenu → 2 kg jedzenia (jajka) na sol, +0,5 morale/sol dla wszystkich; obsługa 1 os. |
 | Recykler wody | Woda z prądu (odzysk z pryszniców i kuchni), odciąża ekstraktor |
-| Centrum badań (na zewnątrz, 4×4) | Laboratoria i drukarki 3D: z materiałów robi części zamienne (2/sol przy pełnej obsadzie, 1–2 osoby, inżynier +25%). Jedyne stałe źródło części. Kabel. Koszt bez części (3 t materiałów) |
+| Laboratorium (na zewnątrz, 4×4; dawniej „Centrum badań”) | Laboratoria i drukarki 3D: z materiałów robi części zamienne (2/sol przy pełnej obsadzie, 1–2 osoby, inżynier +25%). Jedyne stałe źródło części. Kabel. Koszt bez części (3 t materiałów) |
 | Kino (4×4) | Wieczorny seans: rozrywka; +2 morale/sol dla całej kolonii; jedno na kolonię, od 8 mieszkańców |
-| Szkoła | +1,5 morale/sol; dzieci dorastają o 50% szybciej; jedna na kolonię, od 12 mieszkańców |
+| Szkoła | +1,5 morale/sol; dzieci dorastają o 50% szybciej; wybór zawodu dla dzieci; jedna na kolonię, od narodzin pierwszego dziecka |
 
 ### Menu budowy i odblokowywanie
 
@@ -270,17 +300,18 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 | Ambulatorium | Sypialnia + Kuchnia |
 | Recykler wody | Prysznice + Ekstraktor wody |
 | Warsztat | Sypialnia + Panele |
-| Magazyn rudy, Garaż łazików, Centrum badań | Warsztat |
+| Magazyn rudy, Garaż łazików, Laboratorium | Warsztat |
+| Centrum badań naukowych | Laboratorium + co najmniej 8 mieszkańców |
 | Magazyn jedzenia | Kuchnia |
 | Zbiornik tlenu | Ekstraktor wody |
 | Fabryka robotów | Garaż łazików |
 | Hodowla ryb | Szklarnia + ekstraktor wody + co najmniej 6 mieszkańców |
 | Kompostownik | Szklarnia |
-| Hodowla grzybów, kurnik | Kompostownik |
+| Hodowla grzybów, kurnik | Szklarnia |
 | Taras widokowy | Pokój relaksu poz. 2 |
 | Wieża ciśnień | Ekstraktor wody |
 | Kino | Pokój relaksu + co najmniej 8 mieszkańców |
-| Szkoła | Sypialnia + Kuchnia + co najmniej 12 mieszkańców |
+| Szkoła | Sypialnia + Kuchnia + narodziny pierwszego dziecka |
 | Stacja meteo | Panele + Bateria |
 | Wiatrak | Panele |
 | Kopalnia | Warsztat na poziomie 2 |
@@ -343,6 +374,8 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
   Wybranie dwóch połączonych już budynków pozwala zlecić rozbiórkę połączenia (zwrot połowy kosztu).
 - Przy stawianiu instalacji teren pokazuje kolorową mapę wydajności, a pasek akcji – procent w wybranym miejscu.
 - Instalacje na zewnątrz mogą stać na łagodnych zboczach, segmenty bazy – tylko na płaskim.
+- Ludzie, roboty i łaziki wchodzą na zbocza do 45° (zbocza doliny mają miejscami 37–45°), więc do dna doliny schodzą
+  prosto, bez obchodzenia jej naokoło.
 - Kable i rury leżą na powierzchni (kabel na gruncie, rura na podporach) i podążają za rzeźbą terenu.
 - **Skrzyżowania z torami:** rura nad torami wznosi się na mostek (ok. 1 m, wyższe podpory po obu stronach toru, żadnej podpory
   na torach), kabel chowa się pod podkłady. Wagonik przejeżdża pod rurą.
@@ -380,7 +413,7 @@ Poziomy 2 i 3:
 
 | Budynek | Co daje wyższy poziom |
 | --- | --- |
-| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody, centrum badań | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
+| Panele, ekstraktor, generator tlenu, szklarnia, kopalnia, warsztat, hodowla ryb, recykler wody, laboratorium | Produkcja ×1,3 / ×1,6 (panele ×1,35 / ×1,7) |
 | Bateria, magazyn rudy, magazyn jedzenia, zbiornik tlenu, wieża ciśnień | Magazyn ×1,5 / ×2 |
 | Sypialnia | Poziom = liczba pięter, 3 osoby na piętro (do 10 pięter) |
 | Habitat | 8 / 10 miejsc |
@@ -391,6 +424,7 @@ Poziomy 2 i 3:
 | Ambulatorium | +1 łóżko dla chorych na poziom, leczenie ×1,3 / ×1,6 / ×1,8 / ×2 (do poz. 5) |
 | Rakieta | Recykling tlenu i wody ×1,3 / ×1,6 |
 | Stacja meteo | Prognoza 4 / 5 soli wcześniej, burza krótsza o 1,3 / 1,7 sola |
+| Centrum badań naukowych | Kolejne piętro: obsada 8 / 12 osób, awarie −25% / −50% |
 | Garaż łazików | +1 / +2 łaziki |
 | Fabryka robotów | +1 / +2 roboty i łaziki transportowe, składanie ×1,3 / ×1,6 szybciej |
 | Lądowisko | Mniejsza szansa na twarde lądowanie i katastrofę (tabela w „Dostawy z Ziemi”) |
@@ -591,7 +625,7 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 120 soli 
 - Trzech astronautów ze specjalizacjami: inżynier, botanik, lekarz
 - Cztery zasoby życiowe (tlen, woda, jedzenie, energia) i materiały budowlane
 - Moduły: panele, bateria, ekstraktor wody, generator tlenu, szklarnia, segmenty mieszkalne (sypialnia, kuchnia, prysznice, pokój relaksu), lądowisko
-- Rozbudowa (dodana po kroku 9): potrzeby załogi i panel bazy, kable/rury/tory, wydajność zależna od terenu, kopalnia w kraterze i warsztat (ruda → materiały i części)
+- Rozbudowa (dodana po kroku 9): potrzeby załogi i panel bazy, kable/rury/tory, wydajność zależna od terenu, kopalnia w kraterze i warsztat (ruda → materiały; części robi laboratorium)
 - Dwa zdarzenia: burza piaskowa i awaria sprzętu
 - Jedna dostawa na koniec z możliwymi wynikami „udana” i „opóźniona”
 - Warunki wygranej i porażki pierwszego etapu

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: School
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Szko\u0142a"
-  description: "Segment bazy. Lepsze morale dla wszystkich (+1,5/sol), a dzieci dorastaj\u0105 o 50% szybciej. Od 12 mieszka\u0144c\xF3w."
+  description: "Segment bazy. Lepsze morale dla wszystkich (+1,5/sol), a dzieci dorastaj\u0105 o 50% szybciej. W szkole wybierasz dzieciom zaw\xF3d (bez wyboru \u2013 losowy). Dost\u0119pna od narodzin pierwszego dziecka."
   footprint: {x: 4, y: 4}
   placement: 0
   category: 3
@@ -23,7 +23,8 @@ MonoBehaviour:
   - module: {fileID: 11400000, guid: 4101893eae7b370aeaaf70e7cad02368, type: 2}
     minLevel: 1
   maxCount: 1
-  minPopulation: 12
+  minPopulation: 0
+  requiresChild: 1
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 3136680323954432588, guid: f5d01bc02c9b6dd01b9f21ad0519b4db, type: 3}
@@ -40,8 +41,7 @@ MonoBehaviour:
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 45
   productionDelaySols: 0

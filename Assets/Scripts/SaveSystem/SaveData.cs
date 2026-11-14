@@ -53,11 +53,18 @@ namespace MarsColony.SaveSystem
         public List<DepositSave> deposits = new List<DepositSave>();
         public List<AstronautSave> crew = new List<AstronautSave>();
         public int childCounter;
+        /// <summary>Okres narodzin (pół roku) i ile dzieci urodziło się w nim (1 dziecko na 10 mieszkańców na okres).</summary>
+        public int birthPeriod = -1;
+        public int birthsInPeriod;
         /// <summary>Zginęli bez ciała (katastrofa) – upamiętnieni na cmentarzu.</summary>
         public List<string> fallen = new List<string>();
         public VehiclesSave robots = new VehiclesSave();
         public VehiclesSave rovers = new VehiclesSave();
         public VehiclesSave transports = new VehiclesSave();
+        /// <summary>Badania naukowe: ukończone, postęp rozpoczętych i bieżące.</summary>
+        public ResearchSave research = new ResearchSave();
+        /// <summary>Fabuła: nazwy transmisji, które już się pojawiły.</summary>
+        public List<string> storyPlayed = new List<string>();
         public List<int> freeRoverGranted = new List<int>();
         public List<int> freeRoverBuilds = new List<int>();
         public int missionIndex;
@@ -81,7 +88,7 @@ namespace MarsColony.SaveSystem
         public float cleanLeft;
         public float upgradeLeft;
         public float upgradeTotal;
-        /// <summary>Wybrany przepis (warsztat: materiały albo części).</summary>
+        /// <summary>Wybrany przepis (budynki z kilkoma przepisami; stare zapisy warsztatu: 1 = części, teraz zawsze materiały).</summary>
         public int recipe;
     }
 
@@ -176,11 +183,29 @@ namespace MarsColony.SaveSystem
         public float tonsTotal;
     }
 
+    /// <summary>Stan drzewka badań (nazwy plików badań z Assets/Data/Research).</summary>
+    [Serializable]
+    public class ResearchSave
+    {
+        public string current = "";
+        public List<string> completed = new List<string>();
+        public List<ResearchProgressSave> progress = new List<ResearchProgressSave>();
+    }
+
+    [Serializable]
+    public class ResearchProgressSave
+    {
+        public string research;
+        /// <summary>Wykonana praca w osobo-solach.</summary>
+        public float personSols;
+    }
+
     /// <summary>Astronauta albo dziecko (zmarłych nie zapisujemy).</summary>
     [Serializable]
     public class AstronautSave
     {
         public string name;
+        /// <summary>Specjalizacja dorosłego albo zawód wybrany dziecku w szkole (pusty = losowy).</summary>
         public string specialization;
         public float health;
         public float fatigue;

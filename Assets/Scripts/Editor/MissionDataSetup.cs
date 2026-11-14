@@ -135,6 +135,8 @@ namespace MarsColony.EditorTools
                 "przez rozbudowę bazy (sypialnie dostają wtedy kolejne piętra).",
                 padLevel2);
 
+            MissionDefinition workshop = WorkshopMission();
+
             // Misje ze starego scenariusza.
             foreach (string old in new[] { "05_FirstDelivery", "06_LandingPad", "07_Newcomers", "08_ThirdDelivery", "09_RepairPad", "10_SaferLandings" })
             {
@@ -145,13 +147,24 @@ namespace MarsColony.EditorTools
             Set(settings, so =>
             {
                 SerializedProperty list = so.FindProperty("missions");
-                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, second, crash, lifeSupport, pad, safer };
+                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, second, crash, lifeSupport, pad, safer, workshop };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, zapasy i dostawy gotowe.");
+        }
+
+        /// <summary>Misja 10: warsztat – materiały z rudy na miejscu (fabuła: dostawy z Ziemi są drogie).</summary>
+        public static MissionDefinition WorkshopMission()
+        {
+            return Mission("10_Workshop", "Własne materiały",
+                "Materiały z Ziemi są drogie i przylatują rzadko. Zbuduj warsztat (Budowa → Produkcja) i podłącz go kablem – " +
+                "z rudy robi materiały budowlane i wymaga obsługi. Rudę zbierają łaziki ze złóż: warsztat je składa, " +
+                "a garaż łazików daje pierwszy łazik w cenie.",
+                Build("Workshop", 1, true, ""),
+                Build("RoverGarage", 1, true, "Garaż łazików (łazik zbiera rudę)", optional: true));
         }
 
         // ---------- Pomocnicze ----------

@@ -648,6 +648,72 @@ MonoBehaviour:
     nightEmission: {r: 0.1575, g: 0.27, b: 0.17999999, a: 0.45}
   fullAt: 0.25
   offAt: 0.8
+--- !u!1 &496219571
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 496219573}
+  - component: {fileID: 496219572}
+  m_Layer: 0
+  m_Name: Story
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &496219572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496219571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aaa20565b85b53ee9f83bbd831759be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryManager
+  clock: {fileID: 1335167118}
+  colony: {fileID: 11400000, guid: 3d73618bbcb9fbf8c9b619cd5f9bd3c1, type: 2}
+  mission: {fileID: 833009632}
+  deliveries: {fileID: 833009634}
+  crew: {fileID: 1800168850}
+  resources: {fileID: 1335167117}
+  landing: {fileID: 2137824678}
+  menus: {fileID: 1599919081}
+  food: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+  beats:
+  - {fileID: 11400000, guid: 4b020ecabe4578e088806b66fb8cc579, type: 2}
+  - {fileID: 11400000, guid: 253a626bb70971b9b8d8a75e5bb4a63c, type: 2}
+  - {fileID: 11400000, guid: e5ac4722544d7719ea3326e910ef67c3, type: 2}
+  - {fileID: 11400000, guid: cc24d1ea86da5b618851c5ff555151b8, type: 2}
+  - {fileID: 11400000, guid: 2afe8fa25766efcab91ef27eb79b47c5, type: 2}
+  - {fileID: 11400000, guid: b28677be5a65e368eae198775883ace1, type: 2}
+  - {fileID: 11400000, guid: 8a0b259ee3124c4f996b2351c917fe79, type: 2}
+  - {fileID: 11400000, guid: 8f021d74bee781c2586899d18ae72d43, type: 2}
+  - {fileID: 11400000, guid: 13dc006182fbe471e8527aa1b02d3f08, type: 2}
+  - {fileID: 11400000, guid: 9bee4f642fd885db3a636dca636d3654, type: 2}
+  - {fileID: 11400000, guid: cb920ceded2d0af21acf25abc611e0c3, type: 2}
+  - {fileID: 11400000, guid: e9dfb8ed8d66428aa946559ae7e6b402, type: 2}
+--- !u!4 &496219573
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496219571}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &534553251
 GameObject:
   m_ObjectHideFlags: 0
@@ -887,7 +953,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.World.NavMeshBaker
   agentRadius: 0.35
   agentHeight: 1.8
-  maxSlope: 35
+  maxSlope: 45
   stepHeight: 0.4
   voxelSize: 0.15
 --- !u!1 &759939739
@@ -983,6 +1049,8 @@ MonoBehaviour:
   rovers: {fileID: 888098642}
   transports: {fileID: 1290073231}
   cameraController: {fileID: 1141003675}
+  research: {fileID: 1764003693}
+  story: {fileID: 496219572}
 --- !u!4 &819659007
 Transform:
   m_ObjectHideFlags: 0
@@ -1501,8 +1569,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
   - {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
   - {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
-  - {fileID: 11400000, guid: 1fa3d2881de534542b1bb55607c5f2b2, type: 2}
-  - {fileID: 11400000, guid: 0b5585539389df2968a02245d53c1d65, type: 2}
 --- !u!114 &1335167118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1648,6 +1714,8 @@ MonoBehaviour:
   transports: {fileID: 1290073231}
   audioManager: {fileID: 759939740}
   menus: {fileID: 1599919081}
+  research: {fileID: 1764003693}
+  story: {fileID: 496219572}
   linkTypes:
   - {fileID: 11400000, guid: 549a26dcf95c5beec975cf97d5a7be63, type: 2}
   - {fileID: 11400000, guid: c071789c3e1b6c564ab628a92b68cac8, type: 2}
@@ -1685,6 +1753,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 61f2f5b8fdf2b1b739b5414a0db3a3b4, type: 2}
   - {fileID: 11400000, guid: c7aefc396bd5de9ababe24bc8d5e6ffd, type: 2}
   - {fileID: 11400000, guid: 9c0822a4b84713991813bcaa85082f9f, type: 2}
+  - {fileID: 11400000, guid: 3df51e6e44ff70f70abcd48656bb0599, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:
@@ -1992,6 +2061,77 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1764003692
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1764003694}
+  - component: {fileID: 1764003693}
+  m_Layer: 0
+  m_Name: Research
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1764003693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764003692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1893f4492e9e3ed8693f159d43c271a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Research.ResearchManager
+  clock: {fileID: 1335167118}
+  resources: {fileID: 1335167117}
+  modules: {fileID: 1335167120}
+  research:
+  - {fileID: 11400000, guid: f80c40abcc0f644f29b2e6da872113c6, type: 2}
+  - {fileID: 11400000, guid: abf2112361ffbec779a44fc08c828346, type: 2}
+  - {fileID: 11400000, guid: 1e743e8305183e739a9a8d72f9101d25, type: 2}
+  - {fileID: 11400000, guid: 82272e33149af5535bba9021a08bf9ca, type: 2}
+  - {fileID: 11400000, guid: a3123c0129d221d39b85661a7e62fdcc, type: 2}
+  - {fileID: 11400000, guid: dc58bdc68b72add25b214749bacbe842, type: 2}
+  - {fileID: 11400000, guid: 7df342794a9d77cad88172e3a8b5cc19, type: 2}
+  - {fileID: 11400000, guid: 185636d9c959de0168db0369d9c3bccc, type: 2}
+  - {fileID: 11400000, guid: e42fef1c7e91dde6093e9c3fc5582def, type: 2}
+  - {fileID: 11400000, guid: d309813b1a339fb6997b62ee3c2582d4, type: 2}
+  - {fileID: 11400000, guid: d0a22b90d572c9c1f883dacf887864c8, type: 2}
+  - {fileID: 11400000, guid: c20f788d40c889e6283048cc2cd03041, type: 2}
+  - {fileID: 11400000, guid: 29c053a20505d07ef8ddf7b6463aabca, type: 2}
+  - {fileID: 11400000, guid: fa5e328fee3b80c6992d0a2be497568a, type: 2}
+  - {fileID: 11400000, guid: 08be455cb27cb323e8a13fb1ae0b5632, type: 2}
+  - {fileID: 11400000, guid: b54f443269288624ea5fdd763370dac1, type: 2}
+  - {fileID: 11400000, guid: cbd62a3e62d7b18dca1839dcf8a2084c, type: 2}
+  - {fileID: 11400000, guid: a01b2b996760da17c997fb06a35b2be5, type: 2}
+  - {fileID: 11400000, guid: 658fe6f16a5ebde2da66593f801a29dc, type: 2}
+  - {fileID: 11400000, guid: 917e5148468bef22b803f232c8500a2e, type: 2}
+  - {fileID: 11400000, guid: 160338dfd15b2dabfaf530622bf924e5, type: 2}
+  - {fileID: 11400000, guid: af407ce3a36751530a9694804c0e8326, type: 2}
+  - {fileID: 11400000, guid: 76a55ec058e9e67eebf6dacd959e2bba, type: 2}
+--- !u!4 &1764003694
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764003692}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2342,3 +2482,5 @@ SceneRoots:
   - {fileID: 819659007}
   - {fileID: 1599919083}
   - {fileID: 76864261}
+  - {fileID: 1764003694}
+  - {fileID: 496219573}

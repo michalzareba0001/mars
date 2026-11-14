@@ -155,10 +155,13 @@ namespace MarsColony.Crew
         public bool IsChild { get; private set; }
         /// <summary>Ile soli „dorastania” już minęło (szkoła liczy szybciej).</summary>
         public float GrowthSols { get; private set; }
+        /// <summary>Zawód wybrany dziecku w szkole (null = przy dorastaniu losowy).</summary>
+        public SpecializationDefinition PlannedSpecialization { get; set; }
 
         /// <summary>Specjalizacja albo „Dziecko (dorasta 40%)” – do kart załogi.</summary>
         public string RoleText => IsChild
-            ? $"Dziecko · dorasta {Mathf.FloorToInt(GrowthSols / crew.Settings.ChildGrowSols * 100f)}%"
+            ? $"Dziecko · dorasta {Mathf.FloorToInt(GrowthSols / crew.Settings.ChildGrowSols * 100f)}%" +
+              (PlannedSpecialization != null ? $" · będzie: {PlannedSpecialization.DisplayName}" : "")
             : Specialization != null ? Specialization.DisplayName : "";
 
         public Color RoleColor => !IsChild && Specialization != null ? Specialization.Color : new Color(0.75f, 0.85f, 1f);
@@ -185,6 +188,7 @@ namespace MarsColony.Crew
         {
             IsChild = false;
             Specialization = specialization;
+            PlannedSpecialization = null;
             transform.localScale = Vector3.one;
             agent.speed = baseSpeed * (CarriedPackage != null ? CarrySpeedFactor : 1f);
             ApplySpecializationColor();
@@ -324,7 +328,10 @@ namespace MarsColony.Crew
             var state = new SaveSystem.AstronautSave
             {
                 name = DisplayName,
-                specialization = Specialization != null ? Specialization.name : "",
+                // Dziecko: zawód wybrany w szkole (pusty = losowy przy dorastaniu).
+                specialization = IsChild
+                    ? (PlannedSpecialization != null ? PlannedSpecialization.name : "")
+                    : (Specialization != null ? Specialization.name : ""),
                 health = Health,
                 fatigue = Fatigue,
                 morale = Morale,

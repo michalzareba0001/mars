@@ -1,0 +1,253 @@
+using System;
+using System.Collections.Generic;
+using MarsColony.Audio;
+using MarsColony.Crew;
+using MarsColony.Landing;
+using MarsColony.ResourceSystem;
+using MarsColony.Simulation;
+using MarsColony.UI;
+using UnityEngine;
+
+namespace MarsColony.Mission
+{
+    /// <summary>
+    /// Fabuła: transmisje z Ziemi i od załogi drugiej misji. Pilnuje warunków z listy transmisji (StoryBeat),
+    /// ustawia je w kolejce i pokazuje po jednej – gra stoi, dopóki gracz nie przeczyta (przycisk „Dalej”).
+    /// Każda transmisja pojawia się raz na grę; zapis gry pamięta, które już były.
+    /// Wygląd okna: HudTransmission (UI).
+    /// </summary>
+    public class StoryManager : MonoBehaviour
+    {
+        [SerializeField] private SolClock clock;
+        [Tooltip("Nazwa naszej misji (np. ARES-1) – do wstawek {us} i {them}")]
+        [SerializeField] private ColonySettings colony;
+        [SerializeField] private MissionController mission;
+        [SerializeField] private DeliveryManager deliveries;
+        [SerializeField] private CrewManager crew;
+        [SerializeField] private ResourceManager resources;
+        [SerializeField] private LandingSequence landing;
+        [Tooltip("Menu gry – gdy jest otwarte, transmisja czeka")]
+        [SerializeField] private GameMenus menus;
+        [Tooltip("Jedzenie – do wstawki {food} (na ile soli starczy)")]
+        [SerializeField] private ResourceDefinition food;
+        [Tooltip("Wszystkie transmisje w grze")]
+        [SerializeField] private List<StoryBeat> beats = new List<StoryBeat>();
+
+        /// <summary>Transmisja na ekranie (null = żadnej).</summary>
+        public StoryBeat Current { get; private set; }
+        /// <summary>Która wypowiedź bieżącej transmisji jest na ekranie (od 0).</summary>
+        public int LineIndex { get; private set; }
+        /// <summary>Zmieniła się transmisja albo wypowiedź – okno się odświeża.</summary>
+        public event Action Changed;
+
+        private readonly HashSet<StoryBeat> played = new HashSet<StoryBeat>();
+        private readonly List<StoryBeat> queue = new List<StoryBeat>();
+        /// <summary>Kiedy (czas rzeczywisty) warunek transmisji spełnił się po raz pierwszy – do opóźnienia.</summary>
+        private readonly Dictionary<StoryBeat, float> readySince = new Dictionary<StoryBeat, float>();
+        private GameSpeed speedBeforeTransmission = GameSpeed.Normal;
+
+        public bool IsShowing => Current != null;
+        public StoryLine CurrentLine => Current != null && LineIndex < Current.Lines.Count ? Current.Lines[LineIndex] : default;
+        public int LineCount => Current != null ? Current.Lines.Count : 0;
+
+        private void Update()
+        {
+            if (IsShowing)
+            {
+                // Gra stoi, dopóki transmisja jest na ekranie (spacja też jej nie wznowi).
+                clock.InputLocked = true;
+                if (clock.Speed != GameSpeed.Paused && !IsMenuOpen) clock.Pause();
+                return;
+            }
+
+            if (!CanShow()) return;
+            CheckTriggers();
+            if (queue.Count > 0) Show(queue[0]);
+        }
+
+        private bool IsMenuOpen => menus != null && menus.IsOpen;
+
+        /// <summary>Nie w trakcie lądowania, scenek z przylotem statku, menu ani po końcu gry.</summary>
+        private bool CanShow()
+        {
+            if (mission.IsOver || IsMenuOpen || clock.IsFrozen) return false;
+            if (crew.Members.Count == 0 || (landing != null && !landing.IsFinished)) return false;
+            return !deliveries.ShipInProgress;
+        }
+
+        private void CheckTriggers()
+        {
+            foreach (StoryBeat beat in beats)
+            {
+                if (beat == null || played.Contains(beat) || queue.Contains(beat)) continue;
+                if (!IsTriggered(beat))
+                {
+                    readySince.Remove(beat);
+                    continue;
+                }
+
+                if (!readySince.TryGetValue(beat, out float since))
+                {
+                    since = Time.unscaledTime;
+                    readySince[beat] = since;
+                }
+
+                if (Time.unscaledTime - since >= beat.DelaySeconds) queue.Add(beat);
+            }
+        }
+
+        private bool IsTriggered(StoryBeat beat)
+        {
+            switch (beat.Trigger)
+            {
+                case StoryTrigger.MissionActive:
+                    return beat.Mission != null && mission.Current == beat.Mission;
+                case StoryTrigger.DeliveryApproaching:
+                    return deliveries.NextDeliveryNumber == beat.DeliveryNumber &&
+                           deliveries.NextDeliverySol - clock.TotalSols <= beat.SolsBefore;
+                case StoryTrigger.SolReached:
+                    return clock.CurrentSol >= beat.Sol;
+                case StoryTrigger.AllMissionsDone:
+                    return mission.Current == null;
+                default:
+                    return false;
+            }
+        }
+
+        private void Show(StoryBeat beat)
+        {
+            queue.Remove(beat);
+            readySince.Remove(beat);
+            if (beat.Lines.Count == 0)
+            {
+                played.Add(beat);
+                return;
+            }
+
+            Current = beat;
+            LineIndex = 0;
+            speedBeforeTransmission = clock.Speed;
+            clock.Pause();
+            clock.InputLocked = true;
+            GameSounds.Play(GameSound.Warning);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Przycisk „Dalej”: następna wypowiedź albo koniec transmisji.</summary>
+        public void Advance()
+        {
+            if (!IsShowing) return;
+            if (LineIndex + 1 < Current.Lines.Count)
+            {
+                LineIndex++;
+                Changed?.Invoke();
+                return;
+            }
+
+            played.Add(Current);
+            Current = null;
+            LineIndex = 0;
+            if (queue.Count == 0)
+            {
+                // Wznowienie gry z prędkością sprzed transmisji (chyba że gracz miał pauzę albo otworzył menu).
+                if (!IsMenuOpen) clock.InputLocked = false;
+                if (!IsMenuOpen && speedBeforeTransmission != GameSpeed.Paused) clock.SetSpeed(speedBeforeTransmission);
+            }
+
+            Changed?.Invoke();
+        }
+
+        // ---------- Tekst ----------
+
+        /// <summary>Tekst wypowiedzi z podstawionymi wstawkami ({food}, {delivery}, {lost}…).</summary>
+        public string FormatText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            if (text.Contains("{us}")) text = text.Replace("{us}", OurMission);
+            if (text.Contains("{them}")) text = text.Replace("{them}", SecondMission);
+            if (text.Contains("{food}")) text = text.Replace("{food}", FoodSolsText());
+            if (text.Contains("{delivery}"))
+                text = text.Replace("{delivery}", TextFormat.Sols(Mathf.Max(0, Mathf.CeilToInt((float)(deliveries.NextDeliverySol - clock.TotalSols)))));
+            if (text.Contains("{sol}")) text = text.Replace("{sol}", clock.CurrentSol.ToString());
+            if (text.Contains("{crew}")) text = text.Replace("{crew}", crew.AliveCount.ToString());
+            if (text.Contains("{lost}")) text = text.Replace("{lost}", JoinNames(crew.Fallen, "nikt"));
+            if (text.Contains("{saved}")) text = text.Replace("{saved}", JoinNames(deliveries.LastArrivedNames, "nikt"));
+            return text;
+        }
+
+        /// <summary>Nasza misja, np. „ARES-1”.</summary>
+        private string OurMission => colony != null && !string.IsNullOrEmpty(colony.MissionName) ? colony.MissionName : "Baza";
+
+        /// <summary>Druga misja: „ARES-1” → „ARES-2” (inna nazwa → „… II”).</summary>
+        private string SecondMission
+        {
+            get
+            {
+                string us = OurMission;
+                if (us.EndsWith("1")) return us.Substring(0, us.Length - 1) + "2";
+                return us + " II";
+            }
+        }
+
+        /// <summary>„na ok. 40 soli” albo „na długo” (gdy jedzenia przybywa).</summary>
+        private string FoodSolsText()
+        {
+            if (food == null) return "na kilkadziesiąt soli";
+            float sols = resources.SolsUntilEmpty(food);
+            if (float.IsInfinity(sols) || sols > 999f) return "na długo";
+            return "na ok. " + TextFormat.Sols(Mathf.Max(0, Mathf.FloorToInt(sols)));
+        }
+
+        private static string JoinNames(IReadOnlyList<string> names, string none)
+        {
+            if (names == null || names.Count == 0) return none;
+            if (names.Count == 1) return names[0];
+            var list = new List<string>(names);
+            string last = list[list.Count - 1];
+            list.RemoveAt(list.Count - 1);
+            return string.Join(", ", list) + " i " + last;
+        }
+
+        /// <summary>
+        /// Opóźnienie sygnału Mars–Ziemia w minutach: od ok. 4 (planety najbliżej) do ok. 24 (najdalej),
+        /// zmienia się z okresem ok. 780 dni (dla klimatu – nie wpływa na rozgrywkę).
+        /// </summary>
+        public int SignalDelayMinutes
+        {
+            get
+            {
+                double phase = (clock.TotalSols + 200.0) / 760.0 * 2.0 * Math.PI;
+                return Mathf.RoundToInt(4f + 20f * (float)(0.5 - 0.5 * Math.Cos(phase)));
+            }
+        }
+
+        // ---------- Zapis gry ----------
+
+        public List<string> CaptureState()
+        {
+            var names = new List<string>();
+            foreach (StoryBeat beat in played) names.Add(beat.name);
+            return names;
+        }
+
+        /// <summary>Wczytanie zapisu: które transmisje już były (reszta pojawi się, gdy spełni się ich warunek).</summary>
+        public void RestoreState(List<string> playedNames)
+        {
+            played.Clear();
+            queue.Clear();
+            readySince.Clear();
+            if (Current != null)
+            {
+                Current = null;
+                clock.InputLocked = false;
+                Changed?.Invoke();
+            }
+
+            if (playedNames == null) return;
+            foreach (StoryBeat beat in beats)
+            {
+                if (beat != null && playedNames.Contains(beat.name)) played.Add(beat);
+            }
+        }
+    }
+}

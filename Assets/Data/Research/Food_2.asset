@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e59e32cd9f994555a5cdca39a928e2a, type: 3}
+  m_Name: Food_2
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Research.ResearchDefinition
+  displayName: Uprawy hydroponiczne (II)
+  description: "Wi\u0119cej plon\xF3w z tej samej powierzchni."
+  branch: Jedzenie
+  tier: 2
+  workPersonSols: 225
+  prerequisites:
+  - {fileID: 11400000, guid: d309813b1a339fb6997b62ee3c2582d4, type: 2}
+  bonusResource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+  bonusPercent: 0.05
+  reward: []
