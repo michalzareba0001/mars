@@ -20,6 +20,10 @@ MonoBehaviour:
   delaySeconds: 1.5
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "Ka\u017Cda tona wys\u0142ana z Ziemi kosztuje fortun\u0119, a bud\u017Cet misji nie jest bez dna. Musicie robi\u0107 materia\u0142y na miejscu. Warsztat przerabia rud\u0119 na materia\u0142y budowlane."
+    text: "Szklarnia ro\u015Bnie \u2013 brawo. Ale wrak nie wystarczy na d\u0142ugo, a ka\u017Cda tona wys\u0142ana z Ziemi kosztuje fortun\u0119. Musicie robi\u0107 materia\u0142y sami. Warsztat przerabia rud\u0119 na materia\u0142y budowlane."
+    voice: {fileID: 8300000, guid: f97fd664e137d9af1910fa7df0404a45, type: 3}
+    spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "Rud\u0119 zbieraj\u0105 \u0142aziki ze z\u0142\xF3\u017C w okolicy. \u0141aziki sk\u0142ada warsztat, a gara\u017C \u0142azik\xF3w pierwszy daje w cenie. Gdy warsztat ruszy, kolonia zacznie budowa\u0107 z w\u0142asnych zasob\xF3w."
+    text: "Rud\u0119 zbieraj\u0105 \u0142aziki ze z\u0142\xF3\u017C w okolicy. Postawcie te\u017C gara\u017C \u0142azik\xF3w \u2013 pierwszy \u0142azik z\u0142o\u017Cy w cenie, sam, bez obs\u0142ugi. Wtedy kolonia zacznie budowa\u0107 z w\u0142asnych zasob\xF3w."
+    voice: {fileID: 8300000, guid: ac73fbcbda859bdd48e216b583fe76eb, type: 3}
+    spokenText: 

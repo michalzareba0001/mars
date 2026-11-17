@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 10_Workshop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "W\u0142asne materia\u0142y"
-  hint: "Materia\u0142y z Ziemi s\u0105 drogie i przylatuj\u0105 rzadko. Zbuduj warsztat (Budowa \u2192 Produkcja) i pod\u0142\u0105cz go kablem \u2013 z rudy robi materia\u0142y budowlane i wymaga obs\u0142ugi. Rud\u0119 zbieraj\u0105 \u0142aziki ze z\u0142\xF3\u017C: warsztat je sk\u0142ada, a gara\u017C \u0142azik\xF3w daje pierwszy \u0142azik w cenie."
+  hint: "Wrak nie wystarczy na d\u0142ugo, a materia\u0142y z Ziemi s\u0105 drogie. Zbuduj warsztat (Budowa \u2192 Produkcja) i pod\u0142\u0105cz go kablem \u2013 z rudy robi materia\u0142y budowlane i wymaga obs\u0142ugi. Potem gara\u017C \u0142azik\xF3w: pierwszy \u0142azik sk\u0142ada w cenie, a \u0142aziki zbieraj\u0105 rud\u0119 ze z\u0142\xF3\u017C."
   objectives:
   - type: 0
     label: 
@@ -27,8 +27,8 @@ MonoBehaviour:
     amount: 0
     deliveryNumber: 1
   - type: 0
-    label: "Gara\u017C \u0142azik\xF3w (\u0142azik zbiera rud\u0119)"
-    optional: 1
+    label: "Gara\u017C \u0142azik\xF3w"
+    optional: 0
     module: {fileID: 11400000, guid: df299b2a3e15dbe9dbee66b013656d92, type: 2}
     count: 1
     mustBeConnected: 1

@@ -1,3 +1,4 @@
+using MarsColony.Audio;
 using MarsColony.Mission;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,7 +9,8 @@ namespace MarsColony.UI
     /// <summary>
     /// Okno transmisji (fabuła): nagłówek ze stacją i opóźnieniem sygnału, kółko z inicjałami, kto mówi
     /// i tekst wpisywany litera po literze. „Dalej” (albo stuknięcie w okno, Enter, spacja) najpierw
-    /// pokazuje cały tekst, potem przechodzi do następnej wypowiedzi. Gra stoi, dopóki okno jest otwarte (StoryManager).
+    /// pokazuje cały tekst, potem przechodzi do następnej wypowiedzi. Jeśli wypowiedź ma nagranie, lektor ją czyta
+    /// (przejście dalej przerywa nagranie). Gra stoi, dopóki okno jest otwarte (StoryManager).
     /// </summary>
     public class HudTransmission
     {
@@ -105,9 +107,14 @@ namespace MarsColony.UI
             if (overlay == null) return;
             bool showing = story != null && story.IsShowing;
             overlay.EnableInClassList("hidden", !showing);
-            if (!showing) return;
+            if (!showing)
+            {
+                GameSounds.StopVoice();
+                return;
+            }
 
             StoryLine line = story.CurrentLine;
+            GameSounds.PlayVoice(line.voice);
             StorySpeaker who = line.speaker;
             station.text = who != null ? $"TRANSMISJA · {story.FormatText(who.Station)}" : "TRANSMISJA";
             delay.text = who != null && who.FromEarth

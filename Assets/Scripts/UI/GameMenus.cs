@@ -68,6 +68,8 @@ namespace MarsColony.UI
         private Slider effectsSlider;
         private Label musicValue;
         private Label effectsValue;
+        private Slider voiceSlider;
+        private Label voiceValue;
         private VisualElement qualityOptions;
         private VisualElement fullscreenOptions;
         private VisualElement autosaveOptions;
@@ -423,6 +425,8 @@ namespace MarsColony.UI
             effectsSlider = root.Q<Slider>("settings-effects");
             musicValue = root.Q<Label>("settings-music-value");
             effectsValue = root.Q<Label>("settings-effects-value");
+            voiceSlider = root.Q<Slider>("settings-voice");
+            voiceValue = root.Q<Label>("settings-voice-value");
             qualityOptions = root.Q("settings-quality");
             fullscreenOptions = root.Q("settings-fullscreen");
             autosaveOptions = root.Q("settings-autosave");
@@ -438,6 +442,11 @@ namespace MarsColony.UI
                 GameSettings.EffectsVolume = e.newValue / 100f;
                 effectsValue.text = $"{Mathf.RoundToInt(e.newValue)}%";
             });
+            voiceSlider.RegisterValueChangedCallback(e =>
+            {
+                GameSettings.VoiceVolume = e.newValue / 100f;
+                voiceValue.text = $"{Mathf.RoundToInt(e.newValue)}%";
+            });
         }
 
         private void OpenSettings()
@@ -446,6 +455,8 @@ namespace MarsColony.UI
             effectsSlider.SetValueWithoutNotify(GameSettings.EffectsVolume * 100f);
             musicValue.text = $"{Mathf.RoundToInt(GameSettings.MusicVolume * 100f)}%";
             effectsValue.text = $"{Mathf.RoundToInt(GameSettings.EffectsVolume * 100f)}%";
+            voiceSlider.SetValueWithoutNotify(GameSettings.VoiceVolume * 100f);
+            voiceValue.text = $"{Mathf.RoundToInt(GameSettings.VoiceVolume * 100f)}%";
             RebuildOptions();
             OpenSubScreen(settingsScreen);
         }

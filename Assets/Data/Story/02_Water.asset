@@ -21,3 +21,5 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Mamy pr\u0105d \u2013 odczyty z rakiety s\u0105 stabilne. \u015Awietna robota! Teraz woda: radar z orbity widzi l\xF3d pod dnem doliny. Ekstraktor potrzebuje kabla (pr\u0105d) i rury do bazy, \u017Ceby woda trafi\u0142a do zbiornik\xF3w."
+    voice: {fileID: 8300000, guid: fcd95e22bd8f2a99f9bde4e5ebf4fa77, type: 3}
+    spokenText: 

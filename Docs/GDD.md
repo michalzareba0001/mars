@@ -69,9 +69,9 @@ Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 5. Przygotowania na drugą misję – łóżka dla 6 osób i generator tlenu (oba opcjonalne), przylot statku.
 6. Katastrofa – rozebrać wrak na materiały.
 7. Trzy miesiące samotności – szklarnia i generator tlenu.
-8. Lądowisko – gotowe na przylot pierwszej dostawy.
-9. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
-10. Własne materiały – warsztat podłączony kablem (garaż łazików opcjonalnie).
+8. Własne materiały – warsztat i garaż łazików (oba podłączone kablem).
+9. Lądowisko – gotowe na przylot pierwszej dostawy.
+10. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
 
 **Fabuła – transmisje.** Historię opowiadają transmisje radiowe w oknie na dole ekranu (gra stoi, dopóki gracz nie
 przeczyta; „Dalej”, stuknięcie w okno, Enter lub spacja). Mówią dwie postacie:
@@ -81,10 +81,15 @@ przeczyta; „Dalej”, stuknięcie w okno, Enter lub spacja). Mówią dwie post
 
 Kolejność: lądowanie (gratulacje, kapsuły, prąd) → woda → sypialnia → kuchnia → przygotowania na drugą misję →
 podejście do lądowania → katastrofa (kto zginął, kto przeżył – z prawdziwego przebiegu) → „jedzenia starczy wam na ok. X soli”
-(liczone z zapasów) – szklarnia i tlen → lądowisko (wnioski komisji) → ulepszenie lądowiska → warsztat (materiały z Ziemi są drogie)
-→ pożegnanie Kontroli Misji po ostatniej misji. Presja czasu jest tylko w słowach – bez twardych terminów i kar.
+(liczone z zapasów) – szklarnia i tlen → warsztat i garaż łazików (wrak nie wystarczy, materiały z Ziemi są drogie) →
+lądowisko (wnioski komisji) → ulepszenie lądowiska → pożegnanie Kontroli Misji po ostatniej misji. Presja czasu jest tylko w słowach – bez twardych terminów i kar.
 Nazwy statków biorą się z nazwy misji (ARES-1 → druga misja ARES-2). Każda transmisja pojawia się raz na grę (zapis to pamięta).
 Teksty i warunki są w danych (`Assets/Data/Story`), menu: Mars Colony → Dane: fabuła i transmisje.
+Lektor czyta każdą wypowiedź (nagrania .ogg z efektem radia w `Assets/Audio/Voice`, ok. 2 MB): ElevenLabs, model
+Multilingual v2 (Marta: głos „Alice”, Tomasz: „George”); zapasowo syntezator Piper offline („gosia”, „darkman”).
+Nagrania z darmowego planu ElevenLabs nie mają licencji komercyjnej – przed wydaniem gry wygenerować je na płatnym planie. Wstawek z liczbami i imionami nagranie nie zna –
+lektor mówi wtedy ogólniej („za kilka tygodni”), dokładna liczba jest w oknie. Muzyka cichnie, gdy ktoś mówi; osobny suwak „Głos”
+w ustawieniach. Nagrania odświeża menu Mars Colony → Dane: głosy transmisji (tylko zmienione kwestie).
 
 Wrak (25 t materiałów, 8 części) i puste kapsuły (po 2 t) załoga rozbiera, gdy nie ma pilniejszej pracy albo gdy wskaże je gracz.
 

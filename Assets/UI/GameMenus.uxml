@@ -86,6 +86,11 @@
                     <ui:Label name="settings-effects-value" class="settings-row__value" />
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-row">
+                    <ui:Label text="Głos (transmisje)" class="settings-row__label" />
+                    <ui:Slider name="settings-voice" low-value="0" high-value="100" class="settings-row__slider" />
+                    <ui:Label name="settings-voice-value" class="settings-row__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-row">
                     <ui:Label text="Jakość grafiki" class="settings-row__label" />
                     <ui:VisualElement name="settings-quality" class="settings-row__options" />
                 </ui:VisualElement>

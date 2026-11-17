@@ -21,9 +21,17 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, tu Kontrola Misji. Telemetria potwierdza: jeste\u015Bcie na powierzchni! Ca\u0142a sala wsta\u0142a z miejsc \u2013 pierwsi ludzie na Marsie. Gratulacje dla ca\u0142ej za\u0142ogi."
+    voice: {fileID: 8300000, guid: 63222b9284bde457a83417bcbd0db104, type: 3}
+    spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Zapasy s\u0105 w dw\xF3ch kapsu\u0142ach obok rakiety \u2013 zaznaczcie astronaut\u0119 i wska\u017Ccie kapsu\u0142\u0119, \u017Ceby j\u0105 roz\u0142adowa\u0142. Butle z tlenem bez pr\u0105du starcz\u0105 tylko na ok. 18 soli."
+    voice: {fileID: 8300000, guid: dcace176312cc2598842065449a0d52e, type: 3}
+    spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Dlatego najpierw pr\u0105d: postawcie panele s\u0142oneczne na wzniesieniu i po\u0142\u0105czcie je kablem z rakiet\u0105. Wtedy rakieta zacznie odzyskiwa\u0107 tlen i wod\u0119."
+    voice: {fileID: 8300000, guid: 4325162357ed5febe8ba41a6ac4402c5, type: 3}
+    spokenText: 
   - speaker: {fileID: 11400000, guid: 2bfa0c438805f5c9b856701f30a840e0, type: 2}
     text: "{us}, tu {them}! Lecimy tu\u017C za wami \u2013 l\u0105dujemy za {delivery}. Trzy osoby i pe\u0142ne \u0142adownie zapas\xF3w. Aiko pyta, czy b\u0119dzie na nas czeka\u0107 co\u015B ciep\u0142ego. Trzymajcie si\u0119!"
+    voice: {fileID: 8300000, guid: 63c5c784fc26c6194a4070d4ffe3e4d0, type: 3}
+    spokenText: "{us}, tu {them}! Lecimy tu\u017C za wami \u2013 wyl\u0105dujemy za kilka tygodni. Trzy osoby i pe\u0142ne \u0142adownie zapas\xF3w. Aiko pyta, czy b\u0119dzie na nas czeka\u0107 co\u015B ciep\u0142ego. Trzymajcie si\u0119!"

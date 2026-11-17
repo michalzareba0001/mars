@@ -21,7 +21,13 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}\u2026 stracili\u015Bmy telemetri\u0119 {them} w ostatniej fazie l\u0105dowania. Widzicie ich? Powtarzam: czy widzicie statek?"
+    voice: {fileID: 8300000, guid: d37a48bfeb8716fb69a333ff3cdd1fb4, type: 3}
+    spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Mamy potwierdzenie z orbity. Zgin\u0119li: {lost}. Prze\u017Cyli: {saved}. Bardzo mi przykro. Ca\u0142a Ziemia jest dzi\u015B z wami."
+    voice: {fileID: 8300000, guid: 451f14e00512b922297842ec37296bd4, type: 3}
+    spokenText: "Mamy potwierdzenie z orbity. S\u0105 ofiary. Nazwiska widzicie na ekranie. Bardzo mi przykro. Ca\u0142a Ziemia jest dzi\u015B z wami."
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Musimy dzia\u0142a\u0107 dalej. Wi\u0119kszo\u015B\u0107 \u0142adunku przepad\u0142a, ale wrak to teraz wasz magazyn: rozbierzcie go na materia\u0142y i cz\u0119\u015Bci. Ka\u017Cda tona si\u0119 liczy."
+    voice: {fileID: 8300000, guid: 2ae2ff45c794c4b0ca5cfe6491186c8b, type: 3}
+    spokenText: 

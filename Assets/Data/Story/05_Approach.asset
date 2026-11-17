@@ -21,3 +21,5 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: 2bfa0c438805f5c9b856701f30a840e0, type: 2}
     text: "Tu {them}. Zaczynamy hamowanie przed wej\u015Bciem na orbit\u0119. Wszystkie systemy w normie, humory dopisuj\u0105. L\u0105dujemy za {delivery} \u2013 nastawcie wod\u0119 na kaw\u0119!"
+    voice: {fileID: 8300000, guid: 427f36bac6dfc8c24a949d5f2592cb3d, type: 3}
+    spokenText: "Tu {them}. Zaczynamy hamowanie przed wej\u015Bciem na orbit\u0119. Wszystkie systemy w normie, humory dopisuj\u0105. L\u0105dujemy lada chwila \u2013 nastawcie wod\u0119 na kaw\u0119!"

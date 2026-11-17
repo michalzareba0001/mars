@@ -25,6 +25,11 @@ namespace MarsColony.Mission
         [Tooltip("Tekst. Wstawki: {us} – nasza misja (ARES-1), {them} – druga misja (ARES-2), {food} – na ile starczy jedzenia („na ok. 40 soli”), {delivery} – za ile soli statek, " +
                  "{sol} – bieżący sol, {lost} – kto zginął w katastrofie, {saved} – kto przeżył, {crew} – liczba osób")]
         [TextArea(3, 8)] public string text;
+        [Tooltip("Nagranie tej wypowiedzi (gra je razem z tekstem). Tworzy je menu Mars Colony → Dane: głosy transmisji.")]
+        public AudioClip voice;
+        [Tooltip("Opcjonalnie: co ma powiedzieć lektor, gdy tekst ma wstawki z liczbami albo imionami (nagranie ich nie zna). " +
+                 "Puste = tekst z okna.")]
+        [TextArea(2, 6)] public string spokenText;
     }
 
     /// <summary>

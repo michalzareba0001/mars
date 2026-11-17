@@ -21,3 +21,5 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Dostawa jest na miejscu! Na Ziemi ludzie wiwatowali na ulicach. \u0141adunek jest wasz. Ulepszcie teraz l\u0105dowisko \u2013 im wy\u017Cszy poziom, tym mniejsza szansa na twarde l\u0105dowanie."
+    voice: {fileID: 8300000, guid: 9248396e088a0d7ac96a2b203ab58c08, type: 3}
+    spokenText: 

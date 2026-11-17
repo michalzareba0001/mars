@@ -44,5 +44,13 @@ namespace MarsColony.Audio
         {
             if (!Muted) Requested?.Invoke(sound);
         }
+
+        /// <summary>Lektor (transmisje): nagranie do odtworzenia; null = przerwij to, co gra.</summary>
+        public static event Action<UnityEngine.AudioClip> VoiceRequested;
+
+        /// <summary>Odtwarza nagranie lektora (przerywa poprzednie). null – tylko przerywa.</summary>
+        public static void PlayVoice(UnityEngine.AudioClip clip) => VoiceRequested?.Invoke(clip);
+
+        public static void StopVoice() => VoiceRequested?.Invoke(null);
     }
 }

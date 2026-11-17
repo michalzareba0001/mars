@@ -147,7 +147,7 @@ namespace MarsColony.EditorTools
             Set(settings, so =>
             {
                 SerializedProperty list = so.FindProperty("missions");
-                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, second, crash, lifeSupport, pad, safer, workshop };
+                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, second, crash, lifeSupport, workshop, pad, safer };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -156,15 +156,18 @@ namespace MarsColony.EditorTools
             Debug.Log("Mars Colony: misje samouczka, zapasy i dostawy gotowe.");
         }
 
-        /// <summary>Misja 10: warsztat – materiały z rudy na miejscu (fabuła: dostawy z Ziemi są drogie).</summary>
+        /// <summary>
+        /// Misja 8 (po szklarni, przed lądowiskiem): warsztat i garaż łazików – materiały z rudy na miejscu.
+        /// Plik nazywa się „10_Workshop” z historii (kolejność ustala lista w MissionSettings).
+        /// </summary>
         public static MissionDefinition WorkshopMission()
         {
             return Mission("10_Workshop", "Własne materiały",
-                "Materiały z Ziemi są drogie i przylatują rzadko. Zbuduj warsztat (Budowa → Produkcja) i podłącz go kablem – " +
-                "z rudy robi materiały budowlane i wymaga obsługi. Rudę zbierają łaziki ze złóż: warsztat je składa, " +
-                "a garaż łazików daje pierwszy łazik w cenie.",
+                "Wrak nie wystarczy na długo, a materiały z Ziemi są drogie. Zbuduj warsztat (Budowa → Produkcja) i podłącz go kablem – " +
+                "z rudy robi materiały budowlane i wymaga obsługi. Potem garaż łazików: pierwszy łazik składa w cenie, " +
+                "a łaziki zbierają rudę ze złóż.",
                 Build("Workshop", 1, true, ""),
-                Build("RoverGarage", 1, true, "Garaż łazików (łazik zbiera rudę)", optional: true));
+                Build("RoverGarage", 1, true, "Garaż łazików"));
         }
 
         // ---------- Pomocnicze ----------

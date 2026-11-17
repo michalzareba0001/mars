@@ -29,6 +29,13 @@ namespace MarsColony.SaveSystem
             set => SetFloat("EffectsVolume", Mathf.Clamp01(value));
         }
 
+        /// <summary>Głośność lektora w transmisjach.</summary>
+        public static float VoiceVolume
+        {
+            get => GetFloat("VoiceVolume", 1f);
+            set => SetFloat("VoiceVolume", Mathf.Clamp01(value));
+        }
+
         /// <summary>Co ile minut autozapis (domyślnie 10, 0 = wyłączony).</summary>
         public static int AutosaveMinutes
         {

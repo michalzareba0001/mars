@@ -11,7 +11,7 @@ namespace MarsColony.EditorTools
 {
     /// <summary>
     /// Fabuła: postacie (Kontrola Misji na Ziemi, dowódca drugiej misji), transmisje do kolejnych misji,
-    /// misja „Własne materiały” (warsztat) i obiekt „Story” na scenie.
+    /// misja „Własne materiały” (warsztat), obiekt „Story” na scenie i nagrania lektora (StoryVoiceSetup).
     /// Menu: Mars Colony → Dane: fabuła i transmisje. Można uruchomić ponownie – nadpisze teksty.
     /// (Skrypt edytora – nie trafia do gry.)
     /// </summary>
@@ -31,83 +31,101 @@ namespace MarsColony.EditorTools
                 "{them} · w drodze na Marsa", new Color(0.95f, 0.62f, 0.3f), false);
 
             MissionDefinition workshop = MissionDataSetup.WorkshopMission();
-            AddToChain(workshop);
+            PlaceBefore(workshop, "08_LandingPad");
 
             var beats = new List<StoryBeat>
             {
                 OnMission("01_Landing", "01_Power", 3f,
-                    (earth, "{us}, tu Kontrola Misji. Telemetria potwierdza: jesteście na powierzchni! Cała sala wstała z miejsc – " +
+                    L(earth, "{us}, tu Kontrola Misji. Telemetria potwierdza: jesteście na powierzchni! Cała sala wstała z miejsc – " +
                             "pierwsi ludzie na Marsie. Gratulacje dla całej załogi."),
-                    (earth, "Zapasy są w dwóch kapsułach obok rakiety – zaznaczcie astronautę i wskażcie kapsułę, żeby ją rozładował. " +
+                    L(earth, "Zapasy są w dwóch kapsułach obok rakiety – zaznaczcie astronautę i wskażcie kapsułę, żeby ją rozładował. " +
                             "Butle z tlenem bez prądu starczą tylko na ok. 18 soli."),
-                    (earth, "Dlatego najpierw prąd: postawcie panele słoneczne na wzniesieniu i połączcie je kablem z rakietą. " +
+                    L(earth, "Dlatego najpierw prąd: postawcie panele słoneczne na wzniesieniu i połączcie je kablem z rakietą. " +
                             "Wtedy rakieta zacznie odzyskiwać tlen i wodę."),
-                    (secondCrew, "{us}, tu {them}! Lecimy tuż za wami – lądujemy za {delivery}. Trzy osoby i pełne ładownie zapasów. " +
-                             "Aiko pyta, czy będzie na nas czekać coś ciepłego. Trzymajcie się!")),
+                    L(secondCrew, "{us}, tu {them}! Lecimy tuż za wami – lądujemy za {delivery}. Trzy osoby i pełne ładownie zapasów. " +
+                             "Aiko pyta, czy będzie na nas czekać coś ciepłego. Trzymajcie się!",
+                        "{us}, tu {them}! Lecimy tuż za wami – wylądujemy za kilka tygodni. Trzy osoby i pełne ładownie zapasów. " +
+                        "Aiko pyta, czy będzie na nas czekać coś ciepłego. Trzymajcie się!")),
 
                 OnMission("02_Water", "02_Water", 1.5f,
-                    (earth, "Mamy prąd – odczyty z rakiety są stabilne. Świetna robota! Teraz woda: radar z orbity widzi lód pod dnem " +
+                    L(earth, "Mamy prąd – odczyty z rakiety są stabilne. Świetna robota! Teraz woda: radar z orbity widzi lód pod dnem " +
                             "doliny. Ekstraktor potrzebuje kabla (prąd) i rury do bazy, żeby woda trafiła do zbiorników.")),
 
                 OnMission("03_Bedroom", "03_Bedroom", 1.5f,
-                    (earth, "Woda płynie, lekarze na Ziemi odetchnęli. Ale pytają też, jak śpicie: w rakiecie jest ciasno, " +
+                    L(earth, "Woda płynie, lekarze na Ziemi odetchnęli. Ale pytają też, jak śpicie: w rakiecie jest ciasno, " +
                             "a niewyspana załoga popełnia błędy. Dobudujcie sypialnię do rakiety.")),
 
                 OnMission("04_Kitchen", "04_Kitchen", 1.5f,
-                    (secondCrew, "{us}, tu {them}. Widzimy już Marsa gołym okiem – czerwona kropka rośnie z dnia na dzień. " +
+                    L(secondCrew, "{us}, tu {them}. Widzimy już Marsa gołym okiem – czerwona kropka rośnie z dnia na dzień. " +
                              "Słyszeliśmy, że macie sypialnię. Teraz kuchnia, prosimy! Wieziemy przyprawy."),
-                    (earth, "Kuchnia to nie luksus: posiłki z kuchni są lepsze niż racje, a prysznice poprawią higienę. " +
+                    L(earth, "Kuchnia to nie luksus: posiłki z kuchni są lepsze niż racje, a prysznice poprawią higienę. " +
                             "Załoga w dobrym nastroju pracuje szybciej.")),
 
                 OnMission("05_Prepare", "05_SecondMission", 1.5f,
-                    (earth, "{them} wejdzie na orbitę za {delivery}. Na pokładzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesiące. " +
-                            "Przygotujcie łóżka dla sześciu osób."),
-                    (earth, "Przy sześciu osobach recykling w rakiecie nie nadąży z tlenem. Generator tlenu warto postawić już teraz, " +
+                    L(earth, "{them} wejdzie na orbitę za {delivery}. Na pokładzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesiące. " +
+                            "Przygotujcie łóżka dla sześciu osób.",
+                        "{them} wejdzie na orbitę już niedługo. Na pokładzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesiące. " +
+                        "Przygotujcie łóżka dla sześciu osób."),
+                    L(earth, "Przy sześciu osobach recykling w rakiecie nie nadąży z tlenem. Generator tlenu warto postawić już teraz, " +
                             "zanim zrobi się pilnie.")),
 
                 OnDelivery("05_Approach", 1, 2f,
-                    (secondCrew, "Tu {them}. Zaczynamy hamowanie przed wejściem na orbitę. Wszystkie systemy w normie, humory dopisują. " +
-                             "Lądujemy za {delivery} – nastawcie wodę na kawę!")),
+                    L(secondCrew, "Tu {them}. Zaczynamy hamowanie przed wejściem na orbitę. Wszystkie systemy w normie, humory dopisują. " +
+                             "Lądujemy za {delivery} – nastawcie wodę na kawę!",
+                        "Tu {them}. Zaczynamy hamowanie przed wejściem na orbitę. Wszystkie systemy w normie, humory dopisują. " +
+                        "Lądujemy lada chwila – nastawcie wodę na kawę!")),
 
                 OnMission("06_Crash", "06_Crash", 4f,
-                    (earth, "{us}… straciliśmy telemetrię {them} w ostatniej fazie lądowania. Widzicie ich? " +
+                    L(earth, "{us}… straciliśmy telemetrię {them} w ostatniej fazie lądowania. Widzicie ich? " +
                             "Powtarzam: czy widzicie statek?"),
-                    (earth, "Mamy potwierdzenie z orbity. Zginęli: {lost}. Przeżyli: {saved}. Bardzo mi przykro. " +
-                            "Cała Ziemia jest dziś z wami."),
-                    (earth, "Musimy działać dalej. Większość ładunku przepadła, ale wrak to teraz wasz magazyn: rozbierzcie go " +
+                    L(earth, "Mamy potwierdzenie z orbity. Zginęli: {lost}. Przeżyli: {saved}. Bardzo mi przykro. " +
+                            "Cała Ziemia jest dziś z wami.",
+                        "Mamy potwierdzenie z orbity. Są ofiary. Nazwiska widzicie na ekranie. Bardzo mi przykro. " +
+                        "Cała Ziemia jest dziś z wami."),
+                    L(earth, "Musimy działać dalej. Większość ładunku przepadła, ale wrak to teraz wasz magazyn: rozbierzcie go " +
                             "na materiały i części. Każda tona się liczy.")),
 
                 OnMission("07_Alone", "07_LifeSupport", 1.5f,
-                    (earth, "Następny statek dotrze do was dopiero za {delivery}. Do tego czasu jesteście zdani na siebie."),
-                    (earth, "Według naszych obliczeń jedzenia wystarczy wam {food}. Szklarnia daje pierwsze plony po ok. 30 solach – " +
-                            "zacznijcie natychmiast! I generator tlenu: rakieta nie utrzyma tylu osób.")),
+                    L(earth, "Następny statek dotrze do was dopiero za {delivery}. Do tego czasu jesteście zdani na siebie.",
+                        "Następny statek dotrze do was dopiero za wiele tygodni. Do tego czasu jesteście zdani na siebie."),
+                    L(earth, "Według naszych obliczeń jedzenia wystarczy wam {food}. Szklarnia daje pierwsze plony po ok. 30 solach – " +
+                            "zacznijcie natychmiast! I generator tlenu: rakieta nie utrzyma tylu osób.",
+                        "Według naszych obliczeń jedzenia nie starczy wam na długo. Dokładną liczbę soli macie na ekranie. " +
+                        "Szklarnia daje pierwsze plony po około trzydziestu solach – zacznijcie natychmiast! " +
+                        "I generator tlenu: rakieta nie utrzyma tylu osób.")),
+
+                OnMission("10_Workshop", "10_Workshop", 1.5f,
+                    L(earth, "Szklarnia rośnie – brawo. Ale wrak nie wystarczy na długo, a każda tona wysłana z Ziemi kosztuje fortunę. " +
+                            "Musicie robić materiały sami. Warsztat przerabia rudę na materiały budowlane."),
+                    L(earth, "Rudę zbierają łaziki ze złóż w okolicy. Postawcie też garaż łazików – pierwszy łazik złoży w cenie, " +
+                            "sam, bez obsługi. Wtedy kolonia zacznie budować z własnych zasobów.")),
 
                 OnMission("08_LandingPad", "08_LandingPad", 1.5f,
-                    (earth, "Szklarnia rośnie – brawo. Komisja badająca katastrofę ma wstępne wnioski: statek {them} siadł na nierównym " +
+                    L(earth, "Warsztat ruszył – brawo. Komisja badająca katastrofę ma wstępne wnioski: statek {them} siadł na nierównym " +
                             "gruncie. Następny statek potrzebuje lądowiska – płaskiej, utwardzonej płyty. Bez niego lądowanie to loteria.")),
 
                 OnMission("09_SaferLandings", "09_SaferLandings", 3f,
-                    (earth, "Dostawa jest na miejscu! Na Ziemi ludzie wiwatowali na ulicach. Ładunek jest wasz. Ulepszcie teraz " +
+                    L(earth, "Dostawa jest na miejscu! Na Ziemi ludzie wiwatowali na ulicach. Ładunek jest wasz. Ulepszcie teraz " +
                             "lądowisko – im wyższy poziom, tym mniejsza szansa na twarde lądowanie.")),
 
-                OnMission("10_Workshop", "10_Workshop", 1.5f,
-                    (earth, "Każda tona wysłana z Ziemi kosztuje fortunę, a budżet misji nie jest bez dna. Musicie robić materiały " +
-                            "na miejscu. Warsztat przerabia rudę na materiały budowlane."),
-                    (earth, "Rudę zbierają łaziki ze złóż w okolicy. Łaziki składa warsztat, a garaż łazików pierwszy daje w cenie. " +
-                            "Gdy warsztat ruszy, kolonia zacznie budować z własnych zasobów.")),
-
                 Beat("11_Colony", StoryTrigger.AllMissionsDone, null, 1, 0f, 2f,
-                    (earth, "{us} – a właściwie już kolonia. Macie prąd, wodę, jedzenie i własne materiały. Od dziś to wy decydujecie, " +
+                    L(earth, "{us} – a właściwie już kolonia. Macie prąd, wodę, jedzenie i własne materiały. Od dziś to wy decydujecie, " +
                             "jak rośnie baza. Dostawy z Ziemi będą przylatywać co ok. 90 soli."),
-                    (earth, "Mówię w imieniu wszystkich tutaj: jesteśmy z was dumni. Kontrola Misji, bez odbioru."))
+                    L(earth, "Mówię w imieniu wszystkich tutaj: jesteśmy z was dumni. Kontrola Misji, bez odbioru."))
             };
 
             SetupScene(beats);
             AssetDatabase.SaveAssets();
+            // Nagrania lektora dla zmienionych tekstów (bez Pipera na komputerze – zostają stare).
+            StoryVoiceSetup.Generate(false);
             Debug.Log($"Mars Colony: fabuła gotowa – {beats.Count} transmisji, misja „{workshop.Title}” w łańcuchu.");
         }
 
         // ---------- Dane ----------
+
+        /// <summary>Wypowiedź: kto, tekst w oknie i (opcjonalnie) tekst dla lektora, gdy w oknie są liczby i imiona.</summary>
+        private static (StorySpeaker speaker, string text, string spoken) L(StorySpeaker speaker, string text, string spoken = null) =>
+            (speaker, text, spoken);
 
         private static StorySpeaker Speaker(string file, string name, string role, string station, Color color, bool fromEarth)
         {
@@ -123,18 +141,18 @@ namespace MarsColony.EditorTools
             return speaker;
         }
 
-        private static StoryBeat OnMission(string file, string mission, float delay, params (StorySpeaker, string)[] lines)
+        private static StoryBeat OnMission(string file, string mission, float delay, params (StorySpeaker speaker, string text, string spoken)[] lines)
         {
             var definition = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"{MissionFolder}/{mission}.asset");
             if (definition == null) Debug.LogWarning($"Fabuła: brak misji {mission}");
             return Beat(file, StoryTrigger.MissionActive, definition, 1, 0f, delay, lines);
         }
 
-        private static StoryBeat OnDelivery(string file, int number, float solsBefore, params (StorySpeaker, string)[] lines) =>
+        private static StoryBeat OnDelivery(string file, int number, float solsBefore, params (StorySpeaker speaker, string text, string spoken)[] lines) =>
             Beat(file, StoryTrigger.DeliveryApproaching, null, number, solsBefore, 0.5f, lines);
 
         private static StoryBeat Beat(string file, StoryTrigger trigger, MissionDefinition mission, int delivery, float solsBefore,
-            float delay, params (StorySpeaker speaker, string text)[] lines)
+            float delay, params (StorySpeaker speaker, string text, string spoken)[] lines)
         {
             var beat = LoadOrCreate<StoryBeat>($"{Folder}/{file}.asset");
             Set(beat, so =>
@@ -151,25 +169,31 @@ namespace MarsColony.EditorTools
                     SerializedProperty item = list.GetArrayElementAtIndex(i);
                     item.FindPropertyRelative("speaker").objectReferenceValue = lines[i].speaker;
                     item.FindPropertyRelative("text").stringValue = lines[i].text;
+                    item.FindPropertyRelative("spokenText").stringValue = lines[i].spoken ?? "";
                 }
             });
             return beat;
         }
 
-        /// <summary>Dopisuje misję na koniec łańcucha (jeśli jej tam jeszcze nie ma).</summary>
-        private static void AddToChain(MissionDefinition mission)
+        /// <summary>Ustawia misję w łańcuchu tuż przed inną (np. warsztat przed lądowiskiem); bez niej – na końcu.</summary>
+        private static void PlaceBefore(MissionDefinition mission, string beforeFile)
         {
+            var before = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"{MissionFolder}/{beforeFile}.asset");
             var settings = AssetDatabase.LoadAssetAtPath<MissionSettings>("Assets/Data/Mission/MissionSettings.asset");
             Set(settings, so =>
             {
                 SerializedProperty list = so.FindProperty("missions");
+                var chain = new List<Object>();
                 for (int i = 0; i < list.arraySize; i++)
                 {
-                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == mission) return;
+                    Object item = list.GetArrayElementAtIndex(i).objectReferenceValue;
+                    if (item != mission) chain.Add(item);
                 }
 
-                list.arraySize++;
-                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = mission;
+                int at = before != null ? chain.IndexOf(before) : -1;
+                chain.Insert(at >= 0 ? at : chain.Count, mission);
+                list.arraySize = chain.Count;
+                for (int i = 0; i < chain.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
         }
 

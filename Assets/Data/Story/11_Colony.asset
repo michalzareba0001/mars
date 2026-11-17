@@ -21,5 +21,9 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us} \u2013 a w\u0142a\u015Bciwie ju\u017C kolonia. Macie pr\u0105d, wod\u0119, jedzenie i w\u0142asne materia\u0142y. Od dzi\u015B to wy decydujecie, jak ro\u015Bnie baza. Dostawy z Ziemi b\u0119d\u0105 przylatywa\u0107 co ok. 90 soli."
+    voice: {fileID: 8300000, guid: d15187b95fe452d0c9bcc4fc83261b4c, type: 3}
+    spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "M\xF3wi\u0119 w imieniu wszystkich tutaj: jeste\u015Bmy z was dumni. Kontrola Misji, bez odbioru."
+    voice: {fileID: 8300000, guid: 2c164bf3d79c592eda075abd2dccdac8, type: 3}
+    spokenText: 
