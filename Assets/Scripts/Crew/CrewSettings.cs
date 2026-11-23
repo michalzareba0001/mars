@@ -69,6 +69,28 @@ namespace MarsColony.Crew
         [Tooltip("Wzrost morale na sol, gdy wszystkie potrzeby są powyżej 60")]
         [SerializeField] private float metNeedsMoralePerSol = 2f;
 
+        [Header("Długi pobyt na Marsie (liczony od przylotu każdej osoby)")]
+        [Tooltip("O ile rośnie spadek rozrywki za każdy sol na Marsie (0.005 = ×1,5 po 100 solach)")]
+        [SerializeField, Min(0f)] private float funDecayGrowthPerSol = 0.005f;
+        [Tooltip("Najszybszy spadek rozrywki względem początku (2.5 = po 300 solach)")]
+        [SerializeField, Min(1f)] private float maxFunDecayMultiplier = 2.5f;
+        [Tooltip("Tęsknota za Ziemią: spadek morale na sol za każdy sol na Marsie (0.01 = −1/sol po 100 solach)")]
+        [SerializeField, Min(0f)] private float homesicknessPerSol = 0.01f;
+        [Tooltip("Największa tęsknota (spadek morale na sol)")]
+        [SerializeField, Min(0f)] private float maxHomesickness = 3f;
+
+        [Header("Higiena i prysznice")]
+        [Tooltip("Za mało pryszniców: higiena spada najwyżej tyle razy szybciej (przy 2× za dużej liczbie osób)")]
+        [SerializeField, Min(1f)] private float maxCrowdedHygieneDecay = 2f;
+
+        [Header("Burza piaskowa poza bazą")]
+        [Tooltip("Utrata zdrowia na godzinę gry dla osoby na zewnątrz w czasie burzy")]
+        [SerializeField, Min(0f)] private float stormDamagePerHour = 10f;
+        [Tooltip("Po ilu godzinach na zewnątrz w burzy osoba umiera")]
+        [SerializeField, Min(0.1f)] private float stormLethalHours = 6f;
+        [Tooltip("W cyklonie obrażenia i czas do śmierci liczą się tyle razy szybciej")]
+        [SerializeField, Min(1f)] private float cycloneStormMultiplier = 2f;
+
         [Header("Naprawy")]
         [Tooltip("Zasób „części zamienne” (robi je centrum badań z materiałów)")]
         [SerializeField] private ResourceDefinition spareParts;
@@ -136,6 +158,14 @@ namespace MarsColony.Crew
         public float UnmetNeedMoralePerSol => unmetNeedMoralePerSol;
         public float MetNeedsMoralePerSol => metNeedsMoralePerSol;
         public float MoraleLossOnDeath => moraleLossOnDeath;
+        public float FunDecayGrowthPerSol => funDecayGrowthPerSol;
+        public float MaxFunDecayMultiplier => maxFunDecayMultiplier;
+        public float HomesicknessPerSol => homesicknessPerSol;
+        public float MaxHomesickness => maxHomesickness;
+        public float MaxCrowdedHygieneDecay => maxCrowdedHygieneDecay;
+        public float StormDamagePerHour => stormDamagePerHour;
+        public float StormLethalHours => stormLethalHours;
+        public float CycloneStormMultiplier => cycloneStormMultiplier;
         public ResourceDefinition SpareParts => spareParts;
         public float SparePartsPerRepair => sparePartsPerRepair;
         public float RepairWithoutPartsSpeed => repairWithoutPartsSpeed;

@@ -160,6 +160,10 @@ sypialnia (śpi, 3 miejsca na piętro), kuchnia (je posiłek, zużywa jedzenie),
 - Gdy nie ma pracy, astronauci siedzą w bazie i robią coś dla siebie; gdy pojawi się zadanie, wychodzą.
 - Gdy potrzeba spadnie za nisko (albo przyjdzie zmęczenie), astronauta przerywa pracę – chyba że wykonuje rozkaz gracza.
 - Niezaspokojone potrzeby obniżają morale, wszystkie zaspokojone – podnoszą. Liczy się też, gdzie astronauta śpi.
+- **Długi pobyt na Marsie** (liczony osobno od przylotu każdej osoby): rozrywka spada coraz szybciej – ×1,5 po 100 solach,
+  do ×2,5 po 300 solach – a tęsknota za Ziemią obniża morale (−1/sol po 100 solach, do −3/sol). Równoważą ją budynki socjalne.
+- **Higiena:** w rakiecie (chusteczki) da się ją podnieść najwyżej do 50. Prysznice obsługują 4 osoby na poziom (12 na poz. 3);
+  gdy mieszkańców jest więcej, prysznic trwa dłużej, a higiena spada szybciej (do ×2). Ostrzeżenie: „Prysznice: X osób, miejsca dla Y”.
 - Segmenty bazy są połączone – w środku astronauta przechodzi bez skafandra; na zewnątrz wychodzi najbliższym wejściem.
 - Klik w bazę pokazuje panel „co robi załoga”: kafelki z awatarem, bieżącą czynnością i paskami potrzeb.
 
@@ -464,7 +468,7 @@ Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wypr
 
 | Zdarzenie | Ostrzeżenie | Skutki | Jak się przygotować |
 | --- | --- | --- | --- |
-| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×1,5), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje | Naładowana bateria, wiatraki, zapasy pod dachem |
+| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×1,5), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje; kto zostanie poza bazą (nie w hali ani łaziku), traci 10 zdrowia/h i ginie po 6 h (w cyklonie 2× szybciej) | Naładowana bateria, wiatraki, zapasy pod dachem |
 | Cyklon piaskowy | 2–3 sole (stacja meteo +3) | Co 3–6 miesięcy (90–180 soli) zamiast zwykłej burzy; trwa 5–7 soli (meteo nie skróci poniżej 5): panele bez prądu, zakaz wyjść, ok. 35% budynków się psuje (dłuższa naprawa), ok. 35% kabli, rur i torów zostaje rozerwanych w połowie – trzeba je ułożyć ponownie; po cyklonie panele całkiem zasypane | Pełne baterie, części zamienne, roboty (naprawiają mimo cyklonu) |
 | Trzęsienie ziemi | Brak | Uszkodzone moduły i korytarze, wycieki wody lub tlenu | Części zamienne, inżynier w gotowości |
 | Burza słoneczna | 1 sol | Promieniowanie dla osób na zewnątrz, opóźnienie dostawy | Schron, praca wewnątrz |

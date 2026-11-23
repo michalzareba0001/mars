@@ -61,6 +61,9 @@ namespace MarsColony.Crew
         /// </summary>
         public bool OutdoorBanned { get; set; }
 
+        /// <summary>Trwa cyklon (groźniejszy dla osób na zewnątrz niż zwykła burza). Ustawia system zdarzeń.</summary>
+        public bool CycloneActive { get; set; }
+
         private readonly List<Astronaut> members = new List<Astronaut>();
         private readonly Dictionary<Astronaut, int> consumptionFlows = new Dictionary<Astronaut, int>();
         private readonly List<CrewTask> board = new List<CrewTask>();
@@ -105,6 +108,7 @@ namespace MarsColony.Crew
             modules.Population = AliveCount;
             modules.ChildrenBorn = childCounter;
             if (members.Count == 0) return;
+            UpdateActivityCapacity();
             RefreshBoard();
             UpdateHealth();
             UpdateChildren();
@@ -369,7 +373,16 @@ namespace MarsColony.Crew
             SelectionChanged?.Invoke();
         }
 
-        internal void OnAstronautDied(Astronaut astronaut)
+        /// <summary>Ktoś został na zewnątrz, gdy zaczęła się burza – ostrzeżenie dla gracza.</summary>
+        internal void OnCaughtInStorm(Astronaut astronaut)
+        {
+            int hours = Mathf.Max(1, Mathf.CeilToInt(astronaut.StormHoursLeft));
+            MessageLog.Post($"{astronaut.DisplayName} jest poza bazą w czasie burzy! Traci zdrowie – " +
+                            $"bez schronienia zginie za ok. {hours} h.", 10f);
+        }
+
+        /// <param name="cause">Przyczyna do komunikatu, np. „burza piaskowa poza bazą” (null = bez przyczyny).</param>
+        internal void OnAstronautDied(Astronaut astronaut, string cause = null)
         {
             if (consumptionFlows.TryGetValue(astronaut, out int flow))
             {
@@ -385,7 +398,9 @@ namespace MarsColony.Crew
             if (Selected == astronaut) Select(null);
             if (astronaut.Workplace != null) AssignWorkplace(astronaut, null);
             GameSounds.Play(GameSound.Death);
-            string message = $"{astronaut.DisplayName} nie żyje.";
+            string message = string.IsNullOrEmpty(cause)
+                ? $"{astronaut.DisplayName} nie żyje."
+                : $"{astronaut.DisplayName} nie żyje – {cause}.";
             Announcement?.Invoke(message);
             MessageLog.Post($"{message} {BurialHint(astronaut)}", 12f);
         }
@@ -882,6 +897,8 @@ namespace MarsColony.Crew
             {
                 if (!TryGetOffer(module, need, out ActivityOffer offer)) continue;
                 if (IsShortage(offer.activity.RequiredResource)) continue; // nie ma z czego zjeść / czym się umyć
+                // Np. chusteczki w rakiecie: higiena najwyżej do 50 – wyżej nie ma po co tam iść.
+                if (offer.needCap > 0f && astronaut.GetNeed(need) >= offer.needCap - 2f) continue;
                 if (!CanUse(module, astronaut, need)) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, module.transform.position);
@@ -972,6 +989,52 @@ namespace MarsColony.Crew
 
         public CrewTask CreateMoveTask(Vector3 destination) => new MoveTask(destination);
 
+        // ---------- Miejsca w budynkach (np. prysznice: 4 osoby na poziom) ----------
+
+        /// <summary>Ile osób obsłużą sprawne budynki z limitem miejsc, osobno dla każdej potrzeby (0 = brak takich budynków).</summary>
+        private readonly int[] activityCapacity = new int[Astronaut.AllNeeds.Length];
+
+        private void UpdateActivityCapacity()
+        {
+            System.Array.Clear(activityCapacity, 0, activityCapacity.Length);
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module == null || module.Definition == null || !module.IsOperational) continue;
+                foreach (ActivityOffer offer in module.Definition.Activities)
+                {
+                    if (offer.activity == null || offer.usersPerLevel <= 0) continue;
+                    activityCapacity[(int)offer.activity.Need] += offer.usersPerLevel * module.Level;
+                }
+            }
+        }
+
+        /// <summary>Ile osób obsłużą sprawne prysznice (4 na poziom). 0 = brak pryszniców.</summary>
+        public int ShowerCapacity => activityCapacity[(int)NeedType.Hygiene];
+
+        /// <summary>Mieszkańcy na jedno miejsce (powyżej 1 = za ciasno). 0, gdy nie ma budynków z limitem.</summary>
+        public float GetCrowding(NeedType need)
+        {
+            int capacity = activityCapacity[(int)need];
+            return capacity > 0 ? AliveCount / (float)capacity : 0f;
+        }
+
+        /// <summary>Tempo czynności w budynku z limitem miejsc: za ciasno → wolniej (np. 2× za dużo osób → połowa tempa).</summary>
+        public float GetCrowdedSpeed(NeedType need)
+        {
+            float crowding = GetCrowding(need);
+            return crowding > 1f ? Mathf.Max(0.25f, 1f / crowding) : 1f;
+        }
+
+        /// <summary>Za mało pryszniców → higiena spada szybciej (najwyżej ×2).</summary>
+        public float HygieneDecayMultiplier
+        {
+            get
+            {
+                float crowding = GetCrowding(NeedType.Hygiene);
+                return crowding > 1f ? Mathf.Min(settings.MaxCrowdedHygieneDecay, crowding) : 1f;
+            }
+        }
+
         // ---------- Kwatery, zdrowie, morale ----------
 
         public int AliveCount
@@ -1036,6 +1099,9 @@ namespace MarsColony.Crew
 
             // Niepochowane ciała – przygnębiające dla wszystkich.
             change -= UnburiedMoralePenalty;
+
+            // Tęsknota za Ziemią – rośnie z każdym solem na Marsie (równoważą ją budynki socjalne).
+            change -= astronaut.Homesickness;
 
             foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
             {

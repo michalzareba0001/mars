@@ -54,6 +54,14 @@ MonoBehaviour:
   minActivityHours: 0.5
   unmetNeedMoralePerSol: 5
   metNeedsMoralePerSol: 2
+  funDecayGrowthPerSol: 0.005
+  maxFunDecayMultiplier: 2.5
+  homesicknessPerSol: 0.01
+  maxHomesickness: 3
+  maxCrowdedHygieneDecay: 2
+  stormDamagePerHour: 10
+  stormLethalHours: 6
+  cycloneStormMultiplier: 2
   spareParts: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
   sparePartsPerRepair: 1
   repairWithoutPartsSpeed: 0.4

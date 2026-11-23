@@ -33,6 +33,20 @@ namespace MarsColony.Crew
         public float Food { get; private set; } = 80f;
         public float Hygiene { get; private set; } = 80f;
         public float Fun { get; private set; } = 80f;
+        /// <summary>Ile soli ta osoba jest już na Marsie (od przylotu albo narodzin).</summary>
+        public float SolsOnMars { get; private set; }
+        /// <summary>Im dłużej na Marsie, tym szybciej się nudzi (×1 na początku, do ×2,5).</summary>
+        public float FunDecayMultiplier => Mathf.Min(crew.Settings.MaxFunDecayMultiplier,
+            1f + SolsOnMars * crew.Settings.FunDecayGrowthPerSol);
+        /// <summary>Tęsknota za Ziemią: spadek morale na sol (rośnie z czasem na Marsie, do −3/sol).</summary>
+        public float Homesickness => Mathf.Min(crew.Settings.MaxHomesickness, SolsOnMars * crew.Settings.HomesicknessPerSol);
+        /// <summary>Ile godzin (w cyklonie liczonych podwójnie) jest bez osłony w trwającej burzy. 0 = bezpieczny.</summary>
+        public float StormExposureHours { get; private set; }
+        /// <summary>Jest teraz na zewnątrz w czasie burzy (traci zdrowie).</summary>
+        public bool IsExposedToStorm => !IsDead && crew.OutdoorBanned && !IsInside && !riding;
+        /// <summary>Ile godzin gry zostało do śmierci w burzy.</summary>
+        public float StormHoursLeft => Mathf.Max(0f, crew.Settings.StormLethalHours - StormExposureHours)
+                                       / (crew.CycloneActive ? crew.Settings.CycloneStormMultiplier : 1f);
         /// <summary>Gdzie ostatnio spał (wpływa na morale: ciasna rakieta vs sypialnia).</summary>
         public ModuleRuntime LastSleepPlace { get; private set; }
         /// <summary>Obecna czynność w bazie (null, gdy pracuje albo idzie).</summary>
@@ -67,6 +81,17 @@ namespace MarsColony.Crew
             get
             {
                 if (IsDead) return IsBuried ? "pochowany na cmentarzu" : "nie żyje";
+                string storm = IsExposedToStorm
+                    ? $"BURZA – poza bazą, zostało ok. {Mathf.Max(1, Mathf.CeilToInt(StormHoursLeft))} h · "
+                    : "";
+                return storm + BaseStatusText;
+            }
+        }
+
+        private string BaseStatusText
+        {
+            get
+            {
                 // Chory poza łóżkiem ambulatorium: najpierw choroba, potem to, co robi.
                 string sick = IsPatient && !(CurrentTask is TreatmentTask)
                     ? $"{(Condition.injury ? "Kontuzja" : "Choroba")}: {Condition.name} – nie pracuje · "
@@ -338,6 +363,8 @@ namespace MarsColony.Crew
                 food = Food,
                 hygiene = Hygiene,
                 fun = Fun,
+                solsOnMars = SolsOnMars,
+                stormExposure = StormExposureHours,
                 child = IsChild,
                 growthSols = GrowthSols,
                 position = transform.position,
@@ -370,6 +397,8 @@ namespace MarsColony.Crew
             Food = Mathf.Clamp(state.food, 0f, 100f);
             Hygiene = Mathf.Clamp(state.hygiene, 0f, 100f);
             Fun = Mathf.Clamp(state.fun, 0f, 100f);
+            SolsOnMars = Mathf.Max(0f, state.solsOnMars);
+            StormExposureHours = Mathf.Max(0f, state.stormExposure);
             if (IsChild) GrowthSols = Mathf.Max(0f, state.growthSols);
             if (carried != null) Carry(carried);
         }
@@ -696,8 +725,8 @@ namespace MarsColony.Crew
             {
                 NeedType.Sleep => s.FatiguePerWorkHour,
                 NeedType.Food => s.FoodDecayPerHour,
-                NeedType.Hygiene => s.HygieneDecayPerHour,
-                _ => s.FunDecayPerHour
+                NeedType.Hygiene => s.HygieneDecayPerHour * crew.HygieneDecayMultiplier,
+                _ => s.FunDecayPerHour * FunDecayMultiplier
             };
         }
 
@@ -757,8 +786,29 @@ namespace MarsColony.Crew
             bool sleeping = IsInside && CurrentActivity != null && CurrentActivity.Need == NeedType.Sleep;
             float decay = sleeping ? 0.5f : 1f;
             Food = Mathf.Max(0f, Food - s.FoodDecayPerHour * decay * hours);
-            Hygiene = Mathf.Max(0f, Hygiene - s.HygieneDecayPerHour * decay * hours);
-            if (!sleeping) Fun = Mathf.Max(0f, Fun - s.FunDecayPerHour * hours);
+            // Za mało pryszniców na tyle osób – brud narasta szybciej.
+            Hygiene = Mathf.Max(0f, Hygiene - s.HygieneDecayPerHour * crew.HygieneDecayMultiplier * decay * hours);
+            // Im dłużej na Marsie, tym szybciej się nudzi.
+            if (!sleeping) Fun = Mathf.Max(0f, Fun - s.FunDecayPerHour * FunDecayMultiplier * hours);
+            SolsOnMars += hours / 24f;
+
+            // Burza piaskowa: kto jest bez osłony (nie w bazie, hali ani łaziku), traci zdrowie, a po kilku godzinach ginie.
+            if (IsExposedToStorm)
+            {
+                float storm = crew.CycloneActive ? s.CycloneStormMultiplier : 1f;
+                if (StormExposureHours <= 0f) crew.OnCaughtInStorm(this);
+                StormExposureHours += hours * storm;
+                Health -= s.StormDamagePerHour * storm * hours;
+                if (StormExposureHours >= s.StormLethalHours || Health <= 0f)
+                {
+                    Die("burza piaskowa poza bazą");
+                    return;
+                }
+            }
+            else
+            {
+                StormExposureHours = 0f;
+            }
 
             // Braki tlenu, wody, jedzenia odbierają zdrowie.
             Health -= crew.GetHealthLossPerHour() * hours;
@@ -798,7 +848,7 @@ namespace MarsColony.Crew
         /// <summary>Jednorazowa zmiana morale (np. śmierć kolegi).</summary>
         public void ChangeMorale(float delta) => Morale = Mathf.Clamp(Morale + delta, 0f, 100f);
 
-        private void Die()
+        private void Die(string cause = null)
         {
             Health = 0f;
             IsDead = true;
@@ -815,7 +865,8 @@ namespace MarsColony.Crew
             // Leży na ziemi.
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position += Vector3.up * 0.3f;
-            crew.OnAstronautDied(this);
+            StormExposureHours = 0f;
+            crew.OnAstronautDied(this, cause);
         }
 
         // ---------- Zadania ----------

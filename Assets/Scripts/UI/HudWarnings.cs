@@ -172,6 +172,11 @@ namespace MarsColony.UI
                 }
 
                 Vector3 position = a.transform.position;
+                if (a.IsExposedToStorm)
+                {
+                    int hours = Mathf.Max(1, Mathf.CeilToInt(a.StormHoursLeft));
+                    Add($"{a.DisplayName}: poza bazą w burzy – zginie za ok. {hours} h", Severity.Danger, position);
+                }
                 if (a.IsPatient && !a.InTreatment)
                 {
                     string where = hasMedBay ? "brak wolnego łóżka w ambulatorium" : "zbuduj ambulatorium";
@@ -181,6 +186,20 @@ namespace MarsColony.UI
                 else if (a.Health < 60f) Add($"{a.DisplayName}: słabe zdrowie ({Mathf.RoundToInt(a.Health)})", Severity.Warning, position);
                 if (a.Fatigue >= 90f) Add($"{a.DisplayName}: wyczerpanie", Severity.Warning, position);
                 if (a.Morale < 30f) Add($"{a.DisplayName}: niskie morale", Severity.Warning, position);
+            }
+
+            // Prysznice: brak (higiena najwyżej 50 – chusteczki w rakiecie) albo za mało miejsc na tyle osób.
+            int showers = crew.ShowerCapacity;
+            int people = crew.AliveCount;
+            if (people > 0 && showers > 0 && people > showers)
+            {
+                Add($"Prysznice: {people} osób, miejsca dla {showers} – ulepsz prysznice (higiena spada szybciej)", Severity.Warning);
+            }
+            else if (people > 0 && showers == 0)
+            {
+                bool dirty = false;
+                foreach (Astronaut a in crew.Members) if (!a.IsDead && a.Hygiene < 40f) dirty = true;
+                if (dirty) Add("Brak pryszniców – w rakiecie higiena najwyżej do 50", Severity.Info);
             }
 
             // Kapsuły czekające na rozładunek

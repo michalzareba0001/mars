@@ -213,6 +213,10 @@ namespace MarsColony.SaveSystem
         public float food;
         public float hygiene;
         public float fun;
+        /// <summary>Ile soli osoba jest na Marsie (szybciej się nudzi, tęskni za Ziemią).</summary>
+        public float solsOnMars;
+        /// <summary>Godziny bez osłony w trwającej burzy.</summary>
+        public float stormExposure;
         public bool child;
         public float growthSols;
         public Vector3 position;

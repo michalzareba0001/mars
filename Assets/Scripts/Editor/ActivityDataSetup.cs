@@ -31,6 +31,7 @@ namespace MarsColony.EditorTools
             SetOffers("Bedroom", (sleep, 1f, ""));
             SetOffers("Kitchen", (eat, 1f, ""));
             SetOffers("Showers", (shower, 1f, ""));
+            SetCrowding("Showers", usersPerLevel: 4); // 4 osoby na poziom
             SetOffers("RelaxRoom", (tv, 1f, ""));
             // Rakieta: wszystko da się zrobić, ale gorzej i wolniej.
             SetOffers("Rocket",
@@ -38,6 +39,8 @@ namespace MarsColony.EditorTools
                 (eat, 0.6f, "je racje"),
                 (shower, 0.5f, "myje się chusteczkami"),
                 (tv, 0.5f, "czyta książkę"));
+            // Chusteczkami nie da się porządnie umyć – higiena najwyżej do 50.
+            SetNeedCap("Rocket", shower, 50f);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: dane czynności gotowe (Assets/Data/Crew/Activities).");
@@ -62,6 +65,33 @@ namespace MarsColony.EditorTools
             so.FindProperty("requiredResource").objectReferenceValue = required;
             so.ApplyModifiedPropertiesWithoutUndo();
             return asset;
+        }
+
+        /// <summary>Limit potrzeby dla czynności w danym module (np. chusteczki w rakiecie – 50).</summary>
+        public static void SetNeedCap(string moduleFile, ActivityDefinition activity, float cap)
+        {
+            EditOffers(moduleFile, item =>
+            {
+                if (item.FindPropertyRelative("activity").objectReferenceValue == activity)
+                    item.FindPropertyRelative("needCap").floatValue = cap;
+            });
+        }
+
+        /// <summary>Ilu mieszkańców obsłuży jeden poziom modułu (dotyczy wszystkich jego czynności).</summary>
+        public static void SetCrowding(string moduleFile, int usersPerLevel)
+        {
+            EditOffers(moduleFile, item => item.FindPropertyRelative("usersPerLevel").intValue = usersPerLevel);
+        }
+
+        private static void EditOffers(string moduleFile, System.Action<SerializedProperty> edit)
+        {
+            var module = AssetDatabase.LoadAssetAtPath<ScriptableObject>($"Assets/Data/Modules/{moduleFile}.asset");
+            if (module == null) return;
+            var so = new SerializedObject(module);
+            SerializedProperty list = so.FindProperty("activities");
+            for (int i = 0; i < list.arraySize; i++) edit(list.GetArrayElementAtIndex(i));
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(module);
         }
 
         private static void SetOffers(string moduleFile, params (ActivityDefinition activity, float quality, string label)[] offers)

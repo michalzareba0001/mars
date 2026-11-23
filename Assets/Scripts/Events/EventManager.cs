@@ -95,6 +95,7 @@ namespace MarsColony.Events
             modules.SolarFactor = IsStormActive ? settings.StormSolarFactor : 1f;
             modules.StormActive = IsStormActive;
             crew.OutdoorBanned = IsStormActive;
+            crew.CycloneActive = IsStormActive && IsCyclone;
             if (dayNight != null) dayNight.Storm01 = StormIntensity01;
         }
 
@@ -185,6 +186,7 @@ namespace MarsColony.Events
             modules.SolarFactor = settings.StormSolarFactor;
             modules.StormActive = true;
             crew.OutdoorBanned = true;
+            crew.CycloneActive = IsCyclone;
             if (IsCyclone)
             {
                 CycloneDamage();
@@ -202,6 +204,7 @@ namespace MarsColony.Events
             modules.SolarFactor = 1f;
             modules.StormActive = false;
             crew.OutdoorBanned = false;
+            crew.CycloneActive = false;
 
             bool wasCyclone = IsCyclone;
             int dusty = 0;

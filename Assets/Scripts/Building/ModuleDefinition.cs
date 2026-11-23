@@ -64,6 +64,11 @@ namespace MarsColony.Building
         [Range(0.1f, 2f)] public float quality;
         [Tooltip("Własny opis w tym miejscu (pusty = opis czynności), np. „je racje”")]
         public string label;
+        [Tooltip("Do ilu najwyżej czynność podnosi potrzebę (np. chusteczki w rakiecie – 50); 0 = do pełna")]
+        [Range(0f, 100f)] public float needCap;
+        [Tooltip("Ilu mieszkańców obsłuży jeden poziom budynku (np. prysznice – 4); 0 = bez limitu. " +
+                 "Gdy mieszkańców jest więcej, czynność idzie wolniej, a potrzeba spada szybciej")]
+        [Min(0)] public int usersPerLevel;
 
         public string Label => string.IsNullOrEmpty(label) && activity != null ? activity.DisplayName : label;
         /// <summary>Jakość (nowy, nieustawiony wpis ma 0 – traktujemy go jak 1).</summary>

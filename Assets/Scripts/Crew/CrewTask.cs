@@ -362,7 +362,10 @@ namespace MarsColony.Crew
         public override bool IsValid => place != null;
         // Bez potrzebnego zasobu (np. brak jedzenia) czynność się kończy – inaczej załoga utknęłaby przy stole.
         public override bool IsComplete => crew.IsShortage(offer.activity.RequiredResource)
-                                           || (elapsedHours >= crew.Settings.MinActivityHours && owner.GetNeed(Need) >= 98f);
+                                           || (elapsedHours >= crew.Settings.MinActivityHours && owner.GetNeed(Need) >= TargetNeed);
+
+        /// <summary>Do ilu czynność podnosi potrzebę (chusteczki w rakiecie – tylko do 50).</summary>
+        private float TargetNeed => offer.needCap > 0f ? Mathf.Min(98f, offer.needCap - 1f) : 98f;
         public override bool IsOutdoor => false;
         public override bool WorksInside => true;
         /// <summary>
@@ -384,7 +387,11 @@ namespace MarsColony.Crew
 
             // Ulepszony segment (np. kuchnia poziomu 2) – czynność idzie szybciej.
             float quality = offer.Quality * place.ActivityMultiplier;
-            astronaut.RestoreNeed(Need, offer.activity.RestorePerHour * quality * workHours);
+            // Za mało miejsc (np. prysznice na 4 osoby, a w bazie 8) – kolejki, czynność idzie wolniej.
+            if (offer.usersPerLevel > 0) quality *= crew.GetCrowdedSpeed(Need);
+            float restore = offer.activity.RestorePerHour * quality * workHours;
+            if (offer.needCap > 0f) restore = Mathf.Min(restore, Mathf.Max(0f, offer.needCap - astronaut.GetNeed(Need)));
+            astronaut.RestoreNeed(Need, restore);
             astronaut.ChangeMorale(offer.activity.MoralePerHour * quality * workHours);
             if (offer.activity.HealthPerHour > 0f) astronaut.RestoreHealth(offer.activity.HealthPerHour * quality * workHours);
         }

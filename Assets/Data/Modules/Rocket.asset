@@ -20,6 +20,7 @@ MonoBehaviour:
   requirements: []
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 8259919624566367858, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
@@ -36,8 +37,7 @@ MonoBehaviour:
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 100
   productionDelaySols: 0
@@ -59,6 +59,7 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
+  researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 0
   firstRoverFree: 0
@@ -84,6 +85,7 @@ MonoBehaviour:
     breakdownMultiplier: 0.75
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 3
@@ -97,16 +99,25 @@ MonoBehaviour:
     breakdownMultiplier: 0.5
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   activities:
   - activity: {fileID: 11400000, guid: 71b30f8981c63dcfbaa80d6fb4d771d1, type: 2}
     quality: 0.7
     label: "\u015Bpi w koi"
+    needCap: 0
+    usersPerLevel: 0
   - activity: {fileID: 11400000, guid: f3162d2fd03b8616cb8e0520c26b2b9c, type: 2}
     quality: 0.6
     label: je racje
+    needCap: 0
+    usersPerLevel: 0
   - activity: {fileID: 11400000, guid: 6c579951d6956047ca061edd2cda05b8, type: 2}
     quality: 0.5
     label: "myje si\u0119 chusteczkami"
+    needCap: 50
+    usersPerLevel: 0
   - activity: {fileID: 11400000, guid: f2f7251337a848ffbb2ce1977008d7f6, type: 2}
     quality: 0.5
     label: "czyta ksi\u0105\u017Ck\u0119"
+    needCap: 0
+    usersPerLevel: 0
