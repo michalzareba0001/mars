@@ -1,0 +1,5 @@
+Modele w tym folderze pochodzą z Poly Haven (https://polyhaven.com), licencja CC0 (domena publiczna).
+- shrub_sorrel_01 – liście roślin w szklarni (zielenina, pomidory), donice na tarasie
+- potted_plant_04 – sukulent w doniczce (szklarnia, pokój relaksu)
+- Sofa_01, Television_01 – meble we wnętrzach widocznych przez szkło (pokój relaksu, taras widokowy)
+Wersje 1K (FBX + kolor, normal mapa; liście szczawiu z przezroczystością w kanale alfa).

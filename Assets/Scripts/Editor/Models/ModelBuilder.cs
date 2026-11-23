@@ -84,6 +84,45 @@ namespace MarsColony.EditorTools
         public void Quad(int sub, Vector3 outward, Vector3 a, Vector3 b, Vector3 c, Vector3 d) => Polygon(sub, outward, a, b, c, d);
 
         /// <summary>
+        /// Cała gotowa siatka (np. model z FBX) ze wspólnymi wierzchołkami – dużo mniej wierzchołków niż trójkąt
+        /// po trójkącie. Działa w bieżącym przekształceniu (Push/Pop).
+        /// </summary>
+        public void AddMesh(int sub, Vector3[] meshVertices, Vector3[] meshNormals, Vector2[] meshUvs, int[] meshTriangles)
+        {
+            Matrix4x4 normalMatrix = matrix.inverse.transpose;
+            int start = vertices.Count;
+            for (int i = 0; i < meshVertices.Length; i++)
+            {
+                vertices.Add(matrix.MultiplyPoint3x4(meshVertices[i]));
+                normals.Add(normalMatrix.MultiplyVector(meshNormals[i]).normalized);
+                uvs.Add(i < meshUvs.Length ? meshUvs[i] : Vector2.zero);
+            }
+
+            List<int> list = triangles[sub];
+            foreach (int index in meshTriangles) list.Add(start + index);
+        }
+
+        /// <summary>
+        /// Trójkąt z gotowej siatki (np. z FBX) z jej normalnymi i UV – kolejność wierzchołków bez zmian.
+        /// Działa w bieżącym przekształceniu (Push/Pop).
+        /// </summary>
+        public void Triangle(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc, Vector2 uva, Vector2 uvb, Vector2 uvc)
+        {
+            Matrix4x4 normalMatrix = matrix.inverse.transpose;
+            int start = vertices.Count;
+            vertices.Add(matrix.MultiplyPoint3x4(a));
+            vertices.Add(matrix.MultiplyPoint3x4(b));
+            vertices.Add(matrix.MultiplyPoint3x4(c));
+            normals.Add(normalMatrix.MultiplyVector(na).normalized);
+            normals.Add(normalMatrix.MultiplyVector(nb).normalized);
+            normals.Add(normalMatrix.MultiplyVector(nc).normalized);
+            uvs.Add(uva);
+            uvs.Add(uvb);
+            uvs.Add(uvc);
+            triangles[sub].AddRange(new[] { start, start + 1, start + 2 });
+        }
+
+        /// <summary>
         /// Ściana z własnymi normalnymi w wierzchołkach (gładkie cieniowanie walców i kopuł) i podanymi UV.
         /// Kolejność wierzchołków dobiera się sama według średniej normalnej.
         /// </summary>

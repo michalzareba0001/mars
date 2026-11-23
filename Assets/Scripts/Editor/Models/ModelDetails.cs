@@ -26,6 +26,30 @@ namespace MarsColony.EditorTools
             b.Bevel = bevel;
         }
 
+        /// <summary>
+        /// Wykładzina wnętrz (jasne panele, dwustronna): ściany od środka budynków z przezroczystymi szybami –
+        /// przez szybę widać wnętrze, a nie teren „na wylot” (ściany z ModelBuildera są jednostronne).
+        /// </summary>
+        public static Material InteriorLining()
+        {
+            const string path = "Assets/Materials/Modules/M_InteriorLining.mat";
+            var material = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                UnityEditor.AssetDatabase.CreateAsset(material, path);
+            }
+
+            Material panels = M.Panels;
+            if (panels != null && panels.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", panels.GetTexture("_BaseMap"));
+            material.SetColor("_BaseColor", new Color(0.86f, 0.84f, 0.8f));
+            material.SetFloat("_Smoothness", 0.35f);
+            material.SetFloat("_Cull", 0f);
+            material.doubleSidedGI = true;
+            UnityEditor.EditorUtility.SetDirty(material);
+            return material;
+        }
+
         private static Quaternion Facing(Vector3 outward) =>
             Quaternion.LookRotation(new Vector3(outward.x, 0f, outward.z).normalized, Vector3.up);
 

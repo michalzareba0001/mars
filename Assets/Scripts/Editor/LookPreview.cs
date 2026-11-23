@@ -100,6 +100,42 @@ namespace MarsColony.EditorTools
             resolved.Release();
         }
 
+        /// <summary>
+        /// Zrzut pojedynczego budynku (prefab z Assets/Prefabs/Modules) postawionego na chwilę na płaskim terenie
+        /// przy lądowisku – do porównań „przed/po” przy pracy nad modelami. Tylko w trybie edycji.
+        /// </summary>
+        public static void CaptureBuilding(string module, string path, float size, float yaw, float focusHeight = 1.2f)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Modules/{module}.prefab");
+            if (prefab == null || Application.isPlaying) return;
+            var at = new Vector3(6f, 0f, -6f);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.hideFlags = HideFlags.DontSave;
+            go.transform.position = at;
+            foreach (Behaviour behaviour in go.GetComponentsInChildren<Behaviour>(true))
+            {
+                if (!(behaviour is Light)) behaviour.enabled = false;
+            }
+
+            Camera cam = Camera.main;
+            Vector3 position = cam.transform.position;
+            Quaternion rotation = cam.transform.rotation;
+            float oldSize = cam.orthographicSize;
+            cam.transform.rotation = Quaternion.Euler(30f, yaw, 0f);
+            cam.transform.position = at + Vector3.up * focusHeight - cam.transform.forward * 60f;
+            cam.orthographicSize = size;
+            try
+            {
+                Capture(path, 1200, 900);
+            }
+            finally
+            {
+                cam.transform.SetPositionAndRotation(position, rotation);
+                cam.orthographicSize = oldSize;
+                Object.DestroyImmediate(go);
+            }
+        }
+
         /// <summary>Zbliżenie: kamera gry na chwilę patrzy na punkt z mniejszym kadrem (orthographicSize), potem wraca.</summary>
         public static void CaptureCloseup(string path, Vector3 target, float size)
         {

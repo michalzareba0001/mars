@@ -57,6 +57,61 @@ namespace MarsColony.EditorTools
             Debug.Log("Mars Colony: detale warsztatu i sypialni gotowe.");
         }
 
+        /// <summary>Detale – partia 1: segmenty bazy.</summary>
+        [MenuItem("Mars Colony/Modele/Detale: segmenty bazy")]
+        public static void DetailBaseSegments()
+        {
+            Showers();
+            Kitchen();
+            RelaxRoom();
+            Gym();
+            MedBay();
+            LevelVisualsSetup.RunFor("Showers", "Kitchen", "RelaxRoom", "Gym", "MedBay");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: detale segmentów bazy gotowe.");
+        }
+
+        /// <summary>Detale – wnętrza widoczne przez szkło: szklarnia (uprawy), pokój relaksu, taras widokowy.</summary>
+        [MenuItem("Mars Colony/Modele/Detale: wnętrza (szklarnia, relaks, taras)")]
+        public static void DetailInteriors()
+        {
+            GreenhouseModelSetup.Run();
+            RelaxRoom();
+            ObservationDeck();
+            LevelVisualsSetup.RunFor("Greenhouse", "RelaxRoom", "ObservationDeck");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: wnętrza gotowe.");
+        }
+
+        /// <summary>Detale – partia 2: hale i instalacje przemysłowe.</summary>
+        [MenuItem("Mars Colony/Modele/Detale: hale przemysłowe")]
+        public static void DetailIndustry()
+        {
+            OxygenGenerator();
+            Storage();
+            WaterRecycler();
+            RoverGarage();
+            FoodStorage();
+            RobotFactory();
+            LevelVisualsSetup.RunFor("OxygenGenerator", "Storage", "WaterRecycler", "RoverGarage", "FoodStorage", "RobotFactory");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: detale hal przemysłowych gotowe.");
+        }
+
+        /// <summary>Detale – partia 3: kino, szkoła, centrum badań, laboratorium, stacja meteo (i nowe okna w całej bazie).</summary>
+        [MenuItem("Mars Colony/Modele/Detale: budynki społeczne i nauka")]
+        public static void DetailCivic()
+        {
+            Cinema();
+            School();
+            ResearchCenter();
+            ScienceCenter();
+            WeatherStation();
+            LevelVisualsSetup.RunFor("Cinema", "School", "ResearchCenter", "ScienceCenter", "WeatherStation");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: detale budynków społecznych i nauki gotowe.");
+        }
+
         [MenuItem("Mars Colony/Modele/Wszystkie moduły")]
         public static void RunAll()
         {
@@ -257,16 +312,30 @@ namespace MarsColony.EditorTools
                     b.Box(dark, new Vector3(x, 2.2f, z), new Vector3(0.1f, 0.14f, 0.42f));
             }
 
-            // Rury z baków w dół, po boku zbiornika.
-            b.Cylinder(dark, new Vector3(0.82f, 2.48f, 0.38f), new Vector3(apothem + 0.06f, 2.3f, 0.38f), 0.05f, 6);
-            b.Cylinder(dark, new Vector3(apothem + 0.06f, 2.3f, 0.38f), new Vector3(apothem + 0.06f, 0.2f, 0.38f), 0.05f, 6);
-            b.Cylinder(dark, new Vector3(apothem + 0.06f, 2.0f, -0.38f), new Vector3(apothem + 0.06f, 0.2f, -0.38f), 0.05f, 6);
-            b.Cylinder(dark, new Vector3(0.82f, 2.48f, -0.38f), new Vector3(apothem + 0.06f, 2.0f, -0.38f), 0.05f, 6);
+            // Rury z baków w dół, po boku zbiornika – z kolankami i obejmami do ściany.
+            float px = apothem + 0.08f;
+            ModelDetails.Pipe(b, steel, new[]
+            {
+                new Vector3(0.82f, 2.48f, 0.38f), new Vector3(px, 2.48f, 0.38f), new Vector3(px, 0.16f, 0.38f)
+            }, 0.05f, dark, Vector3.left, 0.05f);
+            ModelDetails.Pipe(b, accent, new[]
+            {
+                new Vector3(0.82f, 2.4f, -0.38f), new Vector3(px, 2.4f, -0.38f), new Vector3(px, 0.16f, -0.38f)
+            }, 0.04f, dark, Vector3.left, 0.05f);
 
-            // Kratka wentylacji pary od frontu i kominki na dachu.
-            b.Box(dark, new Vector3(0f, 1.05f, apothem + 0.02f), new Vector3(0.9f, 0.45f, 0.04f));
-            for (int i = 0; i < 4; i++)
-                b.Box(steel, new Vector3(0f, 0.88f + i * 0.11f, apothem + 0.05f), new Vector3(0.86f, 0.03f, 0.03f));
+            // Słupki konstrukcji na narożach ośmiokąta.
+            for (int i = 0; i < 8; i++)
+            {
+                float a = (22.5f + i * 45f) * Mathf.Deg2Rad;
+                var corner = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (r + 0.01f);
+                b.Box(dark, corner + Vector3.up * 1.0f, new Vector3(0.07f, 1.7f, 0.07f));
+            }
+
+            // Kratka wentylacji pary od frontu, skrzynka elektryczna z boku, drabinka na dach od tyłu.
+            ModelDetails.Vent(b, new Vector3(0f, 1.05f, apothem), 0f, 0.9f, 0.45f);
+            ModelDetails.ElectricalBox(b, new Vector3(-apothem, 1.0f, 0f), -90f, 0.36f, 0.42f, 0.16f);
+            var ladderDir = new Vector3(0.7071f, 0f, -0.7071f);
+            ModelDetails.Ladder(b, ladderDir * apothem + Vector3.up * 0.16f, ladderDir * apothem + Vector3.up * 1.85f, ladderDir);
             foreach (float x in new[] { -0.55f, 0.55f })
             {
                 b.Cylinder(steel, new Vector3(x, 2.0f, 0.9f), new Vector3(x, 2.45f, 0.9f), 0.08f, 6);
@@ -309,16 +378,29 @@ namespace MarsColony.EditorTools
             b.Cylinder(steel, new Vector3(-0.6f, RoofY(-0.4f, hz, wallTop, ridge) + 0.27f, -0.4f),
                 new Vector3(-0.6f, RoofY(-0.4f, hz, wallTop, ridge) + 0.33f, -0.4f), 0.22f, 10);
 
-            // Okno z blatem od frontu i okienko z boku.
-            Window(b, new Vector3(0f, 1.15f, hz), 0f, 1.25f, 0.5f);
-            b.Box(steel, new Vector3(0f, 0.86f, hz + 0.08f), new Vector3(1.35f, 0.05f, 0.16f));
-            Window(b, new Vector3(-hx, 1.2f, 0.6f), -90f, 0.45f, 0.35f);
+            // Okno z blatem od frontu i okienko z boku (we wnękach).
+            ModelDetails.RecessedWindow(b, new Vector3(0f, 1.15f, hz), 0f, 1.25f, 0.5f);
+            b.Box(steel, new Vector3(0f, 0.83f, hz + 0.08f), new Vector3(1.35f, 0.05f, 0.16f));
+            ModelDetails.RecessedWindow(b, new Vector3(-hx, 1.2f, 0.45f), -90f, 0.45f, 0.35f);
 
-            // Skrzynie z żywnością pod ścianą (pomarańczowe pokrywy).
-            foreach (Vector3 p in new[] { new Vector3(hx + 0.24f, 0.36f, 0.9f), new Vector3(hx + 0.24f, 0.36f, 0.3f), new Vector3(hx + 0.24f, 0.76f, 0.6f) })
+            // Żebra na bokach, kanał wyciągu po ścianie na dach, kratka, skrzynka elektryczna, lampa nad oknem.
+            foreach (float side in new[] { -1f, 1f })
+                ModelDetails.WallRibs(b, metal, new Vector3(side * hx, 0.16f, -hz), new Vector3(side * hx, 0.16f, hz),
+                    new Vector3(side, 0f, 0f), wallTop - 0.16f, 0.9f, 0.07f, 0.035f, false);
+            ModelDetails.Pipe(b, steel, new[]
             {
-                b.Box(metal, p, new Vector3(0.36f, 0.38f, 0.5f));
-                b.Box(accent, p + Vector3.up * 0.2f, new Vector3(0.38f, 0.04f, 0.52f));
+                new Vector3(-hx - 0.24f, 0.16f, -1.25f), new Vector3(-hx - 0.24f, 2.38f, -1.25f),
+                new Vector3(-0.9f, 2.38f, -1.25f)
+            }, 0.07f, dark, Vector3.right, 0.17f);
+            ModelDetails.Vent(b, new Vector3(-hx, 1.15f, -0.5f), -90f, 0.4f, 0.3f);
+            ModelDetails.ElectricalBox(b, new Vector3(hx, 1.05f, -1.15f), 90f, 0.34f, 0.42f, 0.16f);
+            ModelDetails.WallLamp(b, new Vector3(1.05f, 1.5f, hz), 0f);
+
+            // Skrzynie z żywnością pod ścianą (pomarańczowe pokrywy, okucia).
+            foreach (Vector3 p in new[] { new Vector3(hx + 0.24f, 0.16f, 0.95f), new Vector3(hx + 0.24f, 0.16f, 0.35f), new Vector3(hx + 0.24f, 0.55f, 0.65f) })
+            {
+                ModelDetails.Crate(b, p, 0f, new Vector3(0.36f, 0.38f, 0.5f), metal);
+                b.Box(accent, p + Vector3.up * 0.39f, new Vector3(0.38f, 0.03f, 0.52f));
             }
 
             Corridor(b, -hz);
@@ -465,7 +547,9 @@ namespace MarsColony.EditorTools
         private static void RelaxRoom()
         {
             var b = new ModelBuilder();
-            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), window = b.Mat(M.Window);
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark);
+            // Pas panoramicznych szyb jest przezroczysty – przez niego widać wnętrze (sofy, telewizor, rośliny).
+            int window = b.Mat(M.Load("M_GreenhouseGlass") ?? M.Window);
             int accent = b.Mat(M.Load("M_AccentRelax")), soft = b.Mat(M.Insulation);
             // 6×6 pól: kopuła o promieniu 2,75 m.
             const float r = 2.75f, ringTop = 0.8f, domeH = 2.1f;
@@ -501,8 +585,61 @@ namespace MarsColony.EditorTools
             b.Tube(steel, dishBase, dishBase + dishDir * 0.2f, 0.06f, 0.48f, 12, true, true);
             b.Beam(dark, dishBase + dishDir * 0.2f, dishBase + dishDir * 0.55f, 0.025f);
 
+            // Na pierścieniu: skrzynki elektryczne, kratki i lampy; wymiennik ciepła w narożniku cokołu.
+            float ringR = r * Mathf.Cos(Mathf.PI / 12f);
+            void OnRing(float degrees, System.Action<Vector3, float> place)
+            {
+                float a = degrees * Mathf.Deg2Rad;
+                place(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * ringR, 90f - degrees);
+            }
+
+            OnRing(30f, (p, yaw) => ModelDetails.ElectricalBox(b, p + Vector3.up * 0.5f, yaw, 0.3f, 0.36f, 0.16f));
+            OnRing(150f, (p, yaw) => ModelDetails.Vent(b, p + Vector3.up * 0.48f, yaw, 0.45f, 0.3f));
+            OnRing(330f, (p, yaw) => ModelDetails.Vent(b, p + Vector3.up * 0.48f, yaw, 0.45f, 0.3f));
+            foreach (float deg in new[] { 60f, 120f, 240f, 300f })
+                OnRing(deg, (p, yaw) => ModelDetails.WallLamp(b, p + Vector3.up * 0.7f, yaw));
+            ModelDetails.HeatExchanger(b, new Vector3(2.32f, 0.16f, 2.32f), 45f, 0.7f, 0.4f, 0.28f);
+            RelaxInterior(b, r);
+
             Corridor(b, -r * Mathf.Cos(Mathf.PI / 12f));
             Save("RelaxRoom", b);
+        }
+
+        /// <summary>
+        /// Wnętrze pokoju relaksu (widać je przez pas szyb): podłoga z dywanem, wykładzina ścian od środka
+        /// (dwustronna – przez szybę nie widać „na wylot”), dwie sofy i fotel wokół stolika, telewizor na szafce,
+        /// lampa stojąca i rośliny. Sofa, telewizor i sukulent – modele z Poly Haven (CC0).
+        /// </summary>
+        private static void RelaxInterior(ModelBuilder b, float r)
+        {
+            int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), light = b.Mat(M.Light);
+            int accent = b.Mat(M.Load("M_AccentRelax")), lining = b.Mat(ModelDetails.InteriorLining());
+            int sofa = b.Mat(ExternalModels.Sofa), tv = b.Mat(ExternalModels.Television), succulent = b.Mat(ExternalModels.Succulent);
+            const float floorY = 0.45f;
+
+            b.Cylinder(panels, new Vector3(0f, 0.17f, 0f), new Vector3(0f, floorY, 0f), r - 0.1f, 24);
+            b.Cylinder(accent, new Vector3(0f, floorY, 0f), new Vector3(0f, floorY + 0.01f, 0f), 1.15f, 24);
+            // Wykładzina tylko na pełnej ścianie pierścienia (wyżej jest szyba – przez nią widać na zewnątrz).
+            b.Tube(lining, new Vector3(0f, floorY, 0f), new Vector3(0f, 0.86f, 0f), r - 0.06f, r - 0.06f, 24, false, false);
+
+            // Sofy i fotel wokół stolika, telewizor na szafce naprzeciwko.
+            Mesh sofaMesh = ExternalModels.Baked("Sofa_01");
+            ExternalModels.Append(b, sofa, sofaMesh, new Vector3(0f, floorY, -0.95f), 0f, 0.95f);
+            ExternalModels.Append(b, sofa, sofaMesh, new Vector3(-1.35f, floorY, 0.2f), 90f, 0.95f);
+            ExternalModels.Append(b, sofa, sofaMesh, new Vector3(1.35f, floorY, 0.2f), -90f, 0.6f);
+            b.Box(dark, new Vector3(0f, floorY + 0.36f, 0.15f), new Vector3(0.9f, 0.04f, 0.55f));
+            foreach (float x in new[] { -0.38f, 0.38f })
+                foreach (float z in new[] { -0.08f, 0.38f })
+                    b.Box(steel, new Vector3(x, floorY + 0.17f, z), new Vector3(0.04f, 0.34f, 0.04f));
+            b.Box(dark, new Vector3(0f, floorY + 0.2f, 1.75f), new Vector3(1.2f, 0.4f, 0.4f));
+            ExternalModels.Append(b, tv, ExternalModels.Baked("Television_01"), new Vector3(0f, floorY + 0.4f, 1.75f), 180f, 1.1f);
+
+            // Lampa stojąca i rośliny w doniczkach.
+            var lamp = new Vector3(-1.6f, floorY, 1.3f);
+            b.Cylinder(dark, lamp, lamp + Vector3.up * 0.03f, 0.15f, 12);
+            b.Cylinder(steel, lamp, lamp + Vector3.up * 1.15f, 0.02f, 6);
+            b.Tube(light, lamp + Vector3.up * 1.15f, lamp + Vector3.up * 1.32f, 0.2f, 0.1f, 12);
+            ExternalModels.Append(b, succulent, ExternalModels.Baked("potted_plant_04"), new Vector3(1.75f, floorY, 1.3f), 20f, 2.2f);
         }
 
         private static void OxygenGenerator()
@@ -540,6 +677,14 @@ namespace MarsColony.EditorTools
             for (int i = 0; i < 3; i++)
                 b.Box(status, new Vector3(-0.15f + i * 0.15f, 1.15f, 0.97f), new Vector3(0.08f, 0.05f, 0.03f));
 
+            // Detale: żebra na bokach, skrzynka elektryczna, kratka, lampa przy śluzie, wymiennik ciepła na dachu.
+            foreach (float side in new[] { -1f, 1f })
+                ModelDetails.WallRibs(b, dark, new Vector3(side * 1.25f, 0.16f, -1.25f), new Vector3(side * 1.25f, 0.16f, 0.95f),
+                    new Vector3(side, 0f, 0f), 1.2f, 0.5f, 0.06f, 0.035f, false);
+            ModelDetails.ElectricalBox(b, new Vector3(-1.25f, 0.85f, -0.4f), -90f, 0.34f, 0.42f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(1.25f, 0.9f, -0.4f), 90f, 0.36f, 0.26f);
+            ModelDetails.WallLamp(b, new Vector3(0.62f, 1.15f, -1.25f), 180f);
+            ModelDetails.HeatExchanger(b, new Vector3(0.55f, 1.36f, 0.25f), 0f, 0.65f, 0.34f, 0.24f);
             Airlock(b, -1.25f);
             Save("OxygenGenerator", b);
         }
@@ -581,7 +726,19 @@ namespace MarsColony.EditorTools
                 }
 
             // Szerokie okno od frontu (widok na Marsa przy bieżni) i szyld ze sztangą na szczycie dachu.
-            Window(b, new Vector3(0f, 0.95f, hz), 0f, 2.4f, 0.55f);
+            ModelDetails.RecessedWindow(b, new Vector3(0f, 0.85f, hz), 0f, 2.4f, 0.5f);
+            // Żebra na szczytowych ścianach, rura, skrzynka, kratka i lampy przy rogach frontu.
+            foreach (float side in new[] { -1f, 1f })
+                ModelDetails.WallRibs(b, metal, new Vector3(side * hx, 0.16f, -hz), new Vector3(side * hx, 0.16f, hz),
+                    new Vector3(side, 0f, 0f), wall - 0.16f, 0.9f, 0.07f, 0.035f, false);
+            ModelDetails.ElectricalBox(b, new Vector3(hx, 0.78f, -0.45f), 90f, 0.3f, 0.36f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(hx, 0.85f, 0.45f), 90f, 0.4f, 0.28f);
+            ModelDetails.Pipe(b, steel, new[]
+            {
+                new Vector3(-hx - 0.1f, 0.16f, 0.45f), new Vector3(-hx - 0.1f, wall + 0.25f, 0.45f), new Vector3(-hx + 0.05f, wall + 0.25f, 0.45f)
+            }, 0.05f, dark, Vector3.right, 0.05f);
+            ModelDetails.WallLamp(b, new Vector3(-1.5f, 1.15f, hz), 0f);
+            ModelDetails.WallLamp(b, new Vector3(1.5f, 1.15f, hz), 0f);
             const float ridge = wall + 0.92f;
             b.Box(dark, new Vector3(0f, ridge + 0.15f, 0f), new Vector3(1.0f, 0.3f, 0.06f));
             foreach (float side in new[] { -1f, 1f })
@@ -622,9 +779,23 @@ namespace MarsColony.EditorTools
 
             foreach (float z in new[] { -0.6f, 0.6f })
             {
-                Window(b, new Vector3(hx, 1.2f, z), 90f, 0.4f, 0.35f);
-                Window(b, new Vector3(-hx, 1.2f, z), -90f, 0.4f, 0.35f);
+                ModelDetails.RecessedWindow(b, new Vector3(hx, 1.2f, z), 90f, 0.4f, 0.35f);
+                ModelDetails.RecessedWindow(b, new Vector3(-hx, 1.2f, z), -90f, 0.4f, 0.35f);
             }
+
+            // Słupki na ściętych narożnikach, przewód tlenu (w kolorze ambulatorium) od tyłu, skrzynka, kratka,
+            // lampa nad krzyżem i wymiennik ciepła na dachu.
+            foreach (float x in new[] { -1f, 1f })
+                foreach (float z in new[] { -1f, 1f })
+                    b.Box(dark, new Vector3(x * 1.52f, 1.01f, z * 1.52f), new Vector3(0.08f, 1.7f, 0.08f));
+            ModelDetails.Pipe(b, accent, new[]
+            {
+                new Vector3(0.9f, 0.16f, -hz - 0.1f), new Vector3(0.9f, 1.75f, -hz - 0.1f), new Vector3(0.9f, 1.75f, -hz + 0.05f)
+            }, 0.04f, dark, Vector3.forward, 0.05f);
+            ModelDetails.ElectricalBox(b, new Vector3(-hx, 0.9f, 0f), -90f, 0.3f, 0.32f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(hx, 0.85f, 0f), 90f, 0.32f, 0.22f);
+            ModelDetails.WallLamp(b, new Vector3(0f, 1.72f, hz), 0f);
+            ModelDetails.HeatExchanger(b, new Vector3(0.45f, 2.05f, -0.85f), 0f, 0.7f, 0.36f, 0.24f);
 
             // Lampa ratunkowa i wywietrznik.
             b.Cylinder(dark, new Vector3(0.9f, 1.86f, 0.9f), new Vector3(0.9f, 2.0f, 0.9f), 0.12f, 8);
@@ -668,6 +839,20 @@ namespace MarsColony.EditorTools
                 b.Box(dark, pos + Vector3.up * 0.21f, new Vector3(0.52f, 0.03f, 0.42f));
             }
 
+            // Detale: żebra i gzyms na bokach, skrzynka elektryczna, lampa nad bramą, drabinka, wymiennik i antena na dachu.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var a0 = new Vector3(side * hx, 0.16f, -hz);
+                var a1 = new Vector3(side * hx, 0.16f, hz - 0.6f);
+                ModelDetails.WallRibs(b, dark, a0, a1, new Vector3(side, 0f, 0f), top - 0.16f, 0.75f);
+                ModelDetails.WallRail(b, dark, a0, a1, new Vector3(side, 0f, 0f), top - 0.25f, 0.06f, 0.06f);
+            }
+
+            ModelDetails.ElectricalBox(b, new Vector3(-hx, 0.85f, -0.75f), -90f, 0.36f, 0.42f, 0.16f);
+            ModelDetails.WallLamp(b, new Vector3(0f, 1.33f, hz - 0.6f), 0f);
+            ModelDetails.Ladder(b, new Vector3(hx, 0.16f, -1.2f), new Vector3(hx, top, -1.2f), Vector3.right);
+            ModelDetails.HeatExchanger(b, new Vector3(0.8f, top + 0.1f, -0.9f), 0f, 0.8f, 0.42f, 0.28f);
+            ModelDetails.Antenna(b, new Vector3(-1.3f, top + 0.1f, -1.4f), 0.6f, 0f, false);
             Airlock(b, -hz + 0.6f);
             Save("Storage", b);
         }
@@ -697,6 +882,17 @@ namespace MarsColony.EditorTools
             b.Box(status, new Vector3(-0.6f, 0.85f, 0.21f), new Vector3(0.08f, 0.05f, 0.02f));
             b.Box(status, new Vector3(-0.45f, 0.85f, 0.21f), new Vector3(0.08f, 0.05f, 0.02f));
 
+            // Detale: kolektor rur u stóp zbiorników (do budynku), skrzynka elektryczna, kratka, lampa przy śluzie.
+            ModelDetails.Pipe(b, steel, new[]
+            {
+                new Vector3(-0.8f, 0.3f, 0.3f), new Vector3(0.8f, 0.3f, 0.3f)
+            }, 0.045f);
+            foreach (float x in new[] { -0.8f, 0f, 0.8f })
+                b.Cylinder(steel, new Vector3(x, 0.3f, 0.3f), new Vector3(x, 0.3f, 0.36f), 0.035f, 8);
+            ModelDetails.Pipe(b, steel, new[] { new Vector3(0.8f, 0.3f, 0.3f), new Vector3(1.0f, 0.3f, 0.3f), new Vector3(1.0f, 0.3f, 0.18f) }, 0.045f);
+            ModelDetails.ElectricalBox(b, new Vector3(-1.25f, 0.62f, -0.55f), -90f, 0.3f, 0.34f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(1.25f, 0.62f, -0.55f), 90f, 0.34f, 0.24f);
+            ModelDetails.WallLamp(b, new Vector3(0.62f, 0.95f, -1.2f), 180f);
             Airlock(b, -1.2f);
             Save("WaterRecycler", b);
         }
@@ -790,6 +986,15 @@ namespace MarsColony.EditorTools
             b.Box(hazard, new Vector3(0.7f + 0.6f, 0.15f, 0.2f), new Vector3(0.06f, 0.01f, 2.0f));
             b.Box(light, new Vector3(0f, roof - 0.08f, 0f), new Vector3(0.6f, 0.04f, 0.1f));
 
+            // Detale: skrzynka ładowania na tylnej ścianie, korytko kablowe, lampy na słupach, szafka z narzędziami i opony.
+            ModelDetails.ElectricalBox(b, new Vector3(0f, 1.0f, -h + 0.04f), 0f, 0.42f, 0.36f, 0.12f);
+            ModelDetails.Pipe(b, dark, new[] { new Vector3(-h + 0.05f, 1.32f, -h + 0.1f), new Vector3(h - 0.05f, 1.32f, -h + 0.1f) },
+                0.035f, steel, Vector3.back, 0.03f);
+            foreach (float x in new[] { -h, h })
+                ModelDetails.WallLamp(b, new Vector3(x, 1.3f, h + 0.05f), 0f);
+            ModelDetails.Crate(b, new Vector3(-h + 0.25f, 0.15f, 0.2f), 90f, new Vector3(0.6f, 0.55f, 0.3f), metal);
+            foreach (float y in new[] { 0.27f, 0.47f })
+                b.Tube(dark, new Vector3(h - 0.3f, y, 0.6f), new Vector3(h - 0.18f, y, 0.6f), 0.18f, 0.18f, 12, true, true);
             Save("RoverGarage", b);
         }
 
@@ -826,6 +1031,13 @@ namespace MarsColony.EditorTools
                 b.Box(dark, p + Vector3.up * 0.17f, new Vector3(0.44f, 0.03f, 0.32f));
             }
 
+            // Detale: słupki na ściętych narożnikach, skrzynka elektryczna, kratka, lampa nad drzwiami.
+            foreach (float x in new[] { -1f, 1f })
+                foreach (float z in new[] { -1f, 1f })
+                    b.Box(dark, new Vector3(x * 1.62f, 0.85f, z * 1.62f), new Vector3(0.08f, 1.38f, 0.08f));
+            ModelDetails.ElectricalBox(b, new Vector3(hx, 0.95f, 0.5f), 90f, 0.34f, 0.4f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(-hx, 1.0f, 0.5f), -90f, 0.4f, 0.28f);
+            ModelDetails.WallLamp(b, new Vector3(0f, 1.43f, hz), 0f);
             Airlock(b, -hz);
             Save("FoodStorage", b);
         }
@@ -1094,7 +1306,7 @@ namespace MarsColony.EditorTools
         public static void ObservationDeck()
         {
             var b = new ModelBuilder();
-            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), plants = b.Mat(M.Plants);
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark);
             int glass = b.Mat(M.Load("M_GreenhouseGlass") ?? M.Glass), grating = b.Mat(M.Grating), soil = b.Mat(M.Ore);
             int accent = b.Mat(M.Load("M_AccentRelax") ?? M.Metal), light = b.Mat(M.Light);
             const float r = 2.7f, floorY = 0.62f, domeR = 2.45f, domeH = 2.3f;
@@ -1151,14 +1363,25 @@ namespace MarsColony.EditorTools
             b.Cylinder(dark, domeBase + Vector3.up * (domeH - 0.02f), domeBase + Vector3.up * (domeH + 0.1f), 0.25f, 10);
             b.Box(light, domeBase + Vector3.up * (domeH + 0.13f), new Vector3(0.1f, 0.06f, 0.1f));
 
-            // W środku: ławki dookoła (zwrócone na zewnątrz – na widok), donice, teleskop, drzewko.
+            // W środku: ławki i sofy dookoła (zwrócone na zewnątrz – na widok), donice z roślinami, teleskop, drzewko.
+            // Rośliny: kępy zdjęciowych liści (jak w szklarni), sofy: model z Poly Haven (CC0).
+            int leaf = b.Mat(ExternalModels.Sorrel), sofa = b.Mat(ExternalModels.Sofa);
+            Mesh Greens(int i) => AssetDatabase.LoadAssetAtPath<Mesh>($"Assets/Models/Modules/GreenhousePlants/Greens{i % 4}.asset");
             for (int i = 0; i < 6; i++)
             {
                 float yaw = i * 60f + 30f;
                 b.Push(new Vector3(0f, floorY, 0f), yaw);
-                b.Box(accent, new Vector3(0f, 0.2f, 1.25f), new Vector3(0.8f, 0.06f, 0.28f));
-                b.Box(dark, new Vector3(0f, 0.09f, 1.25f), new Vector3(0.7f, 0.18f, 0.18f));
-                b.Box(accent, new Vector3(0f, 0.36f, 1.12f), new Vector3(0.8f, 0.26f, 0.05f));
+                if (i == 0 || i == 3)
+                {
+                    ExternalModels.Append(b, sofa, ExternalModels.Baked("Sofa_01"), new Vector3(0f, 0f, 1.22f), 0f, 0.72f);
+                }
+                else
+                {
+                    b.Box(accent, new Vector3(0f, 0.2f, 1.25f), new Vector3(0.8f, 0.06f, 0.28f));
+                    b.Box(dark, new Vector3(0f, 0.09f, 1.25f), new Vector3(0.7f, 0.18f, 0.18f));
+                    b.Box(accent, new Vector3(0f, 0.36f, 1.12f), new Vector3(0.8f, 0.26f, 0.05f));
+                }
+
                 b.Pop();
             }
 
@@ -1168,14 +1391,28 @@ namespace MarsColony.EditorTools
                 var pot = new Vector3(Mathf.Cos(a) * 2.0f, floorY, Mathf.Sin(a) * 2.0f);
                 if (pot.z < -1.5f) continue;
                 b.Cylinder(panels, pot, pot + Vector3.up * 0.22f, 0.16f, 8);
-                b.Dome(plants, pot + Vector3.up * 0.22f, 0.2f, 0.3f, 8, 2);
+                b.Cylinder(soil, pot + Vector3.up * 0.22f, pot + Vector3.up * 0.23f, 0.14f, 8);
+                if (Greens(i) != null) ExternalModels.Append(b, leaf, Greens(i), pot + Vector3.up * 0.22f, i * 70f, 1.3f);
             }
 
             var planter = new Vector3(0f, floorY, 0f);
             b.Cylinder(panels, planter, planter + Vector3.up * 0.3f, 0.45f, 12);
             b.Cylinder(soil, planter + Vector3.up * 0.3f, planter + Vector3.up * 0.32f, 0.42f, 12);
             b.Cylinder(dark, planter + Vector3.up * 0.3f, planter + Vector3.up * 1.1f, 0.05f, 6);
-            b.Dome(plants, planter + Vector3.up * 0.95f, 0.45f, 0.55f, 10, 3);
+            // Korona drzewka: kilka kęp liści na różnych wysokościach + roślinki w donicy u stóp pnia.
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * 60f * Mathf.Deg2Rad;
+                Vector3 p = planter + new Vector3(Mathf.Cos(a) * 0.18f, 0.78f + (i % 3) * 0.12f, Mathf.Sin(a) * 0.18f);
+                if (Greens(i) != null) ExternalModels.Append(b, leaf, Greens(i), p, i * 53f, 2.4f);
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                float a = (i * 120f + 40f) * Mathf.Deg2Rad;
+                if (Greens(i + 1) != null)
+                    ExternalModels.Append(b, leaf, Greens(i + 1), planter + new Vector3(Mathf.Cos(a) * 0.28f, 0.32f, Mathf.Sin(a) * 0.28f), i * 90f, 1.1f);
+            }
 
             // Teleskop na trójnogu, skierowany w niebo.
             var tripod = new Vector3(1.0f, floorY, 0.9f);
@@ -1439,11 +1676,33 @@ namespace MarsColony.EditorTools
             // Komin, okna kontrolne i kontrolki.
             b.Cylinder(steel, new Vector3(1.2f, top + 0.1f, -1.3f), new Vector3(1.2f, top + 0.9f, -1.3f), 0.13f, 8);
             b.Tube(dark, new Vector3(1.2f, top + 0.9f, -1.3f), new Vector3(1.2f, top + 1.02f, -1.3f), 0.2f, 0.04f, 8);
-            Window(b, new Vector3(hx, 1.3f, -0.6f), 90f, 0.7f, 0.35f);
-            Window(b, new Vector3(-hx, 1.3f, -0.6f), -90f, 0.7f, 0.35f);
+            ModelDetails.RecessedWindow(b, new Vector3(hx, 1.3f, -0.6f), 90f, 0.7f, 0.35f);
+            ModelDetails.RecessedWindow(b, new Vector3(-hx, 1.3f, -0.6f), -90f, 0.7f, 0.35f);
             for (int i = 0; i < 3; i++)
                 b.Box(status, new Vector3(1.0f + i * 0.14f, 1.2f, front + 0.03f), new Vector3(0.08f, 0.05f, 0.02f));
 
+            // Detale: żebra na narożnikach, gzyms, barierka dachu, instalacje na tylnej ścianie, drabinka.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var a0 = new Vector3(side * hx, 0.12f, -0.3f - hz);
+                var a1 = new Vector3(side * hx, 0.12f, front);
+                ModelDetails.WallRibs(b, dark, a0, a1, new Vector3(side, 0f, 0f), top - 0.12f, 3f);
+                ModelDetails.WallRail(b, dark, a0, a1, new Vector3(side, 0f, 0f), top - 0.2f, 0.06f, 0.06f);
+            }
+
+            ModelDetails.Railing(b, new[]
+            {
+                new Vector3(-hx + 0.04f, top + 0.12f, front - 0.04f), new Vector3(hx - 0.04f, top + 0.12f, front - 0.04f),
+                new Vector3(hx - 0.04f, top + 0.12f, -0.3f - hz + 0.04f), new Vector3(-hx + 0.04f, top + 0.12f, -0.3f - hz + 0.04f)
+            }, 0.32f, true);
+            float back = -0.3f - hz;
+            ModelDetails.ElectricalBox(b, new Vector3(-0.8f, 0.95f, back), 180f, 0.4f, 0.48f, 0.12f);
+            ModelDetails.Vent(b, new Vector3(0.6f, 1.2f, back), 180f, 0.5f, 0.32f);
+            ModelDetails.Pipe(b, steel, new[]
+            {
+                new Vector3(0.1f, 0.12f, back - 0.1f), new Vector3(0.1f, top - 0.1f, back - 0.1f), new Vector3(0.1f, top - 0.1f, back + 0.02f)
+            }, 0.05f, dark, Vector3.forward, 0.05f);
+            ModelDetails.Ladder(b, new Vector3(1.3f, 0.12f, back), new Vector3(1.3f, top, back), Vector3.back);
             Save("RobotFactory", b);
         }
 
@@ -1758,6 +2017,16 @@ namespace MarsColony.EditorTools
             b.Box(metal, new Vector3(0f, 0.55f, hz + 0.02f), new Vector3(0.9f, 0.8f, 0.04f));
             b.Box(status, new Vector3(1.6f, 1.0f, -0.5f), new Vector3(0.03f, 0.08f, 0.2f));
 
+            // Detale: wymiennik ciepła na dachu, rura wentylacji po boku, skrzynka elektryczna, kratka, lampy.
+            ModelDetails.HeatExchanger(b, new Vector3(1.0f, 1.84f, 0.25f), 0f, 0.7f, 0.36f, 0.26f);
+            ModelDetails.Pipe(b, steel(b), new[]
+            {
+                new Vector3(-hx - 0.1f, 0.16f, -0.3f), new Vector3(-hx - 0.1f, 1.95f, -0.3f), new Vector3(-hx + 0.2f, 1.95f, -0.3f)
+            }, 0.06f, dark, Vector3.right, 0.04f);
+            ModelDetails.ElectricalBox(b, new Vector3(-hx, 0.75f, 0.6f), -90f, 0.34f, 0.4f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(hx, 0.9f, 0.3f), 90f, 0.5f, 0.32f);
+            ModelDetails.WallLamp(b, new Vector3(hx, 1.25f, 1.2f), 90f);
+            ModelDetails.WallLamp(b, new Vector3(-hx, 1.25f, 1.2f), -90f);
             Corridor(b, -hz);
             Save("Cinema", b);
         }
@@ -1806,6 +2075,14 @@ namespace MarsColony.EditorTools
             b.Beam(st, new Vector3(-0.3f, 0.75f, 1.6f), new Vector3(0.2f, 0.75f, 1.6f), 0.03f);
             b.Box(dark, new Vector3(-0.05f, 0.35f, 1.6f), new Vector3(0.25f, 0.03f, 0.12f));
 
+            // Detale: antena na kalenicy, skrzynka elektryczna i kratka od tyłu, rura spustowa z dachu.
+            ModelDetails.Antenna(b, new Vector3(0f, 2.47f, -1.3f), 0.7f, 30f);
+            ModelDetails.ElectricalBox(b, new Vector3(-0.95f, 0.8f, -1.65f), 180f, 0.32f, 0.38f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(0.95f, 1.1f, -1.65f), 180f, 0.4f, 0.28f);
+            ModelDetails.Pipe(b, st, new[]
+            {
+                new Vector3(hx + 0.1f, 1.94f, 1.2f), new Vector3(hx + 0.1f, 0.16f, 1.2f)
+            }, 0.04f, dark, Vector3.left, 0.06f);
             Corridor(b, -hz);
             Save("School", b);
         }
@@ -1876,6 +2153,11 @@ namespace MarsColony.EditorTools
             b.Cylinder(steel, tank + new Vector3(0.36f, 0.85f, 0f), lab + new Vector3(-labX - 0.02f, 1.0f, 1.15f), 0.05f, 6);
             b.Box(light, tank + Vector3.up * 1.36f, new Vector3(0.08f, 0.08f, 0.08f));
 
+            // Detale: skrzynka elektryczna i kratka na laboratorium, lampa przy wejściu, antena na dachu.
+            ModelDetails.ElectricalBox(b, lab + new Vector3(labX, 0.4f, 0.45f), 90f, 0.32f, 0.3f, 0.16f);
+            ModelDetails.Vent(b, lab + new Vector3(labX, 0.4f, -0.45f), 90f, 0.36f, 0.22f);
+            ModelDetails.WallLamp(b, lab + new Vector3(0.5f, 1.3f, labZ + 0.06f), 0f);
+            ModelDetails.Antenna(b, lab + new Vector3(0.85f, 0.16f + labH + 0.06f, -1.25f), 0.65f, 200f);
             Save("ResearchCenter", b);
         }
 
@@ -1922,6 +2204,14 @@ namespace MarsColony.EditorTools
                 b.Box(light, new Vector3(x, 2.64f, 2.75f), new Vector3(0.1f, 0.08f, 0.1f));
             }
 
+            // Detale: skrzynki elektryczne i kratki pod oknami parteru, rura z dachu.
+            ModelDetails.ElectricalBox(b, new Vector3(-half, 0.4f, 0.8f), -90f, 0.34f, 0.34f, 0.16f);
+            ModelDetails.Vent(b, new Vector3(-half, 0.42f, -0.8f), -90f, 0.45f, 0.26f);
+            ModelDetails.Vent(b, new Vector3(half, 0.42f, 0.8f), 90f, 0.45f, 0.26f);
+            ModelDetails.Pipe(b, steel, new[]
+            {
+                new Vector3(half + 0.1f, top, -2.05f), new Vector3(half + 0.1f, 0.16f, -2.05f)
+            }, 0.05f, dark, Vector3.left, 0.06f);
             Save("ScienceCenter", b);
         }
 
@@ -2013,15 +2303,11 @@ namespace MarsColony.EditorTools
             b.Box(hazard, new Vector3(0f, 0.12f, front - 0.12f), new Vector3(0.72f, 0.08f, 0.2f));  // stopień
         }
 
-        /// <summary>Okno: ramka ze stali i szyba, zwrócone w kierunku yaw (0 = +Z, 90 = +X).</summary>
-        private static void Window(ModelBuilder b, Vector3 position, float yaw, float width, float height)
-        {
-            int steel = b.Mat(M.Steel), window = b.Mat(M.Window);
-            b.Push(position, yaw);
-            b.Box(steel, new Vector3(0f, 0f, 0.02f), new Vector3(width + 0.12f, height + 0.12f, 0.06f));
-            b.Box(window, new Vector3(0f, 0f, 0.055f), new Vector3(width, height, 0.02f));
-            b.Pop();
-        }
+        /// <summary>
+        /// Okno zwrócone w kierunku yaw (0 = +Z, 90 = +X) – we wnęce, z ramą, parapetem i daszkiem (ModelDetails).
+        /// </summary>
+        private static void Window(ModelBuilder b, Vector3 position, float yaw, float width, float height) =>
+            ModelDetails.RecessedWindow(b, position, yaw, width, height);
 
         // =====================================================================
         // Instalacje na zewnątrz
