@@ -106,7 +106,8 @@ namespace MarsColony.EditorTools
         /// </summary>
         public static void CaptureBuilding(string module, string path, float size, float yaw, float focusHeight = 1.2f)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Modules/{module}.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Modules/{module}.prefab")
+                         ?? AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/{module}.prefab"); // pojazdy, rakieta
             if (prefab == null || Application.isPlaying) return;
             var at = new Vector3(6f, 0f, -6f);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);

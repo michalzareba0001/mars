@@ -47,6 +47,7 @@ namespace MarsColony.EditorTools
             Windows(b, window, dark);
             Hatch(b, steel, dark, light, window);
             Thrusters(b, dark, steel);
+            Details(b, b.Mat(M.Load("M_HeatTiles") ?? M.Dark), dark, steel, light);
 
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
             if (mesh == null)
@@ -279,6 +280,72 @@ namespace MarsColony.EditorTools
 
             // Antena na nosie.
             b.Cylinder(steel, Dir(200f) * 1.3f + Vector3.up * 11.6f, Dir(200f) * 1.55f + Vector3.up * 12.5f, 0.025f, 6);
+        }
+
+        /// <summary>Czy w tym miejscu tyłu kadłuba jest coś, czego płytki nie mogą zasłonić (okienka, nogi, silniczki).</summary>
+        private static bool NearPart(float angle, float y)
+        {
+            bool Near(float a, float spread) => Mathf.Abs(Mathf.DeltaAngle(angle, a)) < spread;
+            if ((Near(150f, 9f) || Near(210f, 9f)) && Mathf.Abs(y - 6.2f) < 0.35f) return true;            // okienka luku
+            if ((Near(135f, 10f) || Near(225f, 10f)) && (Mathf.Abs(y - 2.4f) < 0.35f || Mathf.Abs(y - 9.35f) < 0.4f)) return true;
+            if (Near(112f, 5f) || Near(248f, 5f)) return true;                                               // korytka kablowe
+            return false;
+        }
+
+        /// <summary>
+        /// Detale kadłuba: ciemne płytki osłony termicznej od strony nawietrznej (tył), dwa korytka kablowe z obejmami,
+        /// przewód zasilający z płyty (umbilical) i obrys luku ładunkowego nad włazem.
+        /// </summary>
+        private static void Details(ModelBuilder b, int tiles, int dark, int steel, int light)
+        {
+            ModelDetails.Sharp(b, () =>
+            {
+                // Płytki: rzędy co 0,3 m, kolejne rzędy przesunięte o pół płytki (jak na prawdziwych osłonach).
+                const float tile = 0.28f;
+                int row = 0;
+                for (float y = SkirtTop + 0.15f; y < NoseStart - 0.1f; y += 0.3f, row++)
+                {
+                    float shift = row % 2 == 0 ? 0f : 0.5f;
+                    for (int k = -7; k <= 7; k++)
+                    {
+                        float angle = 180f + (k + shift) * (tile / R) * Mathf.Rad2Deg * 1.02f;
+                        if (Mathf.Abs(angle - 180f) > 65f) continue; // cały tył kadłuba (strona nawietrzna)
+                        if (NearPart(angle, y)) continue;
+                        b.Push(Dir(angle) * R + Vector3.up * y, Quaternion.LookRotation(Dir(angle)));
+                        b.Box(tiles, new Vector3(0f, 0f, 0.008f), new Vector3(tile - 0.025f, 0.275f, 0.018f));
+                        b.Pop();
+                    }
+                }
+
+                // Korytka kablowe wzdłuż kadłuba z obejmami co metr.
+                foreach (float angle in new[] { 112f, 248f })
+                {
+                    b.Push(Dir(angle) * R, Quaternion.LookRotation(Dir(angle)));
+                    b.Box(dark, new Vector3(0f, (SkirtTop + 9.0f) / 2f, 0.035f), new Vector3(0.12f, 9.0f - SkirtTop, 0.06f));
+                    for (float y = SkirtTop + 0.5f; y < 9f; y += 1f)
+                        b.Box(steel, new Vector3(0f, y, 0.045f), new Vector3(0.17f, 0.05f, 0.07f));
+                    b.Pop();
+                }
+
+                // Obrys luku ładunkowego nad włazem (front, +Z).
+                b.Push(Dir(0f) * R, Quaternion.identity);
+                foreach (float x in new[] { -0.6f, 0.6f })
+                    b.Box(dark, new Vector3(x, 6.6f, 0.01f), new Vector3(0.04f, 1.6f, 0.03f));
+                foreach (float y in new[] { 5.8f, 7.4f })
+                    b.Box(dark, new Vector3(0f, y, 0.01f), new Vector3(1.24f, 0.04f, 0.03f));
+                b.Box(light, new Vector3(0.48f, 7.25f, 0.025f), new Vector3(0.06f, 0.06f, 0.02f));
+                b.Pop();
+            });
+
+            // Przewód zasilający z płyty do złącza nad osmaloną częścią kadłuba.
+            Vector3 d = Dir(112f);
+            ModelDetails.Pipe(b, dark, new[]
+            {
+                d * 2.25f + Vector3.up * 0.09f, d * 2.25f + Vector3.up * 0.7f, d * (R + 0.12f) + Vector3.up * 1.35f
+            }, 0.06f);
+            b.Push(d * R + Vector3.up * 1.35f, Quaternion.LookRotation(d));
+            b.Box(steel, new Vector3(0f, 0f, 0.04f), new Vector3(0.3f, 0.3f, 0.08f));
+            b.Pop();
         }
     }
 }

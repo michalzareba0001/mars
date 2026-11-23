@@ -140,6 +140,20 @@ namespace MarsColony.EditorTools
             Debug.Log("Mars Colony: detale instalacji gotowe.");
         }
 
+        /// <summary>Detale – partia 6: pojazdy i rakieta (prefaby pojazdów aktualizowane w miejscu).</summary>
+        [MenuItem("Mars Colony/Modele/Detale: pojazdy i rakieta")]
+        public static void DetailVehicles()
+        {
+            Rover();
+            TransportRoverModel();
+            Robot();
+            RocketModel.Run();
+            LevelVisualsSetup.RunFor("Rocket");
+            RealisticLookSetup.ApplyEffects();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: detale pojazdów i rakiety gotowe.");
+        }
+
         [MenuItem("Mars Colony/Modele/Wszystkie moduły")]
         public static void RunAll()
         {
@@ -1813,17 +1827,31 @@ namespace MarsColony.EditorTools
                 }
             }
 
+            // Detale: bieżnik gąsienic, akumulator na plecach z kablem, lampa na ramieniu.
+            ModelDetails.Sharp(b, () =>
+            {
+                foreach (float x in new[] { -0.22f, 0.22f })
+                    for (int i = 0; i < 8; i++)
+                        b.Box(steel, new Vector3(x, 0.185f, -0.22f + i * 0.063f), new Vector3(0.13f, 0.012f, 0.025f));
+                b.Box(dark, new Vector3(0f, 0.45f, -0.2f), new Vector3(0.26f, 0.22f, 0.08f));
+                b.Box(hazard, new Vector3(0f, 0.52f, -0.245f), new Vector3(0.2f, 0.03f, 0.01f));
+                b.Box(light, new Vector3(-0.2f, 0.6f, 0.05f), new Vector3(0.06f, 0.04f, 0.05f));
+            });
+            b.Cylinder(dark, new Vector3(0.1f, 0.38f, -0.24f), new Vector3(0.18f, 0.3f, -0.12f), 0.012f, 6);
+
             Mesh body = SaveMesh("Robot", b, "Assets/Models");
-            var root = new GameObject("Robot");
-            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
-            agent.radius = 0.3f;
-            agent.height = 1f;
-            agent.speed = 3f;
-            agent.stoppingDistance = 0.15f;
-            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
-            AddRendererChild(root, "Model", body, b);
-            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Robot.prefab");
-            Object.DestroyImmediate(root);
+            SaveVehicle("Assets/Prefabs/Robot.prefab", () =>
+            {
+                var root = new GameObject("Robot");
+                var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+                agent.radius = 0.3f;
+                agent.height = 1f;
+                agent.speed = 3f;
+                agent.stoppingDistance = 0.15f;
+                agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+                AddRendererChild(root, "Model", body, b);
+                return root;
+            }, ("Model", body, b));
         }
 
         /// <summary>
@@ -1934,17 +1962,40 @@ namespace MarsColony.EditorTools
             b.Cylinder(steel, new Vector3(0.38f, 1.16f, -0.8f), new Vector3(0.38f, 1.6f, -0.8f), 0.015f, 4);
             b.Box(light, new Vector3(0.38f, 1.61f, -0.8f), new Vector3(0.04f, 0.04f, 0.04f));
 
+            // Detale: błotniki, poręcze wzdłuż boków, drabinka i drzwi z tyłu, lampy cofania, antena z talerzem.
+            foreach (float z in new[] { -0.7f, 0f, 0.7f })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    b.Push(new Vector3(side * 0.6f, 0.515f, z), Quaternion.identity);
+                    ModelDetails.Sharp(b, () => b.Box(dark, Vector3.zero, new Vector3(0.2f, 0.02f, 0.52f)));
+                    b.Pop();
+                }
+
+            foreach (float side in new[] { -1f, 1f })
+                b.Cylinder(steel, new Vector3(side * 0.5f, 1.1f, -0.75f), new Vector3(side * 0.5f, 1.1f, 0.65f), 0.013f, 6);
+            ModelDetails.Sharp(b, () =>
+            {
+                b.Box(dark, new Vector3(0f, 0.82f, -0.96f), new Vector3(0.5f, 0.6f, 0.02f));
+                b.Box(steel, new Vector3(0.18f, 0.82f, -0.975f), new Vector3(0.05f, 0.08f, 0.02f));
+                foreach (float x in new[] { -0.38f, 0.38f })
+                    b.Box(light, new Vector3(x, 0.55f, -0.96f), new Vector3(0.1f, 0.06f, 0.02f));
+            });
+            ModelDetails.Ladder(b, new Vector3(-0.32f, 0.45f, -0.95f), new Vector3(-0.32f, 1.16f, -0.95f), Vector3.back, 0.2f);
+            ModelDetails.Antenna(b, new Vector3(-0.3f, 1.16f, 0.35f), 0.4f, 0f);
+
             Mesh body = SaveMesh("TransportRover", b, "Assets/Models");
-            var root = new GameObject("TransportRover");
-            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
-            agent.radius = 0.65f;
-            agent.height = 1.6f;
-            agent.speed = 7f;
-            agent.stoppingDistance = 0.3f;
-            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
-            AddRendererChild(root, "Model", body, b);
-            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/TransportRover.prefab");
-            Object.DestroyImmediate(root);
+            SaveVehicle("Assets/Prefabs/TransportRover.prefab", () =>
+            {
+                var root = new GameObject("TransportRover");
+                var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+                agent.radius = 0.65f;
+                agent.height = 1.6f;
+                agent.speed = 7f;
+                agent.stoppingDistance = 0.3f;
+                agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+                AddRendererChild(root, "Model", body, b);
+                return root;
+            }, ("Model", body, b));
         }
 
         /// <summary>Wieża ciśnień, zbiornik tlenu i wiatrak (i wyposażenie poziomów, które zapis modelu usuwa z prefabu).</summary>
@@ -2743,8 +2794,25 @@ namespace MarsColony.EditorTools
             // Panel słoneczny i antena na dachu kabiny.
             b.Box(steel, new Vector3(0f, 0.9f, 0.4f), new Vector3(0.6f, 0.03f, 0.42f));
             b.Box(solar, new Vector3(0f, 0.92f, 0.4f), new Vector3(0.56f, 0.01f, 0.38f));
-            b.Cylinder(steel, new Vector3(0.3f, 0.9f, 0.2f), new Vector3(0.3f, 1.35f, 0.2f), 0.015f, 4);
-            b.Box(light, new Vector3(0.3f, 1.36f, 0.2f), new Vector3(0.04f, 0.04f, 0.04f));
+
+            // Detale: błotniki nad kołami, belka świateł na dachu kabiny, poręcze, antena z talerzem, skrzynka narzędziowa.
+            foreach (float z in new[] { -0.55f, 0f, 0.55f })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    b.Push(new Vector3(side * 0.53f, 0.465f, z), Quaternion.identity);
+                    ModelDetails.Sharp(b, () => b.Box(dark, Vector3.zero, new Vector3(0.18f, 0.02f, 0.46f)));
+                    b.Pop();
+                }
+
+            ModelDetails.Sharp(b, () =>
+            {
+                b.Box(dark, new Vector3(0f, 0.9f, 0.66f), new Vector3(0.62f, 0.05f, 0.06f));
+                for (int i = 0; i < 4; i++) b.Box(light, new Vector3(-0.22f + i * 0.147f, 0.9f, 0.695f), new Vector3(0.09f, 0.035f, 0.01f));
+                b.Box(metal, new Vector3(0.43f, 0.6f, 0.3f), new Vector3(0.06f, 0.16f, 0.3f));
+            });
+            foreach (float x in new[] { -0.42f, 0.42f })
+                b.Cylinder(steel, new Vector3(x, 0.7f, 0.2f), new Vector3(x, 0.7f, 0.65f), 0.012f, 6);
+            ModelDetails.Antenna(b, new Vector3(-0.3f, 0.9f, 0.25f), 0.38f, 160f);
 
             var cargo = new ModelBuilder();
             int rock = cargo.Mat(M.Rock), ore = cargo.Mat(M.Ore);
@@ -2755,17 +2823,19 @@ namespace MarsColony.EditorTools
             Mesh body = SaveMesh("Rover", b, "Assets/Models");
             Mesh cargoMesh = SaveMesh("RoverCargo", cargo, "Assets/Models");
 
-            var root = new GameObject("Rover");
-            var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
-            agent.radius = 0.55f;
-            agent.height = 1.2f;
-            agent.speed = 5f;
-            agent.stoppingDistance = 0.2f;
-            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
-            AddRendererChild(root, "Model", body, b);
-            AddRendererChild(root, "Cargo", cargoMesh, cargo);
-            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Rover.prefab");
-            Object.DestroyImmediate(root);
+            SaveVehicle("Assets/Prefabs/Rover.prefab", () =>
+            {
+                var root = new GameObject("Rover");
+                var agent = root.AddComponent<UnityEngine.AI.NavMeshAgent>();
+                agent.radius = 0.55f;
+                agent.height = 1.2f;
+                agent.speed = 5f;
+                agent.stoppingDistance = 0.2f;
+                agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+                AddRendererChild(root, "Model", body, b);
+                AddRendererChild(root, "Cargo", cargoMesh, cargo);
+                return root;
+            }, ("Model", body, b), ("Cargo", cargoMesh, cargo));
         }
 
         /// <summary>Złoże rudy 2×2: rumowisko skał z metalicznymi grudkami (dziecko „Model” – maleje z ilością rudy).</summary>
@@ -2802,6 +2872,40 @@ namespace MarsColony.EditorTools
             mesh.name = name;
             EditorUtility.SetDirty(mesh);
             return mesh;
+        }
+
+        /// <summary>
+        /// Pojazd: jeśli prefab już jest – podmienia tylko siatki i materiały części (komponenty gry, pył spod kół
+        /// i ustawienia zostają). Jeśli go nie ma – tworzy nowy funkcją create.
+        /// </summary>
+        private static void SaveVehicle(string prefabPath, System.Func<GameObject> create, params (string child, Mesh mesh, ModelBuilder b)[] parts)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+            {
+                GameObject fresh = create();
+                PrefabUtility.SaveAsPrefabAsset(fresh, prefabPath);
+                Object.DestroyImmediate(fresh);
+                return;
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            foreach ((string child, Mesh mesh, ModelBuilder b) in parts)
+            {
+                Transform t = root.transform.Find(child);
+                if (t == null)
+                {
+                    AddRendererChild(root, child, mesh, b);
+                    continue;
+                }
+
+                t.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var materials = new Material[b.Materials.Count];
+                for (int i = 0; i < materials.Length; i++) materials[i] = b.Materials[i];
+                t.GetComponent<MeshRenderer>().sharedMaterials = materials;
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         private static void AddRendererChild(GameObject root, string name, Mesh mesh, ModelBuilder b)
