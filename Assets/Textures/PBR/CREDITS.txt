@@ -1,0 +1,7 @@
+Tekstury PBR w tym folderze pochodzą z Poly Haven (https://polyhaven.com), licencja CC0 (domena publiczna).
+Przetworzone skryptem (detale w odcieniach szarości, skała przebarwiona na rdzawo):
+- red_laterite_soil_stones -> T_PBR_Ground_*
+- metal_plate_02           -> T_PBR_Metal_*
+- concrete_floor_02        -> T_PBR_Concrete_*
+- fabric_pattern_05        -> T_PBR_Fabric_*
+- rock_boulder_dry         -> T_PBR_Rock_*

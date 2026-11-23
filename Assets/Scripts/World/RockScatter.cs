@@ -43,12 +43,19 @@ namespace MarsColony.World
             public bool Hidden;
         }
 
+        /// <summary>
+        /// Fragment mapy: dwie siatki – głazy (rzucają cień) i drobne kamyki (bez cienia: przy niskim słońcu
+        /// na zboczach dawały długie, „szumiące” smugi, a na telefonie oszczędzamy rysowanie cieni).
+        /// </summary>
         private class Chunk
         {
             public readonly List<Stone> Stones = new List<Stone>();
-            public MeshFilter Filter;
-            public Mesh Mesh;
+            public readonly MeshFilter[] Filters = new MeshFilter[2];
+            public readonly Mesh[] Meshes = new Mesh[2];
         }
+
+        /// <summary>Kształty 0–5 to głazy, 6–11 drobne kamyki.</summary>
+        private const int FirstPebbleShape = 6;
 
         private Mesh[] shapes;
         private Chunk[,] chunks;
@@ -88,7 +95,10 @@ namespace MarsColony.World
             {
                 foreach (Chunk chunk in chunks)
                 {
-                    if (chunk.Mesh != null) Destroy(chunk.Mesh);
+                    foreach (Mesh mesh in chunk.Meshes)
+                    {
+                        if (mesh != null) Destroy(mesh);
+                    }
                 }
             }
 
@@ -211,10 +221,17 @@ namespace MarsColony.World
         private readonly List<Vector2> shapeUvs = new List<Vector2>();
         private readonly List<int> shapeTriangles = new List<int>();
 
-        /// <summary>Składa wszystkie widoczne kamienie fragmentu w jedną siatkę.</summary>
+        /// <summary>Składa widoczne kamienie fragmentu: osobno głazy i drobne kamyki.</summary>
         private void Rebuild(int cx, int cz)
         {
+            Rebuild(cx, cz, false);
+            Rebuild(cx, cz, true);
+        }
+
+        private void Rebuild(int cx, int cz, bool pebbles)
+        {
             Chunk chunk = chunks[cx, cz];
+            int part = pebbles ? 1 : 0;
             vertices.Clear();
             normals.Clear();
             uvs.Clear();
@@ -222,7 +239,7 @@ namespace MarsColony.World
 
             foreach (Stone stone in chunk.Stones)
             {
-                if (stone.Hidden) continue;
+                if (stone.Hidden || (stone.Mesh >= FirstPebbleShape) != pebbles) continue;
                 Mesh shape = shapes[stone.Mesh];
                 shape.GetVertices(shapeVertices);
                 shape.GetNormals(shapeNormals);
@@ -242,23 +259,24 @@ namespace MarsColony.World
 
             if (vertices.Count == 0)
             {
-                if (chunk.Filter != null) chunk.Filter.gameObject.SetActive(false);
+                if (chunk.Filters[part] != null) chunk.Filters[part].gameObject.SetActive(false);
                 return;
             }
 
-            if (chunk.Filter == null)
+            if (chunk.Filters[part] == null)
             {
-                var go = new GameObject($"Rocks {cx},{cz}");
+                var go = new GameObject(pebbles ? $"Pebbles {cx},{cz}" : $"Rocks {cx},{cz}");
                 go.transform.SetParent(transform, false);
-                chunk.Filter = go.AddComponent<MeshFilter>();
+                chunk.Filters[part] = go.AddComponent<MeshFilter>();
                 var meshRenderer = go.AddComponent<MeshRenderer>();
                 meshRenderer.sharedMaterial = rockMaterial;
-                chunk.Mesh = new Mesh { name = go.name };
-                chunk.Filter.sharedMesh = chunk.Mesh;
+                if (pebbles) meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                chunk.Meshes[part] = new Mesh { name = go.name };
+                chunk.Filters[part].sharedMesh = chunk.Meshes[part];
             }
 
-            chunk.Filter.gameObject.SetActive(true);
-            Mesh mesh = chunk.Mesh;
+            chunk.Filters[part].gameObject.SetActive(true);
+            Mesh mesh = chunk.Meshes[part];
             mesh.Clear();
             mesh.indexFormat = vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.SetVertices(vertices);

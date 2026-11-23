@@ -53,14 +53,23 @@ namespace MarsColony.EditorTools
                 if (!(behaviour is Light)) behaviour.enabled = false;
             }
 
-            foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.hideFlags = HideFlags.DontSave;
+            // DontSave tylko w trybie edycji (żeby podgląd nie zapisał się w scenie). W trybie Play obiekt
+            // z DontSave przetrwałby wyjście z Play i został w edytorze – a potem pojawiał się w każdej grze.
+            if (!Application.isPlaying)
+            {
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.hideFlags = HideFlags.DontSave;
+            }
         }
 
         [MenuItem("Mars Colony/Grafika: usuń podgląd")]
         public static void Clear()
         {
-            var old = GameObject.Find(RootName);
-            if (old != null) Object.DestroyImmediate(old);
+            // Wszystkie kopie podglądu (także ukryte i te, które zostały po trybie Play).
+            foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go != null && go.name == RootName && go.transform.parent == null && !EditorUtility.IsPersistent(go))
+                    Object.DestroyImmediate(go);
+            }
         }
 
         /// <summary>Zrzut z kamery gry (z wygładzaniem krawędzi) do pliku PNG.</summary>

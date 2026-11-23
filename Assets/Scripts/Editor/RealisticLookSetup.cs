@@ -140,6 +140,7 @@ namespace MarsColony.EditorTools
         {
             "M_Light", "M_StatusGreen", "M_ModuleWindow", "M_Window", "M_Glass", "M_GreenhouseGlass", "M_Water",
             "M_Visor", "M_Solar", "M_Greenhouse", "M_PortMarker", "PlacementOverlay", "MarsGround",
+            "M_Beacon", "M_GrowLight", // świecące lampy – bez kurzu
             // Skafander: części ciała mają środki w stawach (biodro, kolano), więc pył „przy ziemi” wyszedłby na całych nogach.
             "M_Suit", "M_SuitDark", "M_SuitAccent"
         };
@@ -313,7 +314,11 @@ namespace MarsColony.EditorTools
                 var so = new SerializedObject(pc);
                 so.FindProperty("m_MSAA").intValue = 4;                       // gładkie krawędzie
                 so.FindProperty("m_MainLightShadowmapResolution").intValue = 4096; // ostrzejsze cienie
-                so.FindProperty("m_ShadowDistance").floatValue = 60f;
+                so.FindProperty("m_ShadowDistance").floatValue = 100f; // w grze dopasowuje go OrthoShadowFitter
+                // Kamera stoi ok. 60 m od terenu, więc pierwsze ~40% zasięgu cieni to „puste powietrze” –
+                // kaskady zaczynamy dalej, żeby szczegółowe cienie trafiły na teren.
+                so.FindProperty("m_ShadowCascadeCount").intValue = 4;
+                so.FindProperty("m_Cascade4Split").vector3Value = new Vector3(0.42f, 0.58f, 0.76f);
                 so.ApplyModifiedProperties();
                 EditorUtility.SetDirty(pc);
             }
@@ -323,6 +328,12 @@ namespace MarsColony.EditorTools
             {
                 var so = new SerializedObject(mobile);
                 so.FindProperty("m_MSAA").intValue = 2;
+                // Telefon i przeglądarka: 2 kaskady, mapa 2048, miękkie cienie w niskiej jakości.
+                so.FindProperty("m_MainLightShadowmapResolution").intValue = 2048;
+                so.FindProperty("m_ShadowDistance").floatValue = 100f;
+                so.FindProperty("m_ShadowCascadeCount").intValue = 2;
+                so.FindProperty("m_Cascade2Split").floatValue = 0.6f;
+                so.FindProperty("m_SoftShadowsSupported").boolValue = true;
                 so.ApplyModifiedProperties();
                 EditorUtility.SetDirty(mobile);
             }
@@ -415,7 +426,7 @@ namespace MarsColony.EditorTools
         // ---------- Scena: słońce, niebo, mgła, odbicia ----------
 
         /// <summary>Siła światła otoczenia w dzień – słaba, bo na Marsie rzadka atmosfera mało rozprasza światło.</summary>
-        private const float DayAmbient = 0.55f;
+        private const float DayAmbient = 0.65f;
 
         private static void ApplyScene()
         {
@@ -501,6 +512,11 @@ namespace MarsColony.EditorTools
             RenderSettings.fogColor = new Color(0.7f, 0.5f, 0.37f);
             RenderSettings.fogStartDistance = 50f;
             RenderSettings.fogEndDistance = 230f;
+
+            // Zasięg cieni dopasowany do widoku kamery z góry (inaczej cienie nie sięgały terenu).
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null && mainCamera.GetComponent<MarsColony.CameraControl.OrthoShadowFitter>() == null)
+                mainCamera.gameObject.AddComponent<MarsColony.CameraControl.OrthoShadowFitter>();
 
             // Sonda odbić nad całą mapą (metal odbija niebo i rudy teren).
             var probe = Object.FindAnyObjectByType<ReflectionProbe>();

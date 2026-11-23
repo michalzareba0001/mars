@@ -78,6 +78,14 @@ namespace MarsColony.World
         [Tooltip("Mocno utleniony, czerwony grunt (plamy)")]
         [SerializeField] private Color oxideColor = new Color(0.64f, 0.38f, 0.24f);
 
+        [Header("Wygląd: tekstura detalu (zdjęciowa, PBR)")]
+        [Tooltip("Szara tekstura detalu (średnio 0,5 = bez zmiany koloru), np. T_PBR_Ground_Detail. Puste = generowana w kodzie")]
+        [SerializeField] private Texture2D detailAlbedoTexture;
+        [Tooltip("Normal mapa detalu (zaimportowana jako Normal map), np. T_PBR_Ground_N")]
+        [SerializeField] private Texture2D detailNormalTexture;
+        [Tooltip("Siła wypukłości detalu")]
+        [SerializeField, Range(0f, 2f)] private float detailNormalStrength = 0.9f;
+
         [Header("Wygląd: tekstury")]
         [Tooltip("Rozdzielczość tekstury całej mapy (1024 = ok. 19 cm na piksel; 512 dla przeglądarki/telefonu)")]
         [SerializeField] private int macroTextureSize = 1024;
@@ -110,6 +118,10 @@ namespace MarsColony.World
         private readonly List<Hill> hills = new List<Hill>();
         private readonly List<Crater> craters = new List<Crater>();
         private bool featuresReady;
+        /// <summary>Z jakiego ziarna policzono wzgórza/kratery/dolinę (gdy ziarno się zmieni – liczymy od nowa).</summary>
+        private int featuresSeed;
+        /// <summary>Z jakiego ziarna zbudowano siatkę i tekstury terenu.</summary>
+        private int builtSeed;
         private Vector2 noiseOffset;
         private float valleyAngle, valleyOffset, valleyPhase;
 
@@ -151,6 +163,10 @@ namespace MarsColony.World
 
         private void Update()
         {
+            // Ziarno gry ustawione (albo zmienione) po zbudowaniu terenu – np. teren zbudował się jeszcze
+            // z ziarnem ze sceny. Bez tego każda gra miała tę samą mapę.
+            if (builtSeed != Seed) needsRebuild = true;
+
             if (needsRebuild)
             {
                 Rebuild();
@@ -272,8 +288,9 @@ namespace MarsColony.World
         /// </summary>
         private void EnsureFeatures()
         {
-            if (featuresReady) return;
+            if (featuresReady && featuresSeed == Seed) return;
             featuresReady = true;
+            featuresSeed = Seed;
 
             // System.Random z ziarnem – nie rusza globalnego UnityEngine.Random.
             var rng = new System.Random(Seed);
@@ -391,6 +408,7 @@ namespace MarsColony.World
         {
             needsRebuild = false;
             EnsureFeatures();
+            builtSeed = Seed;
 
             // Siatka jest w metrach, więc obiekt nie może być skalowany.
             transform.localScale = Vector3.one;
@@ -500,7 +518,9 @@ namespace MarsColony.World
             DestroySafe(normalTexture);
             DestroySafe(macroTexture);
             DestroySafe(macroNormalTexture);
-            CreateDetailTextures(out cellTexture, out normalTexture);
+            // Zdjęciowy detal (PBR) ma pierwszeństwo; generowany zostaje jako zapas, gdy pola są puste.
+            bool photoDetail = detailAlbedoTexture != null && detailNormalTexture != null;
+            if (!photoDetail) CreateDetailTextures(out cellTexture, out normalTexture);
             CreateMacroTextures(out macroTexture, out macroNormalTexture);
 
             // MaterialPropertyBlock zmienia wygląd tylko tego obiektu, bez kopiowania materiału.
@@ -515,10 +535,10 @@ namespace MarsColony.World
             propertyBlock.SetFloat("_BumpScale", 1f);
             propertyBlock.SetColor("_BaseColor", Color.white); // kolor gruntu jest już w teksturze
             Vector2 size = SizeWorld;
-            propertyBlock.SetTexture("_DetailAlbedoMap", cellTexture);
-            propertyBlock.SetTexture("_DetailNormalMap", normalTexture);
+            propertyBlock.SetTexture("_DetailAlbedoMap", photoDetail ? detailAlbedoTexture : cellTexture);
+            propertyBlock.SetTexture("_DetailNormalMap", photoDetail ? detailNormalTexture : normalTexture);
             propertyBlock.SetVector("_DetailAlbedoMap_ST", new Vector4(size.x / detailTileMeters, size.y / detailTileMeters, 0f, 0f));
-            propertyBlock.SetFloat("_DetailNormalMapScale", 1f);
+            propertyBlock.SetFloat("_DetailNormalMapScale", photoDetail ? detailNormalStrength : 1f);
             propertyBlock.SetFloat("_DetailAlbedoMapScale", 1f);
             meshRenderer.SetPropertyBlock(propertyBlock);
         }
@@ -644,10 +664,11 @@ namespace MarsColony.World
                     if (bedrockAmount > 0.001f)
                     {
                         float edge = CellEdge(px / 2.2f, z / 2.2f, crackSeed, out float cellTone);
-                        crack = 1f - Smooth(0.03f, 0.14f, edge);
-                        Color slab = bedrock * (0.9f + cellTone * 0.18f) * (0.94f + 0.12f * n3);
-                        c = Color.Lerp(c, slab, bedrockAmount * 0.85f);
-                        c *= 1f - crack * 0.55f * bedrockAmount;
+                        crack = 1f - Smooth(0.02f, 0.08f, edge);
+                        Color slab = bedrock * (0.94f + cellTone * 0.1f) * (0.94f + 0.12f * n3);
+                        // Płyty skalne delikatnie (zdjęciowy detal i tak daje fakturę) – wyraźne, ale cienkie pęknięcia.
+                        c = Color.Lerp(c, slab, bedrockAmount * 0.5f);
+                        c *= 1f - crack * 0.3f * bedrockAmount;
                     }
 
                     // Skała na stromych zboczach – z warstwami osadów.
