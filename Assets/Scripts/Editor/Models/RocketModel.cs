@@ -29,6 +29,13 @@ namespace MarsColony.EditorTools
         [MenuItem("Mars Colony/Modele/Rakieta")]
         public static void Run()
         {
+            // Rakieta ma model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasRocket)
+            {
+                BlenderModels.Rocket();
+                return;
+            }
+
             var b = new ModelBuilder();
             int hull = b.Mat(M.Load("M_RocketHull"));
             int steel = b.Mat(M.Steel);

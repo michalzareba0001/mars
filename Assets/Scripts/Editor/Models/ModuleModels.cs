@@ -225,6 +225,13 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void Bedroom()
         {
+            // Sypialnia ma model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasBedroom)
+            {
+                BlenderModels.Bedroom();
+                return;
+            }
+
             const float groundTop = 2.02f, floorHeight = 1.3f;
 
             // ---------- Parter ----------

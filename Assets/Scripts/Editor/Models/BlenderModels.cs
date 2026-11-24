@@ -42,6 +42,74 @@ namespace MarsColony.EditorTools
             { "Ore_Regolith", "M_Regolith" },
         };
 
+        private const string RocketFbx = "Assets/Models/Blender/Rocket.fbx";
+        private const string CapsuleFbx = "Assets/Models/Blender/SupplyCapsule.fbx";
+        private const string BedroomFbx = "Assets/Models/Blender/Bedroom.fbx";
+
+        public static bool HasRocket => AssetDatabase.LoadAssetAtPath<GameObject>(RocketFbx) != null;
+        public static bool HasBedroom => AssetDatabase.LoadAssetAtPath<GameObject>(BedroomFbx) != null;
+
+        /// <summary>
+        /// Rakieta: jedna siatka (kadłub, nos, klapy, nogi, silniki, płyta lądowiska) w „Visual/Model”.
+        /// Wymiary jak w modelu z kodu (promień 1,6 m, wysokość 13,83 m), więc dodatki poziomów pasują.
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Blender: rakieta")]
+        public static void Rocket()
+        {
+            if (!ImportWithOurMaterials(RocketFbx, Same("M_PadSurface", "M_Hazard", "M_DarkMetal", "M_Light",
+                    "M_RocketHull", "M_Steel", "M_HeatTiles", "M_ModuleWindow", "M_Beacon"))) return;
+            ApplyToPrefab(RocketFbx, "Assets/Prefabs/Rocket.prefab", "Visual/Model");
+            Debug.Log("Rakieta z Blendera podpięta pod Assets/Prefabs/Rocket.prefab.");
+        }
+
+        /// <summary>
+        /// Kapsuła z zaopatrzeniem: „Body” i „Parachute”. Gra barwi kolorem dostawy materiał nr 1 –
+        /// w korpusie to pas M_Accent, w spadochronie czasza (kolejność materiałów ustalona w Blenderze).
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Blender: kapsuła z zaopatrzeniem")]
+        public static void SupplyCapsule()
+        {
+            if (!ImportWithOurMaterials(CapsuleFbx, Same("M_Steel", "M_Accent", "M_HeatTiles", "M_DarkMetal",
+                    "M_Metal", "M_Hazard", "M_Light", "M_Beacon"))) return;
+            ApplyToPrefab(CapsuleFbx, "Assets/Prefabs/SupplyCapsule.prefab", "Body", "Parachute");
+            Debug.Log("Kapsuła z Blendera podpięta pod Assets/Prefabs/SupplyCapsule.prefab.");
+        }
+
+        /// <summary>
+        /// Sypialnia (wieżowiec): parter „Model”, dach „Roof” (na wysokości 2,02 m) i siatka piętra
+        /// (1,3 m) w komponencie BedroomTower – piętra składa on sam w trakcie gry.
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Blender: sypialnia")]
+        public static void Bedroom()
+        {
+            if (!ImportWithOurMaterials(BedroomFbx, Same("M_DarkMetal", "M_Steel", "M_ModulePanels", "M_AccentBedroom",
+                    "M_Insulation", "M_ModuleWindow", "M_StatusGreen", "M_ModuleMetal", "M_Light", "M_Greenhouse",
+                    "M_Grating", "M_Beacon"))) return;
+            const string prefabPath = "Assets/Prefabs/Modules/Bedroom.prefab";
+            ApplyToPrefab(BedroomFbx, prefabPath, "Model", "Roof");
+
+            Transform floor = AssetDatabase.LoadAssetAtPath<GameObject>(BedroomFbx).transform.Find("Floor");
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            var so = new SerializedObject(root.GetComponent<MarsColony.Building.BedroomTower>());
+            so.FindProperty("floorMesh").objectReferenceValue = floor.GetComponent<MeshFilter>().sharedMesh;
+            Material[] materials = floor.GetComponent<MeshRenderer>().sharedMaterials;
+            SerializedProperty list = so.FindProperty("floorMaterials");
+            list.arraySize = materials.Length;
+            for (int i = 0; i < materials.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = materials[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+            Debug.Log("Sypialnia z Blendera podpięta pod " + prefabPath + ".");
+        }
+
+        /// <summary>Materiały nazwane w Blenderze tak samo jak nasze (np. „M_Steel” → M_Steel).</summary>
+        private static Dictionary<string, string> Same(params string[] names)
+        {
+            var map = new Dictionary<string, string>();
+            foreach (string n in names) map[n] = n;
+            return map;
+        }
+
         public static bool HasRover => AssetDatabase.LoadAssetAtPath<GameObject>(RoverFbx) != null;
         public static bool HasOreDeposit => AssetDatabase.LoadAssetAtPath<GameObject>(OreDepositFbx) != null;
 
@@ -137,7 +205,8 @@ namespace MarsColony.EditorTools
             foreach (string child in children)
             {
                 // FBX z jednym obiektem: Unity kładzie siatkę na korzeniu zamiast w dziecku.
-                Transform source = fbx.transform.Find(child);
+                string sourceName = child.Substring(child.LastIndexOf('/') + 1);
+                Transform source = fbx.transform.Find(sourceName);
                 if (source == null && children.Length == 1 && fbx.GetComponent<MeshFilter>() != null) source = fbx.transform;
                 Transform target = root.transform.Find(child);
                 if (source == null || target == null)
