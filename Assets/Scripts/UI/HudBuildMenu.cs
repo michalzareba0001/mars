@@ -34,6 +34,9 @@ namespace MarsColony.UI
         private readonly ModuleSimulation simulation;
         private readonly List<(ModuleDefinition module, VisualElement card, Label requires)> cards = new List<(ModuleDefinition, VisualElement, Label)>();
         private readonly List<VisualElement> linkCards = new List<VisualElement>();
+        /// <summary>Miniatury na kartach – kolorowa albo szara sylwetka (budynek jeszcze niedostępny).</summary>
+        private readonly Dictionary<ModuleDefinition, VisualElement> thumbs = new Dictionary<ModuleDefinition, VisualElement>();
+        private readonly Dictionary<ModuleDefinition, bool> thumbLocked = new Dictionary<ModuleDefinition, bool>();
         private readonly Dictionary<string, Button> tabs = new Dictionary<string, Button>();
         /// <summary>Co było odblokowane przy ostatnim odświeżeniu (null = jeszcze nie sprawdzaliśmy).</summary>
         private HashSet<ModuleDefinition> unlocked;
@@ -152,18 +155,36 @@ namespace MarsColony.UI
             header.Add(cost);
             card.Add(header);
 
+            // Pod nagłówkiem: miniatura po lewej, opis po prawej.
+            var body = new VisualElement();
+            body.AddToClassList("module-card__body");
+            card.Add(body);
+            if (module.Icon != null)
+            {
+                var thumb = new VisualElement { pickingMode = PickingMode.Ignore };
+                thumb.AddToClassList("module-card__thumb");
+                thumb.style.backgroundImage = module.Icon;
+                body.Add(thumb);
+                thumbs[module] = thumb;
+                thumbLocked[module] = false;
+            }
+
+            var texts = new VisualElement();
+            texts.AddToClassList("module-card__texts");
+            body.Add(texts);
+
             string kind = module.Placement == ModulePlacement.Docked ? "Segment bazy (wnętrze)" : "Na zewnątrz";
             var tag = new Label($"{kind} · {module.Footprint.x}×{module.Footprint.y} pola");
             tag.AddToClassList("module-card__tag");
-            card.Add(tag);
+            texts.Add(tag);
 
             var effects = new Label(DescribeEffects(module));
             effects.AddToClassList("module-card__effects");
-            card.Add(effects);
+            texts.Add(effects);
 
             var requires = new Label();
             requires.AddToClassList("module-card__requires");
-            card.Add(requires);
+            texts.Add(requires);
 
             card.RegisterCallback<ClickEvent>(_ =>
             {
@@ -282,7 +303,9 @@ namespace MarsColony.UI
             }
             else if (linking)
             {
-                ShowActionBar(links.Current.DisplayName, links.StatusMessage, links.ConfirmText, links.CanConfirm, true);
+                // Na PC (mysz) bez przycisków: klik w cel łączy, prawy przycisk / Esc cofa.
+                ShowActionBar(links.Current.DisplayName, links.StatusMessage, links.ConfirmText, links.CanConfirm, true,
+                    links.ShowButtons);
             }
             else if (placer.IsPlacing)
             {
@@ -315,6 +338,7 @@ namespace MarsColony.UI
                 requires.EnableInClassList("hidden", open && !atLimit);
                 if (!open) requires.text = $"Wymaga: {missing}";
                 else if (atLimit) requires.text = $"Zbudowano – {limit}";
+                SetThumbLocked(module, !open);
 
                 // Nowo odblokowany (nie przy pierwszym sprawdzeniu – wtedy to stan startowy).
                 if (open && unlocked != null && !unlocked.Contains(module))
@@ -331,6 +355,15 @@ namespace MarsColony.UI
             unlocked = nowUnlocked;
         }
 
+        /// <summary>Niedostępny budynek: szara sylwetka zamiast kolorowej miniatury (zmieniamy tylko przy zmianie stanu).</summary>
+        private void SetThumbLocked(ModuleDefinition module, bool locked)
+        {
+            if (!thumbs.TryGetValue(module, out VisualElement thumb) || thumbLocked[module] == locked) return;
+            thumbLocked[module] = locked;
+            UnityEngine.Texture2D texture = locked && module.LockedIcon != null ? module.LockedIcon : module.Icon;
+            thumb.style.backgroundImage = texture;
+        }
+
         private static string TabLabel(string key)
         {
             foreach ((string k, string label) in TabList)
@@ -338,14 +371,16 @@ namespace MarsColony.UI
             return key;
         }
 
-        private void ShowActionBar(string title, string status, string confirmText, bool canConfirm, bool canCancel)
+        private void ShowActionBar(string title, string status, string confirmText, bool canConfirm, bool canCancel,
+            bool showButtons = true)
         {
             actionBar.RemoveFromClassList("hidden");
             actionTitle.text = title;
             actionStatus.text = status;
             confirmButton.text = confirmText;
             confirmButton.SetEnabled(canConfirm);
-            cancelButton.EnableInClassList("hidden", !canCancel);
+            confirmButton.EnableInClassList("hidden", !showButtons);
+            cancelButton.EnableInClassList("hidden", !canCancel || !showButtons);
         }
 
         private void OnConfirm()

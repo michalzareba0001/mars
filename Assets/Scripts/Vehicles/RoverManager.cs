@@ -36,7 +36,7 @@ namespace MarsColony.Vehicles
         public SolClock Clock => clock;
         public ResourceManager Resources => resources;
         public BuildGrid Grid => grid;
-        public bool OutdoorBanned => crew != null && crew.OutdoorBanned;
+        public bool OutdoorBanned => crew != null && crew.MustTakeShelter;
         public IReadOnlyList<Rover> Rovers => rovers;
 
         private readonly List<Rover> rovers = new List<Rover>();

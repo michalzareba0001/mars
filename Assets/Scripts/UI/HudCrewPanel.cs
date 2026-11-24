@@ -7,8 +7,9 @@ using UnityEngine.UIElements;
 namespace MarsColony.UI
 {
     /// <summary>
-    /// Karty załogi w lewym dolnym rogu: imię, specjalizacja, paski zdrowia / zmęczenia / morale
-    /// i bieżące zadanie. Klik = zaznacz, klik w zaznaczonego = pokaż go kamerą.
+    /// Karty załogi po lewej (od dołu do panelu misji, dalej przewijane): imię, specjalizacja,
+    /// paski zdrowia / zmęczenia / morale (zawsze widoczne) i bieżące zadanie.
+    /// Klik = zaznacz, klik w zaznaczonego = pokaż go kamerą.
     /// </summary>
     public class HudCrewPanel
     {
@@ -18,6 +19,7 @@ namespace MarsColony.UI
             public VisualElement Root;
             public VisualElement HealthFill, FatigueFill, MoraleFill;
             public Label HealthValue, FatigueValue, MoraleValue;
+            public Label HealthLabel, FatigueLabel, MoraleLabel;
             public Label Task;
             public Label Role;
         }
@@ -27,7 +29,14 @@ namespace MarsColony.UI
         private static readonly Color MoraleColor = new Color(1f, 0.78f, 0.29f);
         private static readonly Color BadColor = new Color(1f, 0.35f, 0.29f);
 
+        private const float TopGap = 8f;    // odstęp listy od panelu misji
+        private const float BottomGap = 12f; // jak „bottom” w .crew
+
         private readonly VisualElement container;
+        private readonly ScrollView scroll;
+        private readonly VisualElement objectives;
+        private Astronaut lastSelected;
+        private bool lastCompact;
         private readonly CrewManager crew;
         private readonly IsometricCameraController cameraController;
         private readonly List<Card> cards = new List<Card>();
@@ -35,6 +44,16 @@ namespace MarsColony.UI
         public HudCrewPanel(VisualElement root, CrewManager crew, IsometricCameraController cameraController)
         {
             container = root.Q("crew");
+            objectives = root.Q("objectives");
+            // Przewijana lista: kółko myszy, przeciąganie palcem albo pasek przewijania.
+            scroll = new ScrollView(ScrollViewMode.Vertical)
+            {
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                verticalScrollerVisibility = ScrollerVisibility.Auto,
+                touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped
+            };
+            scroll.AddToClassList("crew-scroll");
+            container.Add(scroll);
             this.crew = crew;
             this.cameraController = cameraController;
         }
@@ -44,11 +63,24 @@ namespace MarsColony.UI
             // Załoga pojawia się po lądowaniu, a z dostawami przylatują nowi – dokładamy brakujące karty.
             for (int i = cards.Count; i < crew.Members.Count; i++) cards.Add(CreateCard(crew.Members[i]));
 
-            // Przy większej załodze karty są kompaktowe (imię i zadanie), żeby zmieściły się na ekranie.
+            // Przy większej załodze karty są kompaktowe: paski w jednym wierszu z krótkimi nazwami.
             bool compact = cards.Count > 3;
-            foreach (Card card in cards) card.Root.EnableInClassList("crew-card--compact", compact);
+            if (compact != lastCompact)
+            {
+                lastCompact = compact;
+                foreach (Card card in cards) SetCompact(card, compact);
+            }
 
             foreach (Card card in cards) RefreshCard(card);
+            LimitHeight();
+
+            // Zaznaczony na mapie astronauta – przewijamy listę do jego karty.
+            if (crew.Selected != lastSelected)
+            {
+                lastSelected = crew.Selected;
+                Card selected = cards.Find(c => c.Astronaut == lastSelected);
+                if (selected != null) scroll.ScrollTo(selected.Root);
+            }
         }
 
         private Card CreateCard(Astronaut astronaut)
@@ -68,24 +100,28 @@ namespace MarsColony.UI
             header.Add(card.Role);
 
             card.Root.Add(header);
-            card.Root.Add(CreateStat("Zdrowie", HealthColor, out card.HealthFill, out card.HealthValue));
-            card.Root.Add(CreateStat("Zmęczenie", FatigueColor, out card.FatigueFill, out card.FatigueValue));
-            card.Root.Add(CreateStat("Morale", MoraleColor, out card.MoraleFill, out card.MoraleValue));
+            var stats = new VisualElement();
+            stats.AddToClassList("crew-card__stats");
+            stats.Add(CreateStat(HealthColor, out card.HealthLabel, out card.HealthFill, out card.HealthValue));
+            stats.Add(CreateStat(FatigueColor, out card.FatigueLabel, out card.FatigueFill, out card.FatigueValue));
+            stats.Add(CreateStat(MoraleColor, out card.MoraleLabel, out card.MoraleFill, out card.MoraleValue));
+            card.Root.Add(stats);
 
             card.Task = new Label();
             card.Task.AddToClassList("crew-card__task");
             card.Root.Add(card.Task);
 
             card.Root.RegisterCallback<ClickEvent>(_ => OnCardClicked(astronaut));
-            container.Add(card.Root);
+            scroll.Add(card.Root);
+            SetCompact(card, lastCompact);
             return card;
         }
 
-        private static VisualElement CreateStat(string label, Color color, out VisualElement fill, out Label value)
+        private static VisualElement CreateStat(Color color, out Label name, out VisualElement fill, out Label value)
         {
             var row = new VisualElement();
             row.AddToClassList("stat");
-            var name = new Label(label);
+            name = new Label();
             name.AddToClassList("stat__label");
             row.Add(name);
 
@@ -103,10 +139,32 @@ namespace MarsColony.UI
             return row;
         }
 
+        /// <summary>Pełne nazwy pasków albo skróty w trybie kompaktowym (paski obok siebie).</summary>
+        private static void SetCompact(Card card, bool compact)
+        {
+            card.Root.EnableInClassList("crew-card--compact", compact);
+            card.HealthLabel.text = compact ? "Zdr" : "Zdrowie";
+            card.FatigueLabel.text = compact ? "Zm" : "Zmęczenie";
+            card.MoraleLabel.text = compact ? "Mor" : "Morale";
+        }
+
+        /// <summary>Lista sięga najwyżej do panelu misji – wyżej się przewija.</summary>
+        private void LimitHeight()
+        {
+            VisualElement parent = container.parent;
+            if (parent == null || float.IsNaN(parent.layout.height) || parent.layout.height <= 0f) return;
+            float top = 106f;
+            if (objectives != null && objectives.resolvedStyle.display != DisplayStyle.None
+                && !objectives.ClassListContains("hidden") && objectives.layout.height > 0f)
+                top = objectives.layout.yMax;
+            float max = Mathf.Max(120f, parent.layout.height - top - TopGap - BottomGap);
+            if (Mathf.Abs(container.resolvedStyle.maxHeight.value - max) > 0.5f) container.style.maxHeight = max;
+        }
+
         private void RefreshCard(Card card)
         {
             Astronaut a = card.Astronaut;
-            card.Root.EnableInClassList("crew-card--selected", a == crew.Selected);
+            card.Root.EnableInClassList("crew-card--selected", crew.IsSelected(a));
             card.Root.EnableInClassList("crew-card--dead", a.IsDead);
 
             SetStat(card.HealthFill, card.HealthValue, a.Health, a.Health < 40f ? BadColor : HealthColor);
@@ -128,7 +186,15 @@ namespace MarsColony.UI
         private void OnCardClicked(Astronaut astronaut)
         {
             if (astronaut.IsDead) return;
-            if (crew.Selected == astronaut)
+            // Shift+klik w kartę: dodaje do zaznaczonych albo usuwa (rozkaz dla grupy).
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.shiftKey.isPressed)
+            {
+                crew.ToggleSelected(astronaut);
+                return;
+            }
+
+            if (crew.Selected == astronaut && crew.SelectedAll.Count == 1)
             {
                 // Drugi klik w zaznaczonego – kamera pokazuje, gdzie jest.
                 if (cameraController != null) cameraController.FocusOn(astronaut.transform.position);

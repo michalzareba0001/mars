@@ -66,12 +66,14 @@ Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 2. Woda – ekstraktor w dolinie, podłączony kablem i rurą.
 3. Sypialnia.
 4. Kuchnia i higiena – kuchnia (prysznice opcjonalnie).
-5. Przygotowania na drugą misję – łóżka dla 6 osób i generator tlenu (oba opcjonalne), przylot statku.
-6. Katastrofa – rozebrać wrak na materiały.
-7. Trzy miesiące samotności – szklarnia i generator tlenu.
-8. Własne materiały – warsztat i garaż łazików (oba podłączone kablem).
-9. Lądowisko – gotowe na przylot pierwszej dostawy.
-10. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
+5. Przed burzą – wiatrak i stacja meteo (najlepiej na wzniesieniu), oba podłączone kablem.
+6. Ambulatorium – segment bazy.
+7. Przygotowania na drugą misję – łóżka dla 6 osób i generator tlenu (oba opcjonalne), przylot statku.
+8. Katastrofa – rozebrać wrak na materiały.
+9. Trzy miesiące samotności – szklarnia i generator tlenu.
+10. Własne materiały – warsztat i garaż łazików (oba podłączone kablem).
+11. Lądowisko – gotowe na przylot pierwszej dostawy.
+12. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
 
 **Fabuła – transmisje.** Historię opowiadają transmisje radiowe w oknie na dole ekranu (gra stoi, dopóki gracz nie
 przeczyta; „Dalej”, stuknięcie w okno, Enter lub spacja). Mówią dwie postacie:
@@ -192,6 +194,9 @@ najpierw (może pracować pełna obsada, np. 3 osoby przy budowie), roboty też 
 ### Śmierć i cmentarz
 
 - Śmierć jest ostateczna. Ciało zostaje tam, gdzie astronauta zmarł. **Niepochowane ciało obniża morale wszystkich** (−2 na sol za każde, najwyżej 3).
+- Bez cmentarza ciała nie zostają w bazie: kto zmarł w środku (baza, hala) albo leży tuż przy bazie, tego załoga **wynosi poza bazę**
+  („Wynieś ciało”: przygotowanie 0,5 h i przeniesienie) na miejsce dla zmarłych po drugiej stronie rakiety niż segmenty – ciała leżą
+  tam w rzędzie i czekają na cmentarz (wciąż obniżają morale). Ciała daleko w terenie zostają, gdzie są.
 - Gdy stoi **cmentarz** z wolnym miejscem, na tablicy zadań pojawia się „Pochówek”: astronauta przygotowuje ciało (0,5 h), niesie je
   na cmentarz i chowa (2 h). Pojawia się grób z nagrobkiem, a cała załoga dostaje +3 morale (pożegnanie).
 - Cmentarz ma 3 poziomy po 12 miejsc: groby w ziemi, nisze w ścianie kolumbarium, nisze przy pawilonie pamięci.
@@ -369,7 +374,7 @@ nie je i nie śpi, ale zużywa prąd i pracuje trochę wolniej niż człowiek (8
 | Kopalnia | Tylko krater (do 150%) | Kabel (prąd) + tory **do warsztatu** (ruda, wagonik); 4 t rudy/sol; dostępna od warsztatu poz. 2 |
 | Warsztat | Dowolny (4×8) | Kabel; tory z kopalni przyjmuje, ale ich nie wymaga (rudę dowożą też łaziki) |
 | Lądowisko | Płaski teren | –; płyta 10×10 pól |
-| Stacja meteo | Dowolny | Kabel; prognoza burzy o 3 sole wcześniej i burza krótsza o 1 sol (min. 1 sol) |
+| Stacja meteo | Najlepiej wzniesienie | Kabel; alarm ok. 3 h przed burzą (na wzniesieniu do 4 h, w dolinie krócej), prognoza burzy o 3 sole wcześniej i burza krótsza o 1 sol (min. 1 sol) |
 | Garaż łazików | Dowolny | Kabel (ładowanie); pierwszy łazik w cenie garażu (składa się sam), kolejne zleca się ręcznie (bez obsługi); +2 łaziki, baza dla łazików |
 | Zbiornik tlenu | Dowolny (4×4, kula na nogach, ok. 8 m – podobny do wieży ciśnień) | Rura (tlen płynie rurami); +400 kg tlenu (rakieta mieści 120 kg) |
 | Wieża ciśnień | Dowolny (4×4, ok. 8,6 m wysokości) | Rura; +800 L wody (rakieta mieści 500 L) |
@@ -468,7 +473,7 @@ Głównym przeciwnikiem jest planeta. Większość zdarzeń gra zapowiada z wypr
 
 | Zdarzenie | Ostrzeżenie | Skutki | Jak się przygotować |
 | --- | --- | --- | --- |
-| Burza piaskowa | 2–3 sole | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×1,5), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje; kto zostanie poza bazą (nie w hali ani łaziku), traci 10 zdrowia/h i ginie po 6 h (w cyklonie 2× szybciej) | Naładowana bateria, wiatraki, zapasy pod dachem |
+| Burza piaskowa | Prognoza 2–3 sole; alarm „nadciąga” – bez stacji meteo 0,5 h, ze stacją ok. 3 h (na wzniesieniu do 4 h): załoga rzuca pracę i biegnie do bazy albo najbliższej hali | Średnio 2 razy w miesiącu, trwa 2–5 soli: panele nie dają prądu (wiatraki ×1,5), zakaz wyjść i budowy na zewnątrz; zwykła burza paneli nie uszkadza ani nie zasypuje; kto zostanie poza bazą (nie w hali ani łaziku), traci 10 zdrowia/h i ginie po 6 h (w cyklonie 2× szybciej) | Naładowana bateria, wiatraki, zapasy pod dachem |
 | Cyklon piaskowy | 2–3 sole (stacja meteo +3) | Co 3–6 miesięcy (90–180 soli) zamiast zwykłej burzy; trwa 5–7 soli (meteo nie skróci poniżej 5): panele bez prądu, zakaz wyjść, ok. 35% budynków się psuje (dłuższa naprawa), ok. 35% kabli, rur i torów zostaje rozerwanych w połowie – trzeba je ułożyć ponownie; po cyklonie panele całkiem zasypane | Pełne baterie, części zamienne, roboty (naprawiają mimo cyklonu) |
 | Trzęsienie ziemi | Brak | Uszkodzone moduły i korytarze, wycieki wody lub tlenu | Części zamienne, inżynier w gotowości |
 | Burza słoneczna | 1 sol | Promieniowanie dla osób na zewnątrz, opóźnienie dostawy | Schron, praca wewnątrz |
@@ -601,7 +606,8 @@ Obrót kamery: mysz – przeciągnięcie środkowym albo lewym i prawym przycisk
 | Przybliżanie | Rozsunięcie dwóch palców | Kółko myszy |
 | Obrót widoku | Przycisk obrotu o 90° | Q / E |
 | Wybór postaci lub modułu | Stuknięcie | Klik |
-| Zlecenie zadania | Stuknięcie w cel, potem akcja z menu | Prawy klik na cel |
+| Zaznaczenie kilku postaci | Przytrzymanie palca (0,4 s) i przeciągnięcie – ramka | Shift + przeciąganie – ramka; Shift + klik dodaje / usuwa |
+| Zlecenie zadania (jednej osobie albo grupie) | Stuknięcie w cel | Prawy klik na cel (w miejscu celu miga znacznik) |
 | Budowa | Wybór z menu, przeciągnięcie na siatkę, zatwierdzenie | To samo myszką |
 | Pauza | Przycisk | Spacja |
 

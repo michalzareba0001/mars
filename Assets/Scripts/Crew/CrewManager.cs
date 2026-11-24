@@ -38,7 +38,7 @@ namespace MarsColony.Crew
         public event Action SelectionChanged;
         /// <summary>Np. śmierć astronauty – do pokazania graczowi.</summary>
         public event Action<string> Announcement;
-        /// <summary>Gracz kliknął segment bazy – pokaż panel „Co robi załoga”.</summary>
+        /// <summary>Gracz kliknął rakietę – pokaż panel „Co robi załoga”.</summary>
         public event Action BasePanelRequested;
         /// <summary>Gracz kliknął budynek – pokaż panel budynku (poziom, ulepszenie).</summary>
         public event Action<ModuleRuntime> BuildingPanelRequested;
@@ -51,7 +51,14 @@ namespace MarsColony.Crew
         public IReadOnlyList<Astronaut> Members => members;
         /// <summary>Tablica wolnych zadań (budowy, naprawy...) – z niej biorą pracę też roboty.</summary>
         public IReadOnlyList<CrewTask> Board => board;
-        public Astronaut Selected { get; private set; }
+        /// <summary>Pierwszy z zaznaczonych (panele, skróty testowe) – null, gdy nikt nie jest zaznaczony.</summary>
+        public Astronaut Selected => selection.Count > 0 ? selection[0] : null;
+        /// <summary>Wszyscy zaznaczeni (ramka, Shift+klik) – rozkaz dostaje cała grupa.</summary>
+        public IReadOnlyList<Astronaut> SelectedAll => selection;
+        public bool IsSelected(Astronaut astronaut) => astronaut != null && selection.Contains(astronaut);
+        /// <summary>Materiał znaczników (zaznaczenie, cel rozkazu).</summary>
+        public Material MarkerMaterial => markerMaterial;
+        private readonly List<Astronaut> selection = new List<Astronaut>();
         /// <summary>Łaziki transportowe (null, gdy ich nie ma na scenie).</summary>
         public MarsColony.Vehicles.TransportManager Transport => transport;
 
@@ -60,6 +67,12 @@ namespace MarsColony.Crew
         /// albo czeka w kwaterach. Ustawia to system zdarzeń.
         /// </summary>
         public bool OutdoorBanned { get; set; }
+
+        /// <summary>Front burzy nadciąga (kilka godzin przed nią) – załoga już chowa się do schronień. Ustawia system zdarzeń.</summary>
+        public bool StormApproaching { get; set; }
+
+        /// <summary>Trzeba się schronić: trwa burza albo właśnie nadciąga. Prace na zewnątrz wstrzymane.</summary>
+        public bool MustTakeShelter => OutdoorBanned || StormApproaching;
 
         /// <summary>Trwa cyklon (groźniejszy dla osób na zewnątrz niż zwykła burza). Ustawia system zdarzeń.</summary>
         public bool CycloneActive { get; set; }
@@ -363,13 +376,40 @@ namespace MarsColony.Crew
             return beds;
         }
 
+        /// <summary>Zaznacza jedną osobę (null = odznacza wszystkich).</summary>
         public void Select(Astronaut astronaut)
         {
             if (astronaut != null && astronaut.IsDead) astronaut = null;
-            if (Selected == astronaut) return;
-            if (Selected != null) Selected.SetSelected(false);
-            Selected = astronaut;
-            if (Selected != null) Selected.SetSelected(true);
+            if (selection.Count == (astronaut != null ? 1 : 0) && (astronaut == null || selection[0] == astronaut)) return;
+            SetSelection(astronaut != null ? new[] { astronaut } : System.Array.Empty<Astronaut>());
+        }
+
+        /// <summary>Zaznacza grupę (np. ramką). Zmarli są pomijani.</summary>
+        public void SetSelection(IEnumerable<Astronaut> astronauts)
+        {
+            foreach (Astronaut a in selection) if (a != null) a.SetSelected(false);
+            selection.Clear();
+            foreach (Astronaut a in astronauts)
+            {
+                if (a == null || a.IsDead || selection.Contains(a)) continue;
+                selection.Add(a);
+                a.SetSelected(true);
+            }
+
+            SelectionChanged?.Invoke();
+        }
+
+        /// <summary>Shift+klik: dodaje osobę do zaznaczonych albo ją z nich usuwa.</summary>
+        public void ToggleSelected(Astronaut astronaut)
+        {
+            if (astronaut == null || astronaut.IsDead) return;
+            if (selection.Remove(astronaut)) astronaut.SetSelected(false);
+            else
+            {
+                selection.Add(astronaut);
+                astronaut.SetSelected(true);
+            }
+
             SelectionChanged?.Invoke();
         }
 
@@ -395,7 +435,11 @@ namespace MarsColony.Crew
                 if (!other.IsDead) other.ChangeMorale(-settings.MoraleLossOnDeath * GetMoraleLossMultiplier());
             }
 
-            if (Selected == astronaut) Select(null);
+            if (selection.Remove(astronaut))
+            {
+                astronaut.SetSelected(false);
+                SelectionChanged?.Invoke();
+            }
             if (astronaut.Workplace != null) AssignWorkplace(astronaut, null);
             GameSounds.Play(GameSound.Death);
             string message = string.IsNullOrEmpty(cause)
@@ -635,7 +679,7 @@ namespace MarsColony.Crew
             if (astronaut.IsPatient) return GetTreatmentTask(astronaut);
             if (astronaut.IsChild) return null; // dzieci nie pracują
             // Rozkaz z panelu załogi – przed pracą w budynku i tablicą (w burzę czeka, jeśli jest na zewnątrz).
-            if (astronaut.HasActiveOrder && !(OutdoorBanned && astronaut.PersonalOrder.IsOutdoor)) return astronaut.PersonalOrder;
+            if (astronaut.HasActiveOrder && !(MustTakeShelter && astronaut.PersonalOrder.IsOutdoor)) return astronaut.PersonalOrder;
             if (astronaut.Workplace != null) return GetWorkplaceTask(astronaut);
 
             CrewTask best = null;
@@ -646,7 +690,7 @@ namespace MarsColony.Crew
                 // Zadanie z priorytetem może dostać pełną obsadę (np. 3 osoby przy budowie), zwykłe – mniej.
                 int limit = IsPriority(task) ? task.MaxWorkers : Mathf.Min(task.MaxWorkers, AutoWorkerLimit);
                 if (task.Workers.Count >= limit) continue;
-                if (OutdoorBanned && task.IsOutdoor) continue;
+                if (MustTakeShelter && task.IsOutdoor) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
                 float bonus = astronaut.Specialization != null ? astronaut.Specialization.GetMultiplier(task.Type) : 1f;
@@ -684,7 +728,7 @@ namespace MarsColony.Crew
                 bool pull = IsPriority(task) && !currentIsPriority && task.Workers.Count < task.MaxWorkers;
                 if (task.Workers.Count > 0 && !pull) continue;
                 if (currentIsPriority && !IsPriority(task)) continue; // od priorytetu nie odchodzi do zwykłej pracy
-                if (OutdoorBanned && task.IsOutdoor) continue;
+                if (MustTakeShelter && task.IsOutdoor) continue;
                 if (!shared && PriorityOf(task) <= PriorityOf(current)) continue;
 
                 float distance = Vector3.Distance(astronaut.transform.position, task.GetWorkPosition(astronaut.transform.position));
@@ -775,7 +819,7 @@ namespace MarsColony.Crew
             if (workplace.IsBroken)
             {
                 CrewTask repair = GetRepairTask(workplace, false);
-                return OutdoorBanned && repair.IsOutdoor ? null : repair;
+                return MustTakeShelter && repair.IsOutdoor ? null : repair;
             }
 
             if (!staffTasks.TryGetValue(workplace, out StaffTask task))
@@ -784,7 +828,7 @@ namespace MarsColony.Crew
                 staffTasks[workplace] = task;
             }
 
-            return OutdoorBanned && task.IsOutdoor ? null : task;
+            return MustTakeShelter && task.IsOutdoor ? null : task;
         }
 
         public CrewTask GetDismantleTask(NetworkLink link)
@@ -988,6 +1032,33 @@ namespace MarsColony.Crew
         }
 
         public CrewTask CreateMoveTask(Vector3 destination) => new MoveTask(destination);
+
+        /// <summary>
+        /// Ucieczka przed burzą: najbliższe schronienie – baza (wtedy od razu czynność w środku: sen, posiłek...)
+        /// albo hala na zewnątrz z obsługą (szklarnia, warsztat), w której można przeczekać burzę.
+        /// </summary>
+        public CrewTask CreateShelterTask(Astronaut astronaut)
+        {
+            Vector3 from = astronaut.transform.position;
+            ModuleRuntime rocket = null, hall = null;
+            float hallDistance = float.MaxValue;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module.IsRocket) rocket = module;
+                if (module.IsBaseSegment || !module.Definition.NeedsStaff) continue;
+                float distance = Vector3.Distance(from, grid.GetApproachPoint(module.Area, from));
+                if (distance < hallDistance)
+                {
+                    hallDistance = distance;
+                    hall = module;
+                }
+            }
+
+            float baseDistance = rocket != null ? Vector3.Distance(from, GetBaseEntrance(from, rocket)) : float.MaxValue;
+            if (hall != null && hallDistance < baseDistance) return new ShelterTask(hall, grid, this);
+            if (rocket == null) return null;
+            return CreateIdleActivity(astronaut) ?? (CrewTask)new ShelterTask(rocket, grid, this);
+        }
 
         // ---------- Miejsca w budynkach (np. prysznice: 4 osoby na poziom) ----------
 

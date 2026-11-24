@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 04a_StormPrep
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: "Przed burz\u0105"
+  hint: "Oko\u0142o sola 35 przyjdzie pierwsza burza piaskowa: panele przestan\u0105 dawa\u0107 pr\u0105d, a kto zostanie na zewn\u0105trz, traci zdrowie. Postaw wiatrak \u2013 kr\u0119ci si\u0119 dzie\u0144 i noc, a w burzy daje wi\u0119cej pr\u0105du. Potem stacj\u0119 meteo, najlepiej na wzniesieniu (zielone pola): og\u0142osi alarm na kilka godzin przed burz\u0105, \u017Ceby za\u0142oga zd\u0105\u017Cy\u0142a si\u0119 schowa\u0107 (bez niej front wida\u0107 dopiero w ostatniej chwili). Oba budynki pod\u0142\u0105cz kablem."
+  objectives:
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: eece99d8814cceadd92b0b47b67ee9c2, type: 2}
+    count: 1
+    mustBeConnected: 1
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+  - type: 0
+    label: Stacja meteo (najlepiej na wzniesieniu)
+    optional: 0
+    module: {fileID: 11400000, guid: 1a1c2c23752e4c7209737e7b32b7c2c6, type: 2}
+    count: 1
+    mustBeConnected: 1
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1

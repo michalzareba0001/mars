@@ -19,6 +19,9 @@ namespace MarsColony.Building
         private MaterialPropertyBlock block;
         private float baseHeight;
 
+        /// <summary>Wysokość znacznika nad modułem (nad najwyższym punktem modelu) – tam stoi też ikonka obsady.</summary>
+        public float BaseHeight => baseHeight;
+
         public static ShortageIndicator Create(Transform module, Material material)
         {
             var go = new GameObject("ShortageIndicator", typeof(MeshFilter), typeof(MeshRenderer), typeof(ShortageIndicator));

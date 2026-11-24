@@ -327,12 +327,55 @@ Button:disabled {
     font-size: 26px;
 }
 
+/* Ramka zaznaczania astronautów (Shift + przeciąganie / przytrzymanie palca) */
+.selection-box {
+    position: absolute;
+    border-width: 2px;
+    border-color: rgba(110, 255, 140, 0.95);
+    background-color: rgba(110, 255, 140, 0.12);
+}
+
 /* ---------- Karty załogi ---------- */
 .crew {
     position: absolute;
     left: 12px;
     bottom: 12px;
-    flex-direction: column-reverse;
+    /* max-height ustawia kod (do panelu misji) – wyżej lista się przewija */
+}
+
+.crew-scroll {
+    flex-shrink: 1;
+}
+
+/* Pasek przewijania listy załogi: wąski, ciemny, bez strzałek */
+.crew-scroll .unity-scroller--vertical {
+    width: 10px;
+    margin-left: 4px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.crew-scroll .unity-scroller__low-button,
+.crew-scroll .unity-scroller__high-button {
+    display: none;
+}
+
+.crew-scroll .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 0;
+    border-radius: 5px;
+}
+
+.crew-scroll .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(255, 255, 255, 0.35);
+    border-width: 0;
+    border-radius: 5px;
+    width: 10px;
+    left: 0;
+}
+
+.crew-scroll .unity-scroller--vertical .unity-base-slider__drag-container {
+    margin: 0;
 }
 
 .crew-card {
@@ -652,6 +695,27 @@ Button:disabled {
 .module-card__effects {
     font-size: 14px;
     white-space: normal;
+}
+
+/* Miniatura budynku po lewej, opis po prawej */
+.module-card__body {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 4px;
+}
+
+.module-card__thumb {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    margin-right: 8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.module-card__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
 }
 
 /* ---------- Pasek akcji ---------- */
@@ -1174,8 +1238,23 @@ Button:disabled {
     padding: 4px 10px;
 }
 
+/* Kompaktowo: trzy paski w jednym wierszu (statystyki zawsze widać) */
+.crew-card--compact .crew-card__stats {
+    flex-direction: row;
+}
+
 .crew-card--compact .stat {
-    display: none;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 10px;
+}
+
+.crew-card--compact .stat__label {
+    width: 30px;
+}
+
+.crew-card--compact .stat__value {
+    width: 26px;
 }
 
 .crew-card--compact .crew-card__header {

@@ -86,6 +86,8 @@ namespace MarsColony.Building
         public float HealingBonus => Definition.HealingBonus * LevelData.Effect;
         public float ChildGrowthBonus => Definition.ChildGrowthBonus * LevelData.Effect;
         public float StormWarningBonusSols => Definition.StormWarningBonusSols * LevelData.Effect;
+        /// <summary>Stacja meteo: alarm przed burzą (godziny) – na wzniesieniu wcześniej, w dolinie później.</summary>
+        public float StormAlarmHours => Definition.StormAlarmHours * LevelData.Effect * Mathf.Min(TerrainEfficiency, 1.35f);
         public float StormShortenSols => Definition.StormShortenSols * LevelData.Effect;
         public int RoverCapacity => Definition.RoverCapacity > 0 ? Definition.RoverCapacity + LevelData.extraVehicles : 0;
         public int RobotCapacity => Definition.RobotCapacity > 0 ? Definition.RobotCapacity + LevelData.extraVehicles : 0;
@@ -198,14 +200,22 @@ namespace MarsColony.Building
             }
 
             foreach (Object key in staffExpired) staffWork.Remove(key);
+            bool wasStaffed = IsStaffed;
             StaffPresent = Mathf.Min(present, MaxWorkers);
             StaffEfficiency = efficiency / MaxWorkers;
+            if (wasStaffed != IsStaffed || !staffIndicatorChecked)
+            {
+                staffIndicatorChecked = true;
+                RefreshIndicator();
+            }
         }
 
         /// <summary>Symulacja, do której należy moduł (zegar, mnożniki).</summary>
         public ModuleSimulation Simulation => simulation;
 
         private ShortageIndicator indicator;
+        private StaffIndicator staffIndicator;
+        private bool staffIndicatorChecked;
         private ModuleSimulation simulation;
         private float repairHoursTotal;
 
@@ -217,6 +227,8 @@ namespace MarsColony.Building
             simulation = owner;
             CareHours = CareCapacity; // świeżo zbudowany moduł ma zapas opieki na sol
             indicator = ShortageIndicator.Create(transform, indicatorMaterial);
+            // Ikonka „brak obsady” – tylko budynki, które potrzebują pracowników (szklarnia, warsztat...).
+            if (definition.NeedsStaff) staffIndicator = StaffIndicator.Create(transform, indicatorMaterial, indicator.BaseHeight);
             ApplyLevelVisual();
         }
 
@@ -465,6 +477,7 @@ namespace MarsColony.Building
         {
             // Znacznik braku nad modułem jest osobnym obiektem – sprzątamy go razem z modułem.
             if (indicator != null) Destroy(indicator.gameObject);
+            if (staffIndicator != null) Destroy(staffIndicator.gameObject);
         }
 
         private void RefreshIndicator()
@@ -472,6 +485,8 @@ namespace MarsColony.Building
             if (indicator == null) return;
             if (IsBroken) indicator.Show(true, BrokenColor);
             else indicator.Show(!HasInputs, MissingResource != null ? MissingResource.Color : Color.red);
+            // Brak obsady pokazujemy, gdy to jedyny powód przestoju (inaczej romb braku/awarii ma pierwszeństwo).
+            if (staffIndicator != null) staffIndicator.Show(!IsBroken && HasInputs && !IsStaffed);
         }
     }
 }

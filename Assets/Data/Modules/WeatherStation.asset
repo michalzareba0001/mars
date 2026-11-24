@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WeatherStation
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: Stacja meteo
-  description: "Na zewn\u0105trz. Prognoza burzy piaskowej o 3 sole wcze\u015Bniej i burza kr\xF3tsza o 1 sol. Potrzebuje kabla."
+  description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Alarm ok. 3 h przed burz\u0105 piaskow\u0105 (na wzniesieniu do 4 h, w dolinie kr\xF3cej), \u017Ceby za\u0142oga zd\u0105\u017Cy\u0142a si\u0119 schowa\u0107 \u2013 bez stacji front wida\u0107 dopiero w ostatniej chwili. Prognoza burzy o 3 sole wcze\u015Bniej i burza kr\xF3tsza o 1 sol."
   footprint: {x: 2, y: 2}
   placement: 1
   category: 5
@@ -24,6 +24,9 @@ MonoBehaviour:
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: e9bc949b60782687e9dbcc8e0ccf2c4a, type: 3}
+  lockedIcon: {fileID: 2800000, guid: b1f30441dd01dae13b86228fed566ad8, type: 3}
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 5845004072812553704, guid: 1cead5b39df176c87addafe258e55464, type: 3}
@@ -40,8 +43,7 @@ MonoBehaviour:
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 45
   productionDelaySols: 0
@@ -61,8 +63,10 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 3
+  stormAlarmHours: 3
   moraleAuraPerSol: 0
   childGrowthBonus: 0
+  researchCenter: 0
   stormShortenSols: 1
   buildsRovers: 0
   firstRoverFree: 0
@@ -71,7 +75,7 @@ MonoBehaviour:
   robotCapacity: 0
   transportCapacity: 0
   canBreakDown: 1
-  terrainPreference: 0
+  terrainPreference: 1
   minTerrainEfficiency: 0
   maxHeightDifference: 0.6
   upgrades:
@@ -88,6 +92,7 @@ MonoBehaviour:
     breakdownMultiplier: 0.75
     effectMultiplier: 1.34
     extraVehicles: 0
+    extraWorkers: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 1.5
@@ -101,4 +106,5 @@ MonoBehaviour:
     breakdownMultiplier: 0.5
     effectMultiplier: 1.67
     extraVehicles: 0
+    extraWorkers: 0
   activities: []

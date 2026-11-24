@@ -139,8 +139,8 @@ namespace MarsColony.EditorTools
                 }
             });
 
-            // Woda: przy dłuższej grze (60+ soli, więcej ludzi i budynków) brakowało jej – ekstraktor +15% (25 → 28,75 L/sol).
-            Edit("WaterExtractor", so => SetAmount(so.FindProperty("production"), "Water", 28.75f));
+            // Woda: najpierw +15% (25 → 28,75 L/sol), potem wody było za dużo – o połowę mniej (14,375 L/sol).
+            Edit("WaterExtractor", so => SetAmount(so.FindProperty("production"), "Water", 14.375f));
 
             // Warsztat (ruda → materiały) i tory z kopalni: patrz IndustrySetup (Mars Colony → Dane: warsztat i tory).
         }

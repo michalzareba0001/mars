@@ -141,6 +141,10 @@ namespace MarsColony.Building
         [SerializeField, Min(0)] private int minPopulation;
         [Tooltip("Dostępny dopiero po narodzinach pierwszego dziecka w kolonii (np. szkoła)")]
         [SerializeField] private bool requiresChild;
+        [Tooltip("Miniatura w menu budowy (generuje ją: Mars Colony → Grafika: miniatury budynków)")]
+        [SerializeField] private Texture2D icon;
+        [Tooltip("Szara sylwetka w menu budowy, gdy budynek nie jest jeszcze dostępny")]
+        [SerializeField] private Texture2D lockedIcon;
 
         [Header("Połączenia (budynki na zewnątrz)")]
         [Tooltip("Włącz, żeby samemu wybrać, jakich połączeń wymaga budynek (zamiast liczyć z zasobów). " +
@@ -233,6 +237,9 @@ namespace MarsColony.Building
         [SerializeField, Min(0)] private int patientBedsPerLevel;
         [Tooltip("Stacja meteo: o ile soli wcześniej przychodzi prognoza burzy, gdy budynek działa")]
         [SerializeField, Min(0f)] private float stormWarningBonusSols;
+        [Tooltip("Stacja meteo: ile godzin przed burzą alarm „nadciąga burza” (załoga zdąży się schować). " +
+                 "Na wzniesieniu więcej, w dolinie mniej (wydajność terenu, najwyżej ×1,35)")]
+        [SerializeField, Min(0f)] private float stormAlarmHours;
         [Tooltip("Budynek socjalny: o ile rośnie morale WSZYSTKICH mieszkańców na sol, dopóki budynek działa (kino, szkoła, pokój relaksu)")]
         [SerializeField] private float moraleAuraPerSol;
         [Tooltip("Szkoła: o ile szybciej dorastają dzieci (0.5 = o 50% szybciej)")]
@@ -290,6 +297,8 @@ namespace MarsColony.Building
         public bool OverrideConnections => overrideConnections;
         public IReadOnlyList<TransportType> RequiredConnections => requiredConnections;
         public GameObject Prefab => prefab;
+        public Texture2D Icon => icon;
+        public Texture2D LockedIcon => lockedIcon;
         public IReadOnlyList<ResourceAmount> Cost => cost;
         public IReadOnlyList<ResourceAmount> Production => production;
         public IReadOnlyList<ResourceAmount> Consumption => consumption;
@@ -336,7 +345,14 @@ namespace MarsColony.Building
         public bool NeedsSunlight => needsSunlight;
         public bool WindPowered => windPowered;
         public float StormPowerBoost => stormPowerBoost;
-        public float BuildHours => buildHours;
+        /// <summary>
+        /// Wspólny mnożnik czasu budowy (z ColonySettings, ustawia go SolClock na starcie gry).
+        /// Statyczny, bo definicja modułu to plik danych i nie zna ustawień kolonii.
+        /// </summary>
+        public static float BuildTimeMultiplier { get; set; } = 1f;
+
+        /// <summary>Godziny pracy potrzebne do zbudowania (już z mnożnikiem czasu budowy).</summary>
+        public float BuildHours => buildHours * BuildTimeMultiplier;
         public float CareHoursPerSol => careHoursPerSol;
         /// <summary>Czy budynek potrzebuje przydzielonej obsługi (szklarnia, warsztat).</summary>
         public bool NeedsStaff => maxWorkers > 0;
@@ -357,6 +373,7 @@ namespace MarsColony.Building
         public int PatientBeds => patientBeds;
         public int PatientBedsPerLevel => patientBedsPerLevel;
         public float StormWarningBonusSols => stormWarningBonusSols;
+        public float StormAlarmHours => stormAlarmHours;
         public float StormShortenSols => stormShortenSols;
         public float MoraleAuraPerSol => moraleAuraPerSol;
         public float ChildGrowthBonus => childGrowthBonus;

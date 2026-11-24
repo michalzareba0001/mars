@@ -23,6 +23,8 @@ MonoBehaviour:
   maxCount: 0
   minPopulation: 0
   requiresChild: 0
+  icon: {fileID: 2800000, guid: f6796883279b926939ad0e3c917c1745, type: 3}
+  lockedIcon: {fileID: 2800000, guid: 0edc10326f5c62fe3a245b46caad5021, type: 3}
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 3351597406755388211, guid: 54345de1c959e257fa6ab78528cb13c6, type: 3}
@@ -36,7 +38,7 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
     amount: 0.3
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
-    amount: 8
+    amount: 8.8
   storage: []
   recipes: []
   railPartners: []

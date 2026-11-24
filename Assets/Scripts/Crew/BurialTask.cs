@@ -89,7 +89,7 @@ namespace MarsColony.Crew
                 // Podnosi ciało – dalej niesie je na cmentarz (zadanie znika z tablicy, zostaje u niego).
                 progress = 0f;
                 Carrier = astronaut;
-                body.SetBodyVisible(false);
+                body.PickUpBody();
                 astronaut.Carry(new BodyPackage(body));
                 return;
             }
@@ -108,6 +108,98 @@ namespace MarsColony.Crew
         {
             Carrier = null;
             progress = 0f;
+            body.PlaceBody(position);
+        }
+    }
+
+    /// <summary>
+    /// Wyniesienie ciała, gdy nie ma cmentarza: astronauta podchodzi do zmarłego (w budynku albo tuż przy bazie),
+    /// przygotowuje ciało (jak przy pochówku), wynosi je poza bazę i kładzie na miejscu dla zmarłych – w rzędzie
+    /// z innymi. Ciało czeka tam na cmentarz (wciąż obniża morale). Gdy cmentarz powstanie, zadanie znika,
+    /// a ciało od razu trafia na cmentarz (BurialTask).
+    /// </summary>
+    public class CarryOutBodyTask : CrewTask
+    {
+        private readonly Astronaut body;
+        private readonly CrewManager crew;
+        private float progress;
+        private Vector3? spot;
+
+        public CarryOutBodyTask(Astronaut body, CrewManager crew)
+        {
+            this.body = body;
+            this.crew = crew;
+        }
+
+        public Astronaut Body => body;
+        /// <summary>Kto niesie ciało (null = jeszcze leży).</summary>
+        public Astronaut Carrier { get; private set; }
+        public bool IsCarried => Carrier != null;
+
+        public override TaskType Type => TaskType.Unload;
+        public override string Title => IsCarried ? $"Wynosi ciało: {body.DisplayName} – poza bazę" : $"Wynieś ciało: {body.DisplayName}";
+        // Póki nikt nie niesie: tylko gdy nie ma gdzie pochować (wtedy lepiej od razu na cmentarz).
+        public override bool IsValid => body != null && body.IsDead && !body.IsBuried
+                                        && (IsCarried || Cemetery.FindFree(body.transform.position) == null);
+        public override bool IsComplete => body == null || body.IsBuried || body.BodyLaidOut;
+        public override bool IsDoneFor(Astronaut astronaut) => IsComplete || (IsCarried && astronaut != Carrier);
+        public override float BasePriority => 47f;
+        public override GameObject PriorityTarget => body != null ? body.gameObject : null;
+
+        private float PickupHours => crew.Medical != null ? crew.Medical.PickupHours : 0.5f;
+
+        /// <summary>Miejsce dla tego ciała – wybierane po podniesieniu (kolejne wolne w rzędzie).</summary>
+        private Vector3 Spot => spot ??= crew.NextMorgueSpot(this);
+
+        /// <summary>Zajęte już miejsce w rzędzie (gdy ciało jest w drodze) – inni niosący wybiorą kolejne.</summary>
+        internal Vector3? ReservedSpot => IsCarried ? spot : null;
+
+        public override Vector3 GetWorkPosition(Vector3 from) => IsCarried ? Spot : body.transform.position;
+
+        public override bool TryGetWorkTarget(out Vector3 point)
+        {
+            point = IsCarried ? Spot : body.transform.position;
+            return true;
+        }
+
+        /// <summary>Po podniesieniu idzie z ciałem na miejsce dla zmarłych.</summary>
+        public override bool NeedsReposition(Vector3 from)
+        {
+            if (!IsCarried) return false;
+            Vector3 target = Spot;
+            return new Vector2(target.x - from.x, target.z - from.z).magnitude > 1.5f;
+        }
+
+        public override void DoWork(Astronaut astronaut, float workHours)
+        {
+            if (!IsCarried)
+            {
+                progress += workHours;
+                if (progress < PickupHours) return;
+                progress = 0f;
+                spot = null; // miejsce liczymy od nowa – kolejne wolne w rzędzie
+                Carrier = astronaut;
+                body.PickUpBody();
+                astronaut.Carry(new BodyPackage(body));
+                return;
+            }
+
+            // Doniósł – kładzie ciało na miejscu dla zmarłych.
+            astronaut.DropPackage();
+            Carrier = null;
+            Vector3 place = Spot;
+            Vector3 toBase = astronaut.transform.position - place;
+            float yaw = toBase.sqrMagnitude > 0.01f ? Quaternion.LookRotation(new Vector3(toBase.x, 0f, toBase.z)).eulerAngles.y : 0f;
+            body.LayOutBody(place, yaw);
+            crew.OnBodyLaidOut(body);
+        }
+
+        /// <summary>Niosący zginął albo zadanie przepadło – ciało leży tam, gdzie upadło.</summary>
+        internal void DropAt(Vector3 position)
+        {
+            Carrier = null;
+            progress = 0f;
+            spot = null;
             body.PlaceBody(position);
         }
     }

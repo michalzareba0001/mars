@@ -460,7 +460,8 @@ namespace MarsColony.CameraControl
                 mouseDragging = false;
             }
 
-            if (mousePressed && !mousePressBlockedByUI)
+            // PointerPanBlocked: np. ramka zaznaczania (Shift + przeciąganie) – lewy nie przesuwa wtedy kamery.
+            if (mousePressed && !mousePressBlockedByUI && !PointerPanBlocked)
             {
                 if (!mouseDragging && (position - mousePressPosition).magnitude > DragThresholdPixels)
                 {

@@ -95,6 +95,7 @@ namespace MarsColony.Events
             modules.SolarFactor = IsStormActive ? settings.StormSolarFactor : 1f;
             modules.StormActive = IsStormActive;
             crew.OutdoorBanned = IsStormActive;
+            crew.StormApproaching = !IsStormActive && IsStormFrontNear(clock.TotalSols);
             crew.CycloneActive = IsStormActive && IsCyclone;
             if (dayNight != null) dayNight.Storm01 = StormIntensity01;
         }
@@ -168,6 +169,19 @@ namespace MarsColony.Events
                                         "Naładuj baterie – w czasie burzy panele nie dają prądu, a budowa na zewnątrz stoi.", 12f);
                 }
 
+                // Front burzy kilka godzin przed nią: załoga rzuca pracę na zewnątrz i biegnie do schronienia.
+                if (!crew.StormApproaching && IsStormFrontNear(now) && now < stormStart)
+                {
+                    crew.StormApproaching = true;
+                    GameSounds.Play(GameSound.Warning);
+                    float hours = Mathf.Max(0.5f, (float)(stormStart - now) * 24f);
+                    string what = IsCyclone ? "CYKLONU" : "burzy piaskowej";
+                    MessageLog.Post((modules.GetStormAlarmHours() > settings.StormEvacuationHours
+                                        ? $"Stacja meteo: front {what} za ok. {Mathf.RoundToInt(hours)} h!"
+                                        : $"Nadciąga front {what} – już go widać, zostało niewiele czasu!") +
+                                    " Załoga rzuca pracę na zewnątrz i biegnie do bazy albo najbliższej hali.", 10f, true);
+                }
+
                 if (now >= stormStart) BeginStorm();
             }
             else if (now >= stormEnd)
@@ -176,9 +190,15 @@ namespace MarsColony.Events
             }
         }
 
+        /// <summary>Czy do burzy zostało mniej niż czas ewakuacji (front już widać).</summary>
+        /// Bez stacji meteo front widać późno (StormEvacuationHours), stacja ogłasza alarm wcześniej (na wzniesieniu – jeszcze wcześniej).
+        private bool IsStormFrontNear(double now) =>
+            now >= stormStart - Mathf.Max(settings.StormEvacuationHours, modules.GetStormAlarmHours()) / 24f;
+
         private void BeginStorm()
         {
             IsStormActive = true;
+            crew.StormApproaching = false; // teraz już trwa (OutdoorBanned)
             // Stacja meteo: burza krótsza (np. o 1 sol), ale nie krótsza niż minimum (burza 1 sol, cyklon 5 soli).
             float shorten = modules.GetStormShortenBonus();
             if (shorten > 0f) stormEnd = System.Math.Max(stormStart + MinDuration, stormEnd - shorten);
@@ -204,6 +224,7 @@ namespace MarsColony.Events
             modules.SolarFactor = 1f;
             modules.StormActive = false;
             crew.OutdoorBanned = false;
+            crew.StormApproaching = false;
             crew.CycloneActive = false;
 
             bool wasCyclone = IsCyclone;

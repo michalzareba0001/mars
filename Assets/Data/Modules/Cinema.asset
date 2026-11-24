@@ -22,6 +22,9 @@ MonoBehaviour:
     minLevel: 1
   maxCount: 1
   minPopulation: 8
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: 863d80e7f408f975db349e4a690aabe5, type: 3}
+  lockedIcon: {fileID: 2800000, guid: c5bda3a53dd17c66483bdb8b73995ba4, type: 3}
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 8164650070909380806, guid: 62c145b4699b2129fb36f24d4f090020, type: 3}
@@ -38,8 +41,7 @@ MonoBehaviour:
   recipes: []
   railPartners: []
   optionalConnections: 
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 45
   productionDelaySols: 0
@@ -61,6 +63,7 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   moraleAuraPerSol: 2
   childGrowthBonus: 0
+  researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 0
   firstRoverFree: 0
@@ -86,6 +89,7 @@ MonoBehaviour:
     breakdownMultiplier: 0.75
     effectMultiplier: 1.25
     extraVehicles: 0
+    extraWorkers: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -99,7 +103,10 @@ MonoBehaviour:
     breakdownMultiplier: 0.5
     effectMultiplier: 1.5
     extraVehicles: 0
+    extraWorkers: 0
   activities:
   - activity: {fileID: 11400000, guid: 4ef0d86b9ec0750e8b3b34da134e3b55, type: 2}
     quality: 1
     label: 
+    needCap: 0
+    usersPerLevel: 0

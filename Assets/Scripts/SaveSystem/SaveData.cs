@@ -68,6 +68,8 @@ namespace MarsColony.SaveSystem
         public List<int> freeRoverGranted = new List<int>();
         public List<int> freeRoverBuilds = new List<int>();
         public int missionIndex;
+        /// <summary>Nazwa pliku bieżącej misji (np. „05_SecondMission”) – odporna na wstawianie nowych misji. Pusta w starych zapisach.</summary>
+        public string missionId = "";
         public DeliverySave delivery = new DeliverySave();
         public EventSave events = new EventSave();
         /// <summary>Zadania z priorytetem: klucze obiektów („b3” = budynek 3, „l0” = połączenie 0, „c1” = kapsuła, „w0” = wrak).</summary>
@@ -230,6 +232,10 @@ namespace MarsColony.SaveSystem
         public float treatmentTotal;
         /// <summary>Niepochowane ciało (leży na ziemi).</summary>
         public bool dead;
+        /// <summary>Ciało jeszcze w budynku (zmarł w środku) – trzeba je wynieść.</summary>
+        public bool bodyInside;
+        /// <summary>Ciało wyniesione poza bazę (miejsce dla zmarłych, czeka na cmentarz).</summary>
+        public bool bodyLaidOut;
         public float yaw;
         public List<AmountSave> carried = new List<AmountSave>();
     }

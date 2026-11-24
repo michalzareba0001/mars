@@ -18,6 +18,12 @@ namespace MarsColony.Crew
         [SerializeField] private MedicalSettings medical;
 
         private readonly Dictionary<Astronaut, BurialTask> burialTasks = new Dictionary<Astronaut, BurialTask>();
+        /// <summary>Wynoszenie ciał poza bazę (gdy nie ma cmentarza).</summary>
+        private readonly Dictionary<Astronaut, CarryOutBodyTask> carryOutTasks = new Dictionary<Astronaut, CarryOutBodyTask>();
+        /// <summary>Miejsce dla zmarłych poza bazą (środek rzędu) i kierunek rzędu. Liczone przy pierwszym ciele.</summary>
+        private Vector3? morgueAnchor;
+        private Vector3 morgueRow = Vector3.right;
+        private const float MorgueSpacing = 1.3f;
         private readonly List<string> fallen = new List<string>();
 
         public MedicalSettings Medical => medical;
@@ -170,9 +176,13 @@ namespace MarsColony.Crew
             foreach (Astronaut a in members)
             {
                 if (!a.IsDead || a.IsBuried || burialTasks.ContainsKey(a)) continue;
+                // Ciało właśnie wynoszone poza bazę – najpierw je odłożą, potem pochowają.
+                if (carryOutTasks.TryGetValue(a, out CarryOutBodyTask carrying) && carrying.IsCarried) continue;
                 if (Cemetery.FindFree(a.transform.position) == null) continue;
                 burialTasks[a] = new BurialTask(a, grid, this);
             }
+
+            RefreshCarryOuts();
 
             foreach (BurialTask task in burialTasks.Values)
             {
@@ -192,17 +202,170 @@ namespace MarsColony.Crew
             foreach (Astronaut body in done) burialTasks.Remove(body);
         }
 
+        /// <summary>
+        /// Bez cmentarza: ciało w budynku (zmarł w środku) albo tuż przy bazie trzeba wynieść poza bazę.
+        /// Ciała daleko w terenie zostają, gdzie są (i tak są „na zewnątrz”).
+        /// </summary>
+        private void RefreshCarryOuts()
+        {
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead || a.IsBuried || a.BodyLaidOut || carryOutTasks.ContainsKey(a)) continue;
+                if (burialTasks.TryGetValue(a, out BurialTask burial) && burial.IsCarried) continue;
+                if (Cemetery.FindFree(a.transform.position) != null) continue;
+                if (!a.BodyInside && !IsNearBase(a.transform.position)) continue;
+                carryOutTasks[a] = new CarryOutBodyTask(a, this);
+            }
+
+            var done = new List<Astronaut>();
+            foreach (KeyValuePair<Astronaut, CarryOutBodyTask> pair in carryOutTasks)
+            {
+                CarryOutBodyTask task = pair.Value;
+                bool finished = pair.Key == null || task.IsComplete || (!task.IsValid && !task.IsCarried);
+                bool wanted = !finished && task.IsValid && !task.IsCarried;
+                bool onBoard = board.Contains(task);
+                if (wanted && !onBoard) board.Add(task);
+                else if (!wanted && onBoard) board.Remove(task);
+                if (finished) done.Add(pair.Key);
+            }
+
+            foreach (Astronaut body in done) carryOutTasks.Remove(body);
+        }
+
+        /// <summary>Czy punkt jest przy samej bazie (kilka metrów od wejścia) – ciało trzeba odsunąć.</summary>
+        private bool IsNearBase(Vector3 position)
+        {
+            var rocketModule = rocket != null ? rocket.GetComponent<ModuleRuntime>() : null;
+            if (rocketModule == null) return false;
+            return Vector3.Distance(position, GetBaseEntrance(position, rocketModule)) < 4f;
+        }
+
+        /// <summary>
+        /// Kolejne wolne miejsce w rzędzie dla zmarłych poza bazą (pomija miejsca zajęte przez leżące ciała
+        /// i zarezerwowane przez innych niosących).
+        /// </summary>
+        internal Vector3 NextMorgueSpot(CarryOutBodyTask asking)
+        {
+            if (morgueAnchor == null || !IsMorgueCellFree(morgueAnchor.Value)) ComputeMorgue();
+            Vector3 anchor = morgueAnchor.Value;
+            for (int k = 0; k < 40; k++)
+            {
+                // Od środka na zmianę w prawo i w lewo: 0, +1, -1, +2, -2...
+                int step = (k + 1) / 2 * (k % 2 == 1 ? 1 : -1);
+                Vector3 spot = anchor + morgueRow * (MorgueSpacing * step);
+                spot.y = grid.SurfaceHeight(spot.x, spot.z);
+                if (!IsSpotTaken(spot, asking)) return OnNavMesh(spot);
+            }
+
+            return OnNavMesh(anchor);
+        }
+
+        private bool IsSpotTaken(Vector3 spot, CarryOutBodyTask asking)
+        {
+            foreach (Astronaut a in members)
+            {
+                if (!a.IsDead || a.IsBuried || !a.BodyLaidOut) continue;
+                if (Flat(a.transform.position - spot) < MorgueSpacing * 0.6f) return true;
+            }
+
+            foreach (CarryOutBodyTask task in carryOutTasks.Values)
+            {
+                if (task == asking || task.ReservedSpot == null) continue;
+                if (Flat(task.ReservedSpot.Value - spot) < MorgueSpacing * 0.6f) return true;
+            }
+
+            return false;
+        }
+
+        private static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+
+        private static Vector3 OnNavMesh(Vector3 point) =>
+            UnityEngine.AI.NavMesh.SamplePosition(point, out UnityEngine.AI.NavMeshHit hit, 3f, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : point;
+
+        private bool IsMorgueCellFree(Vector3 point)
+        {
+            Vector2Int cell = grid.WorldToCell(point);
+            return grid.IsFree(cell) && grid.IsBuildable(cell);
+        }
+
+        /// <summary>
+        /// Miejsce dla zmarłych: po przeciwnej stronie rakiety niż segmenty bazy, kilka metrów za ostatnim
+        /// budynkiem bazy, na wolnym i płaskim polu (razem z sąsiednimi polami na rząd ciał).
+        /// </summary>
+        private void ComputeMorgue()
+        {
+            Vector3 center = rocket.transform.position;
+            Vector3 mean = Vector3.zero;
+            int count = 0;
+            float radius = 0f;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module == null || !module.IsBaseSegment) continue;
+                RectInt area = module.Area;
+                foreach (Vector3 corner in new[] { grid.CornerWorld(area.xMin, area.yMin), grid.CornerWorld(area.xMax, area.yMin),
+                                                   grid.CornerWorld(area.xMin, area.yMax), grid.CornerWorld(area.xMax, area.yMax) })
+                    radius = Mathf.Max(radius, Flat(corner - center));
+                if (module.IsRocket) continue;
+                mean += grid.AreaCenter(area);
+                count++;
+            }
+
+            Vector3 direction = new Vector3(-1f, 0f, -1f);
+            if (count > 0)
+            {
+                Vector3 toSegments = mean / count - center;
+                toSegments.y = 0f;
+                if (toSegments.sqrMagnitude > 1f) direction = -toSegments;
+            }
+
+            direction.y = 0f;
+            direction.Normalize();
+            morgueRow = Vector3.Cross(Vector3.up, direction).normalized;
+
+            // Szukamy od kilku metrów za bazą coraz dalej, a potem pod kątem – pole i sąsiedzi w rzędzie muszą być wolni.
+            float cell = grid.CellSize;
+            foreach (float angle in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 135f, -135f, 180f })
+            {
+                Vector3 dir = Quaternion.Euler(0f, angle, 0f) * direction;
+                Vector3 row = Vector3.Cross(Vector3.up, dir).normalized;
+                for (float distance = radius + 6f; distance < radius + 40f; distance += cell)
+                {
+                    Vector3 point = center + dir * distance;
+                    bool free = true;
+                    for (int i = -2; i <= 2 && free; i++) free = IsMorgueCellFree(point + row * (MorgueSpacing * i));
+                    if (!free) continue;
+                    morgueAnchor = point;
+                    morgueRow = row;
+                    return;
+                }
+            }
+
+            morgueAnchor = center + direction * (radius + 6f);
+        }
+
+        /// <summary>Ciało wyniesione poza bazę.</summary>
+        internal void OnBodyLaidOut(Astronaut body)
+        {
+            MessageLog.Post($"Ciało: {body.DisplayName} wyniesione poza bazę. Zbuduj cmentarz, żeby je pochować – " +
+                            "niepochowane ciała obniżają morale całej załogi.", 8f);
+        }
+
         /// <summary>Niosący ciało zginął – ciało zostaje na ziemi.</summary>
         internal void DropBody(Astronaut body, Vector3 position)
         {
             if (body == null) return;
-            if (burialTasks.TryGetValue(body, out BurialTask task)) task.DropAt(position);
+            if (burialTasks.TryGetValue(body, out BurialTask task) && task.IsCarried) task.DropAt(position);
+            else if (carryOutTasks.TryGetValue(body, out CarryOutBodyTask carry) && carry.IsCarried) carry.DropAt(position);
             else body.PlaceBody(position);
         }
 
-        /// <summary>Ciało w drodze na cmentarz: zadanie wraca do niosącego (np. po śnie).</summary>
-        private CrewTask GetCarriedBurial(BodyPackage package) =>
-            burialTasks.TryGetValue(package.Body, out BurialTask task) ? task : null;
+        /// <summary>Ciało w drodze (na cmentarz albo poza bazę): zadanie wraca do niosącego (np. po śnie albo burzy).</summary>
+        private CrewTask GetCarriedBurial(BodyPackage package)
+        {
+            if (burialTasks.TryGetValue(package.Body, out BurialTask task) && task.IsCarried) return task;
+            if (carryOutTasks.TryGetValue(package.Body, out CarryOutBodyTask carry) && carry.IsCarried) return carry;
+            return null;
+        }
 
         internal void OnBuried(Astronaut body, Cemetery cemetery)
         {
@@ -224,12 +387,14 @@ namespace MarsColony.Crew
         /// <summary>Dopisek o śmierci: co dalej z ciałem.</summary>
         private string BurialHint(Astronaut body) => Cemetery.FindFree(body.transform.position) != null
             ? "Załoga pochowa ciało na cmentarzu."
-            : "Zbuduj cmentarz, żeby go pochować – niepochowane ciało obniża morale załogi.";
+            : body.BodyInside || IsNearBase(body.transform.position)
+                ? "Załoga wyniesie ciało poza bazę. Zbuduj cmentarz, żeby go pochować – niepochowane ciało obniża morale załogi."
+                : "Zbuduj cmentarz, żeby go pochować – niepochowane ciało obniża morale załogi.";
 
         // ---------- Zapis gry ----------
 
         /// <summary>Wczytanie zapisu: niepochowane ciało w zapisanym miejscu.</summary>
-        public Astronaut RestoreBody(CrewSettings.CrewMember member, Vector3 position, float yaw)
+        public Astronaut RestoreBody(CrewSettings.CrewMember member, Vector3 position, float yaw, bool inside = false, bool laidOut = false)
         {
             Astronaut body = AddMember(member, position);
             if (consumptionFlows.TryGetValue(body, out int flow))
@@ -238,7 +403,7 @@ namespace MarsColony.Crew
                 consumptionFlows.Remove(body);
             }
 
-            body.RestoreAsBody(yaw);
+            body.RestoreAsBody(yaw, inside, laidOut);
             return body;
         }
 

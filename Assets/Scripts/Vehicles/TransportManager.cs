@@ -31,7 +31,7 @@ namespace MarsColony.Vehicles
         public TransportSettings Settings => settings;
         public ResourceManager Resources => resources;
         public IReadOnlyList<TransportRover> Rovers => rovers;
-        public bool OutdoorBanned => crew != null && crew.OutdoorBanned;
+        public bool OutdoorBanned => crew != null && crew.MustTakeShelter;
 
         private readonly List<TransportRover> rovers = new List<TransportRover>();
         private readonly Dictionary<ModuleRuntime, float> builds = new Dictionary<ModuleRuntime, float>();

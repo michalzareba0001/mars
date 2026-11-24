@@ -90,6 +90,8 @@ namespace MarsColony.Crew
         [SerializeField, Min(0.1f)] private float stormLethalHours = 6f;
         [Tooltip("W cyklonie obrażenia i czas do śmierci liczą się tyle razy szybciej")]
         [SerializeField, Min(1f)] private float cycloneStormMultiplier = 2f;
+        [Tooltip("Ile razy szybciej astronauta biegnie do schronienia przed burzą (niż zwykły marsz)")]
+        [SerializeField, Min(1f)] private float stormRunSpeedFactor = 1.6f;
 
         [Header("Naprawy")]
         [Tooltip("Zasób „części zamienne” (robi je centrum badań z materiałów)")]
@@ -166,6 +168,7 @@ namespace MarsColony.Crew
         public float StormDamagePerHour => stormDamagePerHour;
         public float StormLethalHours => stormLethalHours;
         public float CycloneStormMultiplier => cycloneStormMultiplier;
+        public float StormRunSpeedFactor => stormRunSpeedFactor;
         public ResourceDefinition SpareParts => spareParts;
         public float SparePartsPerRepair => sparePartsPerRepair;
         public float RepairWithoutPartsSpeed => repairWithoutPartsSpeed;

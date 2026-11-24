@@ -23,6 +23,8 @@ MonoBehaviour:
   maxCount: 1
   minPopulation: 0
   requiresChild: 0
+  icon: {fileID: 2800000, guid: f9140c2a4cfa59f13b67a2c1400e9936, type: 3}
+  lockedIcon: {fileID: 2800000, guid: 7805fcd801e102a78ac02eb0be3a640c, type: 3}
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 209948241857200328, guid: 0ea7d5e7f8e49d783859e592c8593867, type: 3}
@@ -61,6 +63,7 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
+  researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 0
   firstRoverFree: 0
@@ -84,6 +87,7 @@ MonoBehaviour:
     breakdownMultiplier: 0.75
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2
@@ -97,7 +101,10 @@ MonoBehaviour:
     breakdownMultiplier: 0.5
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   activities:
   - activity: {fileID: 11400000, guid: f3162d2fd03b8616cb8e0520c26b2b9c, type: 2}
     quality: 1
     label: 
+    needCap: 0
+    usersPerLevel: 0

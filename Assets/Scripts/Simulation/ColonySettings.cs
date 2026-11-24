@@ -25,6 +25,11 @@ namespace MarsColony.Simulation
         [Tooltip("W którym solu przylatuje dostawa z Ziemi z drugą ekipą")]
         [SerializeField, Min(1)] private int deliverySol = 180;
 
+        [Header("Budowa")]
+        [Tooltip("Mnożnik czasu budowy wszystkich budynków (1.5 = o połowę dłużej niż godziny w definicjach modułów). " +
+                 "Działa na nowe budowy; ulepszenia mają własne godziny.")]
+        [SerializeField, Min(0.1f)] private float buildTimeMultiplier = 1.5f;
+
         [Header("Rozbiórka budynków")]
         [Tooltip("Jaką część kosztu budowy (i opłaconych ulepszeń) odzyskujemy przy rozbiórce (0.5 = połowę)")]
         [SerializeField, Range(0f, 1f)] private float demolishRefund = 0.5f;
@@ -36,6 +41,7 @@ namespace MarsColony.Simulation
         public float StartHour => startHour;
         public string MissionName => missionName;
         public int DeliverySol => deliverySol;
+        public float BuildTimeMultiplier => buildTimeMultiplier;
         public float DemolishRefund => demolishRefund;
         public float DemolishHoursFactor => demolishHoursFactor;
     }

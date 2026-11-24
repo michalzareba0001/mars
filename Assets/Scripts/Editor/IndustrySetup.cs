@@ -38,7 +38,7 @@ namespace MarsColony.EditorTools
                     "centrum badań. Rudę dowożą łaziki, a z kopalni przyjeżdża torami. " +
                     "Składa też łaziki. Obsługa 1–2 osoby (inżynier +25%).";
                 SetAmounts(so.FindProperty("production"));
-                SetAmounts(so.FindProperty("consumption"), (energy, 10f));
+                SetAmounts(so.FindProperty("consumption"), (energy, 11f)); // +10% energii
                 SerializedProperty recipes = so.FindProperty("recipes");
                 // Tylko materiały – części zamienne robi wyłącznie centrum badań.
                 recipes.arraySize = 1;

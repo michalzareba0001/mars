@@ -105,6 +105,7 @@ namespace MarsColony.EditorTools
                 "Prysznice poprawią higienę i morale.",
                 Build("Kitchen", 1, false, ""),
                 Build("Showers", 1, false, "", optional: true));
+            (MissionDefinition stormPrep, MissionDefinition medBay) = FirstMonthMissions();
             MissionDefinition second = Mission("05_SecondMission", "Przygotowania na drugą misję",
                 "W solu 30 przylatuje druga misja – 3 osoby i zapasy na kolejne miesiące. Przygotuj dla nich łóżka " +
                 "(sypialnia ma 3 miejsca na piętro – zbuduj drugą albo rozbuduj bazę do poziomu 2), prąd i wodę. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni – " +
@@ -131,8 +132,8 @@ namespace MarsColony.EditorTools
             padLevel2.mustWork = true;
             MissionDefinition safer = Mission("09_SaferLandings", "Bezpieczniejsze lądowania",
                 "Kliknij lądowisko i wybierz „Ulepsz”. Wyższy poziom lądowiska to mniejsza szansa na twarde " +
-                "lądowanie i katastrofę. Budynki wolnostojące ulepsza się osobno, a segmenty połączone z bazą – " +
-                "przez rozbudowę bazy (sypialnie dostają wtedy kolejne piętra).",
+                "lądowanie i katastrofę. Każdy budynek, także segment bazy, " +
+                "ulepszysz po kliknięciu w niego (sypialnie dostają wtedy kolejne piętra).",
                 padLevel2);
 
             MissionDefinition workshop = WorkshopMission();
@@ -147,13 +148,65 @@ namespace MarsColony.EditorTools
             Set(settings, so =>
             {
                 SerializedProperty list = so.FindProperty("missions");
-                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, second, crash, lifeSupport, workshop, pad, safer };
+                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, zapasy i dostawy gotowe.");
+        }
+
+        /// <summary>
+        /// Zadania na pierwsze 30 soli (po kuchni, przed przylotem drugiej misji): przygotowanie na burze (wiatrak +
+        /// stacja meteo na wzniesieniu) i ambulatorium. Pliki „04a_…”, „04b_…”, żeby nie zmieniać nazw starszych misji.
+        /// </summary>
+        public static (MissionDefinition stormPrep, MissionDefinition medBay) FirstMonthMissions()
+        {
+            MissionDefinition stormPrep = Mission("04a_StormPrep", "Przed burzą",
+                "Około sola 35 przyjdzie pierwsza burza piaskowa: panele przestaną dawać prąd, a kto zostanie na zewnątrz, " +
+                "traci zdrowie. Postaw wiatrak – kręci się dzień i noc, a w burzy daje więcej prądu. Potem stację meteo, " +
+                "najlepiej na wzniesieniu (zielone pola): ogłosi alarm na kilka godzin przed burzą, żeby załoga zdążyła się " +
+                "schować (bez niej front widać dopiero w ostatniej chwili). Oba budynki podłącz kablem.",
+                Build("WindTurbine", 1, true, ""),
+                Build("WeatherStation", 1, true, "Stacja meteo (najlepiej na wzniesieniu)"));
+            MissionDefinition medBay = Mission("04b_MedBay", "Ambulatorium",
+                "Przy budowie łatwo o kontuzję, a brud i zmęczenie sprzyjają chorobom. Dobuduj do bazy ambulatorium " +
+                "(Budowa → Załoga): chory leży tam w łóżku, ma opiekę i szybciej wraca do zdrowia, a z lekarzem – jeszcze szybciej.",
+                Build("MedBay", 1, false, ""));
+            return (stormPrep, medBay);
+        }
+
+        /// <summary>
+        /// Tylko nowe zadania na pierwsze 30 soli: tworzy misje „Przed burzą” i „Ambulatorium”, wstawia je po kuchni
+        /// (jeśli ich nie ma) i ustawia stację meteo (alarm przed burzą, najlepiej na wzniesieniu). Reszta danych bez zmian.
+        /// </summary>
+        [MenuItem("Mars Colony/Dane: zadania na pierwsze 30 soli (burza, ambulatorium)")]
+        public static void RunFirstMonth()
+        {
+            (MissionDefinition stormPrep, MissionDefinition medBay) = FirstMonthMissions();
+            var settings = AssetDatabase.LoadAssetAtPath<MissionSettings>("Assets/Data/Mission/MissionSettings.asset");
+            Set(settings, so =>
+            {
+                SerializedProperty list = so.FindProperty("missions");
+                var chain = new System.Collections.Generic.List<MissionDefinition>();
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    var m = list.GetArrayElementAtIndex(i).objectReferenceValue as MissionDefinition;
+                    if (m != null && m != stormPrep && m != medBay) chain.Add(m);
+                }
+
+                int kitchen = chain.FindIndex(m => m.name == "04_Kitchen");
+                int at = kitchen >= 0 ? kitchen + 1 : chain.Count;
+                chain.Insert(at, medBay);
+                chain.Insert(at, stormPrep);
+                list.arraySize = chain.Count;
+                for (int i = 0; i < chain.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
+            });
+
+            NewBuildingsSetup.ConfigureWeatherStation();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: zadania na pierwsze 30 soli gotowe (Przed burzą, Ambulatorium).");
         }
 
         /// <summary>

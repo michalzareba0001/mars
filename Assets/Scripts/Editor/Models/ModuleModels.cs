@@ -98,6 +98,16 @@ namespace MarsColony.EditorTools
             Debug.Log("Mars Colony: detale hal przemysłowych gotowe.");
         }
 
+        /// <summary>Tylko ambulatorium (czerwony pas i duże czerwone krzyże).</summary>
+        [MenuItem("Mars Colony/Modele/Ambulatorium")]
+        public static void MedBayOnly()
+        {
+            MedBay();
+            LevelVisualsSetup.RunFor("MedBay");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Mars Colony: model ambulatorium gotowy.");
+        }
+
         /// <summary>Detale – partia 3: kino, szkoła, centrum badań, laboratorium, stacja meteo (i nowe okna w całej bazie).</summary>
         [MenuItem("Mars Colony/Modele/Detale: budynki społeczne i nauka")]
         public static void DetailCivic()
@@ -795,24 +805,27 @@ namespace MarsColony.EditorTools
             Save("Gym", b);
         }
 
-        /// <summary>Ambulatorium: biały moduł z zielonym krzyżem, kopułką lampy ratunkowej i małymi oknami.</summary>
+        /// <summary>Ambulatorium: biały moduł z szerokim czerwonym pasem, dużymi czerwonymi krzyżami (front i dach),
+        /// kopułką lampy ratunkowej i małymi oknami.</summary>
         private static void MedBay()
         {
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), soft = b.Mat(M.Insulation);
-            int accent = b.Mat(M.Load("M_AccentMed")), light = b.Mat(M.Light);
+            int accent = b.Mat(MedRed()), light = b.Mat(M.Light);
             const float hx = 1.75f, hz = 1.75f;
 
             Plinth(b, 1.8f, 1.8f);
             b.ChamferBox(panels, new Vector3(0f, 0.16f + 0.85f, 0f), new Vector3(hx * 2f, 1.7f, hz * 2f), 0.5f);
-            b.ChamferBox(accent, new Vector3(0f, 0.55f, 0f), new Vector3(hx * 2f + 0.04f, 0.12f, hz * 2f + 0.04f), 0.51f);
+            // Szeroki czerwony pas dookoła (widać go z daleka) i cienki pod dachem.
+            b.ChamferBox(accent, new Vector3(0f, 0.42f, 0f), new Vector3(hx * 2f + 0.04f, 0.3f, hz * 2f + 0.04f), 0.51f);
+            b.ChamferBox(accent, new Vector3(0f, 1.8f, 0f), new Vector3(hx * 2f + 0.04f, 0.08f, hz * 2f + 0.04f), 0.51f);
             b.ChamferBox(soft, new Vector3(0f, 1.95f, 0f), new Vector3(hx * 2f - 0.6f, 0.2f, hz * 2f - 0.6f), 0.35f);
 
-            // Zielone krzyże na froncie i na dachu.
+            // Duże czerwone krzyże na froncie i na dachu (ok. dwa razy większe niż wcześniej).
             foreach ((Vector3 at, Vector3 size1, Vector3 size2) in new[]
             {
-                (new Vector3(0f, 1.25f, hz + 0.02f), new Vector3(0.18f, 0.6f, 0.04f), new Vector3(0.6f, 0.18f, 0.04f)),
-                (new Vector3(0f, 2.06f, 0f), new Vector3(0.22f, 0.02f, 0.8f), new Vector3(0.8f, 0.02f, 0.22f))
+                (new Vector3(0f, 1.12f, hz + 0.02f), new Vector3(0.32f, 1.0f, 0.04f), new Vector3(1.0f, 0.32f, 0.04f)),
+                (new Vector3(0f, 2.06f, 0f), new Vector3(0.46f, 0.02f, 1.5f), new Vector3(1.5f, 0.02f, 0.46f))
             })
             {
                 b.Box(accent, at, size1);
@@ -837,7 +850,7 @@ namespace MarsColony.EditorTools
             ModelDetails.ElectricalBox(b, new Vector3(-hx, 0.9f, 0f), -90f, 0.3f, 0.32f, 0.16f);
             ModelDetails.Vent(b, new Vector3(hx, 0.85f, 0f), 90f, 0.32f, 0.22f);
             ModelDetails.WallLamp(b, new Vector3(0f, 1.72f, hz), 0f);
-            ModelDetails.HeatExchanger(b, new Vector3(0.45f, 2.05f, -0.85f), 0f, 0.7f, 0.36f, 0.24f);
+            ModelDetails.HeatExchanger(b, new Vector3(0.8f, 2.05f, -1.0f), 0f, 0.7f, 0.36f, 0.24f); // obok krzyża na dachu
 
             // Lampa ratunkowa i wywietrznik.
             b.Cylinder(dark, new Vector3(0.9f, 1.86f, 0.9f), new Vector3(0.9f, 2.0f, 0.9f), 0.12f, 8);
@@ -2296,6 +2309,18 @@ namespace MarsColony.EditorTools
         // ---------- Centrum badań naukowych (6×6): parter, kolejne piętra to części poziomów ----------
 
         private const float ScienceGroundH = 2.0f, ScienceFloorH = 1.5f;
+
+        /// <summary>Mocna czerwień ambulatorium (osobny materiał – zielony M_AccentMed zostaje w szkole i kurniku).</summary>
+        private static Material MedRed()
+        {
+            Material red = M.Load("M_MedRed");
+            if (red != null) return red;
+            red = new Material(M.Load("M_AccentMed"));
+            red.SetColor("_BaseColor", new Color(0.82f, 0.08f, 0.08f));
+            red.SetColor("_Color", new Color(0.82f, 0.08f, 0.08f));
+            AssetDatabase.CreateAsset(red, "Assets/Materials/Modules/M_MedRed.mat");
+            return red;
+        }
 
         private static Material ScienceAccent()
         {

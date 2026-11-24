@@ -60,6 +60,7 @@ namespace MarsColony.Simulation
         private void Awake()
         {
             TotalSols = settings.StartHour / HoursPerSol;
+            Building.ModuleDefinition.BuildTimeMultiplier = settings.BuildTimeMultiplier;
             SetSpeed(startSpeed);
         }
 

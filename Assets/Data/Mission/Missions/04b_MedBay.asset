@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 04b_MedBay
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Ambulatorium
+  hint: "Przy budowie \u0142atwo o kontuzj\u0119, a brud i zm\u0119czenie sprzyjaj\u0105 chorobom. Dobuduj do bazy ambulatorium (Budowa \u2192 Za\u0142oga): chory le\u017Cy tam w \u0142\xF3\u017Cku, ma opiek\u0119 i szybciej wraca do zdrowia, a z lekarzem \u2013 jeszcze szybciej."
+  objectives:
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: 788402df39e276c85a5f7388e9a62038, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1

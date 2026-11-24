@@ -14,6 +14,9 @@ namespace MarsColony.Events
         [SerializeField, Min(1f)] private float firstStormSol = 35f;
         [Tooltip("Ile soli wcześniej gracz dostaje prognozę (min–max)")]
         [SerializeField] private Vector2 stormWarningSols = new Vector2(2f, 3f);
+        [Tooltip("Bez stacji meteo: ile godzin gry przed burzą widać jej front (alarm – załoga rzuca pracę na zewnątrz " +
+                 "i biegnie do schronienia). Stacja meteo daje wcześniejszy alarm (ModuleDefinition → stormAlarmHours)")]
+        [SerializeField, Min(0f)] private float stormEvacuationHours = 0.5f;
         [Tooltip("Ile soli trwa burza (min–max)")]
         [SerializeField] private Vector2 stormDurationSols = new Vector2(2f, 5f);
         [Tooltip("Odstęp od końca burzy do początku następnej (min–max, soli). 10–16 + czas burzy ≈ 2 razy w miesiącu")]
@@ -46,6 +49,7 @@ namespace MarsColony.Events
         public float FirstStormSol => firstStormSol;
         public Vector2 StormWarningSols => stormWarningSols;
         public Vector2 StormDurationSols => stormDurationSols;
+        public float StormEvacuationHours => stormEvacuationHours;
         public Vector2 StormIntervalSols => stormIntervalSols;
         public float StormSolarFactor => stormSolarFactor;
         public float CleanHours => cleanHours;

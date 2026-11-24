@@ -167,7 +167,7 @@ namespace MarsColony.UI
             var details = new List<string>();
             if (!string.IsNullOrEmpty(task.Progress)) details.Add(task.Progress);
             details.Add(task.Workers.Count == 0 ? "nikt nie pracuje" : $"pracuje: {task.Workers.Count} os.");
-            if (crew.OutdoorBanned && task.IsOutdoor) details.Add("czeka na koniec burzy");
+            if (crew.MustTakeShelter && task.IsOutdoor) details.Add("czeka na koniec burzy");
             row.Details.text = string.Join(" · ", details);
         }
 

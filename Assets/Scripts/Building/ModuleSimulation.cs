@@ -161,6 +161,18 @@ namespace MarsColony.Building
 
         // ---------- Efekty specjalne ----------
 
+        /// <summary>Ile godzin przed burzą działająca stacja meteo ogłasza alarm (0 = brak stacji).</summary>
+        public float GetStormAlarmHours()
+        {
+            float hours = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module != null && module.IsOperational) hours = Mathf.Max(hours, module.StormAlarmHours);
+            }
+
+            return hours;
+        }
+
         /// <summary>O ile soli wcześniej gracz dostaje prognozę burzy (największa premia z działających stacji meteo).</summary>
         public float GetStormWarningBonus()
         {

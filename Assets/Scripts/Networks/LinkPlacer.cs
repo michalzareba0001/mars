@@ -39,6 +39,11 @@ namespace MarsColony.Networks
         public bool CanConfirm => IsActive && target != null
                                   && ((existing != null && !existing.IsDismantling) || (existing == null && routeFound && affordable && targetAllowed));
         public string ConfirmText => existing != null ? "Rozbierz" : "Połącz";
+        /// <summary>
+        /// Czy pokazać przyciski „Połącz”/„Anuluj”. Tylko przy dotyku – myszą klik w cel od razu łączy,
+        /// a prawy przycisk / Esc cofa, więc na PC przyciski są zbędne.
+        /// </summary>
+        public bool ShowButtons => usingTouch || Mouse.current == null;
 
         private LinkDefinition current;
         private GameObject source;
@@ -160,7 +165,11 @@ namespace MarsColony.Networks
             Mouse mouse = Mouse.current;
             if (mouse == null || Touch.activeTouches.Count > 0) return;
             // Po dotyku ignorujemy „mysz”, dopóki się naprawdę nie poruszy (telefon udaje mysz).
-            if (mouse.delta.ReadValue().sqrMagnitude > 0f) usingTouch = false;
+            if (mouse.delta.ReadValue().sqrMagnitude > 0f && usingTouch)
+            {
+                usingTouch = false;
+                Notify(); // podpowiedź w pasku: „kliknij” zamiast „stuknij”
+            }
             if (usingTouch) return;
             Vector2 position = mouse.position.ReadValue();
             bool overUI = UiHitTest.IsOverUI(position);
@@ -195,7 +204,11 @@ namespace MarsColony.Networks
                 return;
             }
 
-            usingTouch = true;
+            if (!usingTouch)
+            {
+                usingTouch = true;
+                Notify();
+            }
             Touch touch = touches[0];
             Vector2 position = touch.screenPosition;
             if (touch.phase == TouchPhase.Began)
@@ -336,9 +349,11 @@ namespace MarsColony.Networks
         {
             if (!IsActive) return "";
             string name = current.DisplayName;
-            if (source == null) return $"{name}: wskaż pierwszy budynek (źródło)";
+            // Na PC nie ma przycisku „Anuluj” – podpowiadamy prawy przycisk / Esc.
+            string back = ShowButtons ? "" : " (prawy przycisk / Esc – wyjdź)";
+            if (source == null) return $"{name}: wskaż pierwszy budynek (źródło){back}";
             string from = NetworkManager.GetName(source);
-            if (target == null) return $"{name} od: {from} – wskaż budynek docelowy";
+            if (target == null) return $"{name} od: {from} – wskaż budynek docelowy{(ShowButtons ? "" : " (prawy przycisk / Esc – cofnij)")}";
 
             string to = NetworkManager.GetName(target);
             if (existing != null && existing.IsDismantling) return $"{from} – {to}: połączenie w rozbiórce.";

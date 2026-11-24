@@ -24,6 +24,9 @@ MonoBehaviour:
     minLevel: 1
   maxCount: 0
   minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: 43c0af7dcfe464b22a86aaaaa64f6fdb, type: 3}
+  lockedIcon: {fileID: 2800000, guid: 18fd9ab2b08e7d5638e4b5f3c3c4e640, type: 3}
   overrideConnections: 1
   requiredConnections: 01000000i
   prefab: {fileID: 3788142657431757743, guid: e4267633edaf1ea47a90c30fc6f6d2c5, type: 3}
@@ -33,7 +36,7 @@ MonoBehaviour:
   production: []
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
-    amount: 10
+    amount: 11
   storage: []
   recipes:
   - name: "Materia\u0142y budowlane"
@@ -45,8 +48,7 @@ MonoBehaviour:
       amount: 1
   railPartners: []
   optionalConnections: 03000000i
-  boostResource: {fileID: 0}
-  boostPerSol: 0
+  boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 55
   productionDelaySols: 0
@@ -68,6 +70,7 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
+  researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 1
   firstRoverFree: 0
@@ -93,6 +96,7 @@ MonoBehaviour:
     breakdownMultiplier: 0.75
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -106,4 +110,5 @@ MonoBehaviour:
     breakdownMultiplier: 0.5
     effectMultiplier: 0
     extraVehicles: 0
+    extraWorkers: 0
   activities: []

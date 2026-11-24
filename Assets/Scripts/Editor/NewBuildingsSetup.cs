@@ -70,7 +70,7 @@ namespace MarsColony.EditorTools
                 new Vector2Int(3, 3), ModulePlacement.Docked, 10f,
                 cost: new[] { (Materials, 1.5f), (Parts, 1f) }, consumption: new[] { (Energy, 5f) }, production: new[] { (Water, 3f) });
 
-            Module("WeatherStation", "Stacja meteo", "Na zewnątrz. Prognoza burzy piaskowej o 3 sole wcześniej i burza krótsza o 1 sol. Potrzebuje kabla.",
+            Module("WeatherStation", "Stacja meteo", WeatherStationDescription,
                 new Vector2Int(2, 2), ModulePlacement.Freestanding, 6f,
                 cost: new[] { (Materials, 0.8f), (Parts, 1f) }, consumption: new[] { (Energy, 1f) },
                 configure: so =>
@@ -78,6 +78,7 @@ namespace MarsColony.EditorTools
                     so.FindProperty("stormWarningBonusSols").floatValue = 3f;
                     so.FindProperty("stormShortenSols").floatValue = 1f;
                     so.FindProperty("maxHeightDifference").floatValue = 0.6f;
+                    WeatherStationAlarm(so);
                 });
 
             Module("RoverGarage", "Garaż łazików", "Na zewnątrz. Pierwszy łazik w cenie – składa się sam po zbudowaniu garażu. " +
@@ -107,7 +108,7 @@ namespace MarsColony.EditorTools
                                                      "i łaziki transportowe (podwożą ludzi i roboty na dalekie budowy; do 2). " +
                                                      "Obsługa 1–2 osoby (inżynier +25%). Potrzebuje kabla.",
                 new Vector2Int(4, 4), ModulePlacement.Freestanding, 16f,
-                cost: new[] { (Materials, 3f), (Parts, 3f) }, consumption: new[] { (Energy, 6f) },
+                cost: new[] { (Materials, 3f), (Parts, 3f) }, consumption: new[] { (Energy, 6.6f) },
                 configure: so =>
                 {
                     so.FindProperty("maxWorkers").intValue = 2;
@@ -175,7 +176,7 @@ namespace MarsColony.EditorTools
                                                       "części zamienne (naprawy, ulepszenia, nowe budynki). Obsługa 1–2 osoby (inżynier +25%).",
                 new Vector2Int(4, 4), ModulePlacement.Freestanding, 16f,
                 cost: new[] { (Materials, 3f) },
-                consumption: new[] { (Materials, 0.3f), (Energy, 8f) }, production: new[] { (Parts, 2f) },
+                consumption: new[] { (Materials, 0.3f), (Energy, 8.8f) }, production: new[] { (Parts, 2f) },
                 configure: so =>
                 {
                     so.FindProperty("maxWorkers").intValue = 2;
@@ -218,6 +219,31 @@ namespace MarsColony.EditorTools
             LevelVisualsSetup.Run();
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: nowe budynki gotowe.");
+        }
+
+        private const string WeatherStationDescription =
+            "Na zewnątrz – podłącz kablem. Alarm ok. 3 h przed burzą piaskową (na wzniesieniu do 4 h, w dolinie krócej), " +
+            "żeby załoga zdążyła się schować – bez stacji front widać dopiero w ostatniej chwili. Prognoza burzy o 3 sole " +
+            "wcześniej i burza krótsza o 1 sol.";
+
+        /// <summary>Stacja meteo: alarm przed burzą (3 h), najlepiej na wzniesieniu.</summary>
+        private static void WeatherStationAlarm(SerializedObject so)
+        {
+            so.FindProperty("description").stringValue = WeatherStationDescription;
+            so.FindProperty("stormAlarmHours").floatValue = 3f;
+            so.FindProperty("terrainPreference").enumValueIndex = (int)TerrainPreference.HighGround;
+            so.FindProperty("minTerrainEfficiency").floatValue = 0f;
+        }
+
+        /// <summary>Tylko ustawienia alarmu stacji meteo (bez tworzenia innych budynków).</summary>
+        public static void ConfigureWeatherStation()
+        {
+            ModuleDefinition station = AssetDatabase.LoadAssetAtPath<ModuleDefinition>($"{Folder}/WeatherStation.asset");
+            if (station == null) return;
+            var so = new SerializedObject(station);
+            WeatherStationAlarm(so);
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(station);
         }
 
         // ---------- Pomocnicze ----------

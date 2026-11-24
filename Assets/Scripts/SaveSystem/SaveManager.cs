@@ -392,6 +392,7 @@ namespace MarsColony.SaveSystem
             game.transports = transports.CaptureState(IdOf);
             rovers.CaptureFreeRovers(IdOf, game.freeRoverGranted, game.freeRoverBuilds);
             game.missionIndex = mission.MissionIndex;
+            game.missionId = mission.MissionId;
             game.delivery = deliveries.CaptureState(IdOf);
             game.events = events.CaptureState();
 
@@ -531,7 +532,7 @@ namespace MarsColony.SaveSystem
             rovers.RestoreState(game.rovers, ModuleOf, game.freeRoverGranted, game.freeRoverBuilds);
             transports.RestoreState(game.transports, ModuleOf);
 
-            mission.RestoreMission(game.missionIndex);
+            mission.RestoreMission(game.missionIndex, game.missionId);
             if (story != null) story.RestoreState(game.storyPlayed);
             deliveries.RestoreState(game.delivery, ModuleOf);
             events.RestoreState(game.events);
@@ -641,7 +642,7 @@ namespace MarsColony.SaveSystem
             // Niepochowane ciało: leży tam, gdzie było (bez komunikatów i spadku morale).
             if (saved.dead)
             {
-                crew.RestoreBody(member, OnNavMesh(saved.position), saved.yaw);
+                crew.RestoreBody(member, OnNavMesh(saved.position), saved.yaw, saved.bodyInside, saved.bodyLaidOut);
                 return;
             }
 

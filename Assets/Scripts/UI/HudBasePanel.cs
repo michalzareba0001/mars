@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace MarsColony.UI
 {
     /// <summary>
-    /// Panel „Załoga – co robi i rozkazy” (klik w rakietę albo segment bazy): kafelki z awatarem, bieżącą czynnością
+    /// Panel „Załoga – co robi i rozkazy” (klik w rakietę): kafelki z awatarem, bieżącą czynnością
     /// (śpi, je posiłek, bierze prysznic...), paskami potrzeb i przydziałem, plus lista segmentów z liczbą osób.
     /// Klik w kafelek = wybór osoby → lista zadań z tablicy; wybrane zadanie to rozkaz (priorytet tej osoby –
     /// po wykonaniu wraca do swojej pracy). „Pokaż na mapie” zaznacza astronautę i zamyka panel.
@@ -177,7 +177,7 @@ namespace MarsColony.UI
                 string where = task.IsOutdoor ? " · na zewnątrz" : "";
                 button.text = $"{task.Title}{progress} · {task.Workers.Count}/{task.MaxWorkers} os.{where}";
                 button.EnableInClassList("base-order__task--active", chosen.PersonalOrder == task);
-                button.SetEnabled(!(crew.OutdoorBanned && task.IsOutdoor));
+                button.SetEnabled(!(crew.MustTakeShelter && task.IsOutdoor));
             }
         }
 

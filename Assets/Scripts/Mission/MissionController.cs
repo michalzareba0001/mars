@@ -259,10 +259,36 @@ namespace MarsColony.Mission
         /// <summary>Numer bieżącej misji od zera (do zapisu).</summary>
         public int MissionIndex => index;
 
-        /// <summary>Wczytanie zapisu: bieżąca misja (komunikat o niej pokaże się jeszcze raz jako przypomnienie).</summary>
-        public void RestoreMission(int missionIndex)
+        /// <summary>Nazwa pliku bieżącej misji (do zapisu; pusta po ostatniej misji).</summary>
+        public string MissionId => Current != null ? Current.name : "";
+
+        /// <summary>Misje wstawione po kuchni (przed przylotem drugiej misji) – starsze zapisy ich nie znają.</summary>
+        private static readonly string[] InsertedAfterKitchen = { "04a_StormPrep", "04b_MedBay" };
+
+        /// <summary>
+        /// Wczytanie zapisu: bieżąca misja (komunikat o niej pokaże się jeszcze raz jako przypomnienie).
+        /// Najpierw po nazwie; stary zapis (bez nazwy) – po numerze, przesuniętym o misje wstawione po kuchni.
+        /// </summary>
+        public void RestoreMission(int missionIndex, string missionId = null)
         {
-            index = Mathf.Clamp(missionIndex, 0, settings.Missions.Count);
+            int found = -1;
+            if (!string.IsNullOrEmpty(missionId))
+            {
+                for (int i = 0; i < settings.Missions.Count; i++)
+                    if (settings.Missions[i] != null && settings.Missions[i].name == missionId) found = i;
+            }
+
+            if (found < 0)
+            {
+                found = missionIndex;
+                if (string.IsNullOrEmpty(missionId) && missionIndex >= 4)
+                {
+                    foreach (MissionDefinition m in settings.Missions)
+                        if (m != null && System.Array.IndexOf(InsertedAfterKitchen, m.name) >= 0) found++;
+                }
+            }
+
+            index = Mathf.Clamp(found, 0, settings.Missions.Count);
             announced = false;
         }
     }

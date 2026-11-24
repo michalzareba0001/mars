@@ -80,7 +80,9 @@ namespace MarsColony.Crew
         {
             get
             {
-                if (IsDead) return IsBuried ? "pochowany na cmentarzu" : "nie żyje";
+                if (IsDead) return IsBuried ? "pochowany na cmentarzu"
+                    : BodyInside ? "nie żyje · ciało w budynku"
+                    : BodyLaidOut ? "nie żyje · ciało poza bazą" : "nie żyje";
                 string storm = IsExposedToStorm
                     ? $"BURZA – poza bazą, zostało ok. {Mathf.Max(1, Mathf.CeilToInt(StormHoursLeft))} h · "
                     : "";
@@ -197,7 +199,7 @@ namespace MarsColony.Crew
             IsChild = true;
             GrowthSols = 0f;
             transform.localScale = Vector3.one * scale;
-            agent.speed = baseSpeed * 0.8f;
+            UpdateSpeed();
         }
 
         /// <summary>Dorastanie; zwraca true, gdy właśnie dorosło.</summary>
@@ -215,7 +217,7 @@ namespace MarsColony.Crew
             Specialization = specialization;
             PlannedSpecialization = null;
             transform.localScale = Vector3.one;
-            agent.speed = baseSpeed * (CarriedPackage != null ? CarrySpeedFactor : 1f);
+            UpdateSpeed();
             ApplySpecializationColor();
         }
 
@@ -224,8 +226,22 @@ namespace MarsColony.Crew
         {
             CarriedPackage = package;
             crate.SetActive(package != null && !IsInside);
-            agent.speed = baseSpeed * (package != null ? CarrySpeedFactor : 1f);
+            UpdateSpeed();
         }
+
+        /// <summary>
+        /// Prędkość marszu: dziecko wolniej, z paczką wolniej, a przed burzą (i w burzy) na zewnątrz – biegiem.
+        /// </summary>
+        private void UpdateSpeed()
+        {
+            if (agent == null) return;
+            float speed = baseSpeed * (IsChild ? 0.8f : 1f) * (CarriedPackage != null ? CarrySpeedFactor : 1f);
+            if (IsRunningFromStorm) speed *= crew.Settings.StormRunSpeedFactor;
+            if (!Mathf.Approximately(agent.speed, speed)) agent.speed = speed;
+        }
+
+        /// <summary>Biegnie do schronienia (burza albo jej front, a on jest na zewnątrz i idzie).</summary>
+        public bool IsRunningFromStorm => crew.MustTakeShelter && !IsInside && !riding && phase == Phase.Moving;
 
         /// <summary>Oddaje niesioną paczkę (w rakiecie).</summary>
         public CargoPackage DropPackage()
@@ -314,6 +330,29 @@ namespace MarsColony.Crew
         /// <summary>Pochowany na cmentarzu (obiekt ukryty, zostaje na liście załogi jako zmarły).</summary>
         public bool IsBuried { get; private set; }
 
+        /// <summary>Zmarł w środku (baza, hala) – ciało jest w budynku (niewidoczne), załoga musi je wynieść.</summary>
+        public bool BodyInside { get; private set; }
+        /// <summary>Ciało wyniesione poza bazę – leży tam w rzędzie i czeka na cmentarz.</summary>
+        public bool BodyLaidOut { get; private set; }
+
+        /// <summary>Ktoś podnosi ciało (wynosi albo niesie na cmentarz) – znika z ziemi, jest na plecach niosącego.</summary>
+        internal void PickUpBody()
+        {
+            BodyInside = false;
+            BodyLaidOut = false;
+            SetBodyVisible(false);
+        }
+
+        /// <summary>Ciało położone na miejscu dla zmarłych poza bazą (leży twarzą do góry, w rzędzie).</summary>
+        internal void LayOutBody(Vector3 position, float yaw)
+        {
+            transform.rotation = Quaternion.Euler(-90f, yaw, 0f);
+            transform.position = position + Vector3.up * 0.3f;
+            BodyInside = false;
+            BodyLaidOut = true;
+            SetBodyVisible(true);
+        }
+
         /// <summary>Ciało niesione na cmentarz – nie widać go na ziemi.</summary>
         internal void SetBodyVisible(bool visible)
         {
@@ -324,6 +363,8 @@ namespace MarsColony.Crew
         internal void PlaceBody(Vector3 position)
         {
             transform.position = position + Vector3.up * 0.3f;
+            BodyInside = false;
+            BodyLaidOut = false;
             SetBodyVisible(true);
         }
 
@@ -334,8 +375,11 @@ namespace MarsColony.Crew
         }
 
         /// <summary>Wczytanie zapisu: niepochowane ciało (bez komunikatów i spadku morale – to już było).</summary>
-        internal void RestoreAsBody(float yaw)
+        internal void RestoreAsBody(float yaw, bool inside, bool laidOut)
         {
+            BodyInside = inside;
+            BodyLaidOut = laidOut && !inside;
+            if (inside) SetBodyVisible(false);
             Health = 0f;
             IsDead = true;
             queue.Clear();
@@ -375,6 +419,8 @@ namespace MarsColony.Crew
                 treatmentLeft = TreatmentHoursLeft,
                 treatmentTotal = TreatmentHoursTotal,
                 dead = IsDead,
+                bodyInside = IsDead && BodyInside,
+                bodyLaidOut = IsDead && BodyLaidOut,
                 yaw = transform.eulerAngles.y
             };
             if (state.carrying)
@@ -502,6 +548,7 @@ namespace MarsColony.Crew
             }
 
             HandleNeeds();
+            UpdateSpeed();
 
             if (CurrentTask == null)
             {
@@ -543,13 +590,28 @@ namespace MarsColony.Crew
         ///    budów nikt by nie doszedł,
         ///  - przed wyjściem do pracy na zewnątrz najpierw zaspokaja niskie potrzeby („tankuje” w bazie),
         ///  - czynność „z nudów” przerywa, gdy pojawi się praca (sprawdza co 1 s),
-        ///  - w burzę porzuca pracę na zewnątrz i wraca do bazy.
+        ///  - w burzę (i gdy nadciąga) rzuca wszystko na zewnątrz i biegnie do najbliższego schronienia.
         /// </summary>
         private void HandleNeeds()
         {
             // W łóżku ambulatorium pacjent ma opiekę (posiłki, mycie, sen) – nie wstaje.
             if (CurrentTask is TreatmentTask) return;
             CrewSettings s = crew.Settings;
+
+            // Burza albo jej front: kto jest na zewnątrz, rzuca wszystko (także rozkaz gracza – wróci do niego po burzy)
+            // i biegnie do najbliższego schronienia – bazy albo hali (szklarnia, warsztat). Kto idzie już do środka
+            // (posiłek, sen, z paczką do rakiety), idzie dalej – tylko biegiem.
+            if (crew.MustTakeShelter && !IsInside && !riding && (CurrentTask == null || CurrentTask.IsOutdoor))
+            {
+                CrewTask shelter = crew.CreateShelterTask(this);
+                if (shelter != null)
+                {
+                    DropCurrentTask();
+                    StartTask(shelter, false);
+                    urgentActivity = true;
+                    return;
+                }
+            }
             ActivityTask activity = CurrentActivity;
 
             // Pilna czynność (np. sen ze zmęczenia) – przerywamy ją tylko, gdy inna potrzeba spadnie
@@ -579,7 +641,9 @@ namespace MarsColony.Crew
                 bool canInterrupt = exhausted || (!orderedByPlayer && CarriedPackage == null);
                 NeedType urgent = GetMostUrgentNeed(out float value);
                 // W hali na zewnątrz (szklarnia, warsztat) astronauta jest pod dachem – jak w bazie.
-                bool outside = CurrentTask != null && CurrentTask.IsOutdoor && !IsInside;
+                // Ale gdy przeczekuje tam burzę, do bazy przebiegnie tylko w ostateczności (próg jak na zewnątrz).
+                bool hallShelter = CurrentTask is ShelterTask shelterTask && !shelterTask.IsInBase;
+                bool outside = (CurrentTask != null && CurrentTask.IsOutdoor && !IsInside) || hallShelter;
                 float critical = outside ? s.OutdoorCriticalNeed : s.CriticalNeed;
                 bool tired = !outside && Fatigue >= s.TiredThreshold;
                 if (canInterrupt && (exhausted || tired || value < critical))
@@ -636,14 +700,6 @@ namespace MarsColony.Crew
                 }
             }
 
-            // Burza piaskowa: zakaz wyjść – przerywa pracę na zewnątrz i wraca do bazy.
-            // (Kto już jest w środku hali – szklarni, warsztatu – zostaje i pracuje dalej.)
-            if (crew.OutdoorBanned && CurrentTask != null && CurrentTask.IsOutdoor && !IsInside)
-            {
-                DropCurrentTask();
-                CrewTask shelter = crew.CreateIdleActivity(this);
-                if (shelter != null) StartTask(shelter, false);
-            }
         }
 
         /// <summary>
@@ -850,6 +906,7 @@ namespace MarsColony.Crew
 
         private void Die(string cause = null)
         {
+            bool diedInside = IsInside;
             Health = 0f;
             IsDead = true;
             Condition = null;
@@ -865,6 +922,12 @@ namespace MarsColony.Crew
             // Leży na ziemi.
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0f);
             transform.position += Vector3.up * 0.3f;
+            // Zmarł w środku (łóżko, ambulatorium, hala) – ciało zostaje w budynku, dopóki go ktoś nie wyniesie.
+            if (diedInside)
+            {
+                BodyInside = true;
+                SetBodyVisible(false);
+            }
             StormExposureHours = 0f;
             crew.OnAstronautDied(this, cause);
         }
@@ -1014,7 +1077,9 @@ namespace MarsColony.Crew
         /// <summary>Czy w środku jest w bazie (rakieta + segmenty), a nie w hali na zewnątrz.</summary>
         private bool insideBase;
 
-        private static bool InBase(CrewTask task) => task is ActivityTask || task is TreatmentTask || (task is StaffTask staff && staff.IsInBase);
+        private static bool InBase(CrewTask task) => task is ActivityTask || task is TreatmentTask
+                                                      || (task is StaffTask staff && staff.IsInBase)
+                                                      || (task is ShelterTask shelter && shelter.IsInBase);
 
         private void FinishCurrentTask()
         {

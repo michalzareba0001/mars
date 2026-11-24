@@ -87,6 +87,7 @@ namespace MarsColony.UI
             VisualElement root = document.rootVisualElement;
             // Puste miejsca interfejsu przepuszczają kliknięcia do świata gry.
             root.pickingMode = PickingMode.Ignore;
+            SelectionBox.Attach(root); // ramka zaznaczania astronautów (rysuje ją CrewCommander)
 
             topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.Deliveries.NextDeliverySol : colony.DeliverySol,
                 () => mission != null && mission.Deliveries.WaitingForStorm);
@@ -170,6 +171,7 @@ namespace MarsColony.UI
             tasksPanel?.Unsubscribe();
             transmission?.Unsubscribe();
             // Panel zapamiętany przy włączeniu – przy zamykaniu gry dokument UI może już nie istnieć.
+            SelectionBox.Detach();
             if (panel != null) UiHitTest.UnregisterPanel(panel);
             panel = null;
         }

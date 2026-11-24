@@ -21,6 +21,8 @@ MonoBehaviour:
   maxCount: 0
   minPopulation: 0
   requiresChild: 0
+  icon: {fileID: 2800000, guid: fd9bec14547b88f158ebbffb56400672, type: 3}
+  lockedIcon: {fileID: 2800000, guid: c32c07dfa4040b0138f201dc76d1b502, type: 3}
   overrideConnections: 0
   requiredConnections: 
   prefab: {fileID: 8259919624566367858, guid: 049e713ba871065bba3d0de1369ccec3, type: 3}
