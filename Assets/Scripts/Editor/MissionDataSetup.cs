@@ -210,17 +210,21 @@ namespace MarsColony.EditorTools
         }
 
         /// <summary>
-        /// Misja 8 (po szklarni, przed lądowiskiem): warsztat i garaż łazików – materiały z rudy na miejscu.
+        /// Misja po katastrofie (po szklarni, przed lądowiskiem): przemysł – warsztat, garaż łazików, laboratorium
+        /// i fabryka robotów (dopiero wtedy odblokowuje się centrum badań naukowych).
         /// Plik nazywa się „10_Workshop” z historii (kolejność ustala lista w MissionSettings).
         /// </summary>
         public static MissionDefinition WorkshopMission()
         {
-            return Mission("10_Workshop", "Własne materiały",
-                "Wrak nie wystarczy na długo, a materiały z Ziemi są drogie. Zbuduj warsztat (Budowa → Produkcja) i podłącz go kablem – " +
-                "z rudy robi materiały budowlane i wymaga obsługi. Potem garaż łazików: pierwszy łazik składa w cenie, " +
-                "a łaziki zbierają rudę ze złóż.",
+            return Mission("10_Workshop", "Własny przemysł",
+                "Wrak nie wystarczy na długo, a materiały i części z Ziemi są drogie. Zbuduj warsztat (Budowa → Produkcja) – " +
+                "z rudy robi materiały budowlane. Potem garaż łazików: pierwszy łazik składa w cenie, a łaziki zbierają rudę " +
+                "ze złóż. Laboratorium robi części zamienne z materiałów, a fabryka robotów składa roboty, które budują " +
+                "i naprawiają nawet w burzy. Wszystko podłącz kablem. Gdy staną cztery, odblokuje się centrum badań naukowych.",
                 Build("Workshop", 1, true, ""),
-                Build("RoverGarage", 1, true, "Garaż łazików"));
+                Build("RoverGarage", 1, true, "Garaż łazików"),
+                Build("ResearchCenter", 1, true, "Laboratorium"),
+                Build("RobotFactory", 1, true, "Fabryka robotów"));
         }
 
         // ---------- Pomocnicze ----------

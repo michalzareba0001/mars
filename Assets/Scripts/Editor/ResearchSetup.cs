@@ -101,7 +101,9 @@ namespace MarsColony.EditorTools
                 }
             });
 
-            BuildMenuDataSetup.Set("ScienceCenter", BuildCategory.Production, ("ResearchCenter", 1));
+            // Centrum badań – dopiero gdy stoi cały przemysł: warsztat, garaż łazików, laboratorium i fabryka robotów.
+            BuildMenuDataSetup.Set("ScienceCenter", BuildCategory.Production,
+                ("Workshop", 1), ("RoverGarage", 1), ("ResearchCenter", 1), ("RobotFactory", 1));
         }
 
         /// <summary>Stare „Centrum badań” (części zamienne) – teraz „Laboratorium” (plik zostaje, więc zapisy działają).</summary>

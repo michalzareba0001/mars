@@ -76,6 +76,9 @@ namespace MarsColony.UI
             toggle.clicked += () => SetMenuOpen(menu.ClassListContains("hidden"));
             confirmButton.clicked += OnConfirm;
             cancelButton.clicked += OnCancel;
+            // Kładzenie kabli, rur i torów kończy też klik w dowolny element interfejsu (menu budowy, Zadania,
+            // Menu, karty załogi...) – nie tylko Esc / prawy przycisk. Pasek akcji („Połącz”, „Anuluj”) działa normalnie.
+            root.RegisterCallback<PointerDownEvent>(OnAnyUiPointerDown, TrickleDown.TrickleDown);
 
             VisualElement container = root.Q("build-cards");
             foreach (ModuleDefinition module in modules)
@@ -381,6 +384,13 @@ namespace MarsColony.UI
             confirmButton.SetEnabled(canConfirm);
             confirmButton.EnableInClassList("hidden", !showButtons);
             cancelButton.EnableInClassList("hidden", !canCancel || !showButtons);
+        }
+
+        private void OnAnyUiPointerDown(PointerDownEvent evt)
+        {
+            if (links == null || !links.IsActive) return;
+            if (evt.target is VisualElement target && (target == actionBar || actionBar.Contains(target))) return;
+            links.Cancel();
         }
 
         private void OnConfirm()

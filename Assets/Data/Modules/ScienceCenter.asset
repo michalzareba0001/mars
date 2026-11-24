@@ -18,7 +18,13 @@ MonoBehaviour:
   placement: 1
   category: 4
   requirements:
+  - module: {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
+    minLevel: 1
+  - module: {fileID: 11400000, guid: df299b2a3e15dbe9dbee66b013656d92, type: 2}
+    minLevel: 1
   - module: {fileID: 11400000, guid: cec426229d8ec1bb689e500bc1daece8, type: 2}
+    minLevel: 1
+  - module: {fileID: 11400000, guid: fcc025369db235e218e444caf6af8a67, type: 2}
     minLevel: 1
   maxCount: 1
   minPopulation: 8
@@ -61,6 +67,7 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
   researchCenter: 1

@@ -71,7 +71,7 @@ Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 7. Przygotowania na drugą misję – łóżka dla 6 osób i generator tlenu (oba opcjonalne), przylot statku.
 8. Katastrofa – rozebrać wrak na materiały.
 9. Trzy miesiące samotności – szklarnia i generator tlenu.
-10. Własne materiały – warsztat i garaż łazików (oba podłączone kablem).
+10. Własny przemysł – warsztat, garaż łazików, laboratorium i fabryka robotów (wszystkie podłączone kablem).
 11. Lądowisko – gotowe na przylot pierwszej dostawy.
 12. Bezpieczniejsze lądowania – lądowisko na poziomie 2.
 
@@ -315,7 +315,7 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 | Recykler wody | Prysznice + Ekstraktor wody |
 | Warsztat | Sypialnia + Panele |
 | Magazyn rudy, Garaż łazików, Laboratorium | Warsztat |
-| Centrum badań naukowych | Laboratorium + co najmniej 8 mieszkańców |
+| Centrum badań naukowych | Warsztat + Garaż łazików + Laboratorium + Fabryka robotów + co najmniej 8 mieszkańców |
 | Magazyn jedzenia | Kuchnia |
 | Zbiornik tlenu | Ekstraktor wody |
 | Fabryka robotów | Garaż łazików |
