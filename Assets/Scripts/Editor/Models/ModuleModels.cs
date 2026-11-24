@@ -2781,6 +2781,13 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void Rover()
         {
+            // Łazik ma model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasRover)
+            {
+                BlenderModels.Rover();
+                return;
+            }
+
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal);
             int window = b.Mat(M.Window), light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), solar = b.Mat(M.Solar);
