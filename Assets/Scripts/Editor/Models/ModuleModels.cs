@@ -1807,6 +1807,13 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void Robot()
         {
+            // Robot ma model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasRobot)
+            {
+                BlenderModels.Robot();
+                return;
+            }
+
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
             int light = b.Mat(M.Light), accent = b.Mat(M.Load("M_AccentWorkshop"));
@@ -1943,6 +1950,13 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void TransportRoverModel()
         {
+            // Łazik transportowy ma model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasTransportRover)
+            {
+                BlenderModels.TransportRover();
+                return;
+            }
+
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), window = b.Mat(M.Window);
             int light = b.Mat(M.Light), accent = b.Mat(M.Load("M_AccentKitchen")), hazard = b.Mat(M.Hazard);

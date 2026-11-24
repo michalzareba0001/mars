@@ -102,6 +102,34 @@ namespace MarsColony.EditorTools
             Debug.Log("Sypialnia z Blendera podpięta pod " + prefabPath + ".");
         }
 
+        private const string TransportRoverFbx = "Assets/Models/Blender/TransportRover.fbx";
+        private const string RobotFbx = "Assets/Models/Blender/Robot.fbx";
+
+        public static bool HasTransportRover => AssetDatabase.LoadAssetAtPath<GameObject>(TransportRoverFbx) != null;
+        public static bool HasRobot => AssetDatabase.LoadAssetAtPath<GameObject>(RobotFbx) != null;
+
+        /// <summary>Łazik transportowy: kabina ciśnieniowa, 6 kół na wahaczach, właz dokujący z tyłu (dziecko „Model”).</summary>
+        [MenuItem("Mars Colony/Modele/Blender: łazik transportowy")]
+        public static void TransportRover()
+        {
+            EnsureOrangePaint();
+            if (!ImportWithOurMaterials(TransportRoverFbx, Same("M_DarkMetal", "M_Metal", "M_Steel", "M_AccentWorkshop",
+                    "M_ModulePanels", "M_ModuleWindow", "M_Glass", "M_RoverOrange", "M_Light", "M_Hazard", "M_Solar",
+                    "M_Beacon"))) return;
+            ApplyToPrefab(TransportRoverFbx, "Assets/Prefabs/TransportRover.prefab", "Model");
+            Debug.Log("Łazik transportowy z Blendera podpięty pod Assets/Prefabs/TransportRover.prefab.");
+        }
+
+        /// <summary>Robot budowlany: gąsienice, ramiona ze spawarką i chwytakiem, głowa z wizjerem (dziecko „Model”).</summary>
+        [MenuItem("Mars Colony/Modele/Blender: robot")]
+        public static void Robot()
+        {
+            if (!ImportWithOurMaterials(RobotFbx, Same("M_DarkMetal", "M_Metal", "M_Steel", "M_ModulePanels", "M_Hazard",
+                    "M_StatusGreen", "M_Light", "M_AccentWorkshop", "M_Beacon"))) return;
+            ApplyToPrefab(RobotFbx, "Assets/Prefabs/Robot.prefab", "Model");
+            Debug.Log("Robot z Blendera podpięty pod Assets/Prefabs/Robot.prefab.");
+        }
+
         /// <summary>Materiały nazwane w Blenderze tak samo jak nasze (np. „M_Steel” → M_Steel).</summary>
         private static Dictionary<string, string> Same(params string[] names)
         {
