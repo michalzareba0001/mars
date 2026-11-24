@@ -2873,6 +2873,13 @@ namespace MarsColony.EditorTools
         /// <summary>Złoże rudy 2×2: rumowisko skał z metalicznymi grudkami (dziecko „Model” – maleje z ilością rudy).</summary>
         private static void OreDeposit()
         {
+            // Złoże ma model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasOreDeposit)
+            {
+                BlenderModels.OreDeposit();
+                return;
+            }
+
             var b = new ModelBuilder();
             int rock = b.Mat(M.Rock), ore = b.Mat(M.Ore);
             b.Dome(rock, new Vector3(-0.2f, 0f, -0.1f), 0.75f, 0.55f, 7, 2);

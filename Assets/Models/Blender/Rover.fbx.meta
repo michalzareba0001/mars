@@ -18,7 +18,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Rover_Crystal
-    second: {fileID: 2100000, guid: c9236c8cd0eca2742bb8d38d3ba06110, type: 2}
+    second: {fileID: 2100000, guid: d38e970f06868147e847a03c658acb17, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

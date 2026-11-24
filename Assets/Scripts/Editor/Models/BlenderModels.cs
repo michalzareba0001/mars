@@ -29,16 +29,36 @@ namespace MarsColony.EditorTools
             { "Rover_GoldFoil", "M_AccentWorkshop" },
             { "Rover_Lens", "M_Glass" },
             { "Rover_Solar", "M_Solar" },
-            { "Rover_Crystal", "M_Ore" },
+            { "Rover_Crystal", "M_OreCrystal" },
             { "Rover_Ore", "M_Rock" },
         };
 
+        private const string OreDepositFbx = "Assets/Models/Blender/OreDeposit.fbx";
+
+        private static readonly Dictionary<string, string> OreDepositMaterials = new()
+        {
+            { "Ore_Rock", "M_Rock" },
+            { "Ore_Crystal", "M_OreCrystal" },
+            { "Ore_Regolith", "M_Regolith" },
+        };
+
         public static bool HasRover => AssetDatabase.LoadAssetAtPath<GameObject>(RoverFbx) != null;
+        public static bool HasOreDeposit => AssetDatabase.LoadAssetAtPath<GameObject>(OreDepositFbx) != null;
+
+        [MenuItem("Mars Colony/Modele/Blender: złoże rudy")]
+        public static void OreDeposit()
+        {
+            EnsureOreCrystal();
+            if (!ImportWithOurMaterials(OreDepositFbx, OreDepositMaterials)) return;
+            ApplyToPrefab(OreDepositFbx, "Assets/Prefabs/OreDeposit.prefab", "Model");
+            Debug.Log("Złoże rudy z Blendera podpięte pod Assets/Prefabs/OreDeposit.prefab.");
+        }
 
         [MenuItem("Mars Colony/Modele/Blender: łazik")]
         public static void Rover()
         {
             EnsureOrangePaint();
+            EnsureOreCrystal();
             if (!ImportWithOurMaterials(RoverFbx, RoverMaterials)) return;
             ApplyToPrefab(RoverFbx, "Assets/Prefabs/Rover.prefab", "Model", "Cargo");
             Debug.Log("Łazik z Blendera podpięty pod Assets/Prefabs/Rover.prefab.");
@@ -54,6 +74,25 @@ namespace MarsColony.EditorTools
             orange.SetFloat("_Smoothness", 0.45f);
             string folder = System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(source)).Replace('\\', '/');
             AssetDatabase.CreateAsset(orange, $"{folder}/M_RoverOrange.mat");
+        }
+
+        /// <summary>
+        /// Kryształy rudy (złoże i paka łazika): stalowo-niebieski metal z połyskiem i lekką poświatą,
+        /// żeby rudę było widać z daleka w pomarańczowym świetle (zwykłe M_Ore wychodzi tam brązowe).
+        /// </summary>
+        private static void EnsureOreCrystal()
+        {
+            if (M.Load("M_OreCrystal") != null) return;
+            Material source = M.Load("M_Ore");
+            var crystal = new Material(source) { name = "M_OreCrystal" };
+            crystal.SetColor("_BaseColor", new Color(0.42f, 0.58f, 0.82f));
+            crystal.SetFloat("_Metallic", 0.55f);
+            crystal.SetFloat("_Smoothness", 0.82f);
+            crystal.SetColor("_EmissionColor", new Color(0.05f, 0.14f, 0.32f));
+            crystal.EnableKeyword("_EMISSION");
+            crystal.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            string folder = System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(source)).Replace('\\', '/');
+            AssetDatabase.CreateAsset(crystal, $"{folder}/M_OreCrystal.mat");
         }
 
         /// <summary>Ustawia import FBX (bez kamer, świateł i animacji) i podmienia jego materiały na nasze.</summary>
@@ -97,7 +136,9 @@ namespace MarsColony.EditorTools
             GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
             foreach (string child in children)
             {
+                // FBX z jednym obiektem: Unity kładzie siatkę na korzeniu zamiast w dziecku.
                 Transform source = fbx.transform.Find(child);
+                if (source == null && children.Length == 1 && fbx.GetComponent<MeshFilter>() != null) source = fbx.transform;
                 Transform target = root.transform.Find(child);
                 if (source == null || target == null)
                 {
@@ -105,9 +146,10 @@ namespace MarsColony.EditorTools
                     continue;
                 }
 
-                target.localPosition = source.localPosition;
-                target.localRotation = source.localRotation;
-                target.localScale = source.localScale;
+                bool isRoot = source == fbx.transform;
+                target.localPosition = isRoot ? Vector3.zero : source.localPosition;
+                target.localRotation = isRoot ? Quaternion.identity : source.localRotation;
+                target.localScale = isRoot ? Vector3.one : source.localScale;
                 target.GetComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
                 target.GetComponent<MeshRenderer>().sharedMaterials = source.GetComponent<MeshRenderer>().sharedMaterials;
             }
