@@ -61,6 +61,7 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
   researchCenter: 0

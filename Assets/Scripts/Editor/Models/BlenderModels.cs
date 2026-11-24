@@ -130,6 +130,60 @@ namespace MarsColony.EditorTools
             Debug.Log("Robot z Blendera podpięty pod Assets/Prefabs/Robot.prefab.");
         }
 
+        // ---------- Etap 5: energia ----------
+
+        private const string SolarPanelsFbx = "Assets/Models/Blender/SolarPanels.fbx";
+        private const string BatteryFbx = "Assets/Models/Blender/Battery.fbx";
+        private const string WindTurbineFbx = "Assets/Models/Blender/WindTurbine.fbx";
+
+        public static bool HasSolarPanels => AssetDatabase.LoadAssetAtPath<GameObject>(SolarPanelsFbx) != null;
+        public static bool HasBattery => AssetDatabase.LoadAssetAtPath<GameObject>(BatteryFbx) != null;
+        public static bool HasWindTurbine => AssetDatabase.LoadAssetAtPath<GameObject>(WindTurbineFbx) != null;
+
+        /// <summary>Panele słoneczne: dwa stoły z siatką ogniw, nogi na palach, falownik, czujnik, szczotka (dziecko „Model”).</summary>
+        [MenuItem("Mars Colony/Modele/Blender: panele słoneczne")]
+        public static void SolarPanels()
+        {
+            if (!ImportWithOurMaterials(SolarPanelsFbx, Same("M_Steel", "M_Solar", "M_DarkMetal", "M_Metal", "M_Hazard",
+                    "M_ModulePanels", "M_StatusGreen", "M_Light"))) return;
+            ApplyToPrefab(SolarPanelsFbx, "Assets/Prefabs/Modules/SolarPanels.prefab", "Model");
+            Debug.Log("Panele słoneczne z Blendera podpięte.");
+        }
+
+        /// <summary>Bateria: szafa z drzwiami i żaluzjami, żebra, wentylatory, diody, słupki ochronne (dziecko „Model”).</summary>
+        [MenuItem("Mars Colony/Modele/Blender: bateria")]
+        public static void Battery()
+        {
+            if (!ImportWithOurMaterials(BatteryFbx, Same("M_DarkMetal", "M_Hazard", "M_Battery", "M_Steel", "M_StatusGreen",
+                    "M_Metal", "M_ModulePanels", "M_Light"))) return;
+            ApplyToPrefab(BatteryFbx, "Assets/Prefabs/Modules/Battery.prefab", "Model");
+            Debug.Log("Bateria z Blendera podpięta.");
+        }
+
+        /// <summary>
+        /// Wiatrak: wieża z gondolą („Model”) i osobny wirnik („Rotor”, punkt obrotu w piaście, oś Z) –
+        /// obraca go WindTurbineRotor.
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Blender: wiatrak")]
+        public static void WindTurbine()
+        {
+            if (!ImportWithOurMaterials(WindTurbineFbx, Same("M_DarkMetal", "M_Hazard", "M_Metal", "M_ModulePanels",
+                    "M_Steel", "M_Grating", "M_Light", "M_StatusGreen", "M_Beacon"))) return;
+            ApplyToPrefab(WindTurbineFbx, "Assets/Prefabs/Modules/WindTurbine.prefab", "Model", "Rotor");
+            Debug.Log("Wiatrak z Blendera podpięty.");
+        }
+
+        /// <summary>Wszystkie trzy budynki energii, potem dopasowanie części ulepszeń i detali do nowych modeli.</summary>
+        [MenuItem("Mars Colony/Modele/Blender: energia (panele, bateria, wiatrak)")]
+        public static void Energy()
+        {
+            SolarPanels();
+            Battery();
+            WindTurbine();
+            LevelVisualsSetup.RunFor("SolarPanels", "Battery", "WindTurbine");
+            AssetDatabase.SaveAssets();
+        }
+
         /// <summary>Materiały nazwane w Blenderze tak samo jak nasze (np. „M_Steel” → M_Steel).</summary>
         private static Dictionary<string, string> Same(params string[] names)
         {

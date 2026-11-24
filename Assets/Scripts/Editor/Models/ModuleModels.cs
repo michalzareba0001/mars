@@ -1203,6 +1203,12 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void WindTurbine()
         {
+            if (BlenderModels.HasWindTurbine)
+            {
+                BlenderModels.WindTurbine();
+                return;
+            }
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
             int status = b.Mat(M.StatusGreen), light = b.Mat(M.Light);
@@ -2500,6 +2506,13 @@ namespace MarsColony.EditorTools
 
         private static void SolarPanels()
         {
+            // Model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasSolarPanels)
+            {
+                BlenderModels.SolarPanels();
+                return;
+            }
+
             var b = new ModelBuilder();
             int steel = b.Mat(M.Steel), solar = b.Mat(M.Solar), dark = b.Mat(M.Dark), status = b.Mat(M.StatusGreen);
             const float tilt = 22f, centerY = 1.0f, panelW = 1.36f, panelD = 1.55f;
@@ -2544,6 +2557,12 @@ namespace MarsColony.EditorTools
 
         private static void Battery()
         {
+            if (BlenderModels.HasBattery)
+            {
+                BlenderModels.Battery();
+                return;
+            }
+
             var b = new ModelBuilder();
             int battery = b.Mat(M.Battery), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel);
             int hazard = b.Mat(M.Hazard), status = b.Mat(M.StatusGreen);
