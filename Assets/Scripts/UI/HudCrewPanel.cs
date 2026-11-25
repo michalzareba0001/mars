@@ -8,7 +8,7 @@ namespace MarsColony.UI
 {
     /// <summary>
     /// Karty załogi po lewej (od dołu do panelu misji, dalej przewijane): imię, specjalizacja,
-    /// paski zdrowia / zmęczenia / morale (zawsze widoczne) i bieżące zadanie.
+    /// paski zdrowia / snu (wypoczęcia) / morale (zawsze widoczne; wszystkie: więcej = lepiej) i bieżące zadanie.
     /// Klik = zaznacz, klik w zaznaczonego = pokaż go kamerą.
     /// </summary>
     public class HudCrewPanel
@@ -17,15 +17,15 @@ namespace MarsColony.UI
         {
             public Astronaut Astronaut;
             public VisualElement Root;
-            public VisualElement HealthFill, FatigueFill, MoraleFill;
-            public Label HealthValue, FatigueValue, MoraleValue;
-            public Label HealthLabel, FatigueLabel, MoraleLabel;
+            public VisualElement HealthFill, SleepFill, MoraleFill;
+            public Label HealthValue, SleepValue, MoraleValue;
+            public Label HealthLabel, SleepLabel, MoraleLabel;
             public Label Task;
             public Label Role;
         }
 
         private static readonly Color HealthColor = new Color(0.43f, 0.86f, 0.51f);
-        private static readonly Color FatigueColor = new Color(0.47f, 0.7f, 1f);
+        private static readonly Color SleepColor = new Color(0.47f, 0.7f, 1f);
         private static readonly Color MoraleColor = new Color(1f, 0.78f, 0.29f);
         private static readonly Color BadColor = new Color(1f, 0.35f, 0.29f);
 
@@ -103,7 +103,7 @@ namespace MarsColony.UI
             var stats = new VisualElement();
             stats.AddToClassList("crew-card__stats");
             stats.Add(CreateStat(HealthColor, out card.HealthLabel, out card.HealthFill, out card.HealthValue));
-            stats.Add(CreateStat(FatigueColor, out card.FatigueLabel, out card.FatigueFill, out card.FatigueValue));
+            stats.Add(CreateStat(SleepColor, out card.SleepLabel, out card.SleepFill, out card.SleepValue));
             stats.Add(CreateStat(MoraleColor, out card.MoraleLabel, out card.MoraleFill, out card.MoraleValue));
             card.Root.Add(stats);
 
@@ -144,7 +144,7 @@ namespace MarsColony.UI
         {
             card.Root.EnableInClassList("crew-card--compact", compact);
             card.HealthLabel.text = compact ? "Zdr" : "Zdrowie";
-            card.FatigueLabel.text = compact ? "Zm" : "Zmęczenie";
+            card.SleepLabel.text = "Sen";
             card.MoraleLabel.text = compact ? "Mor" : "Morale";
         }
 
@@ -168,7 +168,9 @@ namespace MarsColony.UI
             card.Root.EnableInClassList("crew-card--dead", a.IsDead);
 
             SetStat(card.HealthFill, card.HealthValue, a.Health, a.Health < 40f ? BadColor : HealthColor);
-            SetStat(card.FatigueFill, card.FatigueValue, a.Fatigue, a.Fatigue > 80f ? BadColor : FatigueColor);
+            // Sen = 100 − zmęczenie (jak w panelu bazy): rośnie, gdy astronauta śpi albo odpoczywa.
+            float sleep = a.GetNeed(NeedType.Sleep);
+            SetStat(card.SleepFill, card.SleepValue, sleep, sleep < 20f ? BadColor : SleepColor);
             SetStat(card.MoraleFill, card.MoraleValue, a.Morale, a.Morale < 30f ? BadColor : MoraleColor);
             card.Task.text = a.StatusText;
             card.Role.text = a.RoleText;

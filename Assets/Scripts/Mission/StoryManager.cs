@@ -40,13 +40,21 @@ namespace MarsColony.Mission
         /// <summary>Zmieniła się transmisja albo wypowiedź – okno się odświeża.</summary>
         public event Action Changed;
 
+        /// <summary>Plansza aktu na ekranie (null = żadnej). Pokazuje się przed transmisjami pierwszej misji aktu.</summary>
+        public ActDefinition CurrentAct { get; private set; }
+        /// <summary>Akty, których plansza już była (zapis gry).</summary>
+        private readonly HashSet<string> shownActs = new HashSet<string>();
+        /// <summary>Przedrostek nazw aktów w liście zapisu (wspólnej z transmisjami).</summary>
+        private const string ActSavePrefix = "act:";
+
         private readonly HashSet<StoryBeat> played = new HashSet<StoryBeat>();
         private readonly List<StoryBeat> queue = new List<StoryBeat>();
         /// <summary>Kiedy (czas rzeczywisty) warunek transmisji spełnił się po raz pierwszy – do opóźnienia.</summary>
         private readonly Dictionary<StoryBeat, float> readySince = new Dictionary<StoryBeat, float>();
         private GameSpeed speedBeforeTransmission = GameSpeed.Normal;
 
-        public bool IsShowing => Current != null;
+        /// <summary>Na ekranie jest transmisja albo plansza aktu – gra stoi.</summary>
+        public bool IsShowing => Current != null || CurrentAct != null;
         public StoryLine CurrentLine => Current != null && LineIndex < Current.Lines.Count ? Current.Lines[LineIndex] : default;
         public int LineCount => Current != null ? Current.Lines.Count : 0;
 
@@ -61,6 +69,15 @@ namespace MarsColony.Mission
             }
 
             if (!CanShow()) return;
+
+            // Nowy akt: najpierw plansza aktu, potem transmisje jego misji.
+            ActDefinition act = mission.Current != null ? mission.Current.Act : null;
+            if (act != null && !shownActs.Contains(act.name))
+            {
+                ShowAct(act);
+                return;
+            }
+
             CheckTriggers();
             if (queue.Count > 0) Show(queue[0]);
         }
@@ -126,17 +143,38 @@ namespace MarsColony.Mission
 
             Current = beat;
             LineIndex = 0;
+            PauseForStory();
+            GameSounds.Play(GameSound.Warning);
+            Changed?.Invoke();
+        }
+
+        private void ShowAct(ActDefinition act)
+        {
+            CurrentAct = act;
+            PauseForStory();
+            Changed?.Invoke();
+        }
+
+        private void PauseForStory()
+        {
             speedBeforeTransmission = clock.Speed;
             clock.Pause();
             clock.InputLocked = true;
-            GameSounds.Play(GameSound.Warning);
-            Changed?.Invoke();
         }
 
         /// <summary>Przycisk „Dalej”: następna wypowiedź albo koniec transmisji.</summary>
         public void Advance()
         {
             if (!IsShowing) return;
+            if (CurrentAct != null)
+            {
+                shownActs.Add(CurrentAct.name);
+                CurrentAct = null;
+                if (queue.Count == 0) ResumeAfterStory();
+                Changed?.Invoke();
+                return;
+            }
+
             if (LineIndex + 1 < Current.Lines.Count)
             {
                 LineIndex++;
@@ -147,14 +185,16 @@ namespace MarsColony.Mission
             played.Add(Current);
             Current = null;
             LineIndex = 0;
-            if (queue.Count == 0)
-            {
-                // Wznowienie gry z prędkością sprzed transmisji (chyba że gracz miał pauzę albo otworzył menu).
-                if (!IsMenuOpen) clock.InputLocked = false;
-                if (!IsMenuOpen && speedBeforeTransmission != GameSpeed.Paused) clock.SetSpeed(speedBeforeTransmission);
-            }
+            if (queue.Count == 0) ResumeAfterStory();
 
             Changed?.Invoke();
+        }
+
+        /// <summary>Wznowienie gry z prędkością sprzed transmisji (chyba że gracz miał pauzę albo otworzył menu).</summary>
+        private void ResumeAfterStory()
+        {
+            if (!IsMenuOpen) clock.InputLocked = false;
+            if (!IsMenuOpen && speedBeforeTransmission != GameSpeed.Paused) clock.SetSpeed(speedBeforeTransmission);
         }
 
         // ---------- Tekst ----------
@@ -227,23 +267,34 @@ namespace MarsColony.Mission
         {
             var names = new List<string>();
             foreach (StoryBeat beat in played) names.Add(beat.name);
+            foreach (string act in shownActs) names.Add(ActSavePrefix + act);
             return names;
         }
 
-        /// <summary>Wczytanie zapisu: które transmisje już były (reszta pojawi się, gdy spełni się ich warunek).</summary>
+        /// <summary>
+        /// Wczytanie zapisu: które transmisje i plansze aktów już były (reszta pojawi się, gdy spełni się ich warunek).
+        /// Starszy zapis nie zna aktów – plansza bieżącego aktu pokaże się wtedy raz po wczytaniu.
+        /// </summary>
         public void RestoreState(List<string> playedNames)
         {
             played.Clear();
+            shownActs.Clear();
             queue.Clear();
             readySince.Clear();
-            if (Current != null)
+            if (Current != null || CurrentAct != null)
             {
                 Current = null;
+                CurrentAct = null;
                 clock.InputLocked = false;
                 Changed?.Invoke();
             }
 
             if (playedNames == null) return;
+            foreach (string name in playedNames)
+            {
+                if (name != null && name.StartsWith(ActSavePrefix)) shownActs.Add(name.Substring(ActSavePrefix.Length));
+            }
+
             foreach (StoryBeat beat in beats)
             {
                 if (beat != null && playedNames.Contains(beat.name)) played.Add(beat);

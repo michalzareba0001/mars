@@ -51,7 +51,7 @@ MonoBehaviour:
   maxWorkers: 0
   minWorkers: 1
   staffTaskType: 3
-  quartersCapacity: 3
+  quartersCapacity: 4
   bedsPerFloor: 0
   maxFloors: 1
   quartersMoralePerSol: -3
@@ -59,6 +59,7 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
   childGrowthBonus: 0
   researchCenter: 0

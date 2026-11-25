@@ -63,10 +63,10 @@ namespace MarsColony.EditorTools
 
                 OnMission("05_Prepare", "05_SecondMission", 1.5f,
                     L(earth, "{them} wejdzie na orbitę za {delivery}. Na pokładzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesiące. " +
-                            "Przygotujcie łóżka dla sześciu osób.",
+                            "Przygotujcie łóżka dla siedmiu osób.",
                         "{them} wejdzie na orbitę już niedługo. Na pokładzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesiące. " +
-                        "Przygotujcie łóżka dla sześciu osób."),
-                    L(earth, "Przy sześciu osobach recykling w rakiecie nie nadąży z tlenem. Generator tlenu warto postawić już teraz, " +
+                        "Przygotujcie łóżka dla siedmiu osób."),
+                    L(earth, "Przy siedmiu osobach recykling w rakiecie nie nadąży z tlenem. Generator tlenu warto postawić już teraz, " +
                             "zanim zrobi się pilnie.")),
 
                 OnDelivery("05_Approach", 1, 2f,

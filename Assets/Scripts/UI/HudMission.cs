@@ -15,6 +15,7 @@ namespace MarsColony.UI
 
         private readonly MissionController mission;
         private readonly EventManager events;
+        private readonly Label objectivesAct;
         private readonly Label objectivesTitle;
         private readonly Label objectivesHint;
         private readonly VisualElement objectivesList;
@@ -30,6 +31,7 @@ namespace MarsColony.UI
         {
             this.mission = mission;
             this.events = events;
+            objectivesAct = root.Q<Label>("objectives-act");
             objectivesTitle = root.Q<Label>("objectives-title");
             objectivesHint = root.Q<Label>("objectives-hint");
             objectivesList = root.Q("objectives-list");
@@ -59,6 +61,13 @@ namespace MarsColony.UI
         public void Refresh()
         {
             MissionDefinition current = mission.Current;
+            if (objectivesAct != null)
+            {
+                ActDefinition act = current != null ? current.Act : null;
+                objectivesAct.text = act != null ? act.Heading.ToUpperInvariant() : "";
+                objectivesAct.EnableInClassList("hidden", act == null);
+            }
+
             if (current == null)
             {
                 objectivesTitle.text = "Wszystkie misje wykonane";

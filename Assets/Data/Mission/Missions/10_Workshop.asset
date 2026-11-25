@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 10_Workshop
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "W\u0142asny przemys\u0142"
+  act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
   hint: "Wrak nie wystarczy na d\u0142ugo, a materia\u0142y i cz\u0119\u015Bci z Ziemi s\u0105 drogie. Zbuduj warsztat (Budowa \u2192 Produkcja) \u2013 z rudy robi materia\u0142y budowlane. Potem gara\u017C \u0142azik\xF3w: pierwszy \u0142azik sk\u0142ada w cenie, a \u0142aziki zbieraj\u0105 rud\u0119 ze z\u0142\xF3\u017C. Laboratorium robi cz\u0119\u015Bci zamienne z materia\u0142\xF3w, a fabryka robot\xF3w sk\u0142ada roboty, kt\xF3re buduj\u0105 i naprawiaj\u0105 nawet w burzy. Wszystko pod\u0142\u0105cz kablem. Gdy stan\u0105 cztery, odblokuje si\u0119 centrum bada\u0144 naukowych."
   objectives:
   - type: 0

@@ -17,3 +17,6 @@ MonoBehaviour:
   startHour: 7
   missionName: ARES-1
   deliverySol: 30
+  buildTimeMultiplier: 1.5
+  demolishRefund: 0.5
+  demolishHoursFactor: 0.5

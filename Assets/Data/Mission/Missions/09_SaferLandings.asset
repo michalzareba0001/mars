@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: 09_SaferLandings
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "Bezpieczniejsze l\u0105dowania"
-  hint: "Kliknij l\u0105dowisko i wybierz \u201EUlepsz\u201D. Wy\u017Cszy poziom l\u0105dowiska to mniejsza szansa na twarde l\u0105dowanie i katastrof\u0119. Każdy budynek, także segment bazy, ulepszysz po kliknięciu w niego (sypialnie dostają wtedy kolejne piętra)."
+  act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
+  hint: "Kliknij l\u0105dowisko i wybierz \u201EUlepsz\u201D. Wy\u017Cszy poziom l\u0105dowiska to mniejsza szansa na twarde l\u0105dowanie i katastrof\u0119. Ka\u017Cdy budynek, tak\u017Ce segment bazy, ulepszysz po klikni\u0119ciu w niego (sypialnie dostaj\u0105 wtedy kolejne pi\u0119tra)."
   objectives:
   - type: 0
     label: 

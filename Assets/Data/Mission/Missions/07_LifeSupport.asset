@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 07_LifeSupport
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "Trzy miesi\u0105ce samotno\u015Bci"
+  act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
   hint: "Nast\u0119pna dostawa dopiero za 90 soli, a zapasy si\u0119 kurcz\u0105. Zbuduj szklarni\u0119 (plony po ok. 30 solach) i generator tlenu, \u017Ceby za\u0142oga przetrwa\u0142a. Pilnuj pr\u0105du \u2013 burza piaskowa wy\u0142\u0105cza panele."
   objectives:
   - type: 0

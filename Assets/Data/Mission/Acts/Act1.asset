@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6720d67326dbcac99aa498730d5b728, type: 3}
+  m_Name: Act1
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.ActDefinition
+  number: 1
+  title: Pierwsi
+  intro: "Sol 0. Czworo ludzi, rakieta i dwie kapsu\u0142y z zapasami. Za wami leci {them} \u2013 do jego przylotu baza musi stan\u0105\u0107 na nogi."

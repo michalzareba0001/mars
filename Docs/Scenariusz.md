@@ -178,8 +178,8 @@ ewentualnie dane naukowe (z dronów i laboratoriów, nagradzane Funduszami lub p
 
 ## Zmiany względem obecnej gry (do wdrożenia)
 
-- Pierwsza misja: **4 osoby** zamiast 3 – czwarta to **drugi inżynier**; rakieta 4 koje; kapsuła A ok. 67 kg tlenu,
-  400 L wody, 290 kg jedzenia (4 osoby × 45 soli); misja 7: łóżka dla 7 osób; teksty transmisji („czworo”).
+- Pierwsza misja: **4 osoby** zamiast 3 – czwarta to **drugi inżynier**; rakieta 4 koje; kapsuła A 80 kg tlenu,
+  450 L wody, 290 kg jedzenia (4 osoby × 45 soli); misja 7: łóżka dla 7 osób; teksty transmisji („czworo”).
 - Pole „akt” w misjach i ekran tytułowy aktu.
 - Okno transmisji z wyborem (decyzje), zapis decyzji w zapisie gry.
 

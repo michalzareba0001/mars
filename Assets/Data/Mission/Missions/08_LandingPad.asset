@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 08_LandingPad
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "L\u0105dowisko"
+  act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
   hint: "Do przylotu nast\u0119pnego statku musi sta\u0107 l\u0105dowisko. Bez niego l\u0105dowanie to loteria: du\u017Ca szansa na zniszczenie \u0142adunku, a nawet kolejn\u0105 katastrof\u0119."
   objectives:
   - type: 0

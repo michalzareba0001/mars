@@ -9,6 +9,7 @@
 
         <!-- Bieżąca misja: lewa strona pod paskiem (tytuł, podpowiedź, cele) -->
         <ui:VisualElement name="objectives" class="objectives panel" picking-mode="Ignore">
+            <ui:Label name="objectives-act" class="objectives__act hidden" picking-mode="Ignore" />
             <ui:Label name="objectives-title" text="Misja" class="objectives__title" picking-mode="Ignore" />
             <ui:Label name="objectives-hint" class="objectives__hint" picking-mode="Ignore" />
             <ui:VisualElement name="objectives-list" picking-mode="Ignore" />
@@ -152,6 +153,17 @@
                 <ui:ScrollView class="base-scroll">
                     <ui:VisualElement name="base-tiles" class="base-tiles" />
                 </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Plansza aktu (rozdziału): „AKT II” + tytuł + wstęp – przed transmisjami nowego aktu, gra stoi -->
+        <ui:VisualElement name="act-card" class="act-card hidden">
+            <ui:VisualElement class="act-card__panel" picking-mode="Ignore">
+                <ui:Label name="act-card-number" class="act-card__number" picking-mode="Ignore" />
+                <ui:Label name="act-card-title" class="act-card__title" picking-mode="Ignore" />
+                <ui:VisualElement class="act-card__line" picking-mode="Ignore" />
+                <ui:Label name="act-card-intro" class="act-card__intro" picking-mode="Ignore" />
+                <ui:Button name="act-card-next" text="Dalej ▸" class="btn btn--primary act-card__next" />
             </ui:VisualElement>
         </ui:VisualElement>
 

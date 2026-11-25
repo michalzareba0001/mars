@@ -29,6 +29,10 @@ namespace MarsColony.UI
         private readonly Label text;
         private readonly Label page;
         private readonly Button next;
+        private readonly VisualElement actCard;
+        private readonly Label actNumber;
+        private readonly Label actTitle;
+        private readonly Label actIntro;
 
         private string fullText = "";
         private float shownChars;
@@ -47,7 +51,19 @@ namespace MarsColony.UI
             text = root.Q<Label>("transmission-text");
             page = root.Q<Label>("transmission-page");
             next = root.Q<Button>("transmission-next");
+            actCard = root.Q("act-card");
+            actNumber = root.Q<Label>("act-card-number");
+            actTitle = root.Q<Label>("act-card-title");
+            actIntro = root.Q<Label>("act-card-intro");
             if (overlay == null) return;
+
+            if (actCard != null)
+            {
+                Button actNext = root.Q<Button>("act-card-next");
+                actNext.focusable = false;
+                // Stuknięcie w planszę (także w przycisk) – dalej.
+                actCard.RegisterCallback<PointerDownEvent>(_ => Continue());
+            }
 
             // Bez fokusu: spacja/Enter obsługujemy sami (inaczej przycisk z fokusem dostałby je drugi raz).
             next.focusable = false;
@@ -105,6 +121,20 @@ namespace MarsColony.UI
         private void Show()
         {
             if (overlay == null) return;
+            ActDefinition act = story != null ? story.CurrentAct : null;
+            if (actCard != null) actCard.EnableInClassList("hidden", act == null);
+            if (act != null)
+            {
+                overlay.EnableInClassList("hidden", true);
+                GameSounds.StopVoice();
+                fullText = "";
+                shownChars = 0f;
+                actNumber.text = act.Label.ToUpperInvariant();
+                actTitle.text = act.Title;
+                actIntro.text = story.FormatText(act.Intro);
+                return;
+            }
+
             bool showing = story != null && story.IsShowing;
             overlay.EnableInClassList("hidden", !showing);
             if (!showing)

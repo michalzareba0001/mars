@@ -45,11 +45,11 @@ Propozycja do rozważenia: rakieta nie wraca na Ziemię, więc jej puste zbiorni
 
 ### Zawartość kapsuł
 
-Zapasy starczają 4 osobom na ok. 45 soli, jeśli rakieta ma prąd (odzyskuje część tlenu i wody). Bez prądu tlen kończy się po ok. 18 solach – dlatego energia jest najważniejszym zasobem: bez niej nie działa nic, co produkuje tlen, wodę i jedzenie, a burza piaskowa (panele bez mocy) to realne zagrożenie.
+Zapasy starczają 4 osobom na ok. 45 soli, jeśli rakieta ma prąd (odzyskuje część tlenu i wody). Bez prądu tlen kończy się po ok. 23 solach – dlatego energia jest najważniejszym zasobem: bez niej nie działa nic, co produkuje tlen, wodę i jedzenie, a burza piaskowa (panele bez mocy) to realne zagrożenie.
 
 | Kapsuła | Zawartość |
 | --- | --- |
-| A · Przetrwanie | ok. 67 kg tlenu, 400 L wody, 290 kg jedzenia (4 osoby × 45 soli przy działającej rakiecie; do wdrożenia – gra ma jeszcze 50 kg / 300 L / 220 kg dla 3 osób) |
+| A · Przetrwanie | 80 kg tlenu, 450 L wody, 290 kg jedzenia (4 osoby × ok. 45 soli przy działającej rakiecie) |
 | B · Budowa | 24 t materiałów budowlanych i 10 części zamiennych (do tego 3 części w rakiecie) |
 
 Kuchnia i prysznice zużywają dodatkową wodę, więc ekstraktor i tak jest potrzebny.
@@ -61,7 +61,10 @@ Pełny scenariusz (akty, wszystkie misje, postacie, decyzje, nowe budynki) jest 
 Jesteśmy pierwszą misją na Marsie (ARES-1, 4 osoby: dwóch inżynierów, botanik, lekarz). Po miesiącu (sol 30) ma przylecieć druga misja (3 osoby), ale jej statek się rozbija.
 Udaje się odzyskać tylko część zasobów (kontener z resztkami ładunku, wrak do rozbiórki), a część nowej załogi ginie (zawsze co najmniej jedna osoba, co najmniej jedna przeżywa). Następna dostawa przylatuje za 90 soli (sol 120) – czy wyląduje bez problemów, zależy od szczęścia i od lądowiska. Kolejne dostawy co 90 soli.
 
-**Akty** (ok. 43 misje; każdy akt ma ekran tytułowy i transmisję otwierającą):
+**Akty** (ok. 43 misje). Gdy zaczyna się pierwsza misja nowego aktu, gra pokazuje **planszę aktu** („AKT II” + tytuł +
+krótki wstęp; gra stoi, „Dalej”, stuknięcie, Enter lub spacja), a dopiero potem transmisje tej misji. Nazwa aktu jest
+też nad tytułem misji w panelu misji. Dane: `Assets/Data/Mission/Acts` (ScriptableObject „Akt”), misja wskazuje swój akt;
+zapis gry pamięta, które plansze już były.
 
 | Akt | Sole | Misje | O czym |
 | --- | --- | --- | --- |
@@ -85,7 +88,7 @@ Udaje się odzyskać tylko część zasobów (kontener z resztkami ładunku, wra
 4. Kuchnia i higiena – kuchnia (prysznice opcjonalnie).
 5. Przed burzą – wiatrak i stacja meteo (najlepiej na wzniesieniu), oba podłączone kablem.
 6. Ambulatorium – segment bazy.
-7. Przygotowania na drugą misję – łóżka dla 7 osób (w grze jeszcze 6) i generator tlenu (oba opcjonalne), przylot statku.
+7. Przygotowania na drugą misję – łóżka dla 7 osób i generator tlenu (oba opcjonalne), przylot statku.
 8. Katastrofa – rozebrać wrak na materiały.
 9. Trzy miesiące samotności – szklarnia i generator tlenu.
 10. Własny przemysł – warsztat, garaż łazików, laboratorium i fabryka robotów (wszystkie podłączone kablem).
@@ -608,7 +611,7 @@ Sterowanie projektujemy najpierw pod dotyk, a mysz i klawiaturę dokładamy jako
 
 - **Górny pasek:** sol i licznik do dostawy, cztery zasoby ze stanem i bilansem na sol, pauza i prędkość.
 - **Prawy górny róg:** ostrzeżenia o zdarzeniach.
-- **Lewy dolny róg:** karty załogi (zdrowie, zmęczenie, morale, aktualne zadanie).
+- **Lewy dolny róg:** karty załogi (zdrowie, sen, morale, aktualne zadanie). Wszystkie paski: więcej = lepiej; sen = 100 − zmęczenie (jak w panelu bazy), rośnie, gdy astronauta śpi albo odpoczywa.
 - **Prawy dolny róg:** menu budowy.
 
 ### Sterowanie
@@ -652,7 +655,7 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 120 soli 
 
 - Jedna mapa z widokiem izometrycznym, złożem lodu i strefami do budowy
 - Dwa zrzuty kapsuł i lądowanie rakiety (rakieta jako centrum, 4 porty)
-- Czterech astronautów ze specjalizacjami: dwóch inżynierów, botanik, lekarz (w grze jeszcze trzech)
+- Czterech astronautów ze specjalizacjami: dwóch inżynierów (Ewa Kowalska, Adam Nowicki), botanik, lekarz
 - Cztery zasoby życiowe (tlen, woda, jedzenie, energia) i materiały budowlane
 - Moduły: panele, bateria, ekstraktor wody, generator tlenu, szklarnia, segmenty mieszkalne (sypialnia, kuchnia, prysznice, pokój relaksu), lądowisko
 - Rozbudowa (dodana po kroku 9): potrzeby załogi i panel bazy, kable/rury/tory, wydajność zależna od terenu, kopalnia w kraterze i warsztat (ruda → materiały; części robi laboratorium)

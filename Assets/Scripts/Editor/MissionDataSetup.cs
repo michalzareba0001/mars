@@ -29,10 +29,14 @@ namespace MarsColony.EditorTools
             var parts = Res("SpareParts");
 
             // ---------- Zapasy na pierwsze 45 soli ----------
-            // 3 osoby zużywają na sol: 2,55 kg tlenu, 12 L wody, 4,8 kg jedzenia; rakieta z prądem odzyskuje
-            // 1,5 kg tlenu i 6 L wody → netto 1,05 kg tlenu i 6 L wody na sol. Bez prądu tlen kończy się po ok. 18 solach.
+            // 4 osoby zużywają na sol: 3,4 kg tlenu, 16 L wody, 6,4 kg jedzenia; rakieta z prądem odzyskuje
+            // 1,5 kg tlenu i 6 L wody → netto 1,9 kg tlenu i 10 L wody na sol (80 kg tlenu ≈ 42 sole).
+            // Bez prądu tlen kończy się po ok. 23 solach.
             // Druga misja (sol 30) miała przywieźć resztę, ale się rozbija – trzeba szybko produkować samemu.
-            SetCargo("CapsuleA", (oxygen, 50f), (water, 300f), (food, 220f));
+            SetCargo("CapsuleA", (oxygen, 80f), (water, 450f), (food, 290f));
+
+            // ---------- Pierwsza misja: 4 osoby (dwóch inżynierów, botanik, lekarz) ----------
+            SetStartingCrew();
             // Kapsuła B (budowa): materiały i części na pierwsze budynki (+10 t i +10 części po testach – start był za ciasny).
             SetCargo("CapsuleB", (materials, 24f), (parts, 10f));
 
@@ -107,11 +111,11 @@ namespace MarsColony.EditorTools
                 Build("Showers", 1, false, "", optional: true));
             (MissionDefinition stormPrep, MissionDefinition medBay) = FirstMonthMissions();
             MissionDefinition second = Mission("05_SecondMission", "Przygotowania na drugą misję",
-                "W solu 30 przylatuje druga misja – 3 osoby i zapasy na kolejne miesiące. Przygotuj dla nich łóżka " +
-                "(sypialnia ma 3 miejsca na piętro – zbuduj drugą albo rozbuduj bazę do poziomu 2), prąd i wodę. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni – " +
+                "W solu 30 przylatuje druga misja – 3 osoby i zapasy na kolejne miesiące. Przygotuj łóżka dla 7 osób " +
+                "(sypialnia ma 3 miejsca na piętro – rozbuduj ją do poziomu 3 albo postaw drugą), prąd i wodę. Przy 7 osobach tlen z rakiety zejdzie w kilka tygodni – " +
                 "generator tlenu warto postawić już teraz.",
                 Build("OxygenGenerator", 1, false, "Generator tlenu (na zapas)", optional: true),
-                new ObjectiveSpec { type = ObjectiveType.BedsAtLeast, count = 6, deliveryNumber = 1, optional = true },
+                new ObjectiveSpec { type = ObjectiveType.BedsAtLeast, count = 7, deliveryNumber = 1, optional = true },
                 new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 1, count = 1, label = "Przylot drugiej misji" });
             MissionDefinition crash = Mission("06_Crash", "Katastrofa",
                 "Statek drugiej misji rozbił się! Ratujcie, co się da: rozładujcie kontener i rozbierzcie wrak " +
@@ -153,8 +157,59 @@ namespace MarsColony.EditorTools
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
 
+            // ---------- Akty (rozdziały, Docs/Scenariusz.md) ----------
+            ActDefinition[] acts = CreateActs();
+            SetAct(acts[0], power, waterMission, bedroom, kitchen, stormPrep, medBay, second);
+            SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
+
             AssetDatabase.SaveAssets();
-            Debug.Log("Mars Colony: misje samouczka, zapasy i dostawy gotowe.");
+            Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");
+        }
+
+        private const string ActFolder = "Assets/Data/Mission/Acts";
+
+        /// <summary>Siedem aktów fabuły (Docs/Scenariusz.md). Misje mają na razie akty I–II.</summary>
+        private static ActDefinition[] CreateActs()
+        {
+            if (!AssetDatabase.IsValidFolder(ActFolder)) AssetDatabase.CreateFolder("Assets/Data/Mission", "Acts");
+            (string title, string intro)[] data =
+            {
+                ("Pierwsi",
+                    "Sol 0. Czworo ludzi, rakieta i dwie kapsuły z zapasami. Za wami leci {them} – do jego przylotu baza musi stanąć na nogi."),
+                ("Sami",
+                    "Do następnego statku zostało 90 soli. Rąk do pracy brakuje, a każda tona materiałów i każdy robot są na wagę złota."),
+                ("Rozbudowa",
+                    "Pierwsza dostawa dotarła. Ziemia zapowiada większy statek – sześć osób. Baza musi urosnąć: nowe centrum, więcej łóżek i duże lądowisko."),
+                ("Tajemnice Marsa",
+                    "Kolonia przetrwała. Czas zapytać, co kryje ta planeta: drony, wyprawy i laboratoria szukają cennych złóż i śladów dawnego życia."),
+                ("Rachunek",
+                    "Każdy lot na Marsa kosztuje fortunę, a budżet się kończy. Kolonia musi zacząć na siebie zarabiać."),
+                ("Niespokojna planeta",
+                    "Złoża leżą daleko od bazy, a wiercenia obudziły coś głęboko pod powierzchnią. Mars zaczyna drżeć."),
+                ("Pod kopułą",
+                    "Nowy pierwiastek z marsjańskich skał daje szkło mocniejsze niż stal. Pod kopułami może powstać prawdziwe miasto.")
+            };
+
+            var acts = new ActDefinition[data.Length];
+            for (int i = 0; i < data.Length; i++)
+            {
+                int number = i + 1;
+                acts[i] = LoadOrCreate<ActDefinition>($"{ActFolder}/Act{number}.asset");
+                Set(acts[i], so =>
+                {
+                    so.FindProperty("number").intValue = number;
+                    so.FindProperty("title").stringValue = data[number - 1].title;
+                    so.FindProperty("intro").stringValue = data[number - 1].intro;
+                });
+            }
+
+            return acts;
+        }
+
+        private static void SetAct(ActDefinition act, params MissionDefinition[] missions)
+        {
+            foreach (MissionDefinition mission in missions)
+                Set(mission, so => so.FindProperty("act").objectReferenceValue = act);
         }
 
         /// <summary>
@@ -315,6 +370,36 @@ namespace MarsColony.EditorTools
                     list.GetArrayElementAtIndex(i).FindPropertyRelative("amount").floatValue = cargo[i].amount;
                 }
             });
+        }
+
+        /// <summary>Skład pierwszej misji (4 osoby) i 4 koje w rakiecie.</summary>
+        private static void SetStartingCrew()
+        {
+            SpecializationDefinition Spec(string file) =>
+                AssetDatabase.LoadAssetAtPath<SpecializationDefinition>($"Assets/Data/Crew/{file}.asset");
+
+            (string name, SpecializationDefinition spec)[] roster =
+            {
+                ("Ewa Kowalska", Spec("Engineer")),
+                ("Marek Zieliński", Spec("Botanist")),
+                ("Lena Fischer", Spec("Doctor")),
+                ("Adam Nowicki", Spec("Engineer"))
+            };
+            var crew = AssetDatabase.LoadAssetAtPath<CrewSettings>("Assets/Data/Crew/CrewSettings.asset");
+            Set(crew, so =>
+            {
+                SerializedProperty list = so.FindProperty("roster");
+                list.arraySize = roster.Length;
+                for (int i = 0; i < roster.Length; i++)
+                {
+                    SerializedProperty item = list.GetArrayElementAtIndex(i);
+                    item.FindPropertyRelative("name").stringValue = roster[i].name;
+                    item.FindPropertyRelative("specialization").objectReferenceValue = roster[i].spec;
+                }
+            });
+
+            var rocket = AssetDatabase.LoadAssetAtPath<ModuleDefinition>("Assets/Data/Modules/Rocket.asset");
+            Set(rocket, so => so.FindProperty("quartersCapacity").intValue = roster.Length);
         }
 
         private static ResourceDefinition Res(string file) =>

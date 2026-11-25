@@ -20,10 +20,10 @@ MonoBehaviour:
   delaySeconds: 1.5
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "{them} wejdzie na orbit\u0119 za {delivery}. Na pok\u0142adzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesi\u0105ce. Przygotujcie \u0142\xF3\u017Cka dla sze\u015Bciu os\xF3b."
+    text: "{them} wejdzie na orbit\u0119 za {delivery}. Na pok\u0142adzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesi\u0105ce. Przygotujcie \u0142\xF3\u017Cka dla siedmiu os\xF3b."
     voice: {fileID: 8300000, guid: b39408d5caebee2deb8ca86a67f5d6aa, type: 3}
-    spokenText: "{them} wejdzie na orbit\u0119 ju\u017C nied\u0142ugo. Na pok\u0142adzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesi\u0105ce. Przygotujcie \u0142\xF3\u017Cka dla sze\u015Bciu os\xF3b."
+    spokenText: "{them} wejdzie na orbit\u0119 ju\u017C nied\u0142ugo. Na pok\u0142adzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesi\u0105ce. Przygotujcie \u0142\xF3\u017Cka dla siedmiu os\xF3b."
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "Przy sze\u015Bciu osobach recykling w rakiecie nie nad\u0105\u017Cy z tlenem. Generator tlenu warto postawi\u0107 ju\u017C teraz, zanim zrobi si\u0119 pilnie."
+    text: "Przy siedmiu osobach recykling w rakiecie nie nad\u0105\u017Cy z tlenem. Generator tlenu warto postawi\u0107 ju\u017C teraz, zanim zrobi si\u0119 pilnie."
     voice: {fileID: 8300000, guid: d92ebe498ace4322e9700a1dcbc5b2e6, type: 3}
     spokenText: 

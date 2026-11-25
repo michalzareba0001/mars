@@ -57,11 +57,15 @@ namespace MarsColony.Mission
     public class MissionDefinition : ScriptableObject
     {
         [SerializeField] private string title = "Misja";
+        [Tooltip("Akt (rozdział), do którego należy misja – pierwsza misja nowego aktu pokazuje planszę aktu")]
+        [SerializeField] private ActDefinition act;
         [Tooltip("Podpowiedź: co zrobić i jak (pokazywana pod tytułem)")]
         [SerializeField, TextArea(2, 5)] private string hint;
         [SerializeField] private List<ObjectiveSpec> objectives = new List<ObjectiveSpec>();
 
         public string Title => title;
+        /// <summary>Akt misji (null = bez aktu, plansza się nie pokaże).</summary>
+        public ActDefinition Act => act;
         public string Hint => hint;
         public IReadOnlyList<ObjectiveSpec> Objectives => objectives;
     }

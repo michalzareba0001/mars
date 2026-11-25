@@ -2188,7 +2188,9 @@ MonoBehaviour:
   cam: {fileID: 330585545}
   crew: {fileID: 1800168850}
   placer: {fileID: 134058394}
+  cameraController: {fileID: 0}
   tapThresholdInches: 0.06
+  touchHoldSeconds: 0.4
 --- !u!114 &1800168850
 MonoBehaviour:
   m_ObjectHideFlags: 0

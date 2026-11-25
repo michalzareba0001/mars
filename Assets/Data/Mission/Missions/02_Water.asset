@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 02_Water
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: Woda
+  act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
   hint: "Postaw ekstraktor wody na dnie doliny (zielone pola). Pod\u0142\u0105cz go kablem (pr\u0105d) i rur\u0105 (woda) do bazy albo do baterii."
   objectives:
   - type: 0

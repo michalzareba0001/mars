@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 04_Kitchen
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: Kuchnia i higiena
+  act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
   hint: "Dobuduj kuchni\u0119 \u2013 posi\u0142ki w kuchni s\u0105 szybsze i lepsze ni\u017C racje w rakiecie. Prysznice poprawi\u0105 higien\u0119 i morale."
   objectives:
   - type: 0

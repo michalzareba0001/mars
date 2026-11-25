@@ -13,24 +13,25 @@ MonoBehaviour:
   m_Name: 05_SecondMission
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "Przygotowania na drug\u0105 misj\u0119"
-  hint: "W solu 30 przylatuje druga misja \u2013 3 osoby i zapasy na kolejne miesi\u0105ce. Przygotuj dla nich \u0142\xF3\u017Cka (sypialnia ma 3 miejsca na pi\u0119tro \u2013 zbuduj drug\u0105 albo rozbuduj baz\u0119 do poziomu 2), pr\u0105d i wod\u0119. Przy 6 osobach tlen z rakiety zejdzie w kilka tygodni \u2013 generator tlenu warto postawi\u0107 ju\u017C teraz."
+  act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
+  hint: "W solu 30 przylatuje druga misja \u2013 3 osoby i zapasy na kolejne miesi\u0105ce. Przygotuj \u0142\xF3\u017Cka dla 7 os\xF3b (sypialnia ma 3 miejsca na pi\u0119tro \u2013 rozbuduj j\u0105 do poziomu 3 albo postaw drug\u0105), pr\u0105d i wod\u0119. Przy 7 osobach tlen z rakiety zejdzie w kilka tygodni \u2013 generator tlenu warto postawi\u0107 ju\u017C teraz."
   objectives:
-  - type: 3
-    label: 
+  - type: 0
+    label: Generator tlenu (na zapas)
     optional: 1
-    module: {fileID: 0}
-    count: 6
+    module: {fileID: 11400000, guid: 87f56599367e34ea7a7dd22e096a4637, type: 2}
+    count: 1
     mustBeConnected: 0
     mustWork: 0
     minLevel: 0
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
-  - type: 0
-    label: Generator tlenu (na zapas)
+  - type: 3
+    label: 
     optional: 1
-    module: {fileID: 11400000, guid: 87f56599367e34ea7a7dd22e096a4637, type: 2}
-    count: 1
+    module: {fileID: 0}
+    count: 7
     mustBeConnected: 0
     mustWork: 0
     minLevel: 0

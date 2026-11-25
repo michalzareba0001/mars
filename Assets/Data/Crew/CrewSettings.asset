@@ -20,6 +20,8 @@ MonoBehaviour:
     specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
   - name: Lena Fischer
     specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: Adam Nowicki
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
   consumptionPerPerson:
   - resource: {fileID: 11400000, guid: 533f4621f9937a127a8b36b05b9b7828, type: 2}
     amount: 0.85
@@ -62,6 +64,7 @@ MonoBehaviour:
   stormDamagePerHour: 10
   stormLethalHours: 6
   cycloneStormMultiplier: 2
+  stormRunSpeedFactor: 1.6
   spareParts: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
   sparePartsPerRepair: 1
   repairWithoutPartsSpeed: 0.4

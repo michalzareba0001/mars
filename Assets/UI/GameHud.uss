@@ -780,6 +780,14 @@ Button:disabled {
     padding: 10px 14px;
 }
 
+.objectives__act {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+}
+
 .objectives__title {
     font-size: 15px;
     color: var(--accent);
@@ -824,6 +832,61 @@ Button:disabled {
 
 .objective--met .objective__progress {
     color: var(--good);
+}
+
+/* ---------- Plansza aktu (rozdziału) ---------- */
+.act-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 5, 6, 0.72);
+    align-items: center;
+    justify-content: center;
+}
+
+.act-card__panel {
+    width: 760px;
+    max-width: 92%;
+    align-items: center;
+}
+
+.act-card__number {
+    font-size: 22px;
+    letter-spacing: 8px;
+    color: var(--accent);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.act-card__title {
+    font-size: 54px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+}
+
+.act-card__line {
+    width: 120px;
+    height: 2px;
+    background-color: var(--accent);
+    margin-top: 14px;
+    margin-bottom: 18px;
+}
+
+.act-card__intro {
+    font-size: 21px;
+    color: var(--text-dim);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 28px;
+}
+
+.act-card__next {
+    min-width: 200px;
+    height: 48px;
+    font-size: 19px;
 }
 
 /* ---------- Transmisja (fabuła) ---------- */
