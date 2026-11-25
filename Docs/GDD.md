@@ -4,7 +4,7 @@ Nov 5, 2026 · @Michał
 
 ## Koncepcja
 
-Trzech astronautów pierwszej misji ląduje na Marsie z zapasami na ok. 45 soli (marsjańskich dni). Za 30 soli przylatuje druga misja, ale jej lądowanie kończy się katastrofą – od tej chwili kolonia musi sama produkować tlen, wodę i jedzenie, a kolejne dostawy przylatują co 90 soli. To symulator przetrwania i budowy kolonii, nie gra wojenna: przeciwnikiem jest planeta, kurczące się zapasy i niepewne dostawy z Ziemi.
+Czterech astronautów pierwszej misji ląduje na Marsie z zapasami na ok. 45 soli (marsjańskich dni). Za 30 soli przylatuje druga misja, ale jej lądowanie kończy się katastrofą – od tej chwili kolonia musi sama produkować tlen, wodę i jedzenie, a kolejne dostawy przylatują co 90 soli. Gra ma 7 aktów – od przetrwania, przez badania Marsa i zarabianie na siebie, po miasto pod szklanymi kopułami – a po finale toczy się dalej bez końca (pełny scenariusz: `Docs/Scenariusz.md`). To symulator przetrwania i budowy kolonii, nie gra wojenna: przeciwnikiem jest planeta, kurczące się zapasy i niepewne dostawy z Ziemi.
 
 | Założenie | Decyzja |
 | --- | --- |
@@ -34,7 +34,7 @@ Gra zaczyna się od dwóch zrzutów zasobów i lądowania rakiety, która przez 
 
 | Funkcja | Na starcie | Uwagi |
 | --- | --- | --- |
-| Kwatery | 3 koje, ciasno | Brak prywatności obniża morale z każdym solem |
+| Kwatery | 4 koje, ciasno | Brak prywatności obniża morale z każdym solem |
 | Magazyn | Mały | Nadmiar leży na zewnątrz i niszczeje w burzy |
 | Energia | Ogniwa awaryjne na kilka soli | Wymusza szybką budowę paneli |
 | Życie | Ograniczony recykling tlenu i wody | Rakieta sama nie utrzyma załogi do końca etapu |
@@ -45,22 +45,39 @@ Propozycja do rozważenia: rakieta nie wraca na Ziemię, więc jej puste zbiorni
 
 ### Zawartość kapsuł
 
-Zapasy starczają 3 osobom na ok. 45 soli, jeśli rakieta ma prąd (odzyskuje część tlenu i wody). Bez prądu tlen kończy się po ok. 18 solach – dlatego energia jest najważniejszym zasobem: bez niej nie działa nic, co produkuje tlen, wodę i jedzenie, a burza piaskowa (panele bez mocy) to realne zagrożenie.
+Zapasy starczają 4 osobom na ok. 45 soli, jeśli rakieta ma prąd (odzyskuje część tlenu i wody). Bez prądu tlen kończy się po ok. 18 solach – dlatego energia jest najważniejszym zasobem: bez niej nie działa nic, co produkuje tlen, wodę i jedzenie, a burza piaskowa (panele bez mocy) to realne zagrożenie.
 
 | Kapsuła | Zawartość |
 | --- | --- |
-| A · Przetrwanie | 50 kg tlenu, 300 L wody, 220 kg jedzenia (3 osoby × 45 soli przy działającej rakiecie) |
+| A · Przetrwanie | ok. 67 kg tlenu, 400 L wody, 290 kg jedzenia (4 osoby × 45 soli przy działającej rakiecie; do wdrożenia – gra ma jeszcze 50 kg / 300 L / 220 kg dla 3 osób) |
 | B · Budowa | 24 t materiałów budowlanych i 10 części zamiennych (do tego 3 części w rakiecie) |
 
 Kuchnia i prysznice zużywają dodatkową wodę, więc ekstraktor i tak jest potrzebny.
 
 ### Scenariusz i misje
 
-Jesteśmy pierwszą misją na Marsie. Po miesiącu (sol 30) ma przylecieć druga misja (3 osoby), ale jej statek się rozbija.
-Udaje się odzyskać tylko część zasobów (kontener z resztkami ładunku, wrak do rozbiórki), a część nowej załogi ginie (zawsze co najmniej jedna osoba, co najmniej jedna przeżywa). Następna dostawa przylatuje za 90 soli (sol 120) – czy wyląduje bez problemów, zależy od szczęścia i od lądowiska. Kolejne dostawy co 90 soli.
-Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
+Pełny scenariusz (akty, wszystkie misje, postacie, decyzje, nowe budynki) jest w **`Docs/Scenariusz.md`** – tu skrót.
 
-Łańcuch misji (panel w lewym górnym rogu: tytuł, podpowiedź, cele):
+Jesteśmy pierwszą misją na Marsie (ARES-1, 4 osoby: dwóch inżynierów, botanik, lekarz). Po miesiącu (sol 30) ma przylecieć druga misja (3 osoby), ale jej statek się rozbija.
+Udaje się odzyskać tylko część zasobów (kontener z resztkami ładunku, wrak do rozbiórki), a część nowej załogi ginie (zawsze co najmniej jedna osoba, co najmniej jedna przeżywa). Następna dostawa przylatuje za 90 soli (sol 120) – czy wyląduje bez problemów, zależy od szczęścia i od lądowiska. Kolejne dostawy co 90 soli.
+
+**Akty** (ok. 43 misje; każdy akt ma ekran tytułowy i transmisję otwierającą):
+
+| Akt | Sole | Misje | O czym |
+| --- | --- | --- | --- |
+| I · Pierwsi | 0–30 | 1–7 (są) | Lądowanie, pierwsze moduły, przygotowania na ARES-2 |
+| II · Sami | 30–120 | 8–12 (są) | Katastrofa ARES-2, samotność, własny przemysł, lądowisko |
+| III · Rozbudowa | 120–210 | 13–18 | Pierwsza dostawa (3 os.), centrum kolonii, kosmoport, przylot 6 osób |
+| IV · Tajemnice Marsa | 210–300 | 19–24 | Centrum badań, drony i skany, łazik ekspedycyjny, ślad życia, diamenty i nowy pierwiastek; poparcie Ziemi |
+| V · Rachunek | 300–390 | 25–30 | Duża rakieta – wybuch zbiornika paliwa przy rozładunku; Fundusze, wiertnia, szlifiernia, eksport, hotel |
+| VI · Niespokojna planeta | 390–480 | 31–36 | Transport z dalekich złóż, trzęsienia ziemi (częstsze przy wierceniach), stacja sejsmiczna, jaskinia lawowa |
+| VII · Pod kopułą | 480+ | 37–43 | Rafineria nowego pierwiastka, huta szkła, kopuły i domy, finał „Marsjanie” → gra bez końca |
+
+**Decyzje fabularne** (5, wybór w oknie transmisji, zapisywane w grze): wrak ARES-2 – materiały czy pomnik; ogłosić ślad
+życia od razu czy czekać; po pożarze – pomoc Ziemi czy sami; VIP ponad limit hotelu; wiercić pełną mocą czy ograniczyć.
+**Poparcie Ziemi** (0–100, od aktu IV) wpływa na budżet; **Fundusze** (od aktu V) opłacają ładunek dostaw.
+
+Łańcuch misji (panel w lewym górnym rogu: tytuł, podpowiedź, cele) – zaimplementowane akty I–II:
 
 1. Prąd dla bazy – panele podłączone kablem (bateria opcjonalnie).
 2. Woda – ekstraktor w dolinie, podłączony kablem i rurą.
@@ -68,7 +85,7 @@ Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 4. Kuchnia i higiena – kuchnia (prysznice opcjonalnie).
 5. Przed burzą – wiatrak i stacja meteo (najlepiej na wzniesieniu), oba podłączone kablem.
 6. Ambulatorium – segment bazy.
-7. Przygotowania na drugą misję – łóżka dla 6 osób i generator tlenu (oba opcjonalne), przylot statku.
+7. Przygotowania na drugą misję – łóżka dla 7 osób (w grze jeszcze 6) i generator tlenu (oba opcjonalne), przylot statku.
 8. Katastrofa – rozebrać wrak na materiały.
 9. Trzy miesiące samotności – szklarnia i generator tlenu.
 10. Własny przemysł – warsztat, garaż łazików, laboratorium i fabryka robotów (wszystkie podłączone kablem).
@@ -77,9 +94,10 @@ Potem gra trwa dalej: rozbudowa bazy i kolejne dostawy.
 
 **Fabuła – transmisje.** Historię opowiadają transmisje radiowe w oknie na dole ekranu (gra stoi, dopóki gracz nie
 przeczyta; „Dalej”, stuknięcie w okno, Enter lub spacja). Mówią dwie postacie:
-- **Marta Zielińska, dyrektor lotu (Kontrola Misji, Ziemia)** – prowadzi fabułę i misje; okno pokazuje opóźnienie sygnału (4–24 min).
+- **Marta Zielińska, dyrektor lotu (Kontrola Misji, Ziemia)** – główna narratorka całej gry; okno pokazuje opóźnienie sygnału (4–24 min).
 - **Tomasz Nowak, dowódca drugiej misji** – odzywa się z lotu (po lądowaniu, przy kuchni, 2 sole przed przylotem),
-  żeby jego katastrofa była dla gracza czymś osobistym.
+  żeby jego katastrofa była dla gracza czymś osobistym. Nie jest głównym bohaterem: przeżyje albo zginie według przebiegu katastrofy.
+- Później dochodzą (patrz `Docs/Scenariusz.md`): astrobiolożka z ARES-4 (akt IV) i dyrektor finansowy agencji (akt V).
 
 Kolejność: lądowanie (gratulacje, kapsuły, prąd) → woda → sypialnia → kuchnia → przygotowania na drugą misję →
 podejście do lądowania → katastrofa (kto zginął, kto przeżył – z prawdziwego przebiegu) → „jedzenia starczy wam na ok. X soli”
@@ -532,16 +550,13 @@ Na później: zamawianie ładunku z limitem masy, rozrzucony ładunek i łazik d
 
 ## Etapy gry
 
-Gra dzieli się na trzy etapy rozdzielone progami: dostawą drugiej ekipy i samowystarczalnością bazy. Prototyp obejmuje tylko etap 1.
+Gra dzieli się na **7 aktów** (tabela w „Scenariusz i misje”, szczegóły w `Docs/Scenariusz.md`). Akty I–II (sole 0–120,
+4 osoby: zrzuty i lądowanie → moduły przy rakiecie → katastrofa drugiej misji (sol 30) → pierwsza burza (ok. sol 35) →
+własny przemysł → pierwsza dostawa (sol 120)) są zaimplementowane; akty III–VII to kolejne etapy prac.
 
-- **Etap 1 · Lądowanie** (sole 0–120, 3 osoby): rakieta jako centrum bazy, cel: stacja gotowa na drugą ekipę. Kroki: zrzuty i lądowanie (sol 0) → rozpakowanie kapsuł (sole 1–5) → moduły przy rakiecie (od sola ok. 5) → wyprowadzka do habitatu → pierwsza burza piaskowa (ok. sol 35, potem 2 razy w miesiącu) → katastrofa drugiej misji (sol 30) → pierwsza dostawa (sol 120).
-- **Próg: dostawa i 3 osoby.**
-- **Etap 2 · Rozbudowa** (6 osób): instalacje wolnostojące, cel: samowystarczalność.
-- **Próg: własne zasoby.**
-- **Etap 3 · Kolonia**: coraz więcej osób, nowe technologie, większe kryzysy.
-
-**W prototypie:** gra jest ciągła – łańcuch misji (samouczek, lądowisko, łóżka, naprawy) i dostawy co 90 soli,
-bez ekranu wygranej. **Porażka:** ginie cała załoga.
+**Koniec gry:** po misji 43 „Marsjanie” (samowystarczalna kolonia pod kopułami) – transmisja pożegnalna i ekran
+zakończenia ze statystykami, potem „Graj dalej” (tryb bez końca: losowe zdarzenia, dostawy co 90 soli).
+**Porażka:** ginie cała załoga.
 
 ## Wygląd i grafika
 
@@ -637,7 +652,7 @@ Prototyp ma odpowiedzieć na jedno pytanie: czy przetrwanie pierwszych 120 soli 
 
 - Jedna mapa z widokiem izometrycznym, złożem lodu i strefami do budowy
 - Dwa zrzuty kapsuł i lądowanie rakiety (rakieta jako centrum, 4 porty)
-- Trzech astronautów ze specjalizacjami: inżynier, botanik, lekarz
+- Czterech astronautów ze specjalizacjami: dwóch inżynierów, botanik, lekarz (w grze jeszcze trzech)
 - Cztery zasoby życiowe (tlen, woda, jedzenie, energia) i materiały budowlane
 - Moduły: panele, bateria, ekstraktor wody, generator tlenu, szklarnia, segmenty mieszkalne (sypialnia, kuchnia, prysznice, pokój relaksu), lądowisko
 - Rozbudowa (dodana po kroku 9): potrzeby załogi i panel bazy, kable/rury/tory, wydajność zależna od terenu, kopalnia w kraterze i warsztat (ruda → materiały; części robi laboratorium)
@@ -683,7 +698,7 @@ Kroki 1–4 to fundament i warto je zrobić dokładnie w tej kolejności. Od kro
 - [ ] Tytuł gry i nazwa misji (w wizualizacji robocze „Ares-1”)
 - [ ] Czy gracz wybiera skład pierwszej ekipy, czy jest stały?
 - [x] Czy śmierć astronauty jest ostateczna, czy można przegrać tylko całą misję? – Ostateczna (cmentarz, morale); misję przegrywa się, gdy zginą wszyscy.
-- [ ] Ile etapów po pierwszej dostawie i czy gra ma koniec, czy jest bez końca (sandbox)?
-- [ ] Czy będzie kampania z fabułą (np. komunikaty z Ziemi, decyzje moralne), czy same scenariusze?
+- [x] Ile etapów po pierwszej dostawie i czy gra ma koniec, czy jest bez końca (sandbox)? – 7 aktów, finał z ekranem zakończenia, potem gra bez końca.
+- [x] Czy będzie kampania z fabułą (np. komunikaty z Ziemi, decyzje moralne), czy same scenariusze? – Kampania z transmisjami, 5 decyzjami fabularnymi i poparciem Ziemi (`Docs/Scenariusz.md`).
 - [ ] Model wydania: płatna gra, darmowa z dodatkami czy hobbystyczny projekt bez sprzedaży?
 - [ ] Gotowe modele low-poly z Asset Store czy własne?
