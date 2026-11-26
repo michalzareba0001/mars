@@ -64,7 +64,9 @@ namespace MarsColony.UI
             for (int i = cards.Count; i < crew.Members.Count; i++) cards.Add(CreateCard(crew.Members[i]));
 
             // Przy większej załodze karty są kompaktowe: paski w jednym wierszu z krótkimi nazwami.
-            bool compact = cards.Count > 3;
+            int visible = 0;
+            foreach (Card card in cards) if (!IsGone(card.Astronaut)) visible++;
+            bool compact = visible > 3;
             if (compact != lastCompact)
             {
                 lastCompact = compact;
@@ -161,9 +163,15 @@ namespace MarsColony.UI
             if (Mathf.Abs(container.resolvedStyle.maxHeight.value - max) > 0.5f) container.style.maxHeight = max;
         }
 
+        /// <summary>Pochowani na cmentarzu znikają z listy załogi (do pochówku karta zostaje – „nie żyje”).</summary>
+        private static bool IsGone(Astronaut a) => a == null || a.IsBuried;
+
         private void RefreshCard(Card card)
         {
             Astronaut a = card.Astronaut;
+            bool gone = IsGone(a);
+            card.Root.EnableInClassList("hidden", gone);
+            if (gone) return;
             card.Root.EnableInClassList("crew-card--selected", crew.IsSelected(a));
             card.Root.EnableInClassList("crew-card--dead", a.IsDead);
 

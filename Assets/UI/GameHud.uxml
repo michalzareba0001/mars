@@ -85,7 +85,10 @@
             <ui:VisualElement name="building-research" class="building-panel__staff hidden">
                 <ui:Label name="building-research-status" class="building-panel__section" />
                 <ui:Label text="Badania do wyboru (kliknij, żeby badać):" class="building-panel__section" />
-                <ui:VisualElement name="building-research-list" class="building-staff__list" />
+                <!-- Przewijana lista – inaczej przy wielu badaniach panel wychodził poza ekran -->
+                <ui:ScrollView class="building-research__scroll">
+                    <ui:VisualElement name="building-research-list" class="building-staff__list" />
+                </ui:ScrollView>
             </ui:VisualElement>
             <ui:VisualElement name="building-children" class="building-panel__staff hidden">
                 <ui:Label text="Dzieci – przyszły zawód (kliknij, żeby zmienić; bez wyboru – losowy):" class="building-panel__section" />

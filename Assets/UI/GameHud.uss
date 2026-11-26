@@ -1432,6 +1432,12 @@ Button:disabled {
     margin-top: 4px;
 }
 
+/* Lista badań w centrum badań – przewijana, żeby panel budynku nie wychodził poza ekran */
+.building-research__scroll {
+    max-height: 300px;
+    flex-shrink: 1;
+}
+
 .building-staff__person {
     height: 44px;
     margin: 3px 6px 3px 0;

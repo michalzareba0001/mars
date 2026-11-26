@@ -119,7 +119,7 @@ namespace MarsColony.UI
             foreach (Tile tile in tiles)
             {
                 RefreshTile(tile);
-                if (tile.Astronaut.IsInside) inside++;
+                if (tile.Astronaut != null && tile.Astronaut.IsInside) inside++;
             }
 
             summary.text = crew.Members.Count == 0
@@ -281,6 +281,10 @@ namespace MarsColony.UI
         private void RefreshTile(Tile tile)
         {
             Astronaut a = tile.Astronaut;
+            // Pochowani na cmentarzu znikają z panelu załogi.
+            bool gone = a == null || a.IsBuried;
+            tile.Root.EnableInClassList("hidden", gone);
+            if (gone) return;
             tile.Root.EnableInClassList("base-tile--dead", a.IsDead);
             tile.Root.EnableInClassList("base-tile--inside", a.IsInside);
             tile.Root.EnableInClassList("base-tile--chosen", a == chosen);

@@ -156,6 +156,23 @@ namespace MarsColony.UI
             ClearResearchRows();
         }
 
+        /// <summary>Odstęp panelu od górnej krawędzi (pasek zasobów) – panel nie może wyjść poza ekran.</summary>
+        private const float TopGap = 80f;
+
+        /// <summary>
+        /// Panel jest przyklejony do dołu ekranu i rośnie w górę – przy długiej treści (np. lista badań)
+        /// ograniczamy jego wysokość, a przewijana lista badań się wtedy skraca.
+        /// </summary>
+        private void LimitHeight()
+        {
+            VisualElement parent = panel.parent;
+            if (parent == null || float.IsNaN(parent.layout.height) || parent.layout.height <= 0f) return;
+            float bottom = panel.resolvedStyle.bottom;
+            if (float.IsNaN(bottom)) bottom = 0f;
+            float max = Mathf.Max(200f, parent.layout.height - bottom - TopGap);
+            if (Mathf.Abs(panel.resolvedStyle.maxHeight.value - max) > 0.5f) panel.style.maxHeight = max;
+        }
+
         public void Refresh()
         {
             if (!IsOpen) return;
@@ -165,6 +182,7 @@ namespace MarsColony.UI
                 return;
             }
 
+            LimitHeight();
             ModuleDefinition def = module.Definition;
             title.text = def.DisplayName;
             level.text = (def.MaxLevel > 1 ? $"Poziom {module.Level}/{def.MaxLevel}" : "Bez ulepszeń") +
