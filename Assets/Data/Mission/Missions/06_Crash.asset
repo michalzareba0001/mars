@@ -15,6 +15,8 @@ MonoBehaviour:
   title: Katastrofa
   act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
   hint: "Statek drugiej misji rozbi\u0142 si\u0119! Ratujcie, co si\u0119 da: roz\u0142adujcie kontener i rozbierzcie wrak oraz puste kapsu\u0142y na materia\u0142y (zaznacz astronaut\u0119 i wska\u017C wrak, \u017Ceby zrobi\u0142 to od razu)."
+  controlsMouse: 
+  controlsTouch: 
   objectives:
   - type: 4
     label: 

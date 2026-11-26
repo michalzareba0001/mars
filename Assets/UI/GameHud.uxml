@@ -12,6 +12,7 @@
             <ui:Label name="objectives-act" class="objectives__act hidden" picking-mode="Ignore" />
             <ui:Label name="objectives-title" text="Misja" class="objectives__title" picking-mode="Ignore" />
             <ui:Label name="objectives-hint" class="objectives__hint" picking-mode="Ignore" />
+            <ui:Label name="objectives-controls" class="objectives__controls hidden" picking-mode="Ignore" />
             <ui:VisualElement name="objectives-list" picking-mode="Ignore" />
         </ui:VisualElement>
 

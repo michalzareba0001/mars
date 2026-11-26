@@ -15,6 +15,8 @@ MonoBehaviour:
   title: Ambulatorium
   act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
   hint: "Przy budowie \u0142atwo o kontuzj\u0119, a brud i zm\u0119czenie sprzyjaj\u0105 chorobom. Dobuduj do bazy ambulatorium (Budowa \u2192 Za\u0142oga): chory le\u017Cy tam w \u0142\xF3\u017Cku, ma opiek\u0119 i szybciej wraca do zdrowia, a z lekarzem \u2013 jeszcze szybciej."
+  controlsMouse: 
+  controlsTouch: 
   objectives:
   - type: 0
     label: 

@@ -15,6 +15,8 @@ MonoBehaviour:
   title: "Przed burz\u0105"
   act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
   hint: "Oko\u0142o sola 35 przyjdzie pierwsza burza piaskowa: panele przestan\u0105 dawa\u0107 pr\u0105d, a kto zostanie na zewn\u0105trz, traci zdrowie. Postaw wiatrak \u2013 kr\u0119ci si\u0119 dzie\u0144 i noc, a w burzy daje wi\u0119cej pr\u0105du. Potem stacj\u0119 meteo, najlepiej na wzniesieniu (zielone pola): og\u0142osi alarm na kilka godzin przed burz\u0105, \u017Ceby za\u0142oga zd\u0105\u017Cy\u0142a si\u0119 schowa\u0107 (bez niej front wida\u0107 dopiero w ostatniej chwili). Oba budynki pod\u0142\u0105cz kablem."
+  controlsMouse: 
+  controlsTouch: 
   objectives:
   - type: 0
     label: 

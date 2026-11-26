@@ -160,6 +160,17 @@ namespace MarsColony.EditorTools
             // ---------- Akty (rozdziały, Docs/Scenariusz.md) ----------
             ActDefinition[] acts = CreateActs();
             SetAct(acts[0], power, waterMission, bedroom, kitchen, stormPrep, medBay, second);
+
+            // Porada o sterowaniu w pierwszej misji: jak zaznaczać załogę i wydawać rozkazy.
+            SetControls(power,
+                "Sterowanie: klik w astronautę – zaznacz, prawy klik w cel – rozkaz (kapsuła = rozładuj, plac budowy = buduj). " +
+                "Kilka osób: przytrzymaj Shift i przeciągnij myszą ramkę albo Shift + klik w kolejne osoby. " +
+                "Klik w kartę osoby też ją zaznacza, drugi klik pokazuje, gdzie jest.",
+                "Sterowanie: stuknij astronautę, a potem cel – rozkaz (kapsuła = rozładuj, plac budowy = buduj). " +
+                "Kilka osób: przytrzymaj palec w miejscu i przeciągnij ramkę. " +
+                "Stuknięcie w kartę osoby też ją zaznacza, drugie stuknięcie pokazuje, gdzie jest.");
+            foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer })
+                SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
 
             AssetDatabase.SaveAssets();
@@ -326,6 +337,16 @@ namespace MarsColony.EditorTools
                 optional = optional,
                 deliveryNumber = 1
             };
+        }
+
+        /// <summary>Porada o sterowaniu w panelu misji (mysz / dotyk; puste = brak).</summary>
+        private static void SetControls(MissionDefinition mission, string mouse, string touch)
+        {
+            Set(mission, so =>
+            {
+                so.FindProperty("controlsMouse").stringValue = mouse;
+                so.FindProperty("controlsTouch").stringValue = touch;
+            });
         }
 
         private static MissionDefinition Mission(string file, string title, string hint, params ObjectiveSpec[] objectives)

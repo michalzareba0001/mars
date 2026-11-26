@@ -61,8 +61,13 @@ namespace MarsColony.UI
             {
                 Button actNext = root.Q<Button>("act-card-next");
                 actNext.focusable = false;
-                // Stuknięcie w planszę (także w przycisk) – dalej.
-                actCard.RegisterCallback<PointerDownEvent>(_ => Continue());
+                // Przycisk sam zatrzymuje kliknięcie (nie dociera do planszy), więc potrzebuje własnej akcji.
+                actNext.clicked += Continue;
+                // Stuknięcie w dowolne inne miejsce planszy – też dalej.
+                actCard.RegisterCallback<PointerDownEvent>(e =>
+                {
+                    if (!(e.target is VisualElement target) || !actNext.Contains(target)) Continue();
+                });
             }
 
             // Bez fokusu: spacja/Enter obsługujemy sami (inaczej przycisk z fokusem dostałby je drugi raz).

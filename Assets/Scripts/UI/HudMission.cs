@@ -18,6 +18,7 @@ namespace MarsColony.UI
         private readonly Label objectivesAct;
         private readonly Label objectivesTitle;
         private readonly Label objectivesHint;
+        private readonly Label objectivesControls;
         private readonly VisualElement objectivesList;
         private readonly VisualElement stormOverlay;
         private readonly VisualElement endScreen;
@@ -34,6 +35,7 @@ namespace MarsColony.UI
             objectivesAct = root.Q<Label>("objectives-act");
             objectivesTitle = root.Q<Label>("objectives-title");
             objectivesHint = root.Q<Label>("objectives-hint");
+            objectivesControls = root.Q<Label>("objectives-controls");
             objectivesList = root.Q("objectives-list");
             stormOverlay = root.Q("storm-overlay");
             endScreen = root.Q("end-screen");
@@ -45,6 +47,10 @@ namespace MarsColony.UI
 
             mission.Ended += ShowEndScreen;
         }
+
+        /// <summary>Telefon / tablet (także przeglądarka na telefonie) – porady o sterowaniu w wersji dotykowej.</summary>
+        private static bool IsTouchDevice =>
+            UnityEngine.Application.isMobilePlatform && UnityEngine.InputSystem.Touchscreen.current != null;
 
         public void Unsubscribe()
         {
@@ -77,6 +83,13 @@ namespace MarsColony.UI
             {
                 objectivesTitle.text = $"Misja {mission.CurrentNumber}/{mission.MissionCount} · {current.Title}";
                 objectivesHint.text = current.Hint;
+            }
+
+            if (objectivesControls != null)
+            {
+                string tip = current != null ? current.ControlsTip(IsTouchDevice) : "";
+                objectivesControls.text = tip;
+                objectivesControls.EnableInClassList("hidden", string.IsNullOrEmpty(tip));
             }
 
             IReadOnlyList<MissionObjective> objectives = mission.EvaluateObjectives();

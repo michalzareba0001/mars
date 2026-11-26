@@ -15,6 +15,8 @@ MonoBehaviour:
   title: Sypialnia
   act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
   hint: "W rakiecie jest ciasno. Dobuduj sypialni\u0119 do bazy \u2013 segmenty podpinaj\u0105 si\u0119 do z\u0142\u0105czy (pomara\u0144czowe znaczniki) rakiety albo innych segment\xF3w."
+  controlsMouse: 
+  controlsTouch: 
   objectives:
   - type: 0
     label: 

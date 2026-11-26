@@ -850,6 +850,11 @@ Button:disabled {
     width: 760px;
     max-width: 92%;
     align-items: center;
+    padding: 28px 36px;
+    background-color: rgba(12, 8, 8, 0.82);
+    border-width: 1px;
+    border-color: var(--panel-border);
+    border-radius: 12px;
 }
 
 .act-card__number {
@@ -877,7 +882,7 @@ Button:disabled {
 
 .act-card__intro {
     font-size: 21px;
-    color: var(--text-dim);
+    color: var(--text);
     white-space: normal;
     -unity-text-align: middle-center;
     margin-bottom: 28px;
@@ -1288,6 +1293,18 @@ Button:disabled {
     color: var(--text-dim);
     white-space: normal;
     margin-bottom: 6px;
+}
+
+/* Porada o sterowaniu (np. w pierwszej misji: jak zaznaczać załogę) */
+.objectives__controls {
+    font-size: 13px;
+    color: var(--text);
+    white-space: normal;
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    border-left-width: 3px;
+    border-left-color: var(--accent);
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
 .objective--optional .objective__label {

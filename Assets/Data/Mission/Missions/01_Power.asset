@@ -15,6 +15,8 @@ MonoBehaviour:
   title: "Pr\u0105d dla bazy"
   act: {fileID: 11400000, guid: 7a5c181deb0cd5793babeb13713fd0c8, type: 2}
   hint: "Zapasy starcz\u0105 na ok. 45 soli, a druga misja przylatuje za 30. Bez pr\u0105du rakieta nie odzyskuje tlenu ani wody! Budowa \u2192 Panele s\u0142oneczne. Najlepiej na wzniesieniu (zielone pola na mapie). Potem Budowa \u2192 Kabel: kliknij panele, a potem rakiet\u0119 \u2013 za\u0142oga u\u0142o\u017Cy kabel. Bateria przechowa pr\u0105d na noc."
+  controlsMouse: "Sterowanie: klik w astronaut\u0119 \u2013 zaznacz, prawy klik w cel \u2013 rozkaz (kapsu\u0142a = roz\u0142aduj, plac budowy = buduj). Kilka os\xF3b: przytrzymaj Shift i przeci\u0105gnij mysz\u0105 ramk\u0119 albo Shift + klik w kolejne osoby. Klik w kart\u0119 osoby te\u017C j\u0105 zaznacza, drugi klik pokazuje, gdzie jest."
+  controlsTouch: "Sterowanie: stuknij astronaut\u0119, a potem cel \u2013 rozkaz (kapsu\u0142a = roz\u0142aduj, plac budowy = buduj). Kilka os\xF3b: przytrzymaj palec w miejscu i przeci\u0105gnij ramk\u0119. Stukni\u0119cie w kart\u0119 osoby te\u017C j\u0105 zaznacza, drugie stukni\u0119cie pokazuje, gdzie jest."
   objectives:
   - type: 0
     label: 

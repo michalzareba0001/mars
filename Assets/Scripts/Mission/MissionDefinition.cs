@@ -61,9 +61,17 @@ namespace MarsColony.Mission
         [SerializeField] private ActDefinition act;
         [Tooltip("Podpowiedź: co zrobić i jak (pokazywana pod tytułem)")]
         [SerializeField, TextArea(2, 5)] private string hint;
+        [Tooltip("Porada o sterowaniu – mysz i klawiatura (pusta = brak). Pokazywana w panelu misji pod podpowiedzią")]
+        [SerializeField, TextArea(2, 4)] private string controlsMouse;
+        [Tooltip("Porada o sterowaniu – ekran dotykowy (pusta = ta sama co dla myszy)")]
+        [SerializeField, TextArea(2, 4)] private string controlsTouch;
         [SerializeField] private List<ObjectiveSpec> objectives = new List<ObjectiveSpec>();
 
         public string Title => title;
+
+        /// <summary>Porada o sterowaniu dla myszy albo dotyku (pusty tekst = brak porady).</summary>
+        public string ControlsTip(bool touch) =>
+            touch && !string.IsNullOrEmpty(controlsTouch) ? controlsTouch : controlsMouse ?? "";
         /// <summary>Akt misji (null = bez aktu, plansza się nie pokaże).</summary>
         public ActDefinition Act => act;
         public string Hint => hint;
