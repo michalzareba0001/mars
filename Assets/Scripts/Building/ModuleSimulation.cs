@@ -340,6 +340,9 @@ namespace MarsColony.Building
             ResourceDefinition missing = FindDisconnected(module, module.Consumption);
             if (missing == null) missing = FindDisconnected(module, module.Production);
             if (missing == null) missing = FindDisconnected(module, def.Storage);
+            // Wyższy poziom może wymagać rury (np. lądowisko poz. 2).
+            if (missing == null && NeedsPipeForLevel(module) && !IsLinked(module, TransportType.Pipe))
+                missing = ResourceFor(def, TransportType.Pipe);
             return missing;
         }
 
@@ -364,6 +367,9 @@ namespace MarsColony.Building
             });
         }
 
+        /// <summary>Czy obecny poziom modułu wymaga rury do bazy (ModuleLevel.needsPipe).</summary>
+        private static bool NeedsPipeForLevel(ModuleRuntime module) => module.Level > 1 && module.LevelData.needsPipe;
+
         /// <summary>Brakujące połączenia z celem, np. „kabel do bazy i tory do: Warsztat” (do komunikatu dla gracza).</summary>
         private string DescribeMissingLinks(ModuleRuntime module)
         {
@@ -371,7 +377,8 @@ namespace MarsColony.Building
             var toBase = new List<string>();
             foreach (TransportType type in new[] { TransportType.Cable, TransportType.Pipe, TransportType.Rail })
             {
-                if (!module.Definition.UsesTransport(type) || IsLinked(module, type)) continue;
+                bool needed = module.Definition.UsesTransport(type) || (type == TransportType.Pipe && NeedsPipeForLevel(module));
+                if (!needed || IsLinked(module, type)) continue;
                 string what = type switch { TransportType.Cable => "kabel", TransportType.Pipe => "rurę", _ => "tory" };
                 IReadOnlyList<ModuleDefinition> partners = module.Definition.RailPartners;
                 if (type == TransportType.Rail && partners.Count > 0)

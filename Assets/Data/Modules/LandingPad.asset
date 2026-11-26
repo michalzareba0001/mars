@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LandingPad
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "L\u0105dowisko"
-  description: "Utwardzona p\u0142yta z radiolatarni\u0105 dla statku z dostaw\u0105."
+  description: "Utwardzona p\u0142yta z radiolatarni\u0105 dla statku z dostaw\u0105. Pod\u0142\u0105cz kablem (\u015Bwiat\u0142a naprowadzaj\u0105ce), od poziomu 2 tak\u017Ce rur\u0105 (instalacja paliwowa)."
   footprint: {x: 10, y: 10}
   placement: 1
   category: 5
@@ -30,13 +30,15 @@ MonoBehaviour:
   prefab: {fileID: 44874498200516480, guid: 4cc079eb90393ac288669ac9517b425d, type: 3}
   cost:
   - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-    amount: 2
+    amount: 10
   production: []
-  consumption: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 4
   storage: []
   recipes: []
   railPartners: []
-  optionalConnections: 
+  optionalConnections: 02000000i
   boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 0
@@ -57,12 +59,15 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 0
   firstRoverFree: 0
+  dispatchesRovers: 0
   roverCapacity: 0
   buildsRobots: 0
   robotCapacity: 0
@@ -74,10 +79,10 @@ MonoBehaviour:
   upgrades:
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-      amount: 3
+      amount: 12
     - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
-      amount: 3
-    buildHours: 16
+      amount: 4
+    buildHours: 20
     productionMultiplier: 0
     storageMultiplier: 0
     extraBeds: 0
@@ -86,12 +91,13 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 1
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
-      amount: 5
+      amount: 16
     - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
-      amount: 5
-    buildHours: 24
+      amount: 6
+    buildHours: 28
     productionMultiplier: 0
     storageMultiplier: 0
     extraBeds: 0
@@ -100,4 +106,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 1
   activities: []

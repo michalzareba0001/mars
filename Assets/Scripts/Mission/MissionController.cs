@@ -159,7 +159,7 @@ namespace MarsColony.Mission
                     continue;
                 }
 
-                if (spec.mustWork && module.IsBroken)
+                if (spec.mustWork && !module.IsOperational) // sprawny i z prądem / podłączony
                 {
                     broken++;
                     continue;
@@ -176,7 +176,7 @@ namespace MarsColony.Mission
 
             result.Met = built >= needed;
             if (result.Met) result.Progress = "gotowe";
-            else if (broken > 0) result.Progress = "do naprawy";
+            else if (broken > 0) result.Progress = "nie działa (naprawa / prąd)";
             else if (lowLevel > 0) result.Progress = "do ulepszenia";
             else if (disconnected > 0) result.Progress = "podłącz do bazy";
             else if (HasConstructionSite(spec.module)) result.Progress = "w budowie";

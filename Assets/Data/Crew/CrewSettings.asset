@@ -35,6 +35,7 @@ MonoBehaviour:
   fatiguePerWalkHour: 2
   fatiguePerIdleHour: 0.5
   fatigueRecoveryPerRestHour: 12
+  maxRestBonus: 1
   tiredThreshold: 75
   healthRegenPerRestHour: 1
   shortages:

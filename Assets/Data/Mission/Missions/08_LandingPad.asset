@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: "L\u0105dowisko"
   act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
-  hint: "Do przylotu nast\u0119pnego statku musi sta\u0107 l\u0105dowisko. Bez niego l\u0105dowanie to loteria: du\u017Ca szansa na zniszczenie \u0142adunku, a nawet kolejn\u0105 katastrof\u0119."
+  hint: "Do przylotu nast\u0119pnego statku musi sta\u0107 l\u0105dowisko. Bez niego l\u0105dowanie to loteria: du\u017Ca szansa na zniszczenie \u0142adunku, a nawet kolejn\u0105 katastrof\u0119. \u015Awiat\u0142a naprowadzaj\u0105ce potrzebuj\u0105 pr\u0105du \u2013 pod\u0142\u0105cz l\u0105dowisko kablem do bazy."
   controlsMouse: 
   controlsTouch: 
   objectives:

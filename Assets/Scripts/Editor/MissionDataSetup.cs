@@ -128,7 +128,8 @@ namespace MarsColony.EditorTools
                 Build("OxygenGenerator", 1, false, ""));
             MissionDefinition pad = Mission("08_LandingPad", "Lądowisko",
                 "Do przylotu następnego statku musi stać lądowisko. Bez niego lądowanie to loteria: " +
-                "duża szansa na zniszczenie ładunku, a nawet kolejną katastrofę.",
+                "duża szansa na zniszczenie ładunku, a nawet kolejną katastrofę. " +
+                "Światła naprowadzające potrzebują prądu – podłącz lądowisko kablem do bazy.",
                 Build("LandingPad", 1, false, "", mustWork: true),
                 new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 2, count = 1, label = "Przylot pierwszej dostawy" });
             ObjectiveSpec padLevel2 = Build("LandingPad", 1, false, "");
@@ -137,7 +138,8 @@ namespace MarsColony.EditorTools
             MissionDefinition safer = Mission("09_SaferLandings", "Bezpieczniejsze lądowania",
                 "Kliknij lądowisko i wybierz „Ulepsz”. Wyższy poziom lądowiska to mniejsza szansa na twarde " +
                 "lądowanie i katastrofę. Każdy budynek, także segment bazy, " +
-                "ulepszysz po kliknięciu w niego (sypialnie dostają wtedy kolejne piętra).",
+                "ulepszysz po kliknięciu w niego (sypialnie dostają wtedy kolejne piętra). " +
+                "Lądowisko poziomu 2 ma instalację paliwową – poprowadź do niego także rurę z bazy.",
                 padLevel2);
 
             MissionDefinition workshop = WorkshopMission();

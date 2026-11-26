@@ -19,6 +19,8 @@ namespace MarsColony.EditorTools
         {
             public float materials, parts, hours, production, storage, activity, breakdown, effect;
             public int beds, vehicles;
+            /// <summary>Od tego poziomu budynek musi mieć też rurę do bazy.</summary>
+            public bool pipe;
         }
 
         [MenuItem("Mars Colony/Utwórz dane: poziomy budynków")]
@@ -123,9 +125,10 @@ namespace MarsColony.EditorTools
                 new Level { materials = 2.5f, parts = 1f, hours = 12f });
 
             // Lądowisko: szanse na złe lądowanie są w DeliverySettings (tabela według poziomu).
+            // Od poziomu 2 potrzebna też rura do bazy (instalacja paliwowa) – prąd (kabel) potrzebny od początku.
             Set("LandingPad",
-                new Level { materials = 3f, parts = 3f, hours = 16f },
-                new Level { materials = 5f, parts = 5f, hours = 24f });
+                new Level { materials = 12f, parts = 4f, hours = 20f, pipe = true },
+                new Level { materials = 16f, parts = 6f, hours = 28f, pipe = true });
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: poziomy budynków gotowe.");
@@ -167,6 +170,7 @@ namespace MarsColony.EditorTools
                 item.FindPropertyRelative("breakdownMultiplier").floatValue = l.breakdown;
                 item.FindPropertyRelative("effectMultiplier").floatValue = l.effect;
                 item.FindPropertyRelative("extraVehicles").intValue = l.vehicles;
+                item.FindPropertyRelative("needsPipe").boolValue = l.pipe;
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();

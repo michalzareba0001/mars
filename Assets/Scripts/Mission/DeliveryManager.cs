@@ -301,8 +301,11 @@ namespace MarsColony.Mission
             ship = char.ToLowerInvariant(ship[0]) + ship.Substring(1);
             ModuleRuntime pad = FindLandingPad(false);
             string padText;
-            if (pad != null && !pad.IsBroken)
+            if (pad != null && pad.IsOperational)
                 padText = $"Lądowisko poz. {pad.Level} gotowe ({DescribeChances(pad.Level)}).";
+            else if (pad != null && !pad.IsBroken)
+                padText = "Lądowisko NIE DZIAŁA – brak prądu albo połączenia z bazą (kabel, od poz. 2 także rura). " +
+                          $"Bez tego statek siądzie obok bazy ({DescribeChances(0)}).";
             else if (pad != null)
                 padText = $"Lądowisko jest USZKODZONE – napraw je, inaczej statek siądzie obok bazy ({DescribeChances(0)}).";
             else
@@ -805,7 +808,8 @@ namespace MarsColony.Mission
         {
             foreach (ModuleRuntime module in modules.Modules)
             {
-                if (module.Definition == landingPadModule && (!working || !module.IsBroken)) return module;
+                // Działające = sprawne i z prądem (lądowisko musi być podłączone kablem, od poz. 2 także rurą).
+                if (module.Definition == landingPadModule && (!working || module.IsOperational)) return module;
             }
 
             return null;

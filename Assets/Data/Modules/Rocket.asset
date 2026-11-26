@@ -61,11 +61,13 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
   buildsRovers: 0
   firstRoverFree: 0
+  dispatchesRovers: 0
   roverCapacity: 0
   buildsRobots: 0
   robotCapacity: 0
@@ -89,6 +91,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 3
@@ -103,6 +106,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities:
   - activity: {fileID: 11400000, guid: 71b30f8981c63dcfbaa80d6fb4d771d1, type: 2}
     quality: 0.7
