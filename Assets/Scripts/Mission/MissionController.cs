@@ -133,9 +133,17 @@ namespace MarsColony.Mission
                 case ObjectiveType.DeliveryArrived:
                     int number = Mathf.Max(1, spec.deliveryNumber);
                     result.Met = deliveries.DeliveriesArrived >= number;
-                    result.Label = Label(spec, $"Dostawa nr {number}");
+                    result.Label = Label(spec, $"Przylot: {deliveries.ShipName(number)}");
                     int sols = Mathf.Max(0, deliveries.NextDeliverySol - clock.CurrentSol);
-                    result.Progress = result.Met ? "wylądowała" : deliveries.ShipInProgress ? "ląduje!" : $"za {TextFormat.Sols(sols)}";
+                    result.Progress = result.Met ? "wylądował" : deliveries.ShipInProgress ? "ląduje!" : $"za {TextFormat.Sols(sols)}";
+                    break;
+                case ObjectiveType.DeliveryUnloaded:
+                    int unloadNumber = Mathf.Max(1, spec.deliveryNumber);
+                    bool landed = deliveries.DeliveriesArrived >= unloadNumber;
+                    bool waiting = deliveries.HasCargoWaiting;
+                    result.Met = landed && !waiting;
+                    result.Label = Label(spec, $"Rozładunek: {deliveries.ShipName(unloadNumber)}");
+                    result.Progress = result.Met ? "gotowe" : landed ? "kontener czeka" : "po przylocie";
                     break;
             }
 

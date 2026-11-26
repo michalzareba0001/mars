@@ -29,14 +29,3 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
-  - type: 2
-    label: Przylot pierwszej dostawy
-    optional: 0
-    module: {fileID: 0}
-    count: 1
-    mustBeConnected: 0
-    mustWork: 0
-    minLevel: 0
-    resource: {fileID: 0}
-    amount: 0
-    deliveryNumber: 2

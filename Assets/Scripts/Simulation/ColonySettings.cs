@@ -40,6 +40,19 @@ namespace MarsColony.Simulation
         public float FastSpeedMultiplier => fastSpeedMultiplier;
         public float StartHour => startHour;
         public string MissionName => missionName;
+
+        /// <summary>
+        /// Nazwa kolejnego statku programu: 1 = nasza misja („ARES-1”), 2 = druga misja („ARES-2”), 3 = pierwsza dostawa…
+        /// Nazwa misji kończąca się liczbą jest numerowana dalej, inna dostaje dopisek („Baza · 3”).
+        /// </summary>
+        public string ShipName(int index)
+        {
+            string name = string.IsNullOrEmpty(missionName) ? "Baza" : missionName;
+            int digits = name.Length;
+            while (digits > 0 && char.IsDigit(name[digits - 1])) digits--;
+            if (digits < name.Length) return name.Substring(0, digits) + index;
+            return $"{name} · {index}";
+        }
         public int DeliverySol => deliverySol;
         public float BuildTimeMultiplier => buildTimeMultiplier;
         public float DemolishRefund => demolishRefund;

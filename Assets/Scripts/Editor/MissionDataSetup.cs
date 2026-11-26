@@ -71,6 +71,11 @@ namespace MarsColony.EditorTools
                 SetAmounts(so.FindProperty("wreckYield"), (materials, 25f), (parts, 8f));
                 so.FindProperty("wreckSalvageHours").floatValue = 60f;
                 so.FindProperty("newcomersPerDelivery").intValue = 3;
+                // Scenariusz: ARES-2 – 3 osoby, ARES-3 – 3, ARES-4 – sześcioro (wymaga kosmoportu, krok 3d).
+                SerializedProperty byDelivery = so.FindProperty("newcomersByDelivery");
+                int[] counts = { 3, 3, 6 };
+                byDelivery.arraySize = counts.Length;
+                for (int i = 0; i < counts.Length; i++) byDelivery.GetArrayElementAtIndex(i).intValue = counts[i];
                 SetNewcomers(so.FindProperty("newcomers"),
                     ("Tomasz Nowak", "Engineer"), ("Aiko Tanaka", "Botanist"), ("Jan Wiśniewski", "Doctor"),
                     ("Sara Okafor", "Engineer"), ("Piotr Lewandowski", "Botanist"), ("Maria Silva", "Doctor"),
@@ -130,8 +135,7 @@ namespace MarsColony.EditorTools
                 "Do przylotu następnego statku musi stać lądowisko. Bez niego lądowanie to loteria: " +
                 "duża szansa na zniszczenie ładunku, a nawet kolejną katastrofę. " +
                 "Światła naprowadzające potrzebują prądu – podłącz lądowisko kablem do bazy.",
-                Build("LandingPad", 1, false, "", mustWork: true),
-                new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 2, count = 1, label = "Przylot pierwszej dostawy" });
+                Build("LandingPad", 1, false, "", mustWork: true));
             ObjectiveSpec padLevel2 = Build("LandingPad", 1, false, "");
             padLevel2.minLevel = 2;
             padLevel2.mustWork = true;
@@ -144,6 +148,13 @@ namespace MarsColony.EditorTools
 
             MissionDefinition workshop = WorkshopMission();
 
+            // ---------- Akt III · Rozbudowa ----------
+            MissionDefinition firstDelivery = Mission("13_FirstDelivery", "Pierwsza dostawa",
+                "ARES-3 przywozi trzy osoby i kontener zapasów. Gdy wyląduje, rozładujcie kontener – zaznacz astronautów " +
+                "i wskaż go, żeby zabrali się za to od razu. Zrób wcześniej miejsce w magazynach.",
+                new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 2, count = 1 },
+                new ObjectiveSpec { type = ObjectiveType.DeliveryUnloaded, deliveryNumber = 2, count = 1 });
+
             // Misje ze starego scenariusza.
             foreach (string old in new[] { "05_FirstDelivery", "06_LandingPad", "07_Newcomers", "08_ThirdDelivery", "09_RepairPad", "10_SaferLandings" })
             {
@@ -154,7 +165,8 @@ namespace MarsColony.EditorTools
             Set(settings, so =>
             {
                 SerializedProperty list = so.FindProperty("missions");
-                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer };
+                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer,
+                                              firstDelivery };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -171,9 +183,10 @@ namespace MarsColony.EditorTools
                 "Sterowanie: stuknij astronautę, a potem cel – rozkaz (kapsuła = rozładuj, plac budowy = buduj). " +
                 "Kilka osób: przytrzymaj palec w miejscu i przeciągnij ramkę. " +
                 "Stuknięcie w kartę osoby też ją zaznacza, drugie stuknięcie pokazuje, gdzie jest.");
-            foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer })
+            foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer, firstDelivery })
                 SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
+            SetAct(acts[2], firstDelivery);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");
@@ -192,7 +205,8 @@ namespace MarsColony.EditorTools
                 ("Sami",
                     "Do następnego statku zostało 90 soli. Rąk do pracy brakuje, a każda tona materiałów i każdy robot są na wagę złota."),
                 ("Rozbudowa",
-                    "Pierwsza dostawa dotarła. Ziemia zapowiada większy statek – sześć osób. Baza musi urosnąć: nowe centrum, więcej łóżek i duże lądowisko."),
+                    "Pierwsza dostawa jest w drodze, a Ziemia już zapowiada następny, większy statek – sześć osób. " +
+                    "Baza musi urosnąć: nowe centrum, więcej łóżek i duże lądowisko."),
                 ("Tajemnice Marsa",
                     "Kolonia przetrwała. Czas zapytać, co kryje ta planeta: drony, wyprawy i laboratoria szukają cennych złóż i śladów dawnego życia."),
                 ("Rachunek",

@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.ActDefinition
   number: 3
   title: Rozbudowa
-  intro: "Pierwsza dostawa dotar\u0142a. Ziemia zapowiada wi\u0119kszy statek \u2013 sze\u015B\u0107 os\xF3b. Baza musi urosn\u0105\u0107: nowe centrum, wi\u0119cej \u0142\xF3\u017Cek i du\u017Ce l\u0105dowisko."
+  intro: "Pierwsza dostawa jest w drodze, a Ziemia ju\u017C zapowiada nast\u0119pny, wi\u0119kszy statek \u2013 sze\u015B\u0107 os\xF3b. Baza musi urosn\u0105\u0107: nowe centrum, wi\u0119cej \u0142\xF3\u017Cek i du\u017Ce l\u0105dowisko."

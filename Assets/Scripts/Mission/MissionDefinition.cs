@@ -17,7 +17,9 @@ namespace MarsColony.Mission
         /// <summary>Łóżka w sprawnych sypialniach (poza rakietą) dla co najmniej „count” osób.</summary>
         BedsAtLeast,
         /// <summary>Po katastrofie: wrak rozebrany na materiały.</summary>
-        WreckSalvaged
+        WreckSalvaged,
+        /// <summary>Dostawa o danym numerze wylądowała i jej kontener jest rozładowany.</summary>
+        DeliveryUnloaded
     }
 
     /// <summary>Jeden cel misji (dane).</summary>
@@ -44,7 +46,7 @@ namespace MarsColony.Mission
         public ResourceDefinition resource;
         [Min(0f)] public float amount;
 
-        [Header("DeliveryArrived")]
+        [Header("DeliveryArrived / DeliveryUnloaded")]
         [Min(1)] public int deliveryNumber;
     }
 

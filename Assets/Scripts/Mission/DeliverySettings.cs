@@ -48,6 +48,9 @@ namespace MarsColony.Mission
         [Tooltip("Od której dostawy przylatują nowi astronauci (1 = od pierwszej)")]
         [SerializeField, Min(1)] private int newcomersFromDelivery = 2;
         [SerializeField, Min(0)] private int newcomersPerDelivery = 3;
+        [Tooltip("Ile osób przylatuje kolejnymi statkami (1. = druga misja, 2. = pierwsza dostawa, 3. …). " +
+                 "Dalej – „Newcomers Per Delivery”. Np. 3, 3, 6 = ARES-4 przywozi sześcioro")]
+        [SerializeField] private List<int> newcomersByDelivery = new List<int>();
         [Tooltip("Kolejni przybysze (brani po kolei)")]
         [SerializeField] private List<CrewSettings.CrewMember> newcomers = new List<CrewSettings.CrewMember>();
 
@@ -98,6 +101,14 @@ namespace MarsColony.Mission
         public CapsuleDefinition ContainerLook => containerLook;
         public int NewcomersFromDelivery => newcomersFromDelivery;
         public int NewcomersPerDelivery => newcomersPerDelivery;
+
+        /// <summary>Ile osób przylatuje statkiem o danym numerze (1 = druga misja). 0 przed „Newcomers From Delivery”.</summary>
+        public int NewcomersFor(int number)
+        {
+            if (number < newcomersFromDelivery) return 0;
+            int index = number - 1;
+            return index >= 0 && index < newcomersByDelivery.Count ? Mathf.Max(0, newcomersByDelivery[index]) : newcomersPerDelivery;
+        }
         public IReadOnlyList<CrewSettings.CrewMember> Newcomers => newcomers;
         public IReadOnlyList<LandingOutcome> ScriptedOutcomes => scriptedOutcomes;
         public Vector2 HardCargoLoss => hardCargoLoss;

@@ -298,7 +298,8 @@ namespace MarsColony.Mission
         private void Remind(bool fiveSols)
         {
             string ship = ShipName(NextDeliveryNumber);
-            ship = char.ToLowerInvariant(ship[0]) + ship.Substring(1);
+            int people = NewcomersFor(NextDeliveryNumber);
+            if (people > 0) ship += $" ({people} os.)";
             ModuleRuntime pad = FindLandingPad(false);
             string padText;
             if (pad != null && pad.IsOperational)
@@ -535,7 +536,7 @@ namespace MarsColony.Mission
             return LandingOutcome.Normal;
         }
 
-        private static string OutcomeHeadline(int number, LandingOutcome outcome) => outcome switch
+        private string OutcomeHeadline(int number, LandingOutcome outcome) => outcome switch
         {
             LandingOutcome.Hard => $"{ShipName(number)}: twarde lądowanie!",
             LandingOutcome.Catastrophe => $"{ShipName(number)}: KATASTROFA przy lądowaniu!",
@@ -543,7 +544,25 @@ namespace MarsColony.Mission
         };
 
         /// <summary>Pierwszy statek to druga misja, kolejne to dostawy.</summary>
-        private static string ShipName(int number) => number <= 1 ? "Statek drugiej misji" : $"Dostawa nr {number - 1}";
+        /// <summary>Nazwa statku dostawy: 1 = druga misja (ARES-2), 2 = pierwsza dostawa (ARES-3)…</summary>
+        public string ShipName(int number) => colony != null ? colony.ShipName(number + 1) : $"Statek nr {number}";
+
+        /// <summary>Ile osób przyleci statkiem o danym numerze.</summary>
+        public int NewcomersFor(int number) => settings != null ? settings.NewcomersFor(number) : 0;
+
+        /// <summary>Czy po przylocie leży jeszcze nierozładowany kontener z dostawą.</summary>
+        public bool HasCargoWaiting
+        {
+            get
+            {
+                foreach (SupplyCapsule capsule in SupplyCapsule.Active)
+                {
+                    if (capsule != null && capsule.PackagesLeft > 0 && capsule.transform.parent == containersParent) return true;
+                }
+
+                return false;
+            }
+        }
 
         /// <summary>
         /// Wygląd statku po lądowaniu: przechył przy twardym, leżący, ciemny wrak po katastrofie.
@@ -642,12 +661,13 @@ namespace MarsColony.Mission
 
         private void ArriveNewcomers(int number, StringBuilder report)
         {
-            if (number < settings.NewcomersFromDelivery || settings.NewcomersPerDelivery <= 0) return;
+            int count = settings.NewcomersFor(number);
+            if (count <= 0) return;
 
             var arrived = new List<string>();
             var died = new List<string>();
-            bool[] dies = RollCasualties(settings.NewcomersPerDelivery);
-            for (int i = 0; i < settings.NewcomersPerDelivery; i++)
+            bool[] dies = RollCasualties(count);
+            for (int i = 0; i < count; i++)
             {
                 CrewSettings.CrewMember member = NextNewcomer();
                 if (dies[i])
@@ -659,7 +679,8 @@ namespace MarsColony.Mission
 
                 // Obok statku/wraku, po stronie bazy (nie w środku przeszkody).
                 Vector3 exit = grid.GetApproachPoint(wreckArea, rocket.transform.position, 1f);
-                crew.AddMember(member, exit + Vector3.right * (i - 1));
+                // Kolejne osoby obok siebie (po 3 w rzędzie).
+                crew.AddMember(member, exit + Vector3.right * (i % 3 - 1) + Vector3.forward * (i / 3));
                 arrived.Add(member.name);
             }
 
