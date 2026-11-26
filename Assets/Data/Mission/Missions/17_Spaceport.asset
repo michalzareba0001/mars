@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 17_Spaceport
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Kosmoport
+  act: {fileID: 11400000, guid: 6267c68e6f5794b7a8d9ab284a7014c2, type: 2}
+  hint: "ARES-4 to du\u017Cy statek \u2013 nie si\u0105dzie na zwyk\u0142ym l\u0105dowisku. Zbuduj kosmoport (Budowa \u2192 Logistyka, 12\xD712 p\xF3l) na p\u0142askim terenie i pod\u0142\u0105cz go kablem (pr\u0105d) i rur\u0105 (paliwo z wody). Bez kosmoportu statek si\u0105dzie obok bazy \u2013 du\u017Ce ryzyko."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: 3e46ebb68109431af823bdada5354dd3, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 1
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1

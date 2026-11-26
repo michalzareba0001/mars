@@ -16,6 +16,8 @@ MonoBehaviour:
   description: "Centrum bazy: kwatery, ma\u0142y magazyn, recykling tlenu i wody, ogniwa awaryjne."
   footprint: {x: 5, y: 5}
   placement: 0
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 3
   requirements: []
   maxCount: 0

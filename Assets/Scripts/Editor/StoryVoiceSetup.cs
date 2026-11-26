@@ -60,7 +60,9 @@ namespace MarsColony.EditorTools
         private static readonly Dictionary<string, SpeakerVoice> SpeakerVoices = new Dictionary<string, SpeakerVoice>
         {
             { "Speaker_MissionControl", new SpeakerVoice("Xb7hH8MSUJpSbSDYk0k2", "pl_PL-gosia-medium") },
-            { "Speaker_SecondMission", new SpeakerVoice("JBFqnCBsd6RMkjVDRZzb", "pl_PL-darkman-medium") }
+            { "Speaker_SecondMission", new SpeakerVoice("JBFqnCBsd6RMkjVDRZzb", "pl_PL-darkman-medium") },
+            // Igor Kamiński, dowódca ARES-4 – „Daniel” (inny męski głos niż Tomasz).
+            { "Speaker_Ares4", new SpeakerVoice("onwK4e9ZLuTAKqWW03F9", "pl_PL-darkman-medium") }
         };
 
         [Serializable]

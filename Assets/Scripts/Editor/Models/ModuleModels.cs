@@ -22,7 +22,7 @@ namespace MarsColony.EditorTools
     /// po stronie −Z (tam jest segment-gospodarz), więc detale „od frontu” są na +Z i po bokach.
     /// Wynik: siatki w Assets/Models/Modules/&lt;Nazwa&gt;.asset i materiały w prefabach Assets/Prefabs/Modules.
     /// </summary>
-    public static class ModuleModels
+    public static partial class ModuleModels
     {
         private const string MeshFolder = "Assets/Models/Modules";
         private const string PrefabFolder = "Assets/Prefabs/Modules";

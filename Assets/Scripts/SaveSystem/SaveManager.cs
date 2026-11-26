@@ -266,6 +266,8 @@ namespace MarsColony.SaveSystem
                 {
                     saved.host = host;
                     saved.hostDirection = building.AttachedTo.Direction;
+                    saved.hostCell = building.AttachedTo.Cell;
+                    saved.hasHostCell = true;
                 }
 
                 var site = go.GetComponent<ConstructionSite>();
@@ -570,7 +572,9 @@ namespace MarsColony.SaveSystem
                 {
                     foreach (BaseSegment.Connector c in host.Connectors)
                     {
-                        if (c.Direction == saved.hostDirection) connector = c;
+                        if (c.Direction != saved.hostDirection) continue;
+                        // Kilka złączy na boku (centrum kolonii) – wybieramy to z zapisanego pola.
+                        if (connector == null || (saved.hasHostCell && c.Cell == saved.hostCell)) connector = c;
                     }
                 }
             }

@@ -186,8 +186,9 @@ ewentualnie dane naukowe (z dronów i laboratoriów, nagradzane Funduszami lub p
 ## Kolejność pracy
 
 1. Dokumentacja (ten plik + GDD) ✔
-2. Zmiana na 4 osoby + akty w systemie misji (na istniejących 12 misjach).
-3. Akt III – centrum kolonii, kosmoport, ARES-4.
+2. Zmiana na 4 osoby + akty w systemie misji (na istniejących 12 misjach). ✔
+3. Akt III – centrum kolonii, kosmoport, ARES-4. ✔ (2026-11-26: misje 13–18, statki ARES-N, liczba osób na statek,
+   centrum 9×9 z 8 złączami, kosmoport 12×12 – duże statki od 6 osób lądują tylko na nim; transmisje z głosem)
 4. Akt IV – drony, skany, znaleziska, poparcie Ziemi, decyzje.
 5. Akt V – Fundusze, diamenty, eksport, hotel, pożar na kosmoporcie.
 6. Akt VI – trzęsienia, stacja sejsmiczna, logistyka.

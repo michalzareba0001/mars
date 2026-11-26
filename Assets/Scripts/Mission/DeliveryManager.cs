@@ -51,6 +51,8 @@ namespace MarsColony.Mission
         [SerializeField] private Rocket rocket;
         [Tooltip("Moduł lądowiska (tam ląduje dostawa)")]
         [SerializeField] private ModuleDefinition landingPadModule;
+        [Tooltip("Kosmoport – duże lądowisko: jedyne miejsce dla dużych statków (od „Large Ship Crew” osób)")]
+        [SerializeField] private ModuleDefinition spaceportModule;
         [Tooltip("Rodzic kontenerów z ładunkiem (porządek w Hierarchy)")]
         [SerializeField] private Transform containersParent;
         [Tooltip("Ogień silników, pył, fala uderzeniowa i wybuch")]
@@ -81,6 +83,23 @@ namespace MarsColony.Mission
         public IReadOnlyList<string> LastArrivedNames => lastArrivedNames;
         private readonly List<string> lastArrivedNames = new List<string>();
         public ModuleDefinition LandingPadModule => landingPadModule;
+        public ModuleDefinition SpaceportModule => spaceportModule;
+
+        /// <summary>Duży statek (np. ARES-4 z sześciorgiem) – ląduje tylko na kosmoporcie.</summary>
+        public bool IsLargeShip(int number) => settings != null && NewcomersFor(number) >= settings.LargeShipCrew;
+
+        private bool IsSpaceport(ModuleRuntime module) => module != null && spaceportModule != null && module.Definition == spaceportModule;
+
+        /// <summary>Szanse lądowania na danym miejscu (null = obok bazy).</summary>
+        private DeliverySettings.LandingChances ChancesAt(ModuleRuntime site) =>
+            IsSpaceport(site) ? settings.SpaceportChances : settings.GetChances(site != null ? site.Level : 0);
+
+        /// <summary>Opis szans na danym miejscu (null = obok bazy).</summary>
+        public string DescribeChancesAt(ModuleRuntime site)
+        {
+            DeliverySettings.LandingChances c = ChancesAt(site);
+            return $"twarde lądowanie {Percent(c.hard)}, katastrofa {Percent(c.catastrophe)}";
+        }
 
         private bool delayDecided;
         /// <summary>Przypomnienia „za 5 soli” i „jutro ląduje” już wysłane (dla najbliższej dostawy).</summary>
@@ -252,6 +271,7 @@ namespace MarsColony.Mission
         public int GetPadLevel()
         {
             ModuleRuntime pad = FindLandingPad(true);
+            if (IsSpaceport(pad)) return 3;
             return pad != null ? pad.Level : 0;
         }
 
@@ -302,7 +322,14 @@ namespace MarsColony.Mission
             if (people > 0) ship += $" ({people} os.)";
             ModuleRuntime pad = FindLandingPad(false);
             string padText;
-            if (pad != null && pad.IsOperational)
+            bool large = IsLargeShip(NextDeliveryNumber);
+            if (large && pad == null)
+                padText = $"To duży statek – może wylądować tylko na KOSMOPORCIE. Bez niego siądzie obok bazy ({DescribeChances(0)}). Zbuduj kosmoport!";
+            else if (large && !pad.IsOperational)
+                padText = $"Kosmoport NIE DZIAŁA (awaria, brak prądu albo rury) – statek siądzie obok bazy ({DescribeChances(0)}).";
+            else if (IsSpaceport(pad) && pad.IsOperational)
+                padText = $"Kosmoport gotowy ({DescribeChancesAt(pad)}).";
+            else if (pad != null && pad.IsOperational)
                 padText = $"Lądowisko poz. {pad.Level} gotowe ({DescribeChances(pad.Level)}).";
             else if (pad != null && !pad.IsBroken)
                 padText = "Lądowisko NIE DZIAŁA – brak prądu albo połączenia z bazą (kabel, od poz. 2 także rura). " +
@@ -367,7 +394,8 @@ namespace MarsColony.Mission
             // Kluczowy moment – kamera sama pokazuje miejsce lądowania.
             if (cameraController != null) cameraController.FocusOn(shipTarget);
             MessageLog.Post($"{ShipName(NextDeliveryNumber)} podchodzi do lądowania" +
-                            (landingPad != null ? " na lądowisku!" : " – nie ma lądowiska, siada obok bazy!"), 6f);
+                            (IsSpaceport(landingPad) ? " na kosmoporcie!" : landingPad != null ? " na lądowisku!"
+                                : IsLargeShip(NextDeliveryNumber) ? " – nie ma kosmoportu, siada obok bazy!" : " – nie ma lądowiska, siada obok bazy!"), 6f);
         }
 
         private void UpdateShip()
@@ -529,7 +557,7 @@ namespace MarsColony.Mission
                 if (scripted != LandingOutcome.Normal || landingPad != null) return scripted;
             }
 
-            DeliverySettings.LandingChances chances = settings.GetChances(landingPad != null ? landingPad.Level : 0);
+            DeliverySettings.LandingChances chances = ChancesAt(landingPad);
             float roll = UnityEngine.Random.value;
             if (roll < chances.catastrophe) return LandingOutcome.Catastrophe;
             if (roll < chances.catastrophe + chances.hard) return LandingOutcome.Hard;
@@ -825,15 +853,22 @@ namespace MarsColony.Mission
             }
         }
 
+        /// <summary>
+        /// Miejsce lądowania następnego statku: duży statek – tylko kosmoport; zwykły – lądowisko, a bez niego kosmoport.
+        /// working = tylko działające (sprawne, z prądem i połączeniami).
+        /// </summary>
         private ModuleRuntime FindLandingPad(bool working)
         {
+            ModuleRuntime pad = null, spaceport = null;
             foreach (ModuleRuntime module in modules.Modules)
             {
-                // Działające = sprawne i z prądem (lądowisko musi być podłączone kablem, od poz. 2 także rurą).
-                if (module.Definition == landingPadModule && (!working || module.IsOperational)) return module;
+                if (module == null || (working && !module.IsOperational)) continue;
+                if (module.Definition == landingPadModule && pad == null) pad = module;
+                else if (IsSpaceport(module) && spaceport == null) spaceport = module;
             }
 
-            return null;
+            if (IsLargeShip(NextDeliveryNumber)) return spaceport;
+            return pad != null ? pad : spaceport;
         }
     }
 }

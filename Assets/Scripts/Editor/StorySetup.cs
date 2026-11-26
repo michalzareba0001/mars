@@ -29,6 +29,8 @@ namespace MarsColony.EditorTools
                 "Kontrola Misji · Ziemia", new Color(0.47f, 0.7f, 1f), true);
             StorySpeaker secondCrew = Speaker("Speaker_SecondMission", "Tomasz Nowak", "dowódca drugiej misji, {them}",
                 "{them} · w drodze na Marsa", new Color(0.95f, 0.62f, 0.3f), false);
+            StorySpeaker ares4 = Speaker("Speaker_Ares4", "Igor Kamiński", "dowódca ARES-4",
+                "ARES-4 · w drodze na Marsa", new Color(0.55f, 0.85f, 0.55f), false);
 
             MissionDefinition workshop = MissionDataSetup.WorkshopMission();
             PlaceBefore(workshop, "08_LandingPad");
@@ -105,8 +107,42 @@ namespace MarsColony.EditorTools
                             "gruncie. Następny statek potrzebuje lądowiska – płaskiej, utwardzonej płyty. Bez niego lądowanie to loteria.")),
 
                 OnMission("09_SaferLandings", "09_SaferLandings", 3f,
-                    L(earth, "Dostawa jest na miejscu! Na Ziemi ludzie wiwatowali na ulicach. Ładunek jest wasz. Ulepszcie teraz " +
-                            "lądowisko – im wyższy poziom, tym mniejsza szansa na twarde lądowanie.")),
+                    L(earth, "Lądowisko stoi – po tym, co spotkało {them}, na Ziemi wszyscy odetchnęli. Ulepszcie je jeszcze " +
+                            "przed przylotem dostawy: im wyższy poziom, tym mniejsza szansa na twarde lądowanie.")),
+
+                // ---------- Akt III · Rozbudowa ----------
+                OnMission("13_FirstDelivery", "13_FirstDelivery", 2f,
+                    L(earth, "Mamy datę: ARES-3 z pierwszą dostawą ląduje za {delivery}. Na pokładzie Sara Okafor, Piotr Lewandowski " +
+                            "i Maria Silva oraz kontener zapasów. Zróbcie miejsce w magazynach.",
+                        "Mamy datę: ARES-3 z pierwszą dostawą jest już w drodze. Na pokładzie Sara Okafor, Piotr Lewandowski " +
+                        "i Maria Silva oraz kontener zapasów. Zróbcie miejsce w magazynach."),
+                    L(earth, "I jeszcze jedno: zarząd programu zatwierdził kolejny lot. ARES-4 będzie większy – poleci nim sześć osób. " +
+                            "Kolonia musi być na to gotowa.")),
+
+                OnMission("14_ColonyCenter", "14_ColonyCenter", 2f,
+                    L(earth, "ARES-3 na miejscu – witajcie, Saro, Piotrze, Mario! {us}, przy kilkunastu osobach rakieta przestaje wystarczać " +
+                            "jako serce bazy. Inżynierowie przysłali projekt centrum kolonii."),
+                    L(earth, "To duży segment: sala dowodzenia, łączność, magazyn, kantyna i kwatery. Ma osiem złączy, więc baza będzie mogła " +
+                            "rosnąć we wszystkie strony. Zostawcie na nie sporo miejsca.")),
+
+                OnMission("15_RoomForSix", "15_RoomForSix", 1.5f,
+                    L(earth, "Centrum działa – widzimy was na łączach w pełnej jakości! Teraz liczymy łóżka: po przylocie ARES-4 będzie was " +
+                            "około piętnaściorga. Każdy potrzebuje miejsca do spania, a dostawy – miejsca w magazynie jedzenia.")),
+
+                OnMission("16_FeedColony", "16_FeedColony", 1.5f,
+                    L(earth, "Policzyliśmy też jedzenie i wynik nam się nie podoba: przy tylu osobach same dostawy nie wystarczą. " +
+                            "Produkcja musi pokrywać zużycie – więcej szklarni, a jeśli dacie radę, hodowla ryb albo kurnik.")),
+
+                OnMission("17_Spaceport", "17_Spaceport", 1.5f,
+                    L(earth, "Kolonia sama się wyżywi – to ogromny krok. Został ostatni: ARES-4 to większy statek i nie zmieści się " +
+                            "na zwykłym lądowisku. Potrzebujecie kosmoportu z wieżą kontroli i instalacją paliwową."),
+                    L(earth, "Bez kosmoportu załoga będzie musiała siadać obok bazy – a pamiętamy, czym to się skończyło dla {them}.")),
+
+                OnMission("18_Six", "18_Six", 2f,
+                    L(ares4, "{us}, tu ARES-4, Igor Kamiński. Sześcioro na pokładzie, wszyscy w dobrej formie. Lądujemy za {delivery}.",
+                        "{us}, tu ARES-4, Igor Kamiński. Sześcioro na pokładzie, wszyscy w dobrej formie. Niedługo lądujemy."),
+                    L(ares4, "Lecą ze mną Nora Berg, Leo Martin, Hana Kowalczyk, Omar Haddad i Julia Mazur. Nora wiezie sprzęt do badań " +
+                            "próbek – mówi, że Mars ma jej coś do powiedzenia. Przygotujcie kosmoport – widzimy się na dole!")),
 
                 Beat("11_Colony", StoryTrigger.AllMissionsDone, null, 1, 0f, 2f,
                     L(earth, "{us} – a właściwie już kolonia. Macie prąd, wodę, jedzenie i własne materiały. Od dziś to wy decydujecie, " +

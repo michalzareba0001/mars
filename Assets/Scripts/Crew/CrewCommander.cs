@@ -521,7 +521,7 @@ namespace MarsColony.Crew
 
             // Rakieta – panel załogi (statystyki, rozkazy); każdy inny budynek, także segment bazy,
             // od razu swój panel (poziom, ulepszenie, przydział).
-            if (module.IsRocket) crew.RequestBasePanel();
+            if (module.IsRocket || module.Definition.IsColonyCenter) crew.RequestBasePanel();
             else crew.RequestBuildingPanel(module);
             return true;
         }

@@ -71,6 +71,14 @@ zapis gry pamięta, które plansze już były.
 | I · Pierwsi | 0–30 | 1–7 (są) | Lądowanie, pierwsze moduły, przygotowania na ARES-2 |
 | II · Sami | 30–120 | 8–12 (są) | Katastrofa ARES-2, samotność, własny przemysł, lądowisko |
 | III · Rozbudowa | 120–210 | 13–18 | Pierwsza dostawa (3 os.), centrum kolonii, kosmoport, przylot 6 osób |
+
+**Akt III – jak działa (wdrożone):** statki nazywają się ARES-2, ARES-3, ARES-4… (`ColonySettings.ShipName`); ile osób leci
+którym statkiem – `DeliverySettings → Newcomers By Delivery` (3, 3, 6). **Centrum kolonii** – segment bazy 9×9 z 8 złączami
+(po 2 na bok), magazyn (jedzenie, woda, tlen, materiały, części, energia), kantyna, kwatery dowództwa (4 łóżka), +1 morale/sol;
+klik otwiera panel bazy jak rakieta; wymaga warsztatu i kuchni. **Kosmoport** – płyta 12×12 z wieżą i instalacją paliwową
+(kabel + rura, zużywa prąd i wodę); duży statek (od 6 osób, `Large Ship Crew`) ląduje tylko na nim, bez niego – obok bazy
+z ryzykiem jak bez lądowiska; zwykłe dostawy wolą lądowisko. Nowe cele misji: „Rozładunek” (kontener dostawy pusty)
+i „Produkcja pokrywa zużycie” (bilans zasobu na sol ≥ 0).
 | IV · Tajemnice Marsa | 210–300 | 19–24 | Centrum badań, drony i skany, łazik ekspedycyjny, ślad życia, diamenty i nowy pierwiastek; poparcie Ziemi |
 | V · Rachunek | 300–390 | 25–30 | Duża rakieta – wybuch zbiornika paliwa przy rozładunku; Fundusze, wiertnia, szlifiernia, eksport, hotel |
 | VI · Niespokojna planeta | 390–480 | 31–36 | Transport z dalekich złóż, trzęsienia ziemi (częstsze przy wierceniach), stacja sejsmiczna, jaskinia lawowa |

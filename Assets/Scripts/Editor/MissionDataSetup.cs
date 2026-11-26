@@ -79,7 +79,10 @@ namespace MarsColony.EditorTools
                 SetNewcomers(so.FindProperty("newcomers"),
                     ("Tomasz Nowak", "Engineer"), ("Aiko Tanaka", "Botanist"), ("Jan Wiśniewski", "Doctor"),
                     ("Sara Okafor", "Engineer"), ("Piotr Lewandowski", "Botanist"), ("Maria Silva", "Doctor"),
-                    ("Igor Kamiński", "Engineer"), ("Nora Berg", "Botanist"), ("Leo Martin", "Doctor"));
+                    ("Igor Kamiński", "Engineer"), ("Nora Berg", "Botanist"), ("Leo Martin", "Doctor"),
+                    // ARES-4 przywozi sześcioro: dalej trzy nowe osoby (Nora Berg – przyszła astrobiolożka, akt IV).
+                    ("Hana Kowalczyk", "Engineer"), ("Omar Haddad", "Doctor"), ("Julia Mazur", "Botanist"),
+                    ("Kenji Sato", "Engineer"), ("Amara Diallo", "Doctor"), ("Paweł Zając", "Botanist"));
 
                 // Scenariusz: druga misja – katastrofa, pierwsza dostawa – normalnie (o ile jest lądowisko); dalej losowanie.
                 SerializedProperty scripted = so.FindProperty("scriptedOutcomes");
@@ -154,6 +157,32 @@ namespace MarsColony.EditorTools
                 "i wskaż go, żeby zabrali się za to od razu. Zrób wcześniej miejsce w magazynach.",
                 new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 2, count = 1 },
                 new ObjectiveSpec { type = ObjectiveType.DeliveryUnloaded, deliveryNumber = 2, count = 1 });
+            MissionDefinition colonyCenter = Mission("14_ColonyCenter", "Centrum kolonii",
+                "Rakieta nie wystarczy na sześć kolejnych osób. Zbuduj centrum kolonii (Budowa → Załoga): duży segment z 8 złączami, " +
+                "magazynem, kantyną i kwaterami. Podepnij je do złącza bazy – zajmuje 9×9 pól, więc zostaw miejsce.",
+                Build("ColonyCenter", 1, false, ""));
+            MissionDefinition roomForSix = Mission("15_RoomForSix", "Miejsce dla szóstki",
+                "Po przylocie ARES-4 w bazie będzie ok. 15 osób. Przygotuj łóżka (sypialnie, moduł mieszkalny, kwatery w centrum) " +
+                "i magazyn jedzenia na zapasy z dostaw.",
+                new ObjectiveSpec { type = ObjectiveType.BedsAtLeast, count = 15 },
+                Build("FoodStorage", 1, false, ""));
+            ObjectiveSpec foodBalance = new ObjectiveSpec { type = ObjectiveType.ResourceBalanceAtLeast, resource = food, amount = 0f, count = 1 };
+            MissionDefinition feedColony = Mission("16_FeedColony", "Wyżywienie kolonii",
+                "Dostawy z Ziemi nie wykarmią tylu ludzi. Produkcja jedzenia musi pokrywać zużycie: więcej szklarni (z obsługą), " +
+                "hodowla ryb albo kurnik. Bilans widać przy celu misji (na plusie = gotowe).",
+                foodBalance,
+                Build("FishFarm", 1, false, "Hodowla ryb (opcjonalnie)", optional: true),
+                Build("ChickenCoop", 1, false, "Kurnik (opcjonalnie)", optional: true));
+            ObjectiveSpec spaceportReady = Build("Spaceport", 1, false, "", mustWork: true);
+            MissionDefinition spaceport = Mission("17_Spaceport", "Kosmoport",
+                "ARES-4 to duży statek – nie siądzie na zwykłym lądowisku. Zbuduj kosmoport (Budowa → Logistyka, 12×12 pól) " +
+                "na płaskim terenie i podłącz go kablem (prąd) i rurą (paliwo z wody). Bez kosmoportu statek siądzie obok bazy – duże ryzyko.",
+                spaceportReady);
+            MissionDefinition six = Mission("18_Six", "Sześcioro",
+                "ARES-4 leci z sześciorgiem ludzi i zapasami. Gdy wyląduje na kosmoporcie, rozładujcie kontener. " +
+                "Pilnuj łóżek, jedzenia i tlenu – po przylocie będzie was dwa razy więcej.",
+                new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 3, count = 1 },
+                new ObjectiveSpec { type = ObjectiveType.DeliveryUnloaded, deliveryNumber = 3, count = 1 });
 
             // Misje ze starego scenariusza.
             foreach (string old in new[] { "05_FirstDelivery", "06_LandingPad", "07_Newcomers", "08_ThirdDelivery", "09_RepairPad", "10_SaferLandings" })
@@ -166,7 +195,7 @@ namespace MarsColony.EditorTools
             {
                 SerializedProperty list = so.FindProperty("missions");
                 MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer,
-                                              firstDelivery };
+                                              firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -183,10 +212,11 @@ namespace MarsColony.EditorTools
                 "Sterowanie: stuknij astronautę, a potem cel – rozkaz (kapsuła = rozładuj, plac budowy = buduj). " +
                 "Kilka osób: przytrzymaj palec w miejscu i przeciągnij ramkę. " +
                 "Stuknięcie w kartę osoby też ją zaznacza, drugie stuknięcie pokazuje, gdzie jest.");
-            foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer, firstDelivery })
+            foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer, firstDelivery,
+                                                        colonyCenter, roomForSix, feedColony, spaceport, six })
                 SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
-            SetAct(acts[2], firstDelivery);
+            SetAct(acts[2], firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");

@@ -84,22 +84,31 @@ namespace MarsColony.Building
         /// Tworzy złącza segmentu. attachedVia = złącze innego segmentu, do którego ten jest podpięty
         /// (null dla rakiety – pierwszego segmentu).
         /// </summary>
-        public void Init(string displayName, RectInt area, BuildGrid grid, Connector attachedVia)
+        public void Init(string displayName, RectInt area, BuildGrid grid, Connector attachedVia, int connectorsPerSide = 1)
         {
             DisplayName = displayName;
             Area = area;
 
             int midX = area.x + (area.width - 1) / 2;
             int midZ = area.y + (area.height - 1) / 2;
-            AddConnector(grid, new Vector2Int(midX, area.yMax), Vector2Int.up);
-            AddConnector(grid, new Vector2Int(area.xMax, midZ), Vector2Int.right);
-            AddConnector(grid, new Vector2Int(midX, area.yMin - 1), Vector2Int.down);
-            AddConnector(grid, new Vector2Int(area.xMin - 1, midZ), Vector2Int.left);
+            // Złącza na boku: 1 = na środku, 2 = w ćwierci i trzech czwartych boku, 3 = środek i dwa po bokach.
+            foreach (int offsetX in SideOffsets(area.width, connectorsPerSide))
+            {
+                AddConnector(grid, new Vector2Int(midX + offsetX, area.yMax), Vector2Int.up);
+                AddConnector(grid, new Vector2Int(midX + offsetX, area.yMin - 1), Vector2Int.down);
+            }
+
+            foreach (int offsetZ in SideOffsets(area.height, connectorsPerSide))
+            {
+                AddConnector(grid, new Vector2Int(area.xMax, midZ + offsetZ), Vector2Int.right);
+                AddConnector(grid, new Vector2Int(area.xMin - 1, midZ + offsetZ), Vector2Int.left);
+            }
 
             this.attachedVia = attachedVia;
             if (attachedVia != null)
             {
-                // Złącze tego segmentu zwrócone w stronę gospodarza jest zajęte – tamtędy wchodzi korytarz.
+                // Złącza tego segmentu zwrócone w stronę gospodarza są zajęte – tamtędy wchodzi korytarz
+                // (przy kilku złączach na boku pozostałe i tak wychodzą na ścianę gospodarza).
                 attachedVia.Attached = this;
                 foreach (Connector own in connectors)
                 {
@@ -109,6 +118,16 @@ namespace MarsColony.Building
 
             AllSegments.Add(this);
             RefreshAllMarkers();
+        }
+
+        /// <summary>Przesunięcia złączy od środka boku (w polach).</summary>
+        private static int[] SideOffsets(int length, int perSide)
+        {
+            if (perSide <= 1 || length < 5) return new[] { 0 };
+            int quarter = Mathf.Max(2, (length - 1) / 4);
+            if (perSide == 2) return new[] { -quarter, quarter };
+            int third = Mathf.Max(2, (length - 1) / 3);
+            return new[] { -third, 0, third };
         }
 
         /// <summary>

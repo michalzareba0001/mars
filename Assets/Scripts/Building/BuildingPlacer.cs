@@ -239,7 +239,7 @@ namespace MarsColony.Building
             // (Po placu budowy, żeby znaczniki złączy nie dostały „budowlanego” materiału.)
             if (connector != null)
             {
-                instance.AddComponent<BaseSegment>().Init(module.DisplayName, area, grid, connector);
+                instance.AddComponent<BaseSegment>().Init(module.DisplayName, area, grid, connector, module.ConnectorsPerSide);
             }
 
             return instance;

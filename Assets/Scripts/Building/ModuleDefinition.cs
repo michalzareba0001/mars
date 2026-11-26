@@ -132,6 +132,10 @@ namespace MarsColony.Building
         [SerializeField] private Vector2Int footprint = new Vector2Int(2, 2);
 
         [SerializeField] private ModulePlacement placement = ModulePlacement.Docked;
+        [Tooltip("Segment bazy: ile złączy na każdym boku (1 = jedno na środku; centrum kolonii – 2)")]
+        [SerializeField, Range(1, 3)] private int connectorsPerSide = 1;
+        [Tooltip("Centrum kolonii: klik otwiera panel bazy (jak rakieta) – serce bazy po rozbudowie")]
+        [SerializeField] private bool colonyCenter;
 
         [Header("Menu budowy")]
         [Tooltip("Zakładka w menu budowy")]
@@ -295,6 +299,8 @@ namespace MarsColony.Building
         public string Description => description;
         public Vector2Int Footprint => new Vector2Int(Mathf.Max(1, footprint.x), Mathf.Max(1, footprint.y));
         public ModulePlacement Placement => placement;
+        public int ConnectorsPerSide => Mathf.Clamp(connectorsPerSide, 1, 3);
+        public bool IsColonyCenter => colonyCenter;
         public BuildCategory Category => category;
         public IReadOnlyList<ModuleRequirement> Requirements => requirements;
         public int MaxCount => maxCount;

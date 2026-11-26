@@ -29,6 +29,10 @@ MonoBehaviour:
   newcomersFromDelivery: 1
   newcomersPerDelivery: 3
   newcomersByDelivery: 030000000300000006000000i
+  largeShipCrew: 6
+  spaceportChances:
+    hard: 0.02
+    catastrophe: 0.002
   newcomers:
   - name: Tomasz Nowak
     specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
@@ -48,6 +52,18 @@ MonoBehaviour:
     specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
   - name: Leo Martin
     specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: Hana Kowalczyk
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
+  - name: Omar Haddad
+    specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: Julia Mazur
+    specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
+  - name: Kenji Sato
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
+  - name: Amara Diallo
+    specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: "Pawe\u0142 Zaj\u0105c"
+    specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
   scriptedOutcomes: 0200000000000000i
   withoutPad:
     hard: 0.5

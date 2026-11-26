@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 14_ColonyCenter
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: a61b28dc2b85404649d9751846d48068, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "ARES-3 na miejscu \u2013 witajcie, Saro, Piotrze, Mario! {us}, przy kilkunastu osobach rakieta przestaje wystarcza\u0107 jako serce bazy. In\u017Cynierowie przys\u0142ali projekt centrum kolonii."
+    voice: {fileID: 8300000, guid: 5a05a79bef9fa9f83ad8600cfdb32e3c, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "To du\u017Cy segment: sala dowodzenia, \u0142\u0105czno\u015B\u0107, magazyn, kantyna i kwatery. Ma osiem z\u0142\u0105czy, wi\u0119c baza b\u0119dzie mog\u0142a rosn\u0105\u0107 we wszystkie strony. Zostawcie na nie sporo miejsca."
+    voice: {fileID: 8300000, guid: 700077880a3fd18999c58e0c9e3c6078, type: 3}
+    spokenText: 

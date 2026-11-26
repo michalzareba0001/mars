@@ -713,6 +713,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cb920ceded2d0af21acf25abc611e0c3, type: 2}
   - {fileID: 11400000, guid: 13dc006182fbe471e8527aa1b02d3f08, type: 2}
   - {fileID: 11400000, guid: 9bee4f642fd885db3a636dca636d3654, type: 2}
+  - {fileID: 11400000, guid: 843f316b99a6ee9c882b22c52fc80873, type: 2}
+  - {fileID: 11400000, guid: 51b723b383cb7e8cdabc785604e2eb46, type: 2}
+  - {fileID: 11400000, guid: bf2db3c556afb369d8e3e3f929a4e116, type: 2}
+  - {fileID: 11400000, guid: f352243ff7096240ca0c7b3cadd249ed, type: 2}
+  - {fileID: 11400000, guid: 09e6525fee8ef99e29a8495d2d78546d, type: 2}
+  - {fileID: 11400000, guid: 65d631dfd29c70da1b26bc1b727efdc4, type: 2}
   - {fileID: 11400000, guid: e9dfb8ed8d66428aa946559ae7e6b402, type: 2}
 --- !u!4 &496219573
 Transform:
@@ -1206,6 +1212,7 @@ MonoBehaviour:
   resources: {fileID: 1335167117}
   rocket: {fileID: 1183802651}
   landingPadModule: {fileID: 11400000, guid: a60e5513c46f7c522b202c2b2ab637c4, type: 2}
+  spaceportModule: {fileID: 11400000, guid: 3e46ebb68109431af823bdada5354dd3, type: 2}
   containersParent: {fileID: 1550624336}
   effects: {fileID: 76864260}
   cameraController: {fileID: 1141003675}
@@ -1772,6 +1779,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c7aefc396bd5de9ababe24bc8d5e6ffd, type: 2}
   - {fileID: 11400000, guid: 9c0822a4b84713991813bcaa85082f9f, type: 2}
   - {fileID: 11400000, guid: 3df51e6e44ff70f70abcd48656bb0599, type: 2}
+  - {fileID: 11400000, guid: 3e98073263de3aea180b70d2916beec5, type: 2}
+  - {fileID: 11400000, guid: 3e46ebb68109431af823bdada5354dd3, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:

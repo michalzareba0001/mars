@@ -112,6 +112,13 @@ namespace MarsColony.Mission
                     string unit = spec.resource != null ? spec.resource.Unit : "";
                     result.Progress = $"{TextFormat.Number(amount)}/{TextFormat.Number(spec.amount)} {unit}";
                     break;
+                case ObjectiveType.ResourceBalanceAtLeast:
+                    float balance = spec.resource != null ? resources.GetBalancePerSol(spec.resource) : 0f;
+                    result.Met = spec.resource != null && balance >= spec.amount;
+                    result.Label = Label(spec, spec.resource != null ? $"Produkcja: {spec.resource.DisplayName.ToLowerInvariant()} pokrywa zużycie" : "Bilans");
+                    string balanceUnit = spec.resource != null ? spec.resource.Unit : "";
+                    result.Progress = $"{(balance >= 0f ? "+" : "")}{TextFormat.Number(balance)} {balanceUnit}/sol";
+                    break;
                 case ObjectiveType.WreckSalvaged:
                     Salvageable wreck = null;
                     foreach (Salvageable item in Salvageable.Active)

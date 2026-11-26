@@ -51,6 +51,10 @@ namespace MarsColony.Mission
         [Tooltip("Ile osób przylatuje kolejnymi statkami (1. = druga misja, 2. = pierwsza dostawa, 3. …). " +
                  "Dalej – „Newcomers Per Delivery”. Np. 3, 3, 6 = ARES-4 przywozi sześcioro")]
         [SerializeField] private List<int> newcomersByDelivery = new List<int>();
+        [Tooltip("Statek z tyloma osobami (i więcej) jest duży – ląduje tylko na kosmoporcie (bez niego: obok bazy, duże ryzyko)")]
+        [SerializeField, Min(1)] private int largeShipCrew = 6;
+        [Tooltip("Szanse złego lądowania na kosmoporcie (lepiej niż na najlepszym lądowisku)")]
+        [SerializeField] private LandingChances spaceportChances = new LandingChances { hard = 0.02f, catastrophe = 0.002f };
         [Tooltip("Kolejni przybysze (brani po kolei)")]
         [SerializeField] private List<CrewSettings.CrewMember> newcomers = new List<CrewSettings.CrewMember>();
 
@@ -128,6 +132,9 @@ namespace MarsColony.Mission
         public float StayOnGroundSols => stayOnGroundSols;
 
         /// <summary>Szanse na złe lądowanie: padLevel 0 = bez lądowiska (albo uszkodzone).</summary>
+        public int LargeShipCrew => largeShipCrew;
+        public LandingChances SpaceportChances => spaceportChances;
+
         public LandingChances GetChances(int padLevel)
         {
             if (padLevel <= 0 || perPadLevel.Count == 0) return withoutPad;

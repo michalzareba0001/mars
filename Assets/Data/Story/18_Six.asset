@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 18_Six
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: a70cd54b8edc9a49f883408a4cae072d, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
+    text: "{us}, tu ARES-4, Igor Kami\u0144ski. Sze\u015Bcioro na pok\u0142adzie, wszyscy w dobrej formie. L\u0105dujemy za {delivery}."
+    voice: {fileID: 8300000, guid: 4580167f0641617e2b488d7d1cc097b2, type: 3}
+    spokenText: "{us}, tu ARES-4, Igor Kami\u0144ski. Sze\u015Bcioro na pok\u0142adzie, wszyscy w dobrej formie. Nied\u0142ugo l\u0105dujemy."
+  - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
+    text: "Lec\u0105 ze mn\u0105 Nora Berg, Leo Martin, Hana Kowalczyk, Omar Haddad i Julia Mazur. Nora wiezie sprz\u0119t do bada\u0144 pr\xF3bek \u2013 m\xF3wi, \u017Ce Mars ma jej co\u015B do powiedzenia. Przygotujcie kosmoport \u2013 widzimy si\u0119 na dole!"
+    voice: {fileID: 8300000, guid: e343e261aa61c06a888847302de10d94, type: 3}
+    spokenText: 

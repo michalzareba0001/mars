@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 13_FirstDelivery
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: b049da3c1bd7e61fb97c330bbe2019fd, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Mamy dat\u0119: ARES-3 z pierwsz\u0105 dostaw\u0105 l\u0105duje za {delivery}. Na pok\u0142adzie Sara Okafor, Piotr Lewandowski i Maria Silva oraz kontener zapas\xF3w. Zr\xF3bcie miejsce w magazynach."
+    voice: {fileID: 8300000, guid: 371d67508afdbf4c9918610f9cb1df7b, type: 3}
+    spokenText: "Mamy dat\u0119: ARES-3 z pierwsz\u0105 dostaw\u0105 jest ju\u017C w drodze. Na pok\u0142adzie Sara Okafor, Piotr Lewandowski i Maria Silva oraz kontener zapas\xF3w. Zr\xF3bcie miejsce w magazynach."
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "I jeszcze jedno: zarz\u0105d programu zatwierdzi\u0142 kolejny lot. ARES-4 b\u0119dzie wi\u0119kszy \u2013 poleci nim sze\u015B\u0107 os\xF3b. Kolonia musi by\u0107 na to gotowa."
+    voice: {fileID: 8300000, guid: 6af6a373fe3ef9260a18daeb6bcc26f8, type: 3}
+    spokenText: 

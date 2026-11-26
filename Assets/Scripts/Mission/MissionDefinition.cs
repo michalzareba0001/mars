@@ -19,7 +19,9 @@ namespace MarsColony.Mission
         /// <summary>Po katastrofie: wrak rozebrany na materiały.</summary>
         WreckSalvaged,
         /// <summary>Dostawa o danym numerze wylądowała i jej kontener jest rozładowany.</summary>
-        DeliveryUnloaded
+        DeliveryUnloaded,
+        /// <summary>Produkcja zasobu pokrywa zużycie (bilans na sol co najmniej „amount”, np. 0 = na zero).</summary>
+        ResourceBalanceAtLeast
     }
 
     /// <summary>Jeden cel misji (dane).</summary>
@@ -42,7 +44,7 @@ namespace MarsColony.Mission
         [Tooltip("Najniższy wymagany poziom modułu (0/1 = dowolny)")]
         [Min(0)] public int minLevel;
 
-        [Header("ResourceAtLeast")]
+        [Header("ResourceAtLeast / ResourceBalanceAtLeast (amount = zapas albo nadwyżka na sol)")]
         public ResourceDefinition resource;
         [Min(0f)] public float amount;
 

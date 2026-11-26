@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 16_FeedColony
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: "Wy\u017Cywienie kolonii"
+  act: {fileID: 11400000, guid: 6267c68e6f5794b7a8d9ab284a7014c2, type: 2}
+  hint: "Dostawy z Ziemi nie wykarmi\u0105 tylu ludzi. Produkcja jedzenia musi pokrywa\u0107 zu\u017Cycie: wi\u0119cej szklarni (z obs\u0142ug\u0105), hodowla ryb albo kurnik. Bilans wida\u0107 przy celu misji (na plusie = gotowe)."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 6
+    label: 
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+    amount: 0
+    deliveryNumber: 1
+  - type: 0
+    label: Hodowla ryb (opcjonalnie)
+    optional: 1
+    module: {fileID: 11400000, guid: 0c683f3a5bbe814d28c1a66ec135a806, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+  - type: 0
+    label: Kurnik (opcjonalnie)
+    optional: 1
+    module: {fileID: 11400000, guid: c7aefc396bd5de9ababe24bc8d5e6ffd, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1

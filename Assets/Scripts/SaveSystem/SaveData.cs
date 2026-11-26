@@ -112,6 +112,9 @@ namespace MarsColony.SaveSystem
         public int host = -1;
         /// <summary>Kierunek złącza gospodarza (np. (0,1) = północ).</summary>
         public Vector2Int hostDirection;
+        /// <summary>Pole złącza gospodarza – gdy na boku jest kilka złączy (centrum kolonii). Starsze zapisy go nie mają.</summary>
+        public Vector2Int hostCell;
+        public bool hasHostCell;
         public BuildingPhase phase;
         public float workDone;
         public ModuleSave module = new ModuleSave();
