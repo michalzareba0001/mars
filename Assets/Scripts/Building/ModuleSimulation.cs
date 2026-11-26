@@ -210,6 +210,22 @@ namespace MarsColony.Building
             return bonus;
         }
 
+        /// <summary>
+        /// Premia do tempa odpoczynku (suma z działających budynków socjalnych: 0.3 = sen o 30% szybciej).
+        /// Im więcej i im lepsze budynki socjalne, tym szybciej znika zmęczenie.
+        /// </summary>
+        public float GetRestBonus()
+        {
+            float bonus = 0f;
+            foreach (ModuleRuntime module in modules)
+            {
+                if (module == null || module.Definition.RestBonus <= 0f || !module.IsOperational || !module.IsStaffed) continue;
+                bonus += module.RestBonus;
+            }
+
+            return bonus;
+        }
+
         /// <summary>Premia do tempa dorastania dzieci (szkoła).</summary>
         public float GetChildGrowthBonus()
         {

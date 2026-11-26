@@ -44,6 +44,8 @@ namespace MarsColony.Crew
         [SerializeField] private float fatiguePerWalkHour = 2f;
         [SerializeField] private float fatiguePerIdleHour = 0.5f;
         [SerializeField] private float fatigueRecoveryPerRestHour = 12f;
+        [Tooltip("Najwyższa łączna premia do odpoczynku z budynków socjalnych (1 = sen najwyżej 2× szybciej)")]
+        [SerializeField, Min(0f)] private float maxRestBonus = 1f;
         [Tooltip("Od tego zmęczenia astronauta sam idzie odpocząć (gdy nie ma rozkazu)")]
         [SerializeField] private float tiredThreshold = 75f;
 
@@ -146,6 +148,7 @@ namespace MarsColony.Crew
         public float FatiguePerWalkHour => fatiguePerWalkHour;
         public float FatiguePerIdleHour => fatiguePerIdleHour;
         public float FatigueRecoveryPerRestHour => fatigueRecoveryPerRestHour;
+        public float MaxRestBonus => maxRestBonus;
         public float TiredThreshold => tiredThreshold;
         public float HealthRegenPerRestHour => healthRegenPerRestHour;
         public IReadOnlyList<ShortageEffect> Shortages => shortages;

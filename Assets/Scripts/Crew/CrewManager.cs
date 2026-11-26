@@ -1182,6 +1182,16 @@ namespace MarsColony.Crew
             return change < 0f ? change * GetMoraleLossMultiplier() : change;
         }
 
+        /// <summary>
+        /// Tempo odpoczynku (×1 = bez premii): budynki socjalne (pokój relaksu, siłownia, kino, taras) przyspieszają
+        /// znikanie zmęczenia całej załogi – im więcej i im wyższy poziom, tym szybciej (do limitu z ustawień).
+        /// </summary>
+        public float GetRestMultiplier()
+        {
+            if (modules == null) return 1f;
+            return 1f + Mathf.Min(settings.MaxRestBonus, modules.GetRestBonus());
+        }
+
         public float GetHealingMultiplier()
         {
             float multiplier = 1f;

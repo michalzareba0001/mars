@@ -390,6 +390,8 @@ namespace MarsColony.Crew
             // Za mało miejsc (np. prysznice na 4 osoby, a w bazie 8) – kolejki, czynność idzie wolniej.
             if (offer.usersPerLevel > 0) quality *= crew.GetCrowdedSpeed(Need);
             float restore = offer.activity.RestorePerHour * quality * workHours;
+            // Budynki socjalne (pokój relaksu, siłownia, kino...) – cała załoga szybciej odsypia zmęczenie.
+            if (Need == NeedType.Sleep) restore *= crew.GetRestMultiplier();
             if (offer.needCap > 0f) restore = Mathf.Min(restore, Mathf.Max(0f, offer.needCap - astronaut.GetNeed(Need)));
             astronaut.RestoreNeed(Need, restore);
             astronaut.ChangeMorale(offer.activity.MoralePerHour * quality * workHours);

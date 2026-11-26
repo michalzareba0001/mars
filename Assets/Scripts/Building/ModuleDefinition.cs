@@ -242,6 +242,9 @@ namespace MarsColony.Building
         [SerializeField, Min(0f)] private float stormAlarmHours;
         [Tooltip("Budynek socjalny: o ile rośnie morale WSZYSTKICH mieszkańców na sol, dopóki budynek działa (kino, szkoła, pokój relaksu)")]
         [SerializeField] private float moraleAuraPerSol;
+        [Tooltip("Budynek socjalny: o ile szybciej CAŁA załoga odpoczywa i odsypia zmęczenie, dopóki budynek działa " +
+                 "(0.15 = o 15% szybciej; rośnie z poziomem budynku, premie kilku budynków się sumują)")]
+        [SerializeField, Min(0f)] private float restBonus;
         [Tooltip("Szkoła: o ile szybciej dorastają dzieci (0.5 = o 50% szybciej)")]
         [SerializeField, Min(0f)] private float childGrowthBonus;
         [Tooltip("Centrum badań naukowych: obsługa prowadzi badania (drzewko umiejętności) zamiast produkować")]
@@ -376,6 +379,7 @@ namespace MarsColony.Building
         public float StormAlarmHours => stormAlarmHours;
         public float StormShortenSols => stormShortenSols;
         public float MoraleAuraPerSol => moraleAuraPerSol;
+        public float RestBonus => restBonus;
         public float ChildGrowthBonus => childGrowthBonus;
         public bool IsResearchCenter => researchCenter;
         public int RoverCapacity => roverCapacity;

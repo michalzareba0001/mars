@@ -173,6 +173,9 @@ Pierwsza ekipa to trzy z tych pięciu specjalizacji; dwie pozostałe mogą przyl
   tempa przy 0. Karta astronauty pokazuje wtedy „niskie morale (praca −X%)”.
   Morale podnoszą budynki socjalne – działają na całą kolonię, gdy są sprawne i mają prąd (pokój relaksu +1/sol,
   siłownia +0,5/sol, kino +2/sol, szkoła +1,5/sol).
+  Budynki socjalne przyspieszają też odpoczynek całej załogi (zmęczenie znika szybciej): pokój relaksu +15%, siłownia +10%,
+  kino +15%, taras widokowy +25%. Premie się sumują i rosną z poziomem budynku (najwyżej sen 2× szybciej).
+  Panel bazy (klik w rakietę) pokazuje aktualną premię.
 
 ### Potrzeby i życie w bazie
 

@@ -83,6 +83,8 @@ namespace MarsColony.Building
 
         // Efekty specjalne z poprawką na poziom (kino poz. 3 daje więcej morale niż poz. 1).
         public float MoraleAuraPerSol => Definition.MoraleAuraPerSol * LevelData.Effect;
+        /// <summary>Premia do tempa odpoczynku całej załogi (rośnie z poziomem, jak morale kolonii).</summary>
+        public float RestBonus => Definition.RestBonus * LevelData.Effect;
         public float HealingBonus => Definition.HealingBonus * LevelData.Effect;
         public float ChildGrowthBonus => Definition.ChildGrowthBonus * LevelData.Effect;
         public float StormWarningBonusSols => Definition.StormWarningBonusSols * LevelData.Effect;

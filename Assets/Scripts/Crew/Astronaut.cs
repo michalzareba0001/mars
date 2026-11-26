@@ -794,7 +794,8 @@ namespace MarsColony.Crew
             switch (need)
             {
                 case NeedType.Sleep:
-                    Rest(amount / Mathf.Max(0.01f, crew.Settings.FatigueRecoveryPerRestHour), amount);
+                    // Godziny snu (do leczenia) bez premii budynków socjalnych – ta przyspiesza tylko odsypianie zmęczenia.
+                    Rest(amount / Mathf.Max(0.01f, crew.Settings.FatigueRecoveryPerRestHour * crew.GetRestMultiplier()), amount);
                     if (CurrentActivity != null) LastSleepPlace = CurrentActivity.Place;
                     break;
                 case NeedType.Food: Food = Mathf.Min(100f, Food + amount); break;

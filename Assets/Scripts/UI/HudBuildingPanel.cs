@@ -767,6 +767,7 @@ namespace MarsColony.UI
             {
                 float e = nextLevel.Effect;
                 if (def.MoraleAuraPerSol > 0f) parts.Add($"morale kolonii +{TextFormat.Number(def.MoraleAuraPerSol * e)}/sol");
+                if (def.RestBonus > 0f) parts.Add($"odpoczynek załogi +{Mathf.RoundToInt(def.RestBonus * e * 100f)}%");
                 if (def.HealingBonus > 0f && def.PatientBeds <= 0) parts.Add($"leczenie +{Mathf.RoundToInt(def.HealingBonus * e * 100f)}%");
                 if (def.PatientBeds > 0) parts.Add($"leczenie w łóżku ×{TextFormat.Number(e)}");
                 if (def.ChildGrowthBonus > 0f) parts.Add($"dzieci dorastają +{Mathf.RoundToInt(def.ChildGrowthBonus * e * 100f)}% szybciej");

@@ -124,9 +124,19 @@ namespace MarsColony.UI
 
             summary.text = crew.Members.Count == 0
                 ? "Załoga jeszcze nie wylądowała."
-                : $"W bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "");
+                : $"W bazie: {inside} z {crew.AliveCount} osób" + (crew.ChildCount > 0 ? $" (w tym dzieci: {crew.ChildCount})" : "") +
+                  RestText(crew.GetRestMultiplier());
             RefreshSegments();
             RefreshOrder();
+        }
+
+        /// <summary>„ · odpoczynek +30% (budynki socjalne)” – albo podpowiedź, gdy brak premii.</summary>
+        private static string RestText(float multiplier)
+        {
+            int percent = Mathf.RoundToInt((multiplier - 1f) * 100f);
+            return percent > 0
+                ? $" · odpoczynek +{percent}% (budynki socjalne)"
+                : " · budynki socjalne (np. pokój relaksu) przyspieszą odpoczynek";
         }
 
         // ---------- Rozkaz dla wybranej osoby ----------
