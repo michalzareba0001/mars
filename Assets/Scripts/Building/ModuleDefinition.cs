@@ -260,8 +260,6 @@ namespace MarsColony.Building
         [SerializeField] private bool buildsRovers;
         [Tooltip("Pierwszy łazik w cenie budynku: po zbudowaniu sam zaczyna składać jednego łazika za darmo (garaż)")]
         [SerializeField] private bool firstRoverFree;
-        [Tooltip("Dyspozytornia łazików (warsztat): łaziki ruszają w nowe kursy tylko wtedy, gdy w takim budynku ktoś pracuje")]
-        [SerializeField] private bool dispatchesRovers;
         [Tooltip("Ile łazików obsługuje budynek (warsztat 3, garaż +2). Suma po wszystkich budynkach = limit łazików")]
         [SerializeField, Min(0)] private int roverCapacity;
 
@@ -374,7 +372,6 @@ namespace MarsColony.Building
         public bool CanBreakDown => canBreakDown;
         public bool BuildsRovers => buildsRovers;
         public bool FirstRoverFree => buildsRovers && firstRoverFree;
-        public bool DispatchesRovers => dispatchesRovers;
         public bool BuildsRobots => buildsRobots;
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;

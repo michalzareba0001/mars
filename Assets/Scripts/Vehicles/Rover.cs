@@ -92,7 +92,6 @@ namespace MarsColony.Vehicles
             RoverState.Sheltering => "burza – czeka przy bazie",
             RoverState.NoPower => "brak prądu – stoi",
             _ => OreDeposit.Active.Count == 0 ? "brak złóż rudy w zasięgu"
-                : !manager.HasOperator ? "czeka – nikt nie pracuje w warsztacie"
                 : IsStorageFull ? "magazyn rudy pełny – czeka (zbuduj magazyn)"
                 : "czeka przy bazie"
         };
@@ -226,8 +225,6 @@ namespace MarsColony.Vehicles
         {
             retryTime = Time.time + 1f;
             if (IsStorageFull) return;
-            // Kursy zleca dyspozytor w warsztacie – bez nikogo w środku łazik czeka przy bazie.
-            if (!manager.HasOperator) return;
             OreDeposit deposit = manager.PickDeposit(transform.position);
             if (deposit == null) return;
             if (!SetDestination(manager.Grid.GetApproachPoint(deposit.Area, transform.position, 0.9f)))

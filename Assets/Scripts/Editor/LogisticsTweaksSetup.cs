@@ -8,9 +8,9 @@ namespace MarsColony.EditorTools
     /// <summary>
     /// Poprawki logistyki:
     ///  - lądowisko kosztuje co najmniej 10 materiałów i zużywa prąd (światła naprowadzające) – trzeba podłączyć kabel,
-    ///    od poziomu 2 także rurę (poziomy ustawia „Utwórz dane: poziomy budynków”); można do niego poprowadzić rurę,
-    ///  - warsztat to dyspozytornia łazików: łaziki ruszają w nowe kursy tylko, gdy ktoś w nim pracuje.
-    /// Menu: Mars Colony → Dane: lądowisko i łaziki (poprawki). Można uruchomić ponownie.
+    ///    od poziomu 2 także rurę (poziomy ustawia „Utwórz dane: poziomy budynków”); można do niego poprowadzić rurę.
+    /// Łaziki jeżdżą niezależnie od obsady warsztatu (obsada potrzebna tylko do składania nowych łazików).
+    /// Menu: Mars Colony → Dane: lądowisko (poprawki). Można uruchomić ponownie.
     /// </summary>
     public static class LogisticsTweaksSetup
     {
@@ -20,7 +20,7 @@ namespace MarsColony.EditorTools
         private const float PadMaterials = 10f;
         private const float PadEnergyPerSol = 4f;
 
-        [MenuItem("Mars Colony/Dane: lądowisko i łaziki (poprawki)")]
+        [MenuItem("Mars Colony/Dane: lądowisko (poprawki)")]
         public static void Run()
         {
             var materials = AssetDatabase.LoadAssetAtPath<ResourceDefinition>($"{ResourceFolder}/Materials.asset");
@@ -71,10 +71,8 @@ namespace MarsColony.EditorTools
                 }
             });
 
-            Edit("Workshop", so => so.FindProperty("dispatchesRovers").boolValue = true);
-
             AssetDatabase.SaveAssets();
-            Debug.Log("Mars Colony: lądowisko (10 materiałów, prąd, rura od poz. 2) i warsztat (dyspozytornia łazików) ustawione.");
+            Debug.Log("Mars Colony: lądowisko ustawione (10 materiałów, prąd, rura od poz. 2).");
         }
 
         private static void Edit(string module, System.Action<SerializedObject> change)

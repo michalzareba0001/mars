@@ -65,40 +65,6 @@ namespace MarsColony.Vehicles
             }
         }
 
-        /// <summary>
-        /// Czy ktoś pracuje w dyspozytorni łazików (warsztat) – bez tego łaziki nie ruszają w nowe kursy
-        /// (kurs w trakcie dokończą). Gdy żaden budynek nie jest dyspozytornią (stare dane) – łaziki jeżdżą jak dawniej.
-        /// </summary>
-        public bool HasOperator
-        {
-            get
-            {
-                bool anyDispatch = false;
-                foreach (ModuleRuntime module in modules.Modules)
-                {
-                    if (module == null || !module.Definition.DispatchesRovers) continue;
-                    anyDispatch = true;
-                    if (module.IsOperational && module.StaffPresent > 0) return true;
-                }
-
-                return !anyDispatch;
-            }
-        }
-
-        private bool lastHadOperator = true;
-
-        /// <summary>Komunikat, gdy łaziki stają albo ruszają (ktoś wyszedł z warsztatu / wrócił).</summary>
-        private void WatchOperator()
-        {
-            if (rovers.Count == 0) return;
-            bool has = HasOperator;
-            if (has == lastHadOperator) return;
-            lastHadOperator = has;
-            MessageLog.Post(has
-                ? "Ktoś jest w warsztacie – łaziki znowu jeżdżą po rudę."
-                : "Nikt nie pracuje w warsztacie – łaziki nie ruszą w nowe kursy. Przydziel kogoś do warsztatu.", 6f);
-        }
-
         /// <summary>Łaziki istniejące + w budowie.</summary>
         public int CountWithBuilds => rovers.Count + builds.Count;
 
@@ -112,7 +78,6 @@ namespace MarsColony.Vehicles
 
             StartFreeRovers();
             AdvanceBuilds();
-            WatchOperator();
         }
 
         /// <summary>

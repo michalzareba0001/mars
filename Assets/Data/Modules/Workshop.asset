@@ -76,7 +76,6 @@ MonoBehaviour:
   stormShortenSols: 0
   buildsRovers: 1
   firstRoverFree: 0
-  dispatchesRovers: 1
   roverCapacity: 3
   buildsRobots: 0
   robotCapacity: 0
