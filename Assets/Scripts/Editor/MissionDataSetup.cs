@@ -73,7 +73,7 @@ namespace MarsColony.EditorTools
                 so.FindProperty("newcomersPerDelivery").intValue = 3;
                 // Scenariusz: ARES-2 – 3 osoby, ARES-3 – 3, ARES-4 – sześcioro (wymaga kosmoportu, krok 3d).
                 SerializedProperty byDelivery = so.FindProperty("newcomersByDelivery");
-                int[] counts = { 3, 3, 6 };
+                int[] counts = { 3, 3, 6, 8 }; // ARES-5 – ośmioro (akt V)
                 byDelivery.arraySize = counts.Length;
                 for (int i = 0; i < counts.Length; i++) byDelivery.GetArrayElementAtIndex(i).intValue = counts[i];
                 SetNewcomers(so.FindProperty("newcomers"),
@@ -82,7 +82,13 @@ namespace MarsColony.EditorTools
                     ("Igor Kamiński", "Engineer"), ("Nora Berg", "Botanist"), ("Leo Martin", "Doctor"),
                     // ARES-4 przywozi sześcioro: dalej trzy nowe osoby (Nora Berg – przyszła astrobiolożka, akt IV).
                     ("Hana Kowalczyk", "Engineer"), ("Omar Haddad", "Doctor"), ("Julia Mazur", "Botanist"),
-                    ("Kenji Sato", "Engineer"), ("Amara Diallo", "Doctor"), ("Paweł Zając", "Botanist"));
+                    // ARES-5 (ośmioro, akt V):
+                    ("Kenji Sato", "Engineer"), ("Amara Diallo", "Doctor"), ("Paweł Zając", "Botanist"),
+                    ("Ingrid Holm", "Engineer"), ("Rafael Moreno", "Botanist"), ("Zofia Krawczyk", "Doctor"),
+                    ("Tariq Haddad", "Engineer"), ("Mei Chen", "Botanist"),
+                    // Kolejne statki:
+                    ("Bartosz Lis", "Engineer"), ("Elena Vasquez", "Doctor"), ("Niklas Weber", "Botanist"),
+                    ("Aisha Bello", "Engineer"), ("Karol Wróbel", "Doctor"), ("Freya Larsen", "Botanist"));
 
                 // Scenariusz: druga misja – katastrofa, pierwsza dostawa – normalnie (o ile jest lądowisko); dalej losowanie.
                 SerializedProperty scripted = so.FindProperty("scriptedOutcomes");
@@ -153,6 +159,7 @@ namespace MarsColony.EditorTools
 
             // ---------- Akt IV · Tajemnice Marsa ----------
             MissionDefinition[] act4 = Act4Missions();
+            MissionDefinition[] act5 = Act5Missions();
 
             // ---------- Akt III · Rozbudowa ----------
             MissionDefinition firstDelivery = Mission("13_FirstDelivery", "Pierwsza dostawa",
@@ -199,7 +206,8 @@ namespace MarsColony.EditorTools
                 SerializedProperty list = so.FindProperty("missions");
                 MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer,
                                               firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six,
-                                              act4[0], act4[1], act4[2], act4[3], act4[4], act4[5] };
+                                              act4[0], act4[1], act4[2], act4[3], act4[4], act4[5],
+                                              act5[0], act5[1], act5[2], act5[3], act5[4], act5[5] };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -220,9 +228,11 @@ namespace MarsColony.EditorTools
                                                         colonyCenter, roomForSix, feedColony, spaceport, six })
                 SetControls(other, "", "");
             foreach (MissionDefinition other in act4) SetControls(other, "", "");
+            foreach (MissionDefinition other in act5) SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
             SetAct(acts[2], firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six);
             SetAct(acts[3], act4);
+            SetAct(acts[4], act5);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");
@@ -406,6 +416,46 @@ namespace MarsColony.EditorTools
 
         private static ObjectiveSpec Signal(string key, string label) =>
             new ObjectiveSpec { type = ObjectiveType.SignalRaised, key = key, count = 1, label = label };
+
+        /// <summary>Akt V · Rachunek (misje 25–30).</summary>
+        private static MissionDefinition[] Act5Missions()
+        {
+            ObjectiveSpec spaceportOk = Build("Spaceport", 1, false, "Działający kosmoport", mustWork: true);
+            ObjectiveSpec spaceportFixed = Build("Spaceport", 1, false, "Kosmoport naprawiony", mustWork: true);
+            return new[]
+            {
+                Mission("25_BigRocket", "Duża rakieta",
+                    "ARES-5 to największy statek w historii programu – leci nim ośmioro ludzi. Przygotuj łóżka dla wszystkich, " +
+                    "zapasy jedzenia i sprawny kosmoport (tylko tam siądzie). Od teraz każdy statek kosztuje Fundusze (górny pasek).",
+                    new ObjectiveSpec { type = ObjectiveType.BedsAtLeast, count = 22 },
+                    spaceportOk,
+                    new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 4, count = 1 }),
+                Mission("26_Fire", "Pożar na kosmoporcie",
+                    "Wybuchł zbiornik paliwa! Zaznacz kilka osób i wskaż ogień – gaszą maks. 3 osoby na ognisko, ale blisko ognia " +
+                    "się parzy. Potem pochowaj zmarłych na cmentarzu i napraw kosmoport.",
+                    Signal("fire_out", "Pożar ugaszony"),
+                    Signal("dead_buried", "Zmarli pochowani"),
+                    spaceportFixed),
+                Mission("27_Bill", "Rachunek",
+                    "Program potrzebuje pieniędzy. Postaw wiertnię głębinową przy odkrytym złożu diamentów (Budowa → Produkcja), " +
+                    "podłącz ją kablem i przydziel operatora.",
+                    Build("DiamondDrill", 1, true, ""),
+                    new ObjectiveSpec { type = ObjectiveType.ResourceAtLeast, resource = Res("RawDiamonds"), amount = 3f, count = 1 }),
+                Mission("28_Polish", "Szlif",
+                    "Surowe diamenty niewiele są warte. Zbuduj szlifiernię (segment bazy), przydziel obsadę i oszlifuj pierwsze kamienie.",
+                    Build("Cutter", 1, false, ""),
+                    new ObjectiveSpec { type = ObjectiveType.ResourceAtLeast, resource = Res("Diamonds"), amount = 5f, count = 1 }),
+                Mission("29_Export", "Pierwszy eksport",
+                    "Kliknij kosmoport i wyślij kapsułę eksportową z diamentami na Ziemię – Fundusze wpłyną od razu. " +
+                    "Start kosztuje energię i wodę (paliwo).",
+                    Counter("exported", 5, "Wysłane diamenty (kg)")),
+                Mission("30_Hotel", "Hotel Mars",
+                    "Bogaci ludzie z Ziemi chcą zobaczyć Marsa na własne oczy. Zbuduj hotel (segment bazy) – goście przylecą promem " +
+                    "na kosmoport. Płacą dobrze, ale jedzą, piją i oddychają jak wszyscy.",
+                    Build("Hotel", 1, false, ""),
+                    Counter("guests_total", 4, "Pierwsi goście"))
+            };
+        }
 
         /// <summary>Akt IV · Tajemnice Marsa (misje 19–24).</summary>
         private static MissionDefinition[] Act4Missions()

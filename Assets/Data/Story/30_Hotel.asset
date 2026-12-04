@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 30_Hotel
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: d1107dcc192c62d4bb7b7b86f2141bca, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
+    text: "Mam pomys\u0142, kt\xF3ry zarobi wi\u0119cej ni\u017C diamenty: hotel. Kolejka ch\u0119tnych na wycieczk\u0119 na Marsa ma tysi\u0105ce nazwisk."
+    voice: {fileID: 8300000, guid: 69b00621ac735020eb84731f02669383, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Pami\u0119tajcie tylko: go\u015Bcie nie pracuj\u0105, a jedz\u0105, pij\u0105 i oddychaj\u0105. Hotel musi mie\u0107 zapasy z waszej produkcji."
+    voice: {fileID: 8300000, guid: 00471fb2ec4fe5c9d813ab6b9922bed2, type: 3}
+    spokenText: 

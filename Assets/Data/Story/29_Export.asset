@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 29_Export
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 382ee7207bc3d8978aeab24187725596, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
+    text: "Kontrakt jest podpisany: kupiec zap\u0142aci za ka\u017Cdy kilogram szlifowanych diament\xF3w. Wy\u015Blijcie kapsu\u0142\u0119 eksportow\u0105 z kosmoportu \u2013 pieni\u0105dze przelej\u0119 w chwili startu."
+    voice: {fileID: 8300000, guid: b90201862f14078fe88783f279e14e36, type: 3}
+    spokenText: 

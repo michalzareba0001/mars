@@ -246,6 +246,85 @@ namespace MarsColony.Landing
             Destroy(root, seconds * 1.5f + 10f); // po zgaszeniu – aż ostatnie kłęby dymu znikną
         }
 
+        /// <summary>
+        /// Pożar, który płonie, dopóki ktoś go nie ugasi (pożar na kosmoporcie, pożar po trzęsieniu): płomienie, dym
+        /// i migające światło. Siłę (0–1) ustawia SetFireStrength – przy gaszeniu ogień słabnie.
+        /// </summary>
+        public GameObject PersistentFire(Vector3 point, float size)
+        {
+            var root = new GameObject("Pożar (do gaszenia)");
+            root.transform.position = point;
+
+            ParticleSystem flames = CreateSystem("Flames", root.transform, fireMaterial, true, 160);
+            var main = flames.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1.2f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.8f * size, 2.2f * size);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 2.5f);
+            main.startColor = new Color(1f, 0.6f, 0.25f, 1f);
+            main.gravityModifier = -0.4f;
+            var shape = flames.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(2f * size, 0.5f, 2f * size);
+            var emission = flames.emission;
+            emission.rateOverTime = 45f * size;
+            FireColors(flames);
+            SizeGrow(flames, 1f, 0.3f);
+
+            ParticleSystem smoke = CreateSystem("Smoke", root.transform, dustMaterial, true, 180);
+            main = smoke.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.8f * size, 3.2f * size);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
+            main.startColor = smokeColor;
+            main.gravityModifier = -0.05f;
+            shape = smoke.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 10f;
+            shape.radius = size;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+            emission = smoke.emission;
+            emission.rateOverTime = 16f * size;
+            var velocity = smoke.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
+            velocity.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+            velocity.z = new ParticleSystem.MinMaxCurve(0.3f, 0.8f);
+            SizeGrow(smoke, 0.8f, 3f);
+            FadeInOut(smoke, 0.08f);
+
+            var glow = new GameObject("Glow").AddComponent<Light>();
+            glow.transform.SetParent(root.transform, false);
+            glow.transform.localPosition = Vector3.up * 1.2f;
+            glow.type = LightType.Point;
+            glow.color = new Color(1f, 0.55f, 0.2f);
+            glow.range = 12f * size;
+            glow.intensity = 4f;
+
+            flames.Play();
+            smoke.Play();
+            return root;
+        }
+
+        /// <summary>Siła pożaru 0–1 (mniej płomieni, dymu i światła); 0 = zgaszony (dym jeszcze się rozwiewa).</summary>
+        public static void SetFireStrength(GameObject fire, float strength)
+        {
+            if (fire == null) return;
+            strength = Mathf.Clamp01(strength);
+            foreach (ParticleSystem ps in fire.GetComponentsInChildren<ParticleSystem>())
+            {
+                var emission = ps.emission;
+                emission.rateOverTimeMultiplier = strength <= 0f ? 0f : Mathf.Lerp(0.15f, 1f, strength) * (ps.name == "Smoke" ? 16f : 45f);
+            }
+
+            Light glow = fire.GetComponentInChildren<Light>();
+            if (glow != null)
+            {
+                glow.intensity = 4f * strength;
+                glow.intensity *= 0.85f + Mathf.PerlinNoise(Time.time * 6f, 0f) * 0.3f;
+            }
+        }
+
         // ---------- Osmalony wrak ----------
 
         private static readonly System.Collections.Generic.Dictionary<Material, Material> Scorched =

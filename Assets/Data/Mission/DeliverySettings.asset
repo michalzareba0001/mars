@@ -28,7 +28,7 @@ MonoBehaviour:
   containerLook: {fileID: 11400000, guid: 36453147a6761b556a89aceb35b19329, type: 2}
   newcomersFromDelivery: 1
   newcomersPerDelivery: 3
-  newcomersByDelivery: 030000000300000006000000i
+  newcomersByDelivery: 03000000030000000600000008000000i
   largeShipCrew: 6
   spaceportChances:
     hard: 0.02
@@ -63,6 +63,28 @@ MonoBehaviour:
   - name: Amara Diallo
     specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
   - name: "Pawe\u0142 Zaj\u0105c"
+    specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
+  - name: Ingrid Holm
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
+  - name: Rafael Moreno
+    specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
+  - name: Zofia Krawczyk
+    specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: Tariq Haddad
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
+  - name: Mei Chen
+    specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
+  - name: Bartosz Lis
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
+  - name: Elena Vasquez
+    specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: Niklas Weber
+    specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
+  - name: Aisha Bello
+    specialization: {fileID: 11400000, guid: d072c3dd1b40d97c4aaa52eca6e5a93d, type: 2}
+  - name: "Karol Wr\xF3bel"
+    specialization: {fileID: 11400000, guid: cdf064c849a741a5b8fbaa6a6a6896bc, type: 2}
+  - name: Freya Larsen
     specialization: {fileID: 11400000, guid: f72e5a276d85496999475f601eec6f3e, type: 2}
   scriptedOutcomes: 0200000000000000i
   withoutPad:

@@ -350,6 +350,9 @@ namespace MarsColony.Crew
                 var module = occupant.GetComponent<ModuleRuntime>();
                 var capsule = occupant.GetComponent<SupplyCapsule>();
                 var salvage = occupant.GetComponent<Salvageable>();
+                var custom = occupant.GetComponent<ICrewTaskTarget>();
+                CrewTask customTask = custom != null ? custom.GetOrderTask() : null;
+                if (customTask != null && customTask.IsValid && !customTask.IsComplete) return customTask;
                 if (capsule != null && capsule.PackagesLeft > 0) return crew.GetUnloadTask(capsule);
                 if (salvage != null) return crew.GetSalvageTask(salvage);
                 if (site != null) return crew.GetBuildTask(site);

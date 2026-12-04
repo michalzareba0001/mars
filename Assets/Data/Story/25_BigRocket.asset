@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 25_BigRocket
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 4abc37056443be1d49b913d4b340bd35, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "{us}, przygotujcie si\u0119 na rekord: ARES-5 to najwi\u0119kszy statek, jaki kiedykolwiek wys\u0142ali\u015Bmy. Osiem os\xF3b, pe\u0142ne \u0142adownie i zbiorniki paliwa na drog\u0119 powrotn\u0105 dla pierwszych ch\u0119tnych."
+    voice: {fileID: 8300000, guid: a853c75079a15ca0899e80f0494535fc, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Jest te\u017C gorsza wiadomo\u015B\u0107. Program kosztuje wi\u0119cej, ni\u017C zak\u0142adano. Od teraz ka\u017Cdy start z Ziemi p\u0142acimy z Funduszy \u2013 widzicie je na g\xF3rnym pasku. Bez nich statek po prostu nie poleci."
+    voice: {fileID: 8300000, guid: f968369de1f09b1f7819528cb844516b, type: 3}
+    spokenText: 

@@ -84,6 +84,10 @@ namespace MarsColony.Mission
         private readonly List<string> lastArrivedNames = new List<string>();
         public ModuleDefinition LandingPadModule => landingPadModule;
         public ModuleDefinition SpaceportModule => spaceportModule;
+        /// <summary>Statek stojący na płycie (null = brak) – np. miejsce wybuchu przy rozładunku ARES-5.</summary>
+        public GameObject Ship => ship;
+        /// <summary>Lądowisko albo kosmoport, na którym stoi statek (null = obok bazy).</summary>
+        public ModuleRuntime ShipPad => landingPad;
 
         /// <summary>Duży statek (np. ARES-4 z sześciorgiem) – ląduje tylko na kosmoporcie.</summary>
         public bool IsLargeShip(int number) => settings != null && NewcomersFor(number) >= settings.LargeShipCrew;
@@ -279,6 +283,19 @@ namespace MarsColony.Mission
         {
             // Komunikaty dopiero po pierwszym solu (nie w trakcie lądowania naszej rakiety).
             if (delayDecided || clock.CurrentSol < 1 || clock.CurrentSol < NextDeliverySol - settings.DelayDecisionSolsBefore) return;
+
+            // Od aktu V statek z Ziemi kosztuje Fundusze – bez nich start się przesuwa (kolejna próba za kilka soli).
+            var program = MarsColony.Progress.ColonyProgram.Instance;
+            if (program != null && !program.TryLaunchShip(ShipName(NextDeliveryNumber), out string fundsMessage))
+            {
+                NextDeliverySol = clock.CurrentSol + program.Settings.ShipRetrySols + settings.DelayDecisionSolsBefore;
+                IsDelayed = true;
+                reminded5 = reminded1 = false;
+                GameSounds.Play(GameSound.Warning);
+                MessageLog.Post(fundsMessage, 14f, true);
+                return;
+            }
+
             delayDecided = true;
 
             if (NextDeliveryNumber >= settings.DelaysFromDelivery && UnityEngine.Random.value < settings.DelayChance)

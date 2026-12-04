@@ -190,7 +190,7 @@ ewentualnie dane naukowe (z dronów i laboratoriów, nagradzane Funduszami lub p
 3. Akt III – centrum kolonii, kosmoport, ARES-4. ✔ (2026-11-26: misje 13–18, statki ARES-N, liczba osób na statek,
    centrum 9×9 z 8 złączami, kosmoport 12×12 – duże statki od 6 osób lądują tylko na nim; transmisje z głosem)
 4. Akt IV – drony, skany, znaleziska, poparcie Ziemi, decyzje. ✔ (2026-12-04: misje 19–24, D1 i D2, Nora Berg)
-5. Akt V – Fundusze, diamenty, eksport, hotel, pożar na kosmoporcie.
+5. Akt V – Fundusze, diamenty, eksport, hotel, pożar na kosmoporcie. ✔ (2026-12-04: misje 25–30, D3, D4, Henryk Wolski)
 6. Akt VI – trzęsienia, stacja sejsmiczna, logistyka.
 7. Akt VII – pierwiastek, szkło, kopuły, domy, finał i tryb bez końca.
 

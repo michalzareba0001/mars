@@ -140,6 +140,16 @@ namespace MarsColony.Landing
             return new CargoPackage(Definition.DisplayName, items);
         }
 
+        /// <summary>Część ładunku przepada (np. pożar) – ubywa paczek.</summary>
+        public void LosePackages(int count)
+        {
+            if (count <= 0 || PackagesLeft <= 0) return;
+            PackagesLeft = Mathf.Max(0, PackagesLeft - count);
+            if (PackagesLeft > 0) return;
+            ActiveCapsules.Remove(this);
+            Emptied?.Invoke(this);
+        }
+
         public string GetStatusText()
         {
             if (!HasLanded) return "spada…";

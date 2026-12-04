@@ -38,6 +38,10 @@ namespace MarsColony.Crew
         /// <summary>Dodatkowe źródła morale na sol od innych systemów (fabuła, kopuły, hotel…).</summary>
         public static readonly List<Func<Astronaut, float>> ExtraMoraleSources = new List<Func<Astronaut, float>>();
 
+        /// <summary>Zadania od innych systemów (np. gaszenie pożaru) – trafiają na tablicę załogi, dopóki są ważne.</summary>
+        public static readonly List<Func<IEnumerable<CrewTask>>> ExternalTaskSources = new List<Func<IEnumerable<CrewTask>>>();
+        private readonly HashSet<CrewTask> externalTasks = new HashSet<CrewTask>();
+
         public event Action SelectionChanged;
         /// <summary>Np. śmierć astronauty – do pokazania graczowi.</summary>
         public event Action<string> Announcement;
@@ -535,6 +539,16 @@ namespace MarsColony.Crew
 
             RefreshBurials();
 
+            foreach (Func<IEnumerable<CrewTask>> source in ExternalTaskSources)
+            {
+                foreach (CrewTask task in source())
+                {
+                    if (task == null || !task.IsValid || task.IsComplete || externalTasks.Contains(task)) continue;
+                    externalTasks.Add(task);
+                    board.Add(task);
+                }
+            }
+
             for (int i = board.Count - 1; i >= 0; i--)
             {
                 CrewTask task = board[i];
@@ -547,6 +561,7 @@ namespace MarsColony.Crew
                 if (task is LinkBuildTask linkTask) linkTasks.Remove(linkTask.Link);
                 if (task is LinkDismantleTask dismantle) dismantleTasks.Remove(dismantle.Link);
                 if (task is SalvageTask salvageTask) salvageTasks.Remove(salvageTask.Salvage);
+                externalTasks.Remove(task);
                 if (task is UnloadTask unload && unload.Capsule != null) unloadTasks.Remove(unload.Capsule);
                 if (task is RepairTask repair && repair.Module != null)
                 {

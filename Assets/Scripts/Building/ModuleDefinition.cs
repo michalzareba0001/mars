@@ -267,6 +267,14 @@ namespace MarsColony.Building
         [Tooltip("Laboratorium astrobiologiczne: obsada bada próbki z wypraw")]
         [SerializeField] private bool sampleLab;
 
+        [Header("Akt V – wydobycie i turystyka")]
+        [Tooltip("Budynek trzeba postawić przy odkrytym znalezisku tego rodzaju (-1 = gdziekolwiek; 2 = złoże diamentów, 3 = złoże aresytu)")]
+        [SerializeField] private int requiredFind = -1;
+        [Tooltip("Jak blisko znaleziska (pola od krawędzi budynku)")]
+        [SerializeField, Min(0)] private int requiredFindRadius = 6;
+        [Tooltip("Hotel: ilu gości mieści (+3 na każdy kolejny poziom)")]
+        [SerializeField, Min(0)] private int guestCapacity;
+
         [Header("Łaziki")]
         [Tooltip("Czy w tym budynku można zbudować łazik (warsztat)")]
         [SerializeField] private bool buildsRovers;
@@ -389,6 +397,9 @@ namespace MarsColony.Building
         public int DroneCapacity => droneCapacity;
         public int ExpeditionFromLevel => expeditionFromLevel;
         public bool IsSampleLab => sampleLab;
+        public int RequiredFind => requiredFind;
+        public int RequiredFindRadius => requiredFindRadius;
+        public int GuestCapacity => guestCapacity;
         public bool BuildsRobots => buildsRobots;
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 25_BigRocket
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: "Du\u017Ca rakieta"
+  act: {fileID: 11400000, guid: 6f37df923f03c20a7a477e86d09a6f08, type: 2}
+  hint: "ARES-5 to najwi\u0119kszy statek w historii programu \u2013 leci nim o\u015Bmioro ludzi. Przygotuj \u0142\xF3\u017Cka dla wszystkich, zapasy jedzenia i sprawny kosmoport (tylko tam si\u0105dzie). Od teraz ka\u017Cdy statek kosztuje Fundusze (g\xF3rny pasek)."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 3
+    label: 
+    optional: 0
+    module: {fileID: 0}
+    count: 22
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  - type: 0
+    label: "Dzia\u0142aj\u0105cy kosmoport"
+    optional: 0
+    module: {fileID: 11400000, guid: 3e46ebb68109431af823bdada5354dd3, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 1
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  - type: 2
+    label: 
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 4
+    key: 

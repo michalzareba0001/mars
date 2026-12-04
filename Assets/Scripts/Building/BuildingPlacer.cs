@@ -1,5 +1,6 @@
 using MarsColony.Audio;
 using System;
+using System.Collections.Generic;
 using MarsColony.CameraControl;
 using MarsColony.ResourceSystem;
 using MarsColony.UI;
@@ -404,6 +405,14 @@ namespace MarsColony.Building
 
         // ---------- Cel podglądu ----------
 
+        /// <summary>
+        /// Dodatkowe reguły stawiania budynków od innych systemów: (moduł, obszar) → null = można, tekst = dlaczego nie.
+        /// </summary>
+        public static readonly List<System.Func<ModuleDefinition, RectInt, string>> PlacementRules =
+            new List<System.Func<ModuleDefinition, RectInt, string>>();
+
+        private string ruleError;
+
         /// <summary>Ustawia podgląd dla pola wskazanego kursorem/palcem.</summary>
         private void SetTarget(Vector2Int pointerCell)
         {
@@ -435,6 +444,19 @@ namespace MarsColony.Building
             TargetEfficiency = grid.GetTerrainEfficiency(targetArea, current.TerrainPreference);
             targetValid = grid.CanPlace(targetArea, current.MaxHeightDifference)
                           && TargetEfficiency >= current.MinTerrainEfficiency;
+            // Dodatkowe reguły innych systemów (np. wiertnia tylko przy odkrytym złożu, dom tylko pod kopułą).
+            ruleError = null;
+            if (targetValid)
+            {
+                foreach (System.Func<ModuleDefinition, RectInt, string> rule in PlacementRules)
+                {
+                    ruleError = rule(current, targetArea);
+                    if (ruleError == null) continue;
+                    targetValid = false;
+                    break;
+                }
+            }
+
             UpdateStatus();
         }
 
@@ -455,7 +477,11 @@ namespace MarsColony.Building
                 where += $" · wydajność {Mathf.RoundToInt(TargetEfficiency * 100f)}%";
             }
 
-            if (!targetValid && TargetEfficiency < current.MinTerrainEfficiency)
+            if (!targetValid && ruleError != null)
+            {
+                SetStatus($"{current.DisplayName}{where}: {ruleError}");
+            }
+            else if (!targetValid && TargetEfficiency < current.MinTerrainEfficiency)
             {
                 SetStatus($"{current.DisplayName}{where}: {TerrainEfficiency.Describe(current.TerrainPreference)}");
             }

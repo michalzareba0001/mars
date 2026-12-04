@@ -157,6 +157,9 @@ namespace MarsColony.EditorTools
             if (crash != null) WithDecision(crash, DecisionD1());
 
             beats.AddRange(Act4Beats(earth, nora));
+            StorySpeaker cfo = Speaker("Speaker_Cfo", "Henryk Wolski", "dyrektor finansowy agencji",
+                "Agencja kosmiczna · Ziemia", new Color(0.95f, 0.85f, 0.4f), true);
+            beats.AddRange(Act5Beats(earth, cfo, ares4));
 
             SetupScene(beats);
             AssetDatabase.SaveAssets();

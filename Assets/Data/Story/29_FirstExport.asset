@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 29_FirstExport
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: first_export
+  decision: {fileID: 0}
+  delaySeconds: 1
+  lines:
+  - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
+    text: "Kapsu\u0142a na orbicie, pieni\u0105dze na koncie! Pierwszy w historii towar z Marsa. Zarz\u0105d po raz pierwszy od miesi\u0119cy si\u0119 u\u015Bmiecha."
+    voice: {fileID: 8300000, guid: 7ed57cc31e7945b979355463cf52263d, type: 3}
+    spokenText: 

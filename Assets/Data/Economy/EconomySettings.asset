@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cabeddfe77038b13a9977e5ae2fb01c, type: 3}
+  m_Name: EconomySettings
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Economy.EconomySettings
+  diamonds: {fileID: 11400000, guid: 7c26dd4e28b9124c0ada88d4088855b0, type: 2}
+  diamondPrice: 12
+  capsuleCapacity: 10
+  launchCost:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
+    amount: 40
+  cooldownSols: 4
+  supportPerExport: 2
+  capsulePrefab: {fileID: 559648796569248746, guid: ce8b25cc50409cf13bad74e15e46aa0a, type: 3}
+  touristPrefab: {fileID: 6751746088302496831, guid: ff039e2030af6a9d9893a268bfa8d10f, type: 3}
+  guestIntervalSols: 20
+  guestStaySols: 12
+  arrivalFee: 15
+  payPerSol: 1.5
+  guestConsumption:
+  - resource: {fileID: 11400000, guid: 533f4621f9937a127a8b36b05b9b7828, type: 2}
+    amount: 0.85
+  - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
+    amount: 4
+  - resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
+    amount: 1.6
+  supportPerGroup: 2
+  vipFunds: 60
+  vipConsumptionFactor: 3
+  illnessChance: 0.25

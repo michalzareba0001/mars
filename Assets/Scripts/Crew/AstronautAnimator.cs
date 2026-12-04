@@ -61,10 +61,11 @@ namespace MarsColony.Crew
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
-            if (dt <= 0f || astronaut == null || astronaut.IsDead || astronaut.IsInside) return;
+            // Bez Astronaut (np. turysta) – tylko chód.
+            if (dt <= 0f || (astronaut != null && (astronaut.IsDead || astronaut.IsInside))) return;
 
             float speed = agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
-            bool working = astronaut.IsWorkingWithHands;
+            bool working = astronaut != null && astronaut.IsWorkingWithHands;
             float blend = 1f - Mathf.Exp(-blendSpeed * dt);
             walkWeight = Mathf.Lerp(walkWeight, working ? 0f : Mathf.Clamp01(speed / 0.6f), blend);
             workWeight = Mathf.Lerp(workWeight, working ? 1f : 0f, blend);

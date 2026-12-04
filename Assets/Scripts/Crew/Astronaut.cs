@@ -321,6 +321,20 @@ namespace MarsColony.Crew
 
         // ---------- Ciało i pochówek ----------
 
+        /// <summary>Śmierć w wypadku (np. wybuch zbiornika paliwa) – przyczyna trafia do komunikatu.</summary>
+        public void Kill(string cause)
+        {
+            if (!IsDead) Die(cause);
+        }
+
+        /// <summary>Obrażenia (np. od ognia, trzęsienia) – bez śmierci, gdy zdrowie zostaje powyżej zera.</summary>
+        public void Hurt(float amount, string cause)
+        {
+            if (IsDead || amount <= 0f) return;
+            Health -= amount;
+            if (Health <= 0f) Die(cause);
+        }
+
         /// <summary>Tylko do testów (DebugCheats F10): śmierć od razu.</summary>
         public void DebugKill()
         {

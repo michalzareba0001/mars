@@ -21,7 +21,7 @@ MonoBehaviour:
   supportPerBirth: 4
   supportDriftPerSol: 0.05
   fundsFromAct: 5
-  startFunds: 60
+  startFunds: 100
   budgetIntervalSols: 30
   budgetPerSupportPoint: 0.5
   shipCost: 80

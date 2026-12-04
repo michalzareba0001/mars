@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 29_Export
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Pierwszy eksport
+  act: {fileID: 11400000, guid: 6f37df923f03c20a7a477e86d09a6f08, type: 2}
+  hint: "Kliknij kosmoport i wy\u015Blij kapsu\u0142\u0119 eksportow\u0105 z diamentami na Ziemi\u0119 \u2013 Fundusze wp\u0142yn\u0105 od razu. Start kosztuje energi\u0119 i wod\u0119 (paliwo)."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 7
+    label: "Wys\u0142ane diamenty (kg)"
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 5
+    deliveryNumber: 1
+    key: exported

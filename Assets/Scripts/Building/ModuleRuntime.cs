@@ -91,6 +91,8 @@ namespace MarsColony.Building
         /// <summary>Stacja meteo: alarm przed burzą (godziny) – na wzniesieniu wcześniej, w dolinie później.</summary>
         public float StormAlarmHours => Definition.StormAlarmHours * LevelData.Effect * Mathf.Min(TerrainEfficiency, 1.35f);
         public float StormShortenSols => Definition.StormShortenSols * LevelData.Effect;
+        /// <summary>Hotel: miejsca dla gości (+3 na każdy poziom powyżej 1).</summary>
+        public int GuestCapacity => Definition.GuestCapacity > 0 ? Definition.GuestCapacity + (Level - 1) * 3 : 0;
         public int DroneCapacity => Definition.DroneCapacity > 0 ? Definition.DroneCapacity + LevelData.extraVehicles : 0;
         public int RoverCapacity => Definition.RoverCapacity > 0 ? Definition.RoverCapacity + LevelData.extraVehicles : 0;
         public int RobotCapacity => Definition.RobotCapacity > 0 ? Definition.RobotCapacity + LevelData.extraVehicles : 0;

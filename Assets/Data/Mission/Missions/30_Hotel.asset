@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 30_Hotel
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Hotel Mars
+  act: {fileID: 11400000, guid: 6f37df923f03c20a7a477e86d09a6f08, type: 2}
+  hint: "Bogaci ludzie z Ziemi chc\u0105 zobaczy\u0107 Marsa na w\u0142asne oczy. Zbuduj hotel (segment bazy) \u2013 go\u015Bcie przylec\u0105 promem na kosmoport. P\u0142ac\u0105 dobrze, ale jedz\u0105, pij\u0105 i oddychaj\u0105 jak wszyscy."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: 93320241a6f3a3fb7a79ff30e40ec6ba, type: 2}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  - type: 7
+    label: "Pierwsi go\u015Bcie"
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 4
+    deliveryNumber: 1
+    key: guests_total

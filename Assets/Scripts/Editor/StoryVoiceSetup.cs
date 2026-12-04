@@ -64,7 +64,9 @@ namespace MarsColony.EditorTools
             // Igor Kamiński, dowódca ARES-4 – „Daniel” (inny męski głos niż Tomasz).
             { "Speaker_Ares4", new SpeakerVoice("onwK4e9ZLuTAKqWW03F9", "pl_PL-darkman-medium") },
             // Nora Berg, astrobiolożka – „Matilda” (inny kobiecy głos niż Marta).
-            { "Speaker_Nora", new SpeakerVoice("XrExE9yKIg1WjnnlVkGX", "pl_PL-gosia-medium") }
+            { "Speaker_Nora", new SpeakerVoice("XrExE9yKIg1WjnnlVkGX", "pl_PL-gosia-medium") },
+            // Henryk Wolski, dyrektor finansowy – „Adam”.
+            { "Speaker_Cfo", new SpeakerVoice("pNInz6obpgDQGcFmaJgB", "pl_PL-darkman-medium") }
         };
 
         [Serializable]

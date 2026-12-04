@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 26_Explosion
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: fire_started
+  decision: {fileID: 0}
+  delaySeconds: 0.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "{us}! Widzimy b\u0142ysk na zdj\u0119ciach z orbity \u2013 co si\u0119 dzieje na kosmoporcie?! Zbiornik paliwa\u2026 Bo\u017Ce. Ga\u015Bcie ogie\u0144, zanim przeskoczy na kontener i budynki!"
+    voice: {fileID: 8300000, guid: 9dd57a4ce549316bcaafc8639ea3143e, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Zaznaczcie kilka os\xF3b i wy\u015Blijcie je do ognisk. Niech nie staj\u0105 za blisko \u2013 skafandry nie wytrzymaj\u0105 d\u0142ugo w p\u0142omieniach."
+    voice: {fileID: 8300000, guid: b15ee8d08cada1d51b7146e6813dea63, type: 3}
+    spokenText: 

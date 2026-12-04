@@ -70,6 +70,9 @@ MonoBehaviour:
   droneCapacity: 0
   expeditionFromLevel: 0
   sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0

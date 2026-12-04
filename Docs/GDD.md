@@ -89,6 +89,16 @@ do odkrytego znaleziska, pracuje tam 10 h i wraca z próbką. **Laboratorium ast
 próbki; dziwna skała = ślad życia #1 i decyzja D2. **Decyzje** pojawiają się w oknie transmisji jako dwa przyciski (D1 przy
 katastrofie ARES-2: pomnik z rufy → −40% materiałów z wraku, +0,5 morale/sol). Nowe cele misji: licznik (drony, sektory,
 wyprawy, badania…) i sygnał fabularny.
+
+**Akt V – jak działa (wdrożone):** od aktu V **Fundusze** (start 100 mln, budżet agencji co 30 soli = poparcie × 0,5);
+każdy statek z Ziemi kosztuje 80 mln – przy braku Funduszy start przesuwa się (kolejna próba po 10 solach). ARES-5 (8 osób)
+ląduje na kosmoporcie, a 0,3 sola później **wybucha zbiornik paliwa**: ofiary wśród przybyłych i przy rozładunku, 40% ładunku
+przepada, kosmoport uszkodzony, 3 ogniska. **Pożar** gasi załoga (zadanie „Gaszenie pożaru”, do 3 osób, rozkaz: zaznacz i wskaż
+ogień), blisko ognia traci się zdrowie. Po ugaszeniu decyzja D3. **Wiertnia głębinowa** (tylko przy odkrytym złożu diamentów,
+kabel, operator) daje surowe diamenty; **szlifiernia** (segment, obsada) – szlifowane. **Eksport**: panel kosmoportu → kapsuła
+zwrotna (do 10 kg, 12 mln/kg, koszt: energia i woda, co 4 sole). **Hotel Mars** (segment, 4 gości +3/poziom): co 20 soli prom
+z turystami (opłata 15 mln + 1,5 mln/sol, zużywają jak załoga), goście spacerują po bazie, w nocy i w burzę siedzą w hotelu;
+od drugiej grupy 25% szans na chorobę; decyzja D4 (VIP ponad limit).
 | IV · Tajemnice Marsa | 210–300 | 19–24 | Centrum badań, drony i skany, łazik ekspedycyjny, ślad życia, diamenty i nowy pierwiastek; poparcie Ziemi |
 | V · Rachunek | 300–390 | 25–30 | Duża rakieta – wybuch zbiornika paliwa przy rozładunku; Fundusze, wiertnia, szlifiernia, eksport, hotel |
 | VI · Niespokojna planeta | 390–480 | 31–36 | Transport z dalekich złóż, trzęsienia ziemi (częstsze przy wierceniach), stacja sejsmiczna, jaskinia lawowa |

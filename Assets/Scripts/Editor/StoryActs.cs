@@ -78,6 +78,76 @@ namespace MarsColony.EditorTools
                                                     "stała premia do morale (+0,5/sol).", support: 3f, morale: 5f, signal: "d1_memorial"));
 
         // =====================================================================
+        // Akt V · Rachunek
+        // =====================================================================
+
+        private static List<StoryBeat> Act5Beats(StorySpeaker earth, StorySpeaker cfo, StorySpeaker igor)
+        {
+            DecisionDefinition d3 = Decision("D3",
+                "Jak odbudować kosmoport?",
+                new Choice("Poprosić Ziemię o pomoc", "Od razu 100 mln Funduszy i 12 części w kapsule ratunkowej. " +
+                                                       "Ale media napiszą, że kolonia sobie nie radzi (−8% poparcia).", support: -8f, funds: 100f),
+                new Choice("Poradzimy sobie sami", "Odbudowa z własnych zapasów (−10 materiałów). Ziemia podziwia waszą siłę (+8% poparcia).",
+                    support: 8f));
+            DecisionDefinition d4 = Decision("D4",
+                "Przyjąć VIP-a ponad limit hotelu?",
+                new Choice("Przyjąć", "+60 mln Funduszy od razu. VIP przyleci z następną grupą, a zużywa jedzenie, wodę i tlen jak trzech gości.",
+                    funds: 60f),
+                new Choice("Odmówić", "Spokój w bazie, ale miliarder obrazi się w mediach (−3% poparcia).", support: -3f));
+
+            return new List<StoryBeat>
+            {
+                OnMission("25_BigRocket", "25_BigRocket", 2f,
+                    L(earth, "{us}, przygotujcie się na rekord: ARES-5 to największy statek, jaki kiedykolwiek wysłaliśmy. " +
+                             "Osiem osób, pełne ładownie i zbiorniki paliwa na drogę powrotną dla pierwszych chętnych."),
+                    L(earth, "Jest też gorsza wiadomość. Program kosztuje więcej, niż zakładano. Od teraz każdy start z Ziemi " +
+                             "płacimy z Funduszy – widzicie je na górnym pasku. Bez nich statek po prostu nie poleci.")),
+
+                OnSignal("26_Explosion", "fire_started", 0.5f,
+                    L(earth, "{us}! Widzimy błysk na zdjęciach z orbity – co się dzieje na kosmoporcie?! " +
+                             "Zbiornik paliwa… Boże. Gaście ogień, zanim przeskoczy na kontener i budynki!"),
+                    L(earth, "Zaznaczcie kilka osób i wyślijcie je do ognisk. Niech nie stają za blisko – skafandry nie wytrzymają długo w płomieniach.")),
+
+                WithDecision(OnSignal("26_FireOut", "fire_out", 1.5f,
+                    L(earth, "Ogień ugaszony. Dziękuję wam… Komisja już pyta, jak do tego doszło – zawór przy rozładunku nie wytrzymał. " +
+                             "Kosmoport trzeba odbudować."),
+                    L(cfo, "Mówi Henryk Wolski, dyrektor finansowy agencji. Mogę przyspieszyć pomoc z Ziemi, " +
+                           "ale media zrobią z tego dramat. Albo zrobicie to sami. Decyzja należy do was.")), d3),
+
+                OnSignal("26_Buried", "dead_buried", 1f,
+                    L(earth, "Widzieliśmy ceremonię przez kamery bazy. Cała agencja stała w ciszy. Ich nazwiska zostaną na Marsie na zawsze.")),
+
+                OnMission("27_Bill", "27_Bill", 2f,
+                    L(cfo, "Powiem wprost: zostaje nam budżet na kilka startów. Zarząd pyta, czy kolonia może zacząć na siebie zarabiać."),
+                    L(cfo, "Macie złoże diamentów. Na Ziemi marsjański diament to marzenie każdego kolekcjonera. " +
+                           "Postawcie wiertnię głębinową przy złożu – to może uratować cały program.")),
+
+                OnMission("28_Polish", "28_Polish", 1.5f,
+                    L(igor, "Surowe kamienie wyglądają jak szare grudki. Zbudujmy szlifiernię – lasery zrobią z nich prawdziwe brylanty. " +
+                            "Sam chętnie stanę przy maszynie.")),
+
+                OnMission("29_Export", "29_Export", 1.5f,
+                    L(cfo, "Kontrakt jest podpisany: kupiec zapłaci za każdy kilogram szlifowanych diamentów. " +
+                           "Wyślijcie kapsułę eksportową z kosmoportu – pieniądze przeleję w chwili startu.")),
+
+                OnSignal("29_FirstExport", "first_export", 1f,
+                    L(cfo, "Kapsuła na orbicie, pieniądze na koncie! Pierwszy w historii towar z Marsa. Zarząd po raz pierwszy od miesięcy się uśmiecha.")),
+
+                OnMission("30_Hotel", "30_Hotel", 2f,
+                    L(cfo, "Mam pomysł, który zarobi więcej niż diamenty: hotel. Kolejka chętnych na wycieczkę na Marsa ma tysiące nazwisk."),
+                    L(earth, "Pamiętajcie tylko: goście nie pracują, a jedzą, piją i oddychają. Hotel musi mieć zapasy z waszej produkcji.")),
+
+                WithDecision(OnSignal("30_Vip", "first_guests", 3f,
+                    L(cfo, "Pierwsi goście zachwyceni! Ale mam tu telefon od pewnego miliardera. Chce przylecieć z najbliższą grupą, " +
+                           "choć hotel nie ma już miejsc. Płaci podwójnie.")), d4),
+
+                OnSignal("30_Illness", "tourist_illness", 1f,
+                    L(earth, "Lekarze z Ziemi przeanalizowali wyniki: jeden z turystów przywiózł infekcję. Izolujcie chorych i leczcie ich w ambulatorium. " +
+                             "Od dziś badamy wszystkich przed wylotem."))
+            };
+        }
+
+        // =====================================================================
         // Akt IV · Tajemnice Marsa
         // =====================================================================
 

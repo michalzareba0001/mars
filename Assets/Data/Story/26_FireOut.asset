@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 26_FireOut
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: fire_out
+  decision: {fileID: 11400000, guid: 090b0ef9e2b5ed206a4236ca7825aedd, type: 2}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Ogie\u0144 ugaszony. Dzi\u0119kuj\u0119 wam\u2026 Komisja ju\u017C pyta, jak do tego dosz\u0142o \u2013 zaw\xF3r przy roz\u0142adunku nie wytrzyma\u0142. Kosmoport trzeba odbudowa\u0107."
+    voice: {fileID: 8300000, guid: 2cda65d5c88a8d9f8addbd90d67fd6c4, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
+    text: "M\xF3wi Henryk Wolski, dyrektor finansowy agencji. Mog\u0119 przyspieszy\u0107 pomoc z Ziemi, ale media zrobi\u0105 z tego dramat. Albo zrobicie to sami. Decyzja nale\u017Cy do was."
+    voice: {fileID: 8300000, guid: e30e9466c2dc54101bab7ead862827c4, type: 3}
+    spokenText: 

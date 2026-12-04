@@ -110,12 +110,14 @@ namespace MarsColony.Exploration
             ProgressCounters.Register("samples", () => SamplesAnalyzed);
             ProgressCounters.Register("expedition_rovers", () => rovers.Count);
             DecisionHooks.Register("D2", OnDecisionD2);
+            BuildingPlacer.PlacementRules.Add(NearFindRule);
         }
 
         private void OnDisable()
         {
             SaveExtensions.Unregister(this);
             BuildingPanelExtensions.Unregister(this);
+            BuildingPlacer.PlacementRules.Remove(NearFindRule);
             if (Instance == this) Instance = null;
         }
 
@@ -281,6 +283,22 @@ namespace MarsColony.Exploration
             }
 
             return best;
+        }
+
+        /// <summary>Reguła stawiania: wiertnia tylko przy odkrytym złożu (ModuleDefinition.RequiredFind).</summary>
+        private string NearFindRule(ModuleDefinition definition, RectInt area)
+        {
+            if (definition.RequiredFind < 0) return null;
+            var kind = (FindKind)definition.RequiredFind;
+            int r = definition.RequiredFindRadius;
+            foreach (FindSite site in FindSite.All)
+            {
+                if (site.Kind != kind || !site.Revealed) continue;
+                var zone = new RectInt(site.Area.x - r, site.Area.y - r, site.Area.width + 2 * r, site.Area.height + 2 * r);
+                if (zone.Overlaps(area)) return null;
+            }
+
+            return $"trzeba postawić przy odkrytym złożu ({FindSite.NameOf(kind).ToLowerInvariant()}) – szukaj go dronami";
         }
 
         // ---------- Znaleziska ----------
