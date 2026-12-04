@@ -151,6 +151,9 @@ namespace MarsColony.EditorTools
 
             MissionDefinition workshop = WorkshopMission();
 
+            // ---------- Akt IV · Tajemnice Marsa ----------
+            MissionDefinition[] act4 = Act4Missions();
+
             // ---------- Akt III · Rozbudowa ----------
             MissionDefinition firstDelivery = Mission("13_FirstDelivery", "Pierwsza dostawa",
                 "ARES-3 przywozi trzy osoby i kontener zapasów. Gdy wyląduje, rozładujcie kontener – zaznacz astronautów " +
@@ -195,7 +198,8 @@ namespace MarsColony.EditorTools
             {
                 SerializedProperty list = so.FindProperty("missions");
                 MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer,
-                                              firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six };
+                                              firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six,
+                                              act4[0], act4[1], act4[2], act4[3], act4[4], act4[5] };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -215,8 +219,10 @@ namespace MarsColony.EditorTools
             foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer, firstDelivery,
                                                         colonyCenter, roomForSix, feedColony, spaceport, six })
                 SetControls(other, "", "");
+            foreach (MissionDefinition other in act4) SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
             SetAct(acts[2], firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six);
+            SetAct(acts[3], act4);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");
@@ -395,6 +401,52 @@ namespace MarsColony.EditorTools
             });
         }
 
+        private static ObjectiveSpec Counter(string key, float amount, string label) =>
+            new ObjectiveSpec { type = ObjectiveType.CounterAtLeast, key = key, amount = amount, count = 1, label = label };
+
+        private static ObjectiveSpec Signal(string key, string label) =>
+            new ObjectiveSpec { type = ObjectiveType.SignalRaised, key = key, count = 1, label = label };
+
+        /// <summary>Akt IV · Tajemnice Marsa (misje 19–24).</summary>
+        private static MissionDefinition[] Act4Missions()
+        {
+            ObjectiveSpec garage2 = Build("RoverGarage", 1, false, "Garaż łazików poziom 2");
+            garage2.minLevel = 2;
+            return new[]
+            {
+                Mission("19_ResearchCenter", "Centrum badań",
+                    "Świat patrzy na Marsa – od teraz liczy się poparcie Ziemi (górny pasek). Zbuduj centrum badań naukowych " +
+                    "(Budowa → Produkcja), przydziel naukowców i ukończ pierwsze badanie z drzewka.",
+                    Build("ScienceCenter", 1, false, ""),
+                    Counter("research", 1, "Ukończone badanie")),
+                Mission("20_EyesInSky", "Oczy na niebie",
+                    "Postaw stację dronów (Budowa → Produkcja) i podłącz ją kablem. W panelu stacji zbuduj dwa drony – " +
+                    "same polecą skanować okolicę.",
+                    Build("DroneStation", 1, true, ""),
+                    Counter("drones", 2, "Drony")),
+                Mission("21_MapArea", "Mapa okolicy",
+                    "Drony skanują kolejne sektory mapy i odsłaniają znaleziska (świecące znaczniki). Pilnuj prądu – " +
+                    "drony ładują się z sieci bazy, a w burzę wracają do hangaru.",
+                    Counter("sectors", 12, "Zeskanowane sektory")),
+                Mission("22_Expedition", "Wyprawa",
+                    "Ulepsz garaż łazików do poziomu 2 i zbuduj w nim łazik ekspedycyjny. Potem w panelu garażu wyślij go " +
+                    "do odkrytego znaleziska – najlepiej do dziwnej skały.",
+                    garage2,
+                    Counter("expedition_rovers", 1, "Łazik ekspedycyjny"),
+                    Counter("expeditions", 1, "Udana wyprawa")),
+                Mission("23_StrangeRock", "Dziwna skała",
+                    "Zbuduj laboratorium astrobiologiczne (segment bazy) i przydziel do niego obsadę. Laboratorium zbada próbkę " +
+                    "dziwnej skały przywiezioną przez łazik. Jeśli jej jeszcze nie ma – wyślij wyprawę.",
+                    Build("AstrobiologyLab", 1, false, ""),
+                    Signal("life1", "Wyniki badań dziwnej skały")),
+                Mission("24_Treasures", "Skarby Marsa",
+                    "Drony skanują dalej – dalsze sektory kryją cenne złoża. Znajdź złoże diamentów i złoże nieznanego " +
+                    "pierwiastka (zbuduj więcej dronów albo ulepsz stację, żeby szło szybciej).",
+                    Signal("diamonds_found", "Złoże diamentów"),
+                    Signal("element_found", "Złoże nieznanego pierwiastka"))
+            };
+        }
+
         private static MissionDefinition Mission(string file, string title, string hint, params ObjectiveSpec[] objectives)
         {
             var mission = LoadOrCreate<MissionDefinition>($"{MissionFolder}/{file}.asset");
@@ -419,6 +471,7 @@ namespace MarsColony.EditorTools
                     item.FindPropertyRelative("resource").objectReferenceValue = o.resource;
                     item.FindPropertyRelative("amount").floatValue = o.amount;
                     item.FindPropertyRelative("deliveryNumber").intValue = Mathf.Max(1, o.deliveryNumber);
+                    item.FindPropertyRelative("key").stringValue = o.key ?? "";
                 }
             });
             return mission;

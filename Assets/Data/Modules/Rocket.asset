@@ -67,6 +67,9 @@ MonoBehaviour:
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0

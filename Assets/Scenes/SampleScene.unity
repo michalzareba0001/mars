@@ -480,6 +480,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.CameraControl.OrthoShadowFitter
   margin: 10
   range: {x: 40, y: 160}
+--- !u!1 &377545935
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 377545937}
+  - component: {fileID: 377545936}
+  m_Layer: 0
+  m_Name: Exploration
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &377545936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377545935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 668b58a5c396504e8944740b4ca812ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Exploration.ExplorationManager
+  settings: {fileID: 11400000, guid: 6e5b11801c45b26a1b62f019f611f072, type: 2}
+  parent: {fileID: 0}
+--- !u!4 &377545937
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377545935}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -720,6 +766,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 09e6525fee8ef99e29a8495d2d78546d, type: 2}
   - {fileID: 11400000, guid: 65d631dfd29c70da1b26bc1b727efdc4, type: 2}
   - {fileID: 11400000, guid: e9dfb8ed8d66428aa946559ae7e6b402, type: 2}
+  - {fileID: 11400000, guid: 3696d264eda8001dca6d207402984a99, type: 2}
+  - {fileID: 11400000, guid: 674f853d9651fa7e8adbfd77dc5412df, type: 2}
+  - {fileID: 11400000, guid: dbc6120afbfbea34f8895f32236e4a86, type: 2}
+  - {fileID: 11400000, guid: ea5b030e7d9535a6ea1fc46c98fd3299, type: 2}
+  - {fileID: 11400000, guid: 9663be4f2ebde2e1dbc5df979856331a, type: 2}
+  - {fileID: 11400000, guid: 71fcaf7581a1d4887be4dd774ad680ce, type: 2}
+  - {fileID: 11400000, guid: b6631c8a302d0e4e0812d36021bdd4c4, type: 2}
+  - {fileID: 11400000, guid: 365bb4ccc17693c09a0463bd7dc64049, type: 2}
+  - {fileID: 11400000, guid: b5e099cedab7510afab86907a3b5a81b, type: 2}
+  - {fileID: 11400000, guid: 4308f87c2b725b055b0759272765b5fe, type: 2}
+  - {fileID: 11400000, guid: 4b9a5c2c191491610a7cf8b910ccf59d, type: 2}
+  - {fileID: 11400000, guid: 162a5b31c28ec421b8c30290f134dc0e, type: 2}
 --- !u!4 &496219573
 Transform:
   m_ObjectHideFlags: 0
@@ -788,6 +846,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &539723951
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 539723953}
+  - component: {fileID: 539723952}
+  - component: {fileID: 539723954}
+  m_Layer: 0
+  m_Name: Program
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &539723952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539723951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b6535aed06d782a5a3875e689b8cd13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Progress.ColonyProgram
+  settings: {fileID: 11400000, guid: 65d5b8f3c9dc0778aa9afeb64d44a055, type: 2}
+--- !u!4 &539723953
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539723951}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &539723954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539723951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f377ac7e2236eff598e8eb703747e28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Progress.StoryWorld
+  memorialPrefab: {fileID: 5087255755938959242, guid: e4033c5eff30ce9008183174afa71f28, type: 3}
+  memorialSalvageFactor: 0.6
 --- !u!1 &678690441
 GameObject:
   m_ObjectHideFlags: 0
@@ -1781,6 +1899,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3df51e6e44ff70f70abcd48656bb0599, type: 2}
   - {fileID: 11400000, guid: 3e98073263de3aea180b70d2916beec5, type: 2}
   - {fileID: 11400000, guid: 3e46ebb68109431af823bdada5354dd3, type: 2}
+  - {fileID: 11400000, guid: c744cc66a930404a58e1a27bc07ab24c, type: 2}
+  - {fileID: 11400000, guid: 5bbfd39cc5135fd198bde0b0f990fc44, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:
@@ -2513,3 +2633,5 @@ SceneRoots:
   - {fileID: 76864261}
   - {fileID: 1764003694}
   - {fileID: 496219573}
+  - {fileID: 539723953}
+  - {fileID: 377545937}

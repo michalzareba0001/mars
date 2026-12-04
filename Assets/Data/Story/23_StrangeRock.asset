@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 23_StrangeRock
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 97891696ad351dc7fac8ab920311da76, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
+    text: "Pr\xF3bka nie mo\u017Ce czeka\u0107 w skrzynce. Potrzebuj\u0119 laboratorium astrobiologicznego \u2013 czystej komory i mikroskop\xF3w. Postawcie je, a ja si\u0119 wszystkim zajm\u0119."
+    voice: {fileID: 8300000, guid: 08c6104b65a0e2dbfae169dd9da9c6ee, type: 3}
+    spokenText: 

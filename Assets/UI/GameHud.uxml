@@ -23,6 +23,11 @@
                 <ui:Label name="sol-label" text="Sol 0 · 07:00" class="mission__sol" />
                 <ui:Label name="delivery-label" text="" class="mission__delivery" />
             </ui:VisualElement>
+            <!-- Program kosmiczny: poparcie Ziemi (od aktu IV) i Fundusze (od aktu V) -->
+            <ui:VisualElement name="program" class="program hidden">
+                <ui:Label name="program-support" class="program__chip" tooltip="Poparcie Ziemi – od niego zależy budżet agencji" />
+                <ui:Label name="program-funds" class="program__chip" tooltip="Fundusze – od aktu V każdy statek z Ziemi kosztuje" />
+            </ui:VisualElement>
             <ui:VisualElement class="speed-group">
                 <ui:Button name="speed-pause" text="II" class="speed-btn" />
                 <ui:Button name="speed-normal" text="×1" class="speed-btn" />
@@ -113,6 +118,8 @@
                 <ui:Label name="building-transports-list" class="building-panel__rovers" />
                 <ui:Button name="building-transports-build" text="Zbuduj łazik transportowy" class="btn building-panel__upgrade" />
             </ui:VisualElement>
+            <!-- Sekcje dokładane przez inne systemy (drony, wyprawy, laboratorium, eksport, hotel…) – BuildingPanelExtensions -->
+            <ui:VisualElement name="building-extras" class="building-panel__extras" />
             <ui:Label name="building-next" class="building-panel__next" />
             <ui:Button name="building-upgrade" text="Ulepsz" class="btn btn--primary building-panel__upgrade" />
             <ui:VisualElement name="building-links" class="building-panel__links hidden" />
@@ -192,6 +199,20 @@
                 <ui:VisualElement class="transmission__footer" picking-mode="Ignore">
                     <ui:Label name="transmission-page" class="transmission__page" picking-mode="Ignore" />
                     <ui:Button name="transmission-next" text="Dalej" class="btn btn--primary transmission__next" />
+                </ui:VisualElement>
+                <!-- Decyzja fabularna: dwa wybory (pokazywane na ostatniej wypowiedzi transmisji z decyzją) -->
+                <ui:VisualElement name="transmission-decision" class="transmission__decision hidden">
+                    <ui:Label name="transmission-question" class="transmission__question" picking-mode="Ignore" />
+                    <ui:VisualElement class="transmission__choices">
+                        <ui:VisualElement class="transmission__choice">
+                            <ui:Button name="transmission-choice-a" class="btn btn--primary transmission__choice-btn" />
+                            <ui:Label name="transmission-choice-a-desc" class="transmission__choice-desc" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="transmission__choice">
+                            <ui:Button name="transmission-choice-b" class="btn btn--primary transmission__choice-btn" />
+                            <ui:Label name="transmission-choice-b-desc" class="transmission__choice-desc" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

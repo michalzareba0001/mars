@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 19_ResearchCenter
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 41eb3c8a7db7adb1d88ab3a4741c2c60, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "{us}, mam dla was nowin\u0119 z Ziemi. Odk\u0105d przylecia\u0142a sz\xF3stka, ca\u0142y \u015Bwiat ogl\u0105da koloni\u0119 jak serial. Codziennie pytaj\u0105 nas: co oni tam w\u0142a\u015Bciwie odkryli?"
+    voice: {fileID: 8300000, guid: 36414d18b9ed50ac69bd5bc906842277, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Od teraz liczy si\u0119 poparcie Ziemi \u2013 od niego zale\u017Cy, ile pieni\u0119dzy dostanie program. Poka\u017Ccie im nauk\u0119: centrum bada\u0144 naukowych i pierwsze uko\u0144czone badanie."
+    voice: {fileID: 8300000, guid: 1407a49d7eaf4f2c49e8af5a0cd6fd3a, type: 3}
+    spokenText: 

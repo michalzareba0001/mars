@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: DroneStation
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: "Stacja dron\xF3w"
+  description: "P\u0142yta startowa z hangarem. Buduje drony zwiadowcze (panel stacji), kt\xF3re same skanuj\u0105 kolejne sektory mapy i ods\u0142aniaj\u0105 znaleziska: dziwne ska\u0142y, meteoryty, cenne z\u0142o\u017Ca. Pod\u0142\u0105cz kablem \u2013 drony \u0142aduj\u0105 si\u0119 z sieci."
+  footprint: {x: 4, y: 4}
+  placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
+  category: 4
+  requirements:
+  - module: {fileID: 11400000, guid: 3df51e6e44ff70f70abcd48656bb0599, type: 2}
+    minLevel: 1
+  maxCount: 2
+  minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: c30f74f2438298bf1bd36f755ff18b82, type: 3}
+  lockedIcon: {fileID: 2800000, guid: b25472f5a86a7e69180e3b38c9ef5595, type: 3}
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 7636407694942620240, guid: f7adacb8b3f201d37bb635610cbfe592, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 6
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 3
+  production: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 2
+  storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostProvider: {fileID: 0}
+  boostMultiplier: 1
+  priority: 50
+  productionDelaySols: 0
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 20
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  stormAlarmHours: 0
+  moraleAuraPerSol: 0
+  restBonus: 0
+  childGrowthBonus: 0
+  researchCenter: 0
+  stormShortenSols: 0
+  droneCapacity: 2
+  expeditionFromLevel: 0
+  sampleLab: 0
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades:
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 4
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 2
+    buildHours: 10
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.75
+    effectMultiplier: 0
+    extraVehicles: 1
+    extraWorkers: 0
+    needsPipe: 0
+  - cost:
+    - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+      amount: 6
+    - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+      amount: 3
+    buildHours: 14
+    productionMultiplier: 0
+    storageMultiplier: 0
+    extraBeds: 0
+    activityMultiplier: 0
+    breakdownMultiplier: 0.5
+    effectMultiplier: 0
+    extraVehicles: 2
+    extraWorkers: 0
+    needsPipe: 0
+  activities: []

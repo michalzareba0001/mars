@@ -16,6 +16,8 @@ MonoBehaviour:
   description: "Na zewn\u0105trz. Pierwszy \u0142azik w cenie \u2013 sk\u0142ada si\u0119 sam po zbudowaniu gara\u017Cu. Kolejne: kliknij gara\u017C \u2192 \u201EZbuduj \u0142azik\u201D (bez obs\u0142ugi). +2 do limitu \u0142azik\xF3w. Potrzebuje pr\u0105du: kabel albo postaw gara\u017C przy pod\u0142\u0105czonym budynku (np. warsztacie)."
   footprint: {x: 3, y: 3}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 4
   requirements:
   - module: {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
@@ -59,10 +61,15 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 2
+  sampleLab: 0
   buildsRovers: 1
   firstRoverFree: 1
   roverCapacity: 2
@@ -88,6 +95,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 1
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -102,4 +110,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 2
     extraWorkers: 0
+    needsPipe: 0
   activities: []

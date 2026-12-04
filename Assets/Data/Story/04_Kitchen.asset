@@ -17,6 +17,8 @@ MonoBehaviour:
   deliveryNumber: 1
   solsBefore: 0
   sol: 0
+  signal: 
+  decision: {fileID: 0}
   delaySeconds: 1.5
   lines:
   - speaker: {fileID: 11400000, guid: 2bfa0c438805f5c9b856701f30a840e0, type: 2}

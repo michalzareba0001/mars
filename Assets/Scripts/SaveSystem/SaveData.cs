@@ -75,6 +75,8 @@ namespace MarsColony.SaveSystem
         /// <summary>Zadania z priorytetem: klucze obiektów („b3” = budynek 3, „l0” = połączenie 0, „c1” = kapsuła, „w0” = wrak).</summary>
         public List<string> priorities = new List<string>();
         public CameraSave camera = new CameraSave();
+        /// <summary>Systemy z własnym zapisem (SaveExtensions): drony, skany, Fundusze, hotel, kopuły…</summary>
+        public List<ExtensionSave> extensions = new List<ExtensionSave>();
     }
 
     /// <summary>Stan działającego modułu (poziom, uprawa, awaria, kurz, ulepszanie).</summary>

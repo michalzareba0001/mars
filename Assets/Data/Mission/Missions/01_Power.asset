@@ -29,6 +29,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 0
     label: Bateria (na noc)
     optional: 1
@@ -40,3 +41,4 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 

@@ -35,6 +35,9 @@ namespace MarsColony.Crew
         [Tooltip("Łaziki transportowe – podwożą astronautów na dalekie budowy (może być puste)")]
         [SerializeField] private MarsColony.Vehicles.TransportManager transport;
 
+        /// <summary>Dodatkowe źródła morale na sol od innych systemów (fabuła, kopuły, hotel…).</summary>
+        public static readonly List<Func<Astronaut, float>> ExtraMoraleSources = new List<Func<Astronaut, float>>();
+
         public event Action SelectionChanged;
         /// <summary>Np. śmierć astronauty – do pokazania graczowi.</summary>
         public event Action<string> Announcement;
@@ -1167,6 +1170,9 @@ namespace MarsColony.Crew
 
             // Budynki socjalne (kino, szkoła, pokój relaksu, siłownia) – lepsze życie w bazie dla wszystkich.
             change += modules.GetMoraleAura();
+
+            // Stałe premie z fabuły (np. pomnik ARES-2 po decyzji D1) i kopuły (akt VII).
+            foreach (Func<Astronaut, float> source in ExtraMoraleSources) change += source(astronaut);
 
             // Niepochowane ciała – przygnębiające dla wszystkich.
             change -= UnburiedMoralePenalty;

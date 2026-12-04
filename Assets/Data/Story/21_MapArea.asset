@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 21_MapArea
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 1c9b4b31fe5b63b50a90263adde878b6, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
+    text: "Tu Nora Berg. Dopiero si\u0119 rozpakowa\u0142am, a ju\u017C mam pro\u015Bb\u0119: niech drony przeszukaj\u0105 jak najwi\u0119cej terenu. Szukam ska\u0142 osadowych \u2013 tam, gdzie kiedy\u015B by\u0142a woda, mog\u0142o by\u0107 te\u017C \u017Cycie."
+    voice: {fileID: 8300000, guid: db51b57fe5528524885a20b33aab9251, type: 3}
+    spokenText: 

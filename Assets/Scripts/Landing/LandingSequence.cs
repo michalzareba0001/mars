@@ -91,6 +91,15 @@ namespace MarsColony.Landing
         /// <summary>Zatwierdzenie lądowania (przycisk „Wyląduj tutaj”).</summary>
         public void ConfirmLanding() => TryLand();
 
+        /// <summary>Ustawia cel lądowania na polu (środek rakiety) – np. dla testów albo przycisków na dotyk.</summary>
+        public void AimAt(Vector2Int cell)
+        {
+            if (IsChoosingSite) SetTarget(cell);
+        }
+
+        /// <summary>Środek strefy lądowania.</summary>
+        public Vector2Int ZoneCenter => zone.position + zone.size / 2;
+
         private float TapThresholdPixels => Screen.dpi > 0f ? Screen.dpi * tapThresholdInches : 10f;
 
         private void Awake()

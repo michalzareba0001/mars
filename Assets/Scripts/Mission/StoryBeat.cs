@@ -14,7 +14,9 @@ namespace MarsColony.Mission
         /// <summary>Gdy minie dany sol.</summary>
         SolReached,
         /// <summary>Po wykonaniu wszystkich misji.</summary>
-        AllMissionsDone
+        AllMissionsDone,
+        /// <summary>Gdy gra zgłosi sygnał fabularny (np. „fire_started”, „life1”) – StoryManager.RaiseSignal.</summary>
+        Signal
     }
 
     /// <summary>Jedna wypowiedź w transmisji.</summary>
@@ -49,6 +51,10 @@ namespace MarsColony.Mission
         [SerializeField, Min(0f)] private float solsBefore = 3f;
         [Tooltip("SolReached: który sol")]
         [SerializeField, Min(0)] private int sol;
+        [Tooltip("Signal: nazwa sygnału (np. „fire_started”)")]
+        [SerializeField] private string signal;
+        [Tooltip("Decyzja na końcu transmisji (dwa przyciski zamiast „Odebrano”) – puste = bez decyzji")]
+        [SerializeField] private DecisionDefinition decision;
         [Tooltip("Ile sekund (prawdziwych) odczekać po spełnieniu warunku – np. żeby gracz zobaczył wrak")]
         [SerializeField, Min(0f)] private float delaySeconds = 1.5f;
         [SerializeField] private List<StoryLine> lines = new List<StoryLine>();
@@ -59,6 +65,8 @@ namespace MarsColony.Mission
         public float SolsBefore => solsBefore;
         public int Sol => sol;
         public float DelaySeconds => delaySeconds;
+        public string SignalName => signal;
+        public DecisionDefinition Decision => decision;
         public IReadOnlyList<StoryLine> Lines => lines;
     }
 }

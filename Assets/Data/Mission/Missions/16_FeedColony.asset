@@ -29,6 +29,7 @@ MonoBehaviour:
     resource: {fileID: 11400000, guid: ac1e942a760e50470b091f219dac50cb, type: 2}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 0
     label: Hodowla ryb (opcjonalnie)
     optional: 1
@@ -40,6 +41,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 0
     label: Kurnik (opcjonalnie)
     optional: 1
@@ -51,3 +53,4 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 

@@ -70,6 +70,18 @@ namespace MarsColony.Building
             Destroy(gameObject);
         }
 
+        /// <summary>
+        /// Zmniejsza to, co zostało do rozbiórki (materiały i czas pracy) – np. decyzja D1: rufa wraku zostaje jako pomnik.
+        /// </summary>
+        public void ScaleRemaining(float factor)
+        {
+            factor = Mathf.Clamp(factor, 0.05f, 1f);
+            hoursLeft = Mathf.Max(0.01f, hoursLeft * factor);
+        }
+
+        /// <summary>Środek obiektu na mapie (np. miejsce na pomnik po rozbiórce wraku).</summary>
+        public Vector3 Center => grid != null ? grid.AreaCenter(Area) : transform.position;
+
         public string GetStatusText() => $"{statusLabel} ({Mathf.FloorToInt(Progress01 * 100f)}%)";
 
         // ---------- Zapis gry ----------

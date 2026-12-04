@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SaveRegistry
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.SaveSystem.SaveRegistry
   modules:
+  - {fileID: 11400000, guid: 5bbfd39cc5135fd198bde0b0f990fc44, type: 2}
   - {fileID: 11400000, guid: c8ca7a814fac1707aa2571e7f938dc9a, type: 2}
   - {fileID: 11400000, guid: d25e873ecbf77baef82e5cd05bca351c, type: 2}
   - {fileID: 11400000, guid: 29bad6aeb3eff047c83d1b63ad5752a2, type: 2}
@@ -20,6 +21,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 37eb18a44b0dbc36d80e463912a5cb05, type: 2}
   - {fileID: 11400000, guid: 3e98073263de3aea180b70d2916beec5, type: 2}
   - {fileID: 11400000, guid: 1bcb3cc0e6c5e909e9c7e00b5fd4b3d5, type: 2}
+  - {fileID: 11400000, guid: c744cc66a930404a58e1a27bc07ab24c, type: 2}
   - {fileID: 11400000, guid: 0c683f3a5bbe814d28c1a66ec135a806, type: 2}
   - {fileID: 11400000, guid: 3550b0b18ef887c9b9bf3e237874c122, type: 2}
   - {fileID: 11400000, guid: 3dafd7c4c2b69b059ae2bf7f91808577, type: 2}

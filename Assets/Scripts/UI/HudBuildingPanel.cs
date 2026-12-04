@@ -37,6 +37,11 @@ namespace MarsColony.UI
         private ModuleRuntime recipeModule;
         private readonly ResearchManager research;
         private readonly VisualElement researchSection;
+        /// <summary>Sekcje innych systemów (BuildingPanelExtensions): drony, wyprawy, laboratorium, eksport, hotel…</summary>
+        private readonly VisualElement extras;
+        private readonly List<BuildingPanelInfo> extraInfos = new List<BuildingPanelInfo>();
+        private readonly List<(Label title, Label text, List<Button> buttons)> extraViews = new List<(Label, Label, List<Button>)>();
+        private string extraSignature = "";
         private readonly Label researchStatus;
         private readonly VisualElement researchList;
         /// <summary>Przyciski badań (przebudowa tylko, gdy zmieni się lista dostępnych badań).</summary>
@@ -106,6 +111,7 @@ namespace MarsColony.UI
             linksContainer = root.Q("building-links");
             recipeSection = root.Q("building-recipes");
             recipeList = root.Q("building-recipes-list");
+            extras = root.Q("building-extras");
             researchSection = root.Q("building-research");
             researchStatus = root.Q<Label>("building-research-status");
             researchList = root.Q("building-research-list");
@@ -196,9 +202,89 @@ namespace MarsColony.UI
             RefreshRovers();
             RefreshRobots();
             RefreshTransports();
+            RefreshExtras();
             RefreshLinks();
             RefreshDemolish();
             RefreshUpgrade(def);
+        }
+
+        /// <summary>
+        /// Sekcje dokładane przez inne systemy. Przyciski przebudowujemy tylko, gdy zmieni się ich układ
+        /// (inaczej odświeżanie co 0,2 s „zjadałoby” kliknięcia) – kliknięcie wywołuje aktualną akcję.
+        /// </summary>
+        private void RefreshExtras()
+        {
+            if (extras == null) return;
+            extraInfos.Clear();
+            foreach (IBuildingPanelExtension extension in BuildingPanelExtensions.All)
+            {
+                BuildingPanelInfo info = extension.Describe(module);
+                if (info != null) extraInfos.Add(info);
+            }
+
+            var signature = new System.Text.StringBuilder();
+            foreach (BuildingPanelInfo info in extraInfos)
+            {
+                signature.Append(info.Actions.Count).Append('|');
+            }
+
+            if (signature.ToString() != extraSignature || extraViews.Count != extraInfos.Count)
+            {
+                extraSignature = signature.ToString();
+                extras.Clear();
+                extraViews.Clear();
+                for (int s = 0; s < extraInfos.Count; s++)
+                {
+                    int sectionIndex = s;
+                    var section = new VisualElement();
+                    section.AddToClassList("building-extra");
+                    var title = new Label();
+                    title.AddToClassList("building-panel__section");
+                    var text = new Label();
+                    text.AddToClassList("building-extra__text");
+                    var row = new VisualElement();
+                    row.AddToClassList("building-extra__actions");
+                    var buttons = new List<Button>();
+                    for (int a = 0; a < extraInfos[s].Actions.Count; a++)
+                    {
+                        int actionIndex = a;
+                        var button = new Button(() =>
+                        {
+                            if (sectionIndex >= extraInfos.Count || actionIndex >= extraInfos[sectionIndex].Actions.Count) return;
+                            BuildingPanelAction action = extraInfos[sectionIndex].Actions[actionIndex];
+                            if (!action.Enabled || action.Run == null) return;
+                            action.Run();
+                            Refresh();
+                        });
+                        button.AddToClassList("btn");
+                        button.AddToClassList("building-extra__btn");
+                        button.focusable = false;
+                        row.Add(button);
+                        buttons.Add(button);
+                    }
+
+                    section.Add(title);
+                    section.Add(text);
+                    section.Add(row);
+                    extras.Add(section);
+                    extraViews.Add((title, text, buttons));
+                }
+            }
+
+            for (int s = 0; s < extraInfos.Count; s++)
+            {
+                BuildingPanelInfo info = extraInfos[s];
+                (Label title, Label text, List<Button> buttons) view = extraViews[s];
+                view.title.text = info.Title;
+                view.title.EnableInClassList("hidden", string.IsNullOrEmpty(info.Title));
+                view.text.text = info.Text;
+                view.text.EnableInClassList("hidden", string.IsNullOrEmpty(info.Text));
+                for (int a = 0; a < view.buttons.Count && a < info.Actions.Count; a++)
+                {
+                    view.buttons[a].text = info.Actions[a].Label;
+                    view.buttons[a].SetEnabled(info.Actions[a].Enabled);
+                }
+            }
         }
 
         /// <summary>Każdy budynek (także segment bazy) ulepsza się osobno.</summary>

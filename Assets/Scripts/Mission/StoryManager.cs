@@ -47,6 +47,56 @@ namespace MarsColony.Mission
         /// <summary>Przedrostek nazw aktów w liście zapisu (wspólnej z transmisjami).</summary>
         private const string ActSavePrefix = "act:";
 
+        /// <summary>Sygnały fabularne, które już padły (np. „fire_started”) – zapis gry z przedrostkiem „sig:”.</summary>
+        private readonly HashSet<string> signals = new HashSet<string>();
+        private const string SignalSavePrefix = "sig:";
+        /// <summary>Podjęte decyzje: id → wybór (0 = A, 1 = B) – zapis gry „dec:D1=0”.</summary>
+        private readonly Dictionary<string, int> decisions = new Dictionary<string, int>();
+        private const string DecisionSavePrefix = "dec:";
+
+        /// <summary>Gracz wybrał opcję decyzji (decyzja, numer wyboru). Skutki stosuje ColonyProgram.</summary>
+        public event Action<DecisionDefinition, int> DecisionMade;
+        /// <summary>Padł nowy sygnał fabularny.</summary>
+        public event Action<string> SignalRaised;
+
+        /// <summary>Jedyny StoryManager na scenie (dla systemów, które zgłaszają sygnały).</summary>
+        public static StoryManager Instance { get; private set; }
+
+        private void Awake() => Instance = this;
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Zgłasza sygnał fabularny (raz na grę) – transmisje z warunkiem Signal mogą się pojawić.</summary>
+        public void RaiseSignal(string signal)
+        {
+            if (string.IsNullOrEmpty(signal) || !signals.Add(signal)) return;
+            SignalRaised?.Invoke(signal);
+        }
+
+        public bool HasSignal(string signal) => !string.IsNullOrEmpty(signal) && signals.Contains(signal);
+
+        /// <summary>Wybór w decyzji (−1 = jeszcze nie podjęta).</summary>
+        public int GetDecision(string id) => id != null && decisions.TryGetValue(id, out int choice) ? choice : -1;
+
+        /// <summary>Transmisja na ekranie czeka na wybór (ostatnia wypowiedź transmisji z decyzją).</summary>
+        public bool AwaitingDecision => Current != null && Current.Decision != null && LineIndex + 1 >= Current.Lines.Count
+                                        && GetDecision(Current.Decision.Id) < 0;
+
+        /// <summary>Przycisk wyboru w oknie transmisji (0 = A, 1 = B): zapisuje decyzję i zamyka transmisję.</summary>
+        public void Choose(int option)
+        {
+            if (!AwaitingDecision) return;
+            DecisionDefinition decision = Current.Decision;
+            decisions[decision.Id] = Mathf.Clamp(option, 0, 1);
+            DecisionMade?.Invoke(decision, decisions[decision.Id]);
+            string signal = decision.Option(option).signal;
+            if (!string.IsNullOrEmpty(signal)) RaiseSignal(signal);
+            Advance();
+        }
+
         private readonly HashSet<StoryBeat> played = new HashSet<StoryBeat>();
         private readonly List<StoryBeat> queue = new List<StoryBeat>();
         /// <summary>Kiedy (czas rzeczywisty) warunek transmisji spełnił się po raz pierwszy – do opóźnienia.</summary>
@@ -126,6 +176,8 @@ namespace MarsColony.Mission
                     return clock.CurrentSol >= beat.Sol;
                 case StoryTrigger.AllMissionsDone:
                     return mission.Current == null;
+                case StoryTrigger.Signal:
+                    return HasSignal(beat.SignalName);
                 default:
                     return false;
             }
@@ -181,6 +233,9 @@ namespace MarsColony.Mission
                 Changed?.Invoke();
                 return;
             }
+
+            // Decyzja: „Dalej” nie zamyka – trzeba wybrać jeden z przycisków.
+            if (AwaitingDecision) return;
 
             played.Add(Current);
             Current = null;
@@ -268,6 +323,8 @@ namespace MarsColony.Mission
             var names = new List<string>();
             foreach (StoryBeat beat in played) names.Add(beat.name);
             foreach (string act in shownActs) names.Add(ActSavePrefix + act);
+            foreach (string signal in signals) names.Add(SignalSavePrefix + signal);
+            foreach (KeyValuePair<string, int> pair in decisions) names.Add($"{DecisionSavePrefix}{pair.Key}={pair.Value}");
             return names;
         }
 
@@ -279,6 +336,8 @@ namespace MarsColony.Mission
         {
             played.Clear();
             shownActs.Clear();
+            signals.Clear();
+            decisions.Clear();
             queue.Clear();
             readySince.Clear();
             if (Current != null || CurrentAct != null)
@@ -292,7 +351,14 @@ namespace MarsColony.Mission
             if (playedNames == null) return;
             foreach (string name in playedNames)
             {
-                if (name != null && name.StartsWith(ActSavePrefix)) shownActs.Add(name.Substring(ActSavePrefix.Length));
+                if (name == null) continue;
+                if (name.StartsWith(ActSavePrefix)) shownActs.Add(name.Substring(ActSavePrefix.Length));
+                else if (name.StartsWith(SignalSavePrefix)) signals.Add(name.Substring(SignalSavePrefix.Length));
+                else if (name.StartsWith(DecisionSavePrefix))
+                {
+                    string[] parts = name.Substring(DecisionSavePrefix.Length).Split('=');
+                    if (parts.Length == 2 && int.TryParse(parts[1], out int choice)) decisions[parts[0]] = choice;
+                }
             }
 
             foreach (StoryBeat beat in beats)

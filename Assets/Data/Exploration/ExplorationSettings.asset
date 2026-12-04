@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da2bc59a9097f5f7ba40fbdad9fbe272, type: 3}
+  m_Name: ExplorationSettings
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Exploration.ExplorationSettings
+  sectorSize: 24
+  knownRadius: 0
+  seed: 4242
+  finds:
+  - kind: 0
+    count: 2
+    distance: {x: 20, y: 40}
+    size: 2
+    prefab: {fileID: 5982094165412986835, guid: e50293ad820b4a57c8b93b2b196f57c0, type: 3}
+  - kind: 1
+    count: 3
+    distance: {x: 25, y: 75}
+    size: 2
+    prefab: {fileID: 7184931314589201901, guid: 63db6fe59a631dfb795d3415f90e2bd9, type: 3}
+  - kind: 2
+    count: 1
+    distance: {x: 50, y: 75}
+    size: 3
+    prefab: {fileID: 3137842208688513115, guid: aab154cca01826896885e23bea5665b1, type: 3}
+  - kind: 3
+    count: 1
+    distance: {x: 55, y: 80}
+    size: 3
+    prefab: {fileID: 2499333602920816823, guid: e95cab11ac33b4de488c64396f761d60, type: 3}
+  - kind: 4
+    count: 1
+    distance: {x: 35, y: 65}
+    size: 3
+    prefab: {fileID: 2948933353756776903, guid: fb03354c5cb149354af926675e46aff5, type: 3}
+  dronePrefab: {fileID: 8799197744769126155, guid: 59e54f1af362d6022ada3e632361dd89, type: 3}
+  droneSpeed: 6
+  droneAltitude: 9
+  scanHours: 6
+  rechargeHours: 3
+  droneEnergyPerSol:
+    resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 3
+  droneCost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 3
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 2
+  droneBuildHours: 16
+  expeditionPrefab: {fileID: 4311921089961693606, guid: 2897f0ed7a85dddaf8eafd2cf7c0c4f0, type: 3}
+  expeditionSpeed: 4
+  expeditionWorkHours: 10
+  expeditionEnergyPerSol:
+    resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 4
+  expeditionCost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 6
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 3
+  expeditionBuildHours: 24
+  sampleHours: 40

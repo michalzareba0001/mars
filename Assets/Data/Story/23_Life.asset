@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 23_Life
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: life1
+  decision: {fileID: 11400000, guid: 506bd14ece8801df2919a42c6f2d557d, type: 2}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
+    text: "{us}\u2026 patrz\u0119 na to od trzech dni i nie mam w\u0105tpliwo\u015Bci, \u017Ce to nie jest zwyk\u0142y kamie\u0144. W skale s\u0105 mikroskopijne struktury, u\u0142o\u017Cone jak kolonie bakterii. Mog\u0105 mie\u0107 miliardy lat."
+    voice: {fileID: 8300000, guid: d9e7469bb8197c6aaac7038a8766e059, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Nora przes\u0142a\u0142a nam dane. Sala zamar\u0142a. Zanim cokolwiek powiemy, musimy zdecydowa\u0107: og\u0142aszamy to \u015Bwiatu dzi\u015B, czy czekamy na potwierdzenie z innych laboratori\xF3w?"
+    voice: {fileID: 8300000, guid: a8298cbc0b1f4e000a8065113764549f, type: 3}
+    spokenText: 

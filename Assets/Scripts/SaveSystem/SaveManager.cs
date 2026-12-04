@@ -397,6 +397,10 @@ namespace MarsColony.SaveSystem
             game.missionId = mission.MissionId;
             game.delivery = deliveries.CaptureState(IdOf);
             game.events = events.CaptureState();
+            foreach (ISaveExtension extension in SaveExtensions.All)
+            {
+                game.extensions.Add(new ExtensionSave { key = extension.SaveKey, state = extension.Capture(IdOf) });
+            }
 
             foreach (GameObject target in crew.PriorityTargets)
             {
@@ -538,6 +542,11 @@ namespace MarsColony.SaveSystem
             if (story != null) story.RestoreState(game.storyPlayed);
             deliveries.RestoreState(game.delivery, ModuleOf);
             events.RestoreState(game.events);
+            foreach (ISaveExtension extension in SaveExtensions.All)
+            {
+                ExtensionSave saved = game.extensions != null ? game.extensions.Find(e => e.key == extension.SaveKey) : null;
+                extension.Restore(saved != null ? saved.state : null, ModuleOf);
+            }
 
             var priorities = new List<GameObject>();
             foreach (string key in game.priorities)

@@ -259,6 +259,14 @@ namespace MarsColony.Building
         [Tooltip("Stacja meteo: o ile soli krótsza jest burza piaskowa, gdy budynek działa (burza trwa min. 1 sol)")]
         [SerializeField, Min(0f)] private float stormShortenSols;
 
+        [Header("Eksploracja (akt IV)")]
+        [Tooltip("Stacja dronów: ile dronów obsługuje (+„Extra Vehicles” z poziomu)")]
+        [SerializeField, Min(0)] private int droneCapacity;
+        [Tooltip("Garaż: od tego poziomu można zbudować łazik ekspedycyjny (0 = nigdy)")]
+        [SerializeField, Min(0)] private int expeditionFromLevel;
+        [Tooltip("Laboratorium astrobiologiczne: obsada bada próbki z wypraw")]
+        [SerializeField] private bool sampleLab;
+
         [Header("Łaziki")]
         [Tooltip("Czy w tym budynku można zbudować łazik (warsztat)")]
         [SerializeField] private bool buildsRovers;
@@ -378,6 +386,9 @@ namespace MarsColony.Building
         public bool CanBreakDown => canBreakDown;
         public bool BuildsRovers => buildsRovers;
         public bool FirstRoverFree => buildsRovers && firstRoverFree;
+        public int DroneCapacity => droneCapacity;
+        public int ExpeditionFromLevel => expeditionFromLevel;
+        public bool IsSampleLab => sampleLab;
         public bool BuildsRobots => buildsRobots;
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;

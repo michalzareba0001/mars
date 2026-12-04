@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 20_EyesInSky
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 0e7e3c3b667c617f684ea36088fdf3c4, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "\u015Awietnie \u2013 pierwsze wyniki ju\u017C kr\u0105\u017C\u0105 po uczelniach. Teraz rozejrzyjcie si\u0119 po okolicy. Zbudujcie stacj\u0119 dron\xF3w: drony zwiadowcze same przeskanuj\u0105 teren wok\xF3\u0142 bazy."
+    voice: {fileID: 8300000, guid: 4f7a259225326ededbe5859e89247777, type: 3}
+    spokenText: 

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c91a5fcb46cd4a18b2120ae456f2316, type: 3}
+  m_Name: ProgramSettings
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Progress.ProgramSettings
+  startSupport: 60
+  supportFromAct: 4
+  supportPerSafeLanding: 3
+  supportPerHardLanding: -2
+  supportPerCatastrophe: -12
+  supportPerDeath: -3
+  supportPerBirth: 4
+  supportDriftPerSol: 0.05
+  fundsFromAct: 5
+  startFunds: 60
+  budgetIntervalSols: 30
+  budgetPerSupportPoint: 0.5
+  shipCost: 80
+  shipRetrySols: 10
+  memorialMoralePerSol: 0.5

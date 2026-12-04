@@ -15,7 +15,7 @@ namespace MarsColony.EditorTools
     /// Menu: Mars Colony → Dane: fabuła i transmisje. Można uruchomić ponownie – nadpisze teksty.
     /// (Skrypt edytora – nie trafia do gry.)
     /// </summary>
-    public static class StorySetup
+    public static partial class StorySetup
     {
         private const string Folder = "Assets/Data/Story";
         private const string MissionFolder = "Assets/Data/Mission/Missions";
@@ -29,6 +29,8 @@ namespace MarsColony.EditorTools
                 "Kontrola Misji · Ziemia", new Color(0.47f, 0.7f, 1f), true);
             StorySpeaker secondCrew = Speaker("Speaker_SecondMission", "Tomasz Nowak", "dowódca drugiej misji, {them}",
                 "{them} · w drodze na Marsa", new Color(0.95f, 0.62f, 0.3f), false);
+            StorySpeaker nora = Speaker("Speaker_Nora", "Nora Berg", "astrobiolożka",
+                "Laboratorium · {us}", new Color(0.72f, 0.55f, 0.95f), false);
             StorySpeaker ares4 = Speaker("Speaker_Ares4", "Igor Kamiński", "dowódca ARES-4",
                 "ARES-4 · w drodze na Marsa", new Color(0.55f, 0.85f, 0.55f), false);
 
@@ -149,6 +151,12 @@ namespace MarsColony.EditorTools
                             "jak rośnie baza. Dostawy z Ziemi będą przylatywać co ok. 90 soli."),
                     L(earth, "Mówię w imieniu wszystkich tutaj: jesteśmy z was dumni. Kontrola Misji, bez odbioru."))
             };
+
+            // Decyzja D1 przy katastrofie ARES-2 (akt II).
+            StoryBeat crash = beats.Find(b => b != null && b.name == "06_Crash");
+            if (crash != null) WithDecision(crash, DecisionD1());
+
+            beats.AddRange(Act4Beats(earth, nora));
 
             SetupScene(beats);
             AssetDatabase.SaveAssets();

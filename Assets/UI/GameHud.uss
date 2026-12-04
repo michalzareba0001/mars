@@ -1497,3 +1497,85 @@ Button:disabled {
 .base-segment:hover {
     background-color: var(--card-hover);
 }
+
+/* ---------- Decyzja fabularna w oknie transmisji ---------- */
+.transmission__decision {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top-width: 1px;
+    border-top-color: var(--panel-border);
+}
+
+.transmission__question {
+    font-size: 18px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 10px;
+}
+
+.transmission__choices {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.transmission__choice {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 6px;
+}
+
+.transmission__choice-btn {
+    height: 46px;
+    font-size: 16px;
+    white-space: normal;
+}
+
+.transmission__choice-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    white-space: normal;
+    margin-top: 6px;
+}
+
+/* ---------- Sekcje dokładane do panelu budynku (BuildingPanelExtensions) ---------- */
+.building-panel__extras {
+    flex-shrink: 1;
+}
+
+.building-extra {
+    margin-top: 8px;
+}
+
+.building-extra__text {
+    font-size: 14px;
+    color: var(--text-dim);
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.building-extra__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.building-extra__btn {
+    height: 38px;
+    margin: 3px 6px 3px 0;
+    padding: 0 10px;
+    white-space: normal;
+}
+
+/* ---------- Poparcie Ziemi i Fundusze (górny pasek) ---------- */
+.program {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 10px;
+}
+
+.program__chip {
+    padding: 2px 8px;
+    margin-left: 6px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.06);
+    font-size: 14px;
+}

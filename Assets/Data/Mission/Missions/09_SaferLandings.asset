@@ -29,3 +29,4 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 

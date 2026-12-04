@@ -76,6 +76,8 @@ namespace MarsColony.UI
         private HudBuildingPanel buildingPanel;
         private HudTasksPanel tasksPanel;
         private HudTransmission transmission;
+        private VisualElement programBox;
+        private Label programSupport, programFunds;
         private Label toast;
         private Button musicButton;
         private float toastHideTime;
@@ -106,6 +108,9 @@ namespace MarsColony.UI
             });
 
             transmission = new HudTransmission(root, story, menus);
+            programBox = root.Q("program");
+            programSupport = root.Q<Label>("program-support");
+            programFunds = root.Q<Label>("program-funds");
 
             musicButton = root.Q<Button>("music-toggle");
             if (musicButton != null)
@@ -134,6 +139,21 @@ namespace MarsColony.UI
 
             panel = root.panel;
             UiHitTest.RegisterPanel(panel);
+        }
+
+        /// <summary>Poparcie Ziemi i Fundusze na górnym pasku (pojawiają się w aktach IV i V).</summary>
+        private void RefreshProgram()
+        {
+            var program = MarsColony.Progress.ColonyProgram.Instance;
+            if (programBox == null) return;
+            bool show = program != null && program.SupportVisible;
+            programBox.EnableInClassList("hidden", !show);
+            if (!show) return;
+            int support = Mathf.RoundToInt(program.Support);
+            programSupport.text = $"Poparcie Ziemi {support}%";
+            programSupport.style.color = support < 30 ? new Color(1f, 0.45f, 0.4f) : support > 70 ? new Color(0.55f, 0.9f, 0.55f) : Color.white;
+            programFunds.EnableInClassList("hidden", !program.FundsVisible);
+            programFunds.text = $"Fundusze {TextFormat.Number(program.Funds)} mln";
         }
 
         private readonly Dictionary<ResourceDefinition, float> overflowShownAt = new Dictionary<ResourceDefinition, float>();
@@ -213,6 +233,7 @@ namespace MarsColony.UI
             if (Time.unscaledTime < nextRefreshTime) return;
             nextRefreshTime = Time.unscaledTime + refreshInterval;
             topBar.Refresh();
+            RefreshProgram();
             if (musicButton != null && audioManager != null) musicButton.EnableInClassList("music-btn--muted", audioManager.MusicMuted);
             warnings.Refresh();
             crewPanel.Refresh();

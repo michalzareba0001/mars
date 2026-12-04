@@ -21,7 +21,11 @@ namespace MarsColony.Mission
         /// <summary>Dostawa o danym numerze wylądowała i jej kontener jest rozładowany.</summary>
         DeliveryUnloaded,
         /// <summary>Produkcja zasobu pokrywa zużycie (bilans na sol co najmniej „amount”, np. 0 = na zero).</summary>
-        ResourceBalanceAtLeast
+        ResourceBalanceAtLeast,
+        /// <summary>Licznik postępu („key”, np. drones, sectors, guests) co najmniej „amount” – ProgressCounters.</summary>
+        CounterAtLeast,
+        /// <summary>Padł sygnał fabularny „key” (np. fire_out, life1) – StoryManager.RaiseSignal.</summary>
+        SignalRaised
     }
 
     /// <summary>Jeden cel misji (dane).</summary>
@@ -50,6 +54,10 @@ namespace MarsColony.Mission
 
         [Header("DeliveryArrived / DeliveryUnloaded")]
         [Min(1)] public int deliveryNumber;
+
+        [Header("CounterAtLeast / SignalRaised (amount = próg licznika)")]
+        [Tooltip("Nazwa licznika albo sygnału, np. drones, sectors, expeditions, research, guests, fire_out")]
+        public string key;
     }
 
     /// <summary>

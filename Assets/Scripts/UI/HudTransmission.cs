@@ -33,6 +33,10 @@ namespace MarsColony.UI
         private readonly Label actNumber;
         private readonly Label actTitle;
         private readonly Label actIntro;
+        private readonly VisualElement decision;
+        private readonly Label question;
+        private readonly Button choiceA, choiceB;
+        private readonly Label choiceADesc, choiceBDesc;
 
         private string fullText = "";
         private float shownChars;
@@ -55,7 +59,21 @@ namespace MarsColony.UI
             actNumber = root.Q<Label>("act-card-number");
             actTitle = root.Q<Label>("act-card-title");
             actIntro = root.Q<Label>("act-card-intro");
+            decision = root.Q("transmission-decision");
+            question = root.Q<Label>("transmission-question");
+            choiceA = root.Q<Button>("transmission-choice-a");
+            choiceB = root.Q<Button>("transmission-choice-b");
+            choiceADesc = root.Q<Label>("transmission-choice-a-desc");
+            choiceBDesc = root.Q<Label>("transmission-choice-b-desc");
             if (overlay == null) return;
+
+            if (decision != null)
+            {
+                choiceA.focusable = false;
+                choiceB.focusable = false;
+                choiceA.clicked += () => Choose(0);
+                choiceB.clicked += () => Choose(1);
+            }
 
             if (actCard != null)
             {
@@ -109,6 +127,13 @@ namespace MarsColony.UI
 
         private bool IsTyping => shownChars < fullText.Length;
 
+        private void Choose(int option)
+        {
+            if (story == null || !story.AwaitingDecision || IsTyping) return;
+            GameSounds.Play(GameSound.Click);
+            story.Choose(option);
+        }
+
         private void Continue()
         {
             if (story == null || !story.IsShowing) return;
@@ -126,6 +151,8 @@ namespace MarsColony.UI
         private void Show()
         {
             if (overlay == null) return;
+            if (decision != null) decision.EnableInClassList("hidden", true);
+            next.EnableInClassList("hidden", false);
             ActDefinition act = story != null ? story.CurrentAct : null;
             if (actCard != null) actCard.EnableInClassList("hidden", act == null);
             if (act != null)
@@ -172,6 +199,19 @@ namespace MarsColony.UI
         {
             bool last = story.LineIndex + 1 >= story.LineCount;
             next.text = IsTyping ? "Pokaż całość" : last ? "Odebrano" : "Dalej ▸";
+
+            // Decyzja: po wpisaniu ostatniej wypowiedzi zamiast „Odebrano” – dwa wybory.
+            bool choosing = story.AwaitingDecision && !IsTyping;
+            next.EnableInClassList("hidden", choosing);
+            if (decision == null) return;
+            decision.EnableInClassList("hidden", !choosing);
+            if (!choosing) return;
+            DecisionDefinition d = story.Current.Decision;
+            question.text = story.FormatText(d.Question);
+            choiceA.text = d.OptionA.label;
+            choiceB.text = d.OptionB.label;
+            choiceADesc.text = story.FormatText(d.OptionA.description);
+            choiceBDesc.text = story.FormatText(d.OptionB.description);
         }
     }
 }

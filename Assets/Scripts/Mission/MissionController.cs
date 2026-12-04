@@ -119,6 +119,19 @@ namespace MarsColony.Mission
                     string balanceUnit = spec.resource != null ? spec.resource.Unit : "";
                     result.Progress = $"{(balance >= 0f ? "+" : "")}{TextFormat.Number(balance)} {balanceUnit}/sol";
                     break;
+                case ObjectiveType.CounterAtLeast:
+                    float counter = ProgressCounters.Get(spec.key);
+                    float target = Mathf.Max(1f, spec.amount);
+                    result.Met = counter >= target;
+                    result.Label = Label(spec, spec.key);
+                    result.Progress = $"{TextFormat.Number(Mathf.Min(counter, target))}/{TextFormat.Number(target)}";
+                    break;
+                case ObjectiveType.SignalRaised:
+                    var story = StoryManager.Instance;
+                    result.Met = story != null && story.HasSignal(spec.key);
+                    result.Label = Label(spec, spec.key);
+                    result.Progress = result.Met ? "gotowe" : "";
+                    break;
                 case ObjectiveType.WreckSalvaged:
                     Salvageable wreck = null;
                     foreach (Salvageable item in Salvageable.Active)

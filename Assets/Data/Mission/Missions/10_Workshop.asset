@@ -29,6 +29,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 0
     label: "Gara\u017C \u0142azik\xF3w"
     optional: 0
@@ -40,6 +41,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 0
     label: Laboratorium
     optional: 0
@@ -51,6 +53,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 0
     label: "Fabryka robot\xF3w"
     optional: 0
@@ -62,3 +65,4 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 

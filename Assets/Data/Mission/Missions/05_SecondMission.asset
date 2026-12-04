@@ -29,6 +29,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 3
     label: 
     optional: 1
@@ -40,6 +41,7 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 
   - type: 2
     label: Przylot drugiej misji
     optional: 0
@@ -51,3 +53,4 @@ MonoBehaviour:
     resource: {fileID: 0}
     amount: 0
     deliveryNumber: 1
+    key: 

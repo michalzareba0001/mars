@@ -79,6 +79,16 @@ klik otwiera panel bazy jak rakieta; wymaga warsztatu i kuchni. **Kosmoport** �
 (kabel + rura, zużywa prąd i wodę); duży statek (od 6 osób, `Large Ship Crew`) ląduje tylko na nim, bez niego – obok bazy
 z ryzykiem jak bez lądowiska; zwykłe dostawy wolą lądowisko. Nowe cele misji: „Rozładunek” (kontener dostawy pusty)
 i „Produkcja pokrywa zużycie” (bilans zasobu na sol ≥ 0).
+
+**Akt IV – jak działa (wdrożone):** od aktu IV na górnym pasku jest **poparcie Ziemi** (start 60%; + udane lądowania,
+odkrycia, narodziny; − katastrofy, śmierci; powoli wraca do 50%), od aktu V **Fundusze**. Mapa ma 8×8 sektorów (po 24 pola).
+**Stacja dronów** (Produkcja, wymaga centrum badań) buduje drony (2 na stację, +1 na poziom) – same lecą nad najbliższy
+niezbadany sektor, krążą nad nim 6 h gry i odsłaniają znaleziska (dziwne skały, meteoryty, złoże diamentów, złoże aresytu;
+jaskinia czeka na trzęsienie w akcie VI). **Garaż łazików poz. 2** buduje łazik ekspedycyjny – w panelu garażu wysyłasz go
+do odkrytego znaleziska, pracuje tam 10 h i wraca z próbką. **Laboratorium astrobiologiczne** (segment bazy, obsada 1–2) bada
+próbki; dziwna skała = ślad życia #1 i decyzja D2. **Decyzje** pojawiają się w oknie transmisji jako dwa przyciski (D1 przy
+katastrofie ARES-2: pomnik z rufy → −40% materiałów z wraku, +0,5 morale/sol). Nowe cele misji: licznik (drony, sektory,
+wyprawy, badania…) i sygnał fabularny.
 | IV · Tajemnice Marsa | 210–300 | 19–24 | Centrum badań, drony i skany, łazik ekspedycyjny, ślad życia, diamenty i nowy pierwiastek; poparcie Ziemi |
 | V · Rachunek | 300–390 | 25–30 | Duża rakieta – wybuch zbiornika paliwa przy rozładunku; Fundusze, wiertnia, szlifiernia, eksport, hotel |
 | VI · Niespokojna planeta | 390–480 | 31–36 | Transport z dalekich złóż, trzęsienia ziemi (częstsze przy wierceniach), stacja sejsmiczna, jaskinia lawowa |
