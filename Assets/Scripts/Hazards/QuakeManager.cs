@@ -164,6 +164,7 @@ namespace MarsColony.Hazards
             {
                 if (m == null || m.IsRocket || m.IsBroken) continue;
                 float chance = reinforced.Contains(m) ? reinforcedDamageChance : damageChance;
+                if (MarsColony.Domes.DomeManager.Instance != null) chance *= MarsColony.Domes.DomeManager.Instance.QuakeFactor(m);
                 if (UnityEngine.Random.value >= chance) continue;
                 m.BreakDown(UnityEngine.Random.Range(repairHours.x, repairHours.y));
                 damaged.Add(m.Definition.DisplayName);

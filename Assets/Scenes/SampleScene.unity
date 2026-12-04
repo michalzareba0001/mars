@@ -864,6 +864,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a9949402a3d335e1592f4e7ef990e67b, type: 2}
   - {fileID: 11400000, guid: 832963955f561089ba19e909ddc34f4d, type: 2}
   - {fileID: 11400000, guid: 6343cd17a341b2e2c8032896a39071d8, type: 2}
+  - {fileID: 11400000, guid: eca5e82670c485a88b65af9bd70fe55f, type: 2}
+  - {fileID: 11400000, guid: f20873635d6484275a191420d9aecee1, type: 2}
+  - {fileID: 11400000, guid: dfc4ba3f6b7d0927cbd628819b87cf05, type: 2}
+  - {fileID: 11400000, guid: a796fbbd88702f2a4ad9eb325c8e51b7, type: 2}
+  - {fileID: 11400000, guid: 39b6fa790388795a18e6e9d306c1e061, type: 2}
+  - {fileID: 11400000, guid: d4126366dcce8a628aa6ad702d2abb27, type: 2}
+  - {fileID: 11400000, guid: b067ddd0b0b0b452e9521f4f68eadd94, type: 2}
+  - {fileID: 11400000, guid: 633fcbe200dfae2e0b8a5e7d6e6869ee, type: 2}
+  - {fileID: 11400000, guid: c3816f5dba010929e91f2fc9c5df84fb, type: 2}
 --- !u!4 &496219573
 Transform:
   m_ObjectHideFlags: 0
@@ -943,6 +952,8 @@ GameObject:
   - component: {fileID: 539723953}
   - component: {fileID: 539723952}
   - component: {fileID: 539723954}
+  - component: {fileID: 539723956}
+  - component: {fileID: 539723955}
   m_Layer: 0
   m_Name: Program
   m_TagString: Untagged
@@ -992,6 +1003,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Progress.StoryWorld
   memorialPrefab: {fileID: 5087255755938959242, guid: e4033c5eff30ce9008183174afa71f28, type: 3}
   memorialSalvageFactor: 0.6
+--- !u!114 &539723955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539723951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05f107b601ffe6724aff1dd3f343599c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Progress.FinaleManager
+--- !u!114 &539723956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539723951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4df2584558482f9180fa7fc718d84cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Domes.DomeManager
+  lakeAfterSols: 2
+  domeMoralePerSol: 0.5
 --- !u!1 &678690441
 GameObject:
   m_ObjectHideFlags: 0
@@ -1800,6 +1837,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
   - {fileID: 11400000, guid: d001a5e94ad500aec8fd425e6134990d, type: 2}
   - {fileID: 11400000, guid: 7c26dd4e28b9124c0ada88d4088855b0, type: 2}
+  - {fileID: 11400000, guid: 22cd51c24fcf03de186ba73860042e2b, type: 2}
+  - {fileID: 11400000, guid: bc6c148f9dae848a0a4f648aac213eff, type: 2}
+  - {fileID: 11400000, guid: 8ac2507f7bf4e8191ada67cc632b0216, type: 2}
 --- !u!114 &1335167118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2097,6 +2137,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 93320241a6f3a3fb7a79ff30e40ec6ba, type: 2}
   - {fileID: 11400000, guid: 64926a19d878721858ab5b2b12c9dd45, type: 2}
   - {fileID: 11400000, guid: 1c3adad2a1d9ba19b944ba0834a7005e, type: 2}
+  - {fileID: 11400000, guid: 19b8a85ec3671230dbc0d84c9f4ab61c, type: 2}
+  - {fileID: 11400000, guid: 94172221e07c350b39ca0c1f1f7bb610, type: 2}
+  - {fileID: 11400000, guid: 97720b211e313fcddab74567eaa515bc, type: 2}
+  - {fileID: 11400000, guid: 203eb40fc9d3a53e7bb23d5d9517cc97, type: 2}
+  - {fileID: 11400000, guid: 49bda6a326e67c0c996b6ae3d92a2d82, type: 2}
+  - {fileID: 11400000, guid: b50f1c714540688009b638981066dffe, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:

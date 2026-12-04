@@ -12,20 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
   m_Name: 11_Colony
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
-  trigger: 3
+  trigger: 4
   mission: {fileID: 0}
   deliveryNumber: 1
   solsBefore: 0
   sol: 0
-  signal: 
+  signal: endless_mode
   decision: {fileID: 0}
   delaySeconds: 2
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "{us} \u2013 a w\u0142a\u015Bciwie ju\u017C kolonia. Macie pr\u0105d, wod\u0119, jedzenie i w\u0142asne materia\u0142y. Od dzi\u015B to wy decydujecie, jak ro\u015Bnie baza. Dostawy z Ziemi b\u0119d\u0105 przylatywa\u0107 co ok. 90 soli."
+    text: "Tu Ziemia \u2013 wci\u0105\u017C s\u0142uchamy, cho\u0107 ju\u017C nie prowadzimy. Statki b\u0119d\u0105 przylatywa\u0107, p\xF3ki wystarczy Funduszy, a Mars b\u0119dzie was jeszcze zaskakiwa\u0142. Ro\u015Bnijcie dalej, Marsjanie."
     voice: {fileID: 8300000, guid: d15187b95fe452d0c9bcc4fc83261b4c, type: 3}
-    spokenText: 
-  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "M\xF3wi\u0119 w imieniu wszystkich tutaj: jeste\u015Bmy z was dumni. Kontrola Misji, bez odbioru."
-    voice: {fileID: 8300000, guid: 2c164bf3d79c592eda075abd2dccdac8, type: 3}
     spokenText: 

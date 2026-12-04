@@ -78,6 +78,56 @@ namespace MarsColony.EditorTools
                                                     "stała premia do morale (+0,5/sol).", support: 3f, morale: 5f, signal: "d1_memorial"));
 
         // =====================================================================
+        // Akt VII · Pod kopułą + finał
+        // =====================================================================
+
+        private static List<StoryBeat> Act7Beats(StorySpeaker earth, StorySpeaker cfo, StorySpeaker nora, StorySpeaker igor)
+        {
+            return new List<StoryBeat>
+            {
+                OnMission("37_Element", "37_Element", 2f,
+                    L(nora, "Rozgryzłam aresyt! W czystej postaci ma niesamowitą cechę: stopiony z krzemionką daje szkło twardsze od stali, " +
+                            "przezroczyste i odporne na promieniowanie. Wiecie, co to znaczy? Kopuły. Prawdziwe miasto pod niebem."),
+                    L(earth, "Najpierw kopalnia przy złożu i rafineria. Reszta przyjdzie sama.")),
+
+                OnMission("38_Glass", "38_Glass", 1.5f,
+                    L(igor, "Huta szkła będzie gorąca i głośna, ale warto. Pierwsza tafla z marsjańskiego szkła – chcę ją oprawić w ramkę.")),
+
+                OnMission("39_Dome", "39_Dome", 2f,
+                    L(earth, "{us}, inżynierowie z całego świata przysłali projekty. Wybraliśmy jeden: kopuła geodezyjna dwanaście na dwanaście. " +
+                             "Pod nią ludzie będą chodzić bez skafandrów, wśród roślin. To będzie pierwsze miasto poza Ziemią.")),
+
+                OnMission("40_Homes", "40_Homes", 1.5f,
+                    L(earth, "Kopuła stoi – zdjęcia obiegły cały świat. Teraz domy. Nie moduły, nie kajuty – domy, z oknami na ogródek. " +
+                             "Pierwsze rodziny już się pakują.")),
+
+                OnMission("41_Generation", "41_Generation", 1.5f,
+                    L(earth, "Na Marsie dorasta pokolenie, które nigdy nie widziało Ziemi. Potrzebują szkoły – a my, szczerze mówiąc, " +
+                             "chcemy wiedzieć, czego dzieci uczą się na innej planecie.")),
+
+                OnMission("42_Lake", "42_Lake", 2f,
+                    L(nora, "Radar penetracyjny pokazuje coś, na co czekałam całe życie: lód głęboko pod kopułą. Dużo lodu. " +
+                            "A gdzie lód styka się z ciepłem z wnętrza planety, może być woda w stanie ciekłym.")),
+
+                OnSignal("42_LakeLife", "lake_found", 1.5f,
+                    L(nora, "Jest woda. Ciekła, słona, ciepła od skał. I jest w niej… życie. Żywe mikroorganizmy, nie skamieniałości. " +
+                            "Mars nie umarł – po prostu schował się pod ziemią."),
+                    L(earth, "Trzeci ślad życia, i tym razem żywy. Nora, {us} – zmieniliście sposób, w jaki ludzkość patrzy na wszechświat.")),
+
+                OnMission("43_Finale", "43_Finale", 2f,
+                    L(earth, "Zostało ostatnie zadanie programu ARES: kolonia, która nie potrzebuje Ziemi do przetrwania. " +
+                             "Pełne magazyny, plus na każdym zasobie przez miesiąc, domy pod kopułą i pieniądze na koncie."),
+                    L(cfo, "A ja dodam od siebie: pierwszy raz od lat budżet programu jest na plusie. Dzięki wam.")),
+
+                OnSignal("43_Farewell", "finale", 1f,
+                    L(earth, "{us}… a właściwie: Marsjanie. Od dziś jesteście samowystarczalną kolonią. Program ARES kończy swoją misję – " +
+                             "zaczyna się wasza historia."),
+                    L(earth, "Kiedy patrzę na mapę, widzę kopułę, domy, dzieci, które nazywają Marsa domem. Pamiętam dzień, w którym " +
+                             "czworo ludzi wylądowało tam z jedną rakietą. Jestem z was dumna. Kontrola Misji, bez odbioru."))
+            };
+        }
+
+        // =====================================================================
         // Akt VI · Niespokojna planeta + zdarzenia dodatkowe
         // =====================================================================
 

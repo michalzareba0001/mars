@@ -322,9 +322,16 @@ namespace MarsColony.Building
         /// <summary>
         /// Zasób, którego moduł nie może wymienić z bazą, bo brakuje połączenia (null = wszystko podłączone).
         /// </summary>
+        /// <summary>
+        /// Budynek zasilany przez kopułę (stoi w środku podłączonej kopuły) – nie potrzebuje własnych kabli i rur.
+        /// Ustawia to DomeManager (akt VII).
+        /// </summary>
+        public static System.Func<ModuleRuntime, bool> SuppliedByDome;
+
         private ResourceDefinition FindDisconnected(ModuleRuntime module)
         {
             if (networks == null || module.IsBaseSegment) return null;
+            if (SuppliedByDome != null && SuppliedByDome(module)) return null;
             ModuleDefinition def = module.Definition;
             if (def.OverrideConnections)
             {

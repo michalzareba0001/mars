@@ -142,11 +142,13 @@ namespace MarsColony.EditorTools
                         bool upToDate = !force && importer != null && importer.userData == hash;
                         if (!upToDate)
                         {
-                            if (!Synthesize(spoken, voice.Id, path))
+                            // Brak kredytów / zły klucz – po dwóch błędach nie próbujemy dalej, ale nieaktualne nagrania odpinamy.
+                            bool skip = Engine == VoiceEngine.ElevenLabs && failed >= 2;
+                            if (skip || !Synthesize(spoken, voice.Id, path))
                             {
-                                failed++;
-                                // Brak kredytów / zły klucz – dalsze próby tylko by się powtarzały.
-                                if (Engine == VoiceEngine.ElevenLabs && failed >= 2) break;
+                                if (!skip) failed++;
+                                // Stare nagranie mówi inny tekst niż okno – lepiej bez lektora niż z niezgodnym.
+                                line.FindPropertyRelative("voice").objectReferenceValue = null;
                                 continue;
                             }
 

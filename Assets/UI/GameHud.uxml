@@ -218,6 +218,16 @@
         </ui:VisualElement>
 
         <!-- Ekran końca etapu (wygrana / porażka) – na wierzchu, blokuje kliknięcia w grę -->
+        <!-- Finał (akt VII): kolonia samowystarczalna – statystyki i „Graj dalej” -->
+        <ui:VisualElement name="finale-screen" class="end-screen end-screen--victory hidden">
+            <ui:VisualElement class="end-panel panel">
+                <ui:Label text="MARSJANIE" class="end-title" />
+                <ui:Label text="Kolonia jest samowystarczalna. Pierwsze miasto ludzkości poza Ziemią stoi na Marsie – pod kopułą, w której rodzą się dzieci, dla których to jest dom." class="end-reason" />
+                <ui:Label name="finale-stats" class="end-stats" />
+                <ui:Button name="finale-continue" text="Graj dalej" class="btn btn--primary end-restart" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="end-screen" class="end-screen hidden">
             <ui:VisualElement class="end-panel panel">
                 <ui:Label name="end-title" class="end-title" />

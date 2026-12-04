@@ -146,10 +146,10 @@ namespace MarsColony.EditorTools
                     L(ares4, "Lecą ze mną Nora Berg, Leo Martin, Hana Kowalczyk, Omar Haddad i Julia Mazur. Nora wiezie sprzęt do badań " +
                             "próbek – mówi, że Mars ma jej coś do powiedzenia. Przygotujcie kosmoport – widzimy się na dole!")),
 
-                Beat("11_Colony", StoryTrigger.AllMissionsDone, null, 1, 0f, 2f,
-                    L(earth, "{us} – a właściwie już kolonia. Macie prąd, wodę, jedzenie i własne materiały. Od dziś to wy decydujecie, " +
-                            "jak rośnie baza. Dostawy z Ziemi będą przylatywać co ok. 90 soli."),
-                    L(earth, "Mówię w imieniu wszystkich tutaj: jesteśmy z was dumni. Kontrola Misji, bez odbioru."))
+                // Tryb bez końca – po finale i „Graj dalej”.
+                OnSignal("11_Colony", "endless_mode", 2f,
+                    L(earth, "Tu Ziemia – wciąż słuchamy, choć już nie prowadzimy. Statki będą przylatywać, póki wystarczy Funduszy, " +
+                             "a Mars będzie was jeszcze zaskakiwał. Rośnijcie dalej, Marsjanie."))
             };
 
             // Decyzja D1 przy katastrofie ARES-2 (akt II).
@@ -161,6 +161,7 @@ namespace MarsColony.EditorTools
                 "Agencja kosmiczna · Ziemia", new Color(0.95f, 0.85f, 0.4f), true);
             beats.AddRange(Act5Beats(earth, cfo, ares4));
             beats.AddRange(Act6Beats(earth, cfo, nora, ares4));
+            beats.AddRange(Act7Beats(earth, cfo, nora, ares4));
 
             SetupScene(beats);
             AssetDatabase.SaveAssets();

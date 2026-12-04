@@ -192,7 +192,7 @@ ewentualnie dane naukowe (z dronów i laboratoriów, nagradzane Funduszami lub p
 4. Akt IV – drony, skany, znaleziska, poparcie Ziemi, decyzje. ✔ (2026-12-04: misje 19–24, D1 i D2, Nora Berg)
 5. Akt V – Fundusze, diamenty, eksport, hotel, pożar na kosmoporcie. ✔ (2026-12-04: misje 25–30, D3, D4, Henryk Wolski)
 6. Akt VI – trzęsienia, stacja sejsmiczna, logistyka. ✔ (2026-12-04: misje 31–36, D5, zdarzenia dodatkowe)
-7. Akt VII – pierwiastek, szkło, kopuły, domy, finał i tryb bez końca.
+7. Akt VII – pierwiastek, szkło, kopuły, domy, finał i tryb bez końca. ✔ (2026-12-04: misje 37–43, ekran finału, „Graj dalej”)
 
 Każdy krok dzielimy jeszcze na mniejsze, działające kawałki.
 

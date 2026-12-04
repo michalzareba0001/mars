@@ -287,6 +287,12 @@ namespace MarsColony.Building
         [Tooltip("Dworzec (stacja przeładunkowa): wiertnie podłączone torami do bazy wysyłają więcej (premia)")]
         [SerializeField, Min(0f)] private float railBonus;
 
+        [Header("Akt VII – kopuły")]
+        [Tooltip("Kopuła: środek zostaje wolny – można w nim stawiać budynki (domy, odwiert), da się po nim chodzić")]
+        [SerializeField] private bool isDome;
+        [Tooltip("Budynek musi stać pod kopułą (w całości w jej środku)")]
+        [SerializeField] private bool requiresDome;
+
         [Header("Łaziki")]
         [Tooltip("Czy w tym budynku można zbudować łazik (warsztat)")]
         [SerializeField] private bool buildsRovers;
@@ -417,6 +423,8 @@ namespace MarsColony.Building
         public float HaulBuffer => haulBuffer;
         public float SeismicWarningHours => seismicWarningHours;
         public float RailBonus => railBonus;
+        public bool IsDome => isDome;
+        public bool RequiresDome => requiresDome;
         public bool BuildsRobots => buildsRobots;
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;

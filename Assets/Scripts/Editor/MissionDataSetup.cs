@@ -161,6 +161,7 @@ namespace MarsColony.EditorTools
             MissionDefinition[] act4 = Act4Missions();
             MissionDefinition[] act5 = Act5Missions();
             MissionDefinition[] act6 = Act6Missions();
+            MissionDefinition[] act7 = Act7Missions();
 
             // ---------- Akt III · Rozbudowa ----------
             MissionDefinition firstDelivery = Mission("13_FirstDelivery", "Pierwsza dostawa",
@@ -209,7 +210,8 @@ namespace MarsColony.EditorTools
                                               firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six,
                                               act4[0], act4[1], act4[2], act4[3], act4[4], act4[5],
                                               act5[0], act5[1], act5[2], act5[3], act5[4], act5[5],
-                                              act6[0], act6[1], act6[2], act6[3], act6[4], act6[5] };
+                                              act6[0], act6[1], act6[2], act6[3], act6[4], act6[5],
+                                              act7[0], act7[1], act7[2], act7[3], act7[4], act7[5], act7[6] };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -232,11 +234,13 @@ namespace MarsColony.EditorTools
             foreach (MissionDefinition other in act4) SetControls(other, "", "");
             foreach (MissionDefinition other in act5) SetControls(other, "", "");
             foreach (MissionDefinition other in act6) SetControls(other, "", "");
+            foreach (MissionDefinition other in act7) SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
             SetAct(acts[2], firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six);
             SetAct(acts[3], act4);
             SetAct(acts[4], act5);
             SetAct(acts[5], act6);
+            SetAct(acts[6], act7);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");
@@ -420,6 +424,50 @@ namespace MarsColony.EditorTools
 
         private static ObjectiveSpec Signal(string key, string label) =>
             new ObjectiveSpec { type = ObjectiveType.SignalRaised, key = key, count = 1, label = label };
+
+        /// <summary>Akt VII · Pod kopułą (misje 37–43, finał).</summary>
+        private static MissionDefinition[] Act7Missions()
+        {
+            ObjectiveSpec firstBirth = Signal("first_birth", "Pierwsze dziecko urodzone na Marsie");
+            firstBirth.optional = true;
+            return new[]
+            {
+                Mission("37_Element", "Nowy pierwiastek",
+                    "Postaw kopalnię aresytu przy odkrytym złożu nieznanego pierwiastka (drony) i dowieź rudę do bazy. " +
+                    "Rafineria (segment bazy, obsada) oczyści ją na czysty aresyt.",
+                    Build("ElementDrill", 1, true, ""),
+                    Build("Refinery", 1, false, ""),
+                    new ObjectiveSpec { type = ObjectiveType.ResourceAtLeast, resource = Res("Aresyt"), amount = 3f, count = 1 }),
+                Mission("38_Glass", "Szkło z Marsa",
+                    "Zbuduj hutę szkła (segment bazy, obsada) – z aresytu i materiałów wytopi szkło kopułowe. " +
+                    "Na pierwszą kopułę potrzeba 20 tafli.",
+                    Build("Glassworks", 1, false, ""),
+                    new ObjectiveSpec { type = ObjectiveType.ResourceAtLeast, resource = Res("Glass"), amount = 20f, count = 1 }),
+                Mission("39_Dome", "Pierwsza kopuła",
+                    "Postaw kopułę (Budowa → Załoga, 12×12 pól) na płaskim terenie i podłącz ją kablem i rurą. " +
+                    "W jej środku zbudujesz domy – bez skafandrów i bezpieczniej przy wstrząsach.",
+                    Build("Dome", 1, true, "")),
+                Mission("40_Homes", "Dom",
+                    "Zbuduj trzy domy pod kopułą (każdy dla 6 osób). Pierwsze rodziny przeprowadzą się z ciasnych modułów do prawdziwych domów.",
+                    Counter("houses_in_dome", 3, "Domy pod kopułą")),
+                Mission("41_Generation", "Nowe pokolenie",
+                    "Kolonia to już miasto – dzieci potrzebują szkoły. Zbuduj szkołę (segment bazy).",
+                    Build("School", 1, false, ""),
+                    firstBirth),
+                Mission("42_Lake", "Podziemne jezioro",
+                    "Radar pokazuje lód głęboko pod kopułą. Postaw głęboki odwiert pod kopułą (prąd i wodę dostaje z kopuły) – " +
+                    "po kilku solach wiercenia trafi na wodę.",
+                    Build("DeepWell", 1, false, ""),
+                    Signal("lake_found", "Podziemne jezioro")),
+                Mission("43_Finale", "Marsjanie",
+                    "Ostatni krok: samowystarczalne miasto. Co najmniej 25 mieszkańców, jedzenie, woda, tlen i prąd na plusie przez 30 soli " +
+                    "z rzędu, trzy domy pod kopułą i Fundusze na plusie.",
+                    Counter("population", 25, "Mieszkańcy"),
+                    Counter("self_sufficient_sols", 30, "Soli samowystarczalności z rzędu"),
+                    Counter("houses_in_dome", 3, "Domy pod kopułą"),
+                    Counter("funds", 1, "Fundusze na plusie (mln)"))
+            };
+        }
 
         /// <summary>Akt VI · Niespokojna planeta (misje 31–36).</summary>
         private static MissionDefinition[] Act6Missions()

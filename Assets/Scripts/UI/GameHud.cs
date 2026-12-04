@@ -77,6 +77,8 @@ namespace MarsColony.UI
         private HudTasksPanel tasksPanel;
         private HudTransmission transmission;
         private VisualElement programBox;
+        private VisualElement finaleScreen;
+        private Label finaleStats;
         private Label programSupport, programFunds;
         private Label toast;
         private Button musicButton;
@@ -108,6 +110,11 @@ namespace MarsColony.UI
             });
 
             transmission = new HudTransmission(root, story, menus);
+            finaleScreen = root.Q("finale-screen");
+            finaleStats = root.Q<Label>("finale-stats");
+            Button finaleContinue = root.Q<Button>("finale-continue");
+            if (finaleContinue != null)
+                finaleContinue.clicked += () => MarsColony.Progress.FinaleManager.Instance?.ContinuePlaying();
             programBox = root.Q("program");
             programSupport = root.Q<Label>("program-support");
             programFunds = root.Q<Label>("program-funds");
@@ -139,6 +146,16 @@ namespace MarsColony.UI
 
             panel = root.panel;
             UiHitTest.RegisterPanel(panel);
+        }
+
+        /// <summary>Ekran zakończenia (finał aktu VII) – pokazuje go FinaleManager, „Graj dalej” go zamyka.</summary>
+        private void RefreshFinale()
+        {
+            var finale = MarsColony.Progress.FinaleManager.Instance;
+            if (finaleScreen == null) return;
+            bool show = finale != null && finale.ScreenRequested;
+            finaleScreen.EnableInClassList("hidden", !show);
+            if (show && finaleStats != null) finaleStats.text = finale.Stats();
         }
 
         /// <summary>Poparcie Ziemi i Fundusze na górnym pasku (pojawiają się w aktach IV i V).</summary>
@@ -234,6 +251,7 @@ namespace MarsColony.UI
             nextRefreshTime = Time.unscaledTime + refreshInterval;
             topBar.Refresh();
             RefreshProgram();
+            RefreshFinale();
             if (musicButton != null && audioManager != null) musicButton.EnableInClassList("music-btn--muted", audioManager.MusicMuted);
             warnings.Refresh();
             crewPanel.Refresh();

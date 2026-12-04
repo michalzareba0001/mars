@@ -109,6 +109,13 @@ decyzja D5 ×2 albo ×0,5); uszkadzają losowe budynki (30%, wzmocnione 5%), ran
 trzęsieniu). **Zdarzenia dodatkowe**: koniunkcja słoneczna (sol ~420–470, 14 soli bez transmisji), burza słoneczna (od sol 220,
 co 90–150 soli: wszyscy do środka, promieniowanie na zewnątrz), meteoryty (od sol 160, co 120–200 soli), pierwsze dziecko
 i rocznica katastrofy ARES-2 (transmisje).
+
+**Akt VII – jak działa (wdrożone):** **wiertnia pierwiastka** przy złożu aresytu daje rudę, **rafineria** robi z niej aresyt,
+**huta szkła** – szkło. **Kopuła** (12×12, szkło + aresyt) to osłonięte wnętrze: budynki w środku nie potrzebują kabli ani rur
+(zasila je kopuła podłączona do bazy), trzęsienia uszkadzają je o połowę rzadziej, a mieszkańcy mają lepsze morale.
+Tylko pod kopułą stawia się **domy** (6 łóżek) i **głęboki odwiert** (40 wody/sol; po 2 solach pracy odkrywa podziemne jezioro –
+finał wątku życia). **Finał** (misja 43): 25 mieszkańców, 30 soli samowystarczalności (jedzenie, woda, tlen i energia na plusie),
+3 domy pod kopułą i dodatnie Fundusze → pożegnanie Ziemi, ekran podsumowania ze statystykami i przycisk „Graj dalej” (gra bez końca).
 | IV · Tajemnice Marsa | 210–300 | 19–24 | Centrum badań, drony i skany, łazik ekspedycyjny, ślad życia, diamenty i nowy pierwiastek; poparcie Ziemi |
 | V · Rachunek | 300–390 | 25–30 | Duża rakieta – wybuch zbiornika paliwa przy rozładunku; Fundusze, wiertnia, szlifiernia, eksport, hotel |
 | VI · Niespokojna planeta | 390–480 | 31–36 | Transport z dalekich złóż, trzęsienia ziemi (częstsze przy wierceniach), stacja sejsmiczna, jaskinia lawowa |

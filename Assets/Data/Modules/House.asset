@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: House
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Dom
+  description: "Prawdziwy dom pod kopu\u0142\u0105: pokoje dla rodziny (6 os\xF3b), okna na ogr\xF3dek. Stawia si\u0119 go tylko pod kopu\u0142\u0105."
+  footprint: {x: 3, y: 3}
+  placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
+  category: 3
+  requirements:
+  - module: {fileID: 11400000, guid: 203eb40fc9d3a53e7bb23d5d9517cc97, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: a4075fcc81bc2c1a283169260be26f3a, type: 3}
+  lockedIcon: {fileID: 2800000, guid: 62bbeadc4a4cef512b9a41c01af7e977, type: 3}
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 2367676093054409112, guid: 5a3c6f2184ac8c7c2aa19f2bf146c16f, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 8
+  - resource: {fileID: 11400000, guid: 8ac2507f7bf4e8191ada67cc632b0216, type: 2}
+    amount: 4
+  production: []
+  consumption: []
+  storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostProvider: {fileID: 0}
+  boostMultiplier: 1
+  priority: 50
+  productionDelaySols: 0
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 24
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 6
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  stormAlarmHours: 0
+  moraleAuraPerSol: 0.2
+  restBonus: 0
+  childGrowthBonus: 0
+  researchCenter: 0
+  stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 1
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades: []
+  activities:
+  - activity: {fileID: 11400000, guid: 71b30f8981c63dcfbaa80d6fb4d771d1, type: 2}
+    quality: 1.3
+    label: "\u015Bpi w domu"
+    needCap: 0
+    usersPerLevel: 0

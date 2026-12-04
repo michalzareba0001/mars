@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: Refinery
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Rafineria aresytu
+  description: "Segment bazy z kolumnami destylacyjnymi. Obsada oczyszcza rud\u0119 aresytu \u2013 z czystego pierwiastka huta zrobi wytrzyma\u0142e, przezroczyste szk\u0142o."
+  footprint: {x: 4, y: 4}
+  placement: 0
+  connectorsPerSide: 1
+  colonyCenter: 0
+  category: 4
+  requirements:
+  - module: {fileID: 11400000, guid: 19b8a85ec3671230dbc0d84c9f4ab61c, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: d5fbb41d173fd713cbaaadbbbcb41ac3, type: 3}
+  lockedIcon: {fileID: 2800000, guid: d56aae4518e21d98fb3232e53e5c6ed0, type: 3}
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 8118623086468773036, guid: 1ce0dc977796afc0e93369ec08246e39, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 14
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 6
+  production:
+  - resource: {fileID: 11400000, guid: bc6c148f9dae848a0a4f648aac213eff, type: 2}
+    amount: 0.5
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 6
+  - resource: {fileID: 11400000, guid: 22cd51c24fcf03de186ba73860042e2b, type: 2}
+    amount: 1
+  storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostProvider: {fileID: 0}
+  boostMultiplier: 1
+  priority: 50
+  productionDelaySols: 0
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 30
+  careHoursPerSol: 0
+  maxWorkers: 2
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  stormAlarmHours: 0
+  moraleAuraPerSol: 0
+  restBonus: 0
+  childGrowthBonus: 0
+  researchCenter: 0
+  stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades: []
+  activities: []
