@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 35_Reinforce
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Wzmocnienia
+  act: {fileID: 11400000, guid: b39ffafcd84bbb2fcbd77f6d0868c492, type: 2}
+  hint: "Wzmocnij konstrukcj\u0119 najwa\u017Cniejszych budynk\xF3w (przycisk w panelu budynku) \u2013 wzmocnione rzadko psuj\u0105 si\u0119 przy wstrz\u0105sach. Zacznij od centrum, sypialni, szklarni i generator\xF3w."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 7
+    label: Wzmocnione budynki
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 5
+    deliveryNumber: 1
+    key: reinforced

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 35_Reinforce
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: d8e5cddafb4d2316badcc66d3a387ef4, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 11400000, guid: 1229a122077f964dd9096253b2adda64, type: 2}
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Analiza jest jednoznaczna: im wi\u0119cej wiercimy, tym cz\u0119\u015Bciej ziemia dr\u017Cy. Wzmocnijcie najwa\u017Cniejsze budynki."
+    voice: {fileID: 8300000, guid: 72b4c3c2964efa79ab190a8830fbc806, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
+    text: "A ja musz\u0119 zapyta\u0107 wprost: wiercimy dalej pe\u0142n\u0105 moc\u0105, czy zwalniamy? Od tego zale\u017C\u0105 pieni\u0105dze \u2013 i wasze bezpiecze\u0144stwo."
+    voice: {fileID: 8300000, guid: df01b185689819fe0a9ce7a2da1f4261, type: 3}
+    spokenText: 

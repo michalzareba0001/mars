@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 31_FarTransport
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 08c325af1aeed00fb89e2bd8556b2b1d, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
+    text: "Eksport dzia\u0142a, ale nasi geolodzy maj\u0105 k\u0142opot: najlepsze z\u0142o\u017Ca le\u017C\u0105 daleko od bazy. Winda wiertni dowozi ledwie cz\u0119\u015B\u0107 urobku."
+    voice: {fileID: 8300000, guid: 966edef9bde6fce14873512276749ef4, type: 3}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
+    text: "Mamy trzy wyj\u015Bcia. Drony \u2013 nosz\u0105 ma\u0142o, ale lataj\u0105 same. \u0141azik \u2013 zabierze wi\u0119cej, tylko trzeba go wysy\u0142a\u0107. Albo kolej: droga w budowie, ale potem wozi wszystko sama. Wybierzcie, co wam pasuje."
+    voice: {fileID: 8300000, guid: df1fb3db3c29c75f99773138131f1878, type: 3}
+    spokenText: 

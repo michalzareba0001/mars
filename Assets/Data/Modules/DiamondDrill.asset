@@ -35,16 +35,14 @@ MonoBehaviour:
     amount: 15
   - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
     amount: 6
-  production:
-  - resource: {fileID: 11400000, guid: d001a5e94ad500aec8fd425e6134990d, type: 2}
-    amount: 1.2
+  production: []
   consumption:
   - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 8
   storage: []
   recipes: []
   railPartners: []
-  optionalConnections: 
+  optionalConnections: 03000000i
   boostProvider: {fileID: 0}
   boostMultiplier: 1
   priority: 50
@@ -77,6 +75,11 @@ MonoBehaviour:
   requiredFind: 2
   requiredFindRadius: 6
   guestCapacity: 0
+  haulRate: 1.2
+  haulProduct: {fileID: 11400000, guid: d001a5e94ad500aec8fd425e6134990d, type: 2}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0

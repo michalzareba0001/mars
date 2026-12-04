@@ -135,8 +135,12 @@ namespace MarsColony.Mission
         private bool IsMenuOpen => menus != null && menus.IsOpen;
 
         /// <summary>Nie w trakcie lądowania, scenek z przylotem statku, menu ani po końcu gry.</summary>
+        /// <summary>Koniunkcja słoneczna: Słońce między Marsem a Ziemią – brak łączności, transmisje czekają.</summary>
+        public bool CommsBlackout { get; set; }
+
         private bool CanShow()
         {
+            if (CommsBlackout) return false;
             if (mission.IsOver || IsMenuOpen || clock.IsFrozen) return false;
             if (crew.Members.Count == 0 || (landing != null && !landing.IsFinished)) return false;
             return !deliveries.ShipInProgress;

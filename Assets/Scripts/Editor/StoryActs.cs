@@ -78,6 +78,83 @@ namespace MarsColony.EditorTools
                                                     "stała premia do morale (+0,5/sol).", support: 3f, morale: 5f, signal: "d1_memorial"));
 
         // =====================================================================
+        // Akt VI · Niespokojna planeta + zdarzenia dodatkowe
+        // =====================================================================
+
+        private static List<StoryBeat> Act6Beats(StorySpeaker earth, StorySpeaker cfo, StorySpeaker nora, StorySpeaker igor)
+        {
+            DecisionDefinition d5 = Decision("D5",
+                "Jak wiercić dalej?",
+                new Choice("Wiercić pełną mocą", "Wiertnie dają o połowę więcej urobku (więcej Funduszy z eksportu), " +
+                                                  "ale trzęsienia przychodzą dwa razy częściej."),
+                new Choice("Ograniczyć wiercenia", "Trzęsienia o połowę rzadziej, ale wiertnie dają tylko 70% urobku (mniej Funduszy).",
+                    support: 2f));
+
+            return new List<StoryBeat>
+            {
+                OnMission("31_FarTransport", "31_FarTransport", 2f,
+                    L(cfo, "Eksport działa, ale nasi geolodzy mają kłopot: najlepsze złoża leżą daleko od bazy. Winda wiertni dowozi ledwie część urobku."),
+                    L(igor, "Mamy trzy wyjścia. Drony – noszą mało, ale latają same. Łazik – zabierze więcej, tylko trzeba go wysyłać. " +
+                            "Albo kolej: droga w budowie, ale potem wozi wszystko sama. Wybierzcie, co wam pasuje.")),
+
+                OnSignal("31_FirstHaul", "far_delivery_first", 1f,
+                    L(igor, "Pierwszy ładunek z dalekiej wiertni jest w magazynie. Tak trzymać – każdy kilogram to pieniądze dla programu.")),
+
+                OnMission("32_Station", "32_Station", 1.5f,
+                    L(igor, "Jeśli stawiamy na kolej, potrzebny jest dworzec – suwnica, kontenery, porządny przeładunek. " +
+                            "Wtedy pociąg z wiertni przywiezie o połowę więcej.")),
+
+                OnMission("33_Quake", "33_Quake", 2f,
+                    L(nora, "Mam dziwne odczyty z sejsmometrów. Od kiedy wiercimy głęboko, grunt drga coraz częściej. " +
+                            "To może nic, ale wolałabym, żeby nikt nie chodził daleko od bazy.")),
+
+                OnSignal("33_QuakeHit", "quake_first", 1f,
+                    L(earth, "{us}, wszyscy cali? Nasze sejsmografy na orbicie też to zarejestrowały – pierwsze silne trzęsienie Marsa, " +
+                             "jakie widziała ludzkość. Sprawdźcie budynki i naprawcie szkody.")),
+
+                OnMission("34_Seismic", "34_Seismic", 1.5f,
+                    L(nora, "Jeśli Mars się budzi, musimy go słuchać. Stacja sejsmiczna wyczuje wstrząs kilka godzin wcześniej – " +
+                            "zdążymy schować ludzi.")),
+
+                WithDecision(OnMission("35_Reinforce", "35_Reinforce", 2f,
+                    L(earth, "Analiza jest jednoznaczna: im więcej wiercimy, tym częściej ziemia drży. Wzmocnijcie najważniejsze budynki."),
+                    L(cfo, "A ja muszę zapytać wprost: wiercimy dalej pełną mocą, czy zwalniamy? Od tego zależą pieniądze – i wasze bezpieczeństwo.")), d5),
+
+                OnMission("36_Cave", "36_Cave", 2f,
+                    L(nora, "Po ostatnich wstrząsach na zdjęciach z dronów pojawiają się nowe szczeliny. Pod nami są puste przestrzenie – " +
+                            "może tunele po dawnej lawie. Jeśli któryś się otworzy, chcę tam wjechać pierwsza.")),
+
+                OnSignal("36_CaveFound", "cave_found", 1f,
+                    L(nora, "Jest! Zapadlisko odsłoniło wejście do jaskini lawowej. Osłonięte od promieniowania od milionów lat – " +
+                            "jeśli gdziekolwiek przetrwały ślady życia, to właśnie tam. Wysyłajcie łazik!")),
+
+                OnSignal("36_Fossils", "fossils", 1.5f,
+                    L(nora, "Nie mam już wątpliwości. W osadach jaskini są skamieniałe maty mikroorganizmów – całe warstwy. " +
+                            "Mars kiedyś żył. Drugi ślad życia, i tym razem nikt nam tego nie odbierze."),
+                    L(earth, "Nora, cała Ziemia słucha. Gratulacje dla całej kolonii – to odkrycie stulecia.")),
+
+                // ---------- Zdarzenia dodatkowe ----------
+                OnSignal("X_ConjunctionStart", "conjunction_start", 1f,
+                    L(earth, "Za chwilę Słońce stanie dokładnie między Marsem a Ziemią – koniunkcja. Przez ok. dwa tygodnie nie będzie łączności. " +
+                             "Jesteście zdani na siebie. Do usłyszenia po drugiej stronie Słońca.")),
+                OnSignal("X_ConjunctionEnd", "conjunction_end", 1f,
+                    L(earth, "{us}, słyszycie nas? Łączność wróciła! Dwa tygodnie ciszy dłużyły się tu jak rok. Dobrze was znowu widzieć.")),
+                OnSignal("X_SolarStorm", "solar_storm_first", 0.5f,
+                    L(earth, "Rozbłysk klasy X na Słońcu – za chwilę dotrze do was fala promieniowania. Wszyscy do środka bazy, " +
+                             "nikt nie wychodzi, dopóki nie damy znać.")),
+                OnSignal("X_Meteor", "meteor_first", 1f,
+                    L(nora, "Meteoryt! Rzadko, ale się zdarza – Mars ma cienką atmosferę i mało co spala się po drodze. " +
+                            "Jak tylko będzie bezpiecznie, chcę próbkę z krateru.")),
+                OnSignal("X_FirstBirth", "first_birth", 1f,
+                    L(earth, "Właśnie dostaliśmy wiadomość… na Marsie urodziło się dziecko! Pierwszy człowiek, dla którego to jest planeta domowa. " +
+                             "Cała Ziemia świętuje razem z wami.")),
+                OnSignal("X_Anniversary", "ares2_anniversary", 1f,
+                    L(earth, "Mija marsjański rok od katastrofy {them}. Dziś o tej godzinie cała agencja stanęła w ciszy. " +
+                             "Pamiętamy o nich. Wy zbudowaliście to, o czym marzyli."))
+            };
+        }
+
+        // =====================================================================
         // Akt V · Rachunek
         // =====================================================================
 

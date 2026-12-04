@@ -73,6 +73,11 @@ MonoBehaviour:
   requiredFind: -1
   requiredFindRadius: 6
   guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0

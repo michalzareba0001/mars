@@ -39,13 +39,24 @@ namespace MarsColony.Exploration
         private int flowId = -1;
         private int padSlot;
 
+        /// <summary>Tryb transportu: wiertnia, z której dron zabiera urobek (null – skanowanie).</summary>
+        private ModuleRuntime haulDrill;
+        private float cargo;
+        private MarsColony.ResourceSystem.ResourceDefinition cargoProduct;
+        private const float DroneCargo = 0.6f;
+        private const float LoadHours = 1f;
+
         public string StatusText => State switch
         {
+            DroneState.Flying when haulDrill != null => $"leci po urobek: {haulDrill.Definition.DisplayName}",
+            DroneState.Scanning when haulDrill != null => "ładuje urobek",
+            DroneState.Returning when cargo > 0f => $"wiezie {cargo:0.##} {cargoProduct?.Unit} do bazy",
             DroneState.Flying => $"leci nad sektor {manager.SectorName(Sector)}",
             DroneState.Scanning => $"skanuje sektor {manager.SectorName(Sector)} ({Mathf.FloorToInt(ScanProgress01 * 100f)}%)",
             DroneState.Returning => "wraca na stację",
             _ => manager.OutdoorBanned ? "burza – czeka w hangarze"
                 : chargeHours > 0f ? "ładuje baterię"
+                : manager.IsTransportMode(Home) ? "czeka na urobek z wiertni"
                 : manager.AllScanned ? "cała okolica zbadana"
                 : "czeka na stacji"
         };
@@ -113,6 +124,7 @@ namespace MarsColony.Exploration
             {
                 manager.ReleaseSector(Sector);
                 Sector = -1;
+                ReleaseDrill();
                 State = DroneState.Returning;
             }
 
@@ -124,7 +136,31 @@ namespace MarsColony.Exploration
                     else if (!manager.OutdoorBanned && manager.HasPower) TryStartFlight();
                     break;
                 case DroneState.Flying:
+                    if (haulDrill != null)
+                    {
+                        if (MoveTowards(DrillPoint(), true))
+                        {
+                            State = DroneState.Scanning;
+                            scanHours = 0f;
+                        }
+
+                        break;
+                    }
+
                     if (MoveTowards(SectorPoint(), true)) State = DroneState.Scanning;
+                    break;
+                case DroneState.Scanning when haulDrill != null:
+                    // Zawis nad wiertnią i ładuje urobek.
+                    scanHours += hours;
+                    if (scanHours >= LoadHours)
+                    {
+                        var logistics = MarsColony.Logistics.FarTransportManager.Instance;
+                        cargoProduct = haulDrill.Definition.HaulProduct;
+                        cargo = logistics != null ? logistics.Load(haulDrill, DroneCargo) : 0f;
+                        ReleaseDrill();
+                        State = DroneState.Returning;
+                    }
+
                     break;
                 case DroneState.Scanning:
                     Orbit();
@@ -142,6 +178,11 @@ namespace MarsColony.Exploration
                     {
                         State = DroneState.Docked;
                         chargeHours = manager.Settings.RechargeHours;
+                        if (cargo > 0f)
+                        {
+                            MarsColony.Logistics.FarTransportManager.Instance?.Deliver(cargoProduct, cargo, DisplayName);
+                            cargo = 0f;
+                        }
                     }
 
                     break;
@@ -155,12 +196,36 @@ namespace MarsColony.Exploration
 
         private void TryStartFlight()
         {
+            if (manager.IsTransportMode(Home))
+            {
+                var logistics = MarsColony.Logistics.FarTransportManager.Instance;
+                ModuleRuntime drill = logistics != null ? logistics.PickDrill(transform.position, 0.3f) : null;
+                if (drill == null) return;
+                haulDrill = drill;
+                logistics.Claim(drill, true);
+                State = DroneState.Flying;
+                return;
+            }
+
             int sector = manager.PickSector(transform.position);
             if (sector < 0) return;
             Sector = sector;
             scanHours = 0f;
             manager.ClaimSector(sector);
             State = DroneState.Flying;
+        }
+
+        private Vector3 DrillPoint()
+        {
+            Vector3 p = haulDrill.transform.position;
+            p.y = manager.Grid.SurfaceHeight(p.x, p.z) + 4f;
+            return p;
+        }
+
+        private void ReleaseDrill()
+        {
+            if (haulDrill != null) MarsColony.Logistics.FarTransportManager.Instance?.Claim(haulDrill, false);
+            haulDrill = null;
         }
 
         private Vector3 SectorPoint()
@@ -223,6 +288,7 @@ namespace MarsColony.Exploration
         {
             if (manager != null && flowId >= 0) manager.Resources.RemoveFlow(flowId);
             if (manager != null && Sector >= 0) manager.ReleaseSector(Sector);
+            ReleaseDrill();
         }
     }
 }

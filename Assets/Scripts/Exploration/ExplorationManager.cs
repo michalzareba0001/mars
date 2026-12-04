@@ -64,6 +64,10 @@ namespace MarsColony.Exploration
         private readonly Dictionary<ModuleRuntime, float> droneBuilds = new Dictionary<ModuleRuntime, float>();
         private readonly Dictionary<ModuleRuntime, float> roverBuilds = new Dictionary<ModuleRuntime, float>();
         private readonly List<FindKind> samples = new List<FindKind>();
+        /// <summary>Stacje dronów w trybie transportu (drony wożą urobek z wiertni zamiast skanować).</summary>
+        private readonly HashSet<ModuleRuntime> transportStations = new HashSet<ModuleRuntime>();
+
+        public bool IsTransportMode(ModuleRuntime station) => station != null && transportStations.Contains(station);
         private float sampleHours;
         /// <summary>Decyzja D2: sol, kiedy rozstrzyga się „ogłoszone od razu” (fałszywy alarm?) albo „potwierdzone” (-1 = brak).</summary>
         private double d2ResolveSol = -1;
@@ -606,6 +610,13 @@ namespace MarsColony.Exploration
             if (lines.Count == 0) lines.Add("Brak dronów. Dron sam lata skanować sektory i odsłania znaleziska.");
             info.Text = string.Join("\n", lines);
 
+            bool transport = IsTransportMode(station);
+            info.Add(transport ? "Tryb: transport urobku → przełącz na skanowanie" : "Tryb: skanowanie → przełącz na transport urobku", true, () =>
+            {
+                if (!transportStations.Remove(station)) transportStations.Add(station);
+                GameSounds.Play(GameSound.Click);
+            });
+
             bool full = CountHomed(station) + (droneBuilds.ContainsKey(station) ? 1 : 0) >= station.DroneCapacity;
             bool canPay = Resources.CanAfford(settings.DroneCost);
             info.Add($"Zbuduj drona ({CostText(settings.DroneCost)})", !full && !droneBuilds.ContainsKey(station) && canPay, () =>
@@ -661,6 +672,19 @@ namespace MarsColony.Exploration
                     else MessageLog.Post("Nie da się tam dojechać.", 4f);
                 });
                 if (++targets >= 6) break;
+            }
+
+            // Akt VI: kursy po urobek do dalekich wiertni.
+            foreach (ModuleRuntime drill in modules.Modules)
+            {
+                if (!MarsColony.Logistics.FarTransportManager.IsDrill(drill)) continue;
+                var logistics = MarsColony.Logistics.FarTransportManager.Instance;
+                float load = logistics != null ? logistics.Buffer(drill) : 0f;
+                if (load < 0.5f) continue;
+                ModuleRuntime target = drill;
+                info.Add($"Kurs po urobek: {drill.Definition.DisplayName} ({TextFormat.Number(load)} {drill.Definition.HaulProduct.Unit})", !OutdoorBanned,
+                    () => { if (!rover.SendHaul(target)) MessageLog.Post("Nie da się tam dojechać.", 4f); });
+                targets++;
             }
 
             if (targets == 0) info.Text += "\nBrak znalezisk do zbadania – drony muszą przeskanować więcej sektorów.";
@@ -735,6 +759,7 @@ namespace MarsColony.Exploration
             public double d2ResolveSol = -1;
             public int d2Option = -1;
             public int nextDrone = 1, nextRover = 1;
+            public List<int> transportStations = new List<int>();
         }
 
         public string Capture(Func<ModuleRuntime, int> idOf)
@@ -772,6 +797,7 @@ namespace MarsColony.Exploration
             foreach (KeyValuePair<ModuleRuntime, float> b in droneBuilds) s.droneBuilds.Add(new BuildSave { module = idOf(b.Key), hours = b.Value });
             foreach (KeyValuePair<ModuleRuntime, float> b in roverBuilds) s.roverBuilds.Add(new BuildSave { module = idOf(b.Key), hours = b.Value });
             foreach (FindKind k in samples) s.samples.Add((int)k);
+            foreach (ModuleRuntime m in transportStations) if (m != null) s.transportStations.Add(idOf(m));
             return JsonUtility.ToJson(s);
         }
 
@@ -847,6 +873,8 @@ namespace MarsColony.Exploration
             foreach (BuildSave b in s.roverBuilds) { ModuleRuntime m = moduleOf(b.module); if (m != null) roverBuilds[m] = b.hours; }
             samples.Clear();
             foreach (int k in s.samples) samples.Add((FindKind)k);
+            transportStations.Clear();
+            foreach (int id in s.transportStations) { ModuleRuntime m = moduleOf(id); if (m != null) transportStations.Add(m); }
         }
     }
 }

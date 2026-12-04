@@ -848,6 +848,22 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e1336fc78e58ba38a814a0b6b71092a0, type: 2}
   - {fileID: 11400000, guid: 06e0c6c90e8470e6fbd21d7090dd6f2b, type: 2}
   - {fileID: 11400000, guid: 33aec21d1d39b799ea1bdc865c8c77ec, type: 2}
+  - {fileID: 11400000, guid: 53cd2734e5aa0276a8af71dffe816f31, type: 2}
+  - {fileID: 11400000, guid: 35ee0c9b022e15a25ab1fbc9c0426df9, type: 2}
+  - {fileID: 11400000, guid: e6ec76e18ab72e3d4bb192d24bc631f9, type: 2}
+  - {fileID: 11400000, guid: ed3b045caf53d305d804a67098436ef0, type: 2}
+  - {fileID: 11400000, guid: a1a69dc415f391e9aad325ddd05fe9a2, type: 2}
+  - {fileID: 11400000, guid: a1111256a990fcbf3a1cf73674a791fb, type: 2}
+  - {fileID: 11400000, guid: 7e14bc4b3e28d5567ad2dcc2c74a1b7d, type: 2}
+  - {fileID: 11400000, guid: 23a62640e200cc6ae8c9a0e401b363bc, type: 2}
+  - {fileID: 11400000, guid: a7602eacfeaec6c7e987711c750ce5d0, type: 2}
+  - {fileID: 11400000, guid: 4815a91783516b54182debe4d2120ff8, type: 2}
+  - {fileID: 11400000, guid: 5c2bd5c429c48e22c98ef0971265b090, type: 2}
+  - {fileID: 11400000, guid: ab5d70497865972f9bc2a75ee603168e, type: 2}
+  - {fileID: 11400000, guid: 4e0aaa5b2d284ebb8a98a8d209fd7661, type: 2}
+  - {fileID: 11400000, guid: a9949402a3d335e1592f4e7ef990e67b, type: 2}
+  - {fileID: 11400000, guid: 832963955f561089ba19e909ddc34f4d, type: 2}
+  - {fileID: 11400000, guid: 6343cd17a341b2e2c8032896a39071d8, type: 2}
 --- !u!4 &496219573
 Transform:
   m_ObjectHideFlags: 0
@@ -1860,6 +1876,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1394215963}
   - component: {fileID: 1394215962}
+  - component: {fileID: 1394215965}
+  - component: {fileID: 1394215964}
   m_Layer: 0
   m_Name: Hazards
   m_TagString: Untagged
@@ -1902,6 +1920,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1394215964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394215961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18292ec44e486f94aa9ec0446c976526, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Hazards.SkyEvents
+  conjunctionSol: {x: 420, y: 470}
+  conjunctionSols: 14
+  solarStormFromSol: 220
+  solarStormInterval: {x: 90, y: 150}
+  solarStormHours: 14
+  solarWarningHours: 5
+  radiationPerHour: 4
+  meteorFromSol: 160
+  meteorInterval: {x: 120, y: 200}
+  marsYearSols: 668
+--- !u!114 &1394215965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394215961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce72c5e77f6b6a033ab8aa9594cae13d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Hazards.QuakeManager
+  firstQuakeMission: 33_Quake
+  caveQuakeMission: 36_Cave
+  scriptedDelaySols: 3
+  baseIntervalSols: 45
+  perDrill: 0.3
+  damageChance: 0.3
+  reinforcedDamageChance: 0.05
+  repairHours: {x: 8, y: 18}
+  outdoorInjury: {x: 10, y: 25}
+  fireChance: 0.35
+  reinforceCost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 3
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 1
 --- !u!1 &1440222602
 GameObject:
   m_ObjectHideFlags: 0
@@ -2028,6 +2095,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c4e832ea3a27806558c036a9ffb7fb76, type: 2}
   - {fileID: 11400000, guid: 6196d3583e0373749ab20fd3b83ae9c4, type: 2}
   - {fileID: 11400000, guid: 93320241a6f3a3fb7a79ff30e40ec6ba, type: 2}
+  - {fileID: 11400000, guid: 64926a19d878721858ab5b2b12c9dd45, type: 2}
+  - {fileID: 11400000, guid: 1c3adad2a1d9ba19b944ba0834a7005e, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:
@@ -2667,6 +2736,51 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2079594502
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2079594504}
+  - component: {fileID: 2079594503}
+  m_Layer: 0
+  m_Name: Logistics
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2079594503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2079594502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2a55fdee94b6b45b86f316c9188555e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Logistics.FarTransportManager
+  directShare: 0.3
+--- !u!4 &2079594504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2079594502}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2137824677
 GameObject:
   m_ObjectHideFlags: 0
@@ -2764,3 +2878,4 @@ SceneRoots:
   - {fileID: 377545937}
   - {fileID: 1394215963}
   - {fileID: 393407393}
+  - {fileID: 2079594504}

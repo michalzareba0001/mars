@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using MarsColony.Building;
+using MarsColony.Mission;
+using MarsColony.Networks;
+using MarsColony.Progress;
+using MarsColony.ResourceSystem;
+using MarsColony.SaveSystem;
+using MarsColony.Simulation;
+using MarsColony.UI;
+using UnityEngine;
+
+namespace MarsColony.Logistics
+{
+    /// <summary>
+    /// Daleki transport (akt VI, Docs/Scenariusz.md): wiertnie stoją daleko od bazy. Urobek (np. surowe diamenty) zbiera się
+    /// na miejscu; mała winda wiertni sama dowozi tylko część (directShare), resztę trzeba przywieźć:
+    ///  - kolej: wiertnia podłączona torami do bazy wysyła wszystko automatycznie (z dworcem – jeszcze więcej),
+    ///  - drony w trybie transportu (panel stacji dronów) – mało naraz, ale same,
+    ///  - łazik ekspedycyjny – kurs po urobek z panelu garażu (więcej naraz, wolniej).
+    /// Licznik „far_delivered” (kg dowiezione transportem). Decyzja D5 zmienia wydajność wierceń (OutputMultiplier).
+    /// </summary>
+    public class FarTransportManager : MonoBehaviour, ISaveExtension, IBuildingPanelExtension
+    {
+        [Tooltip("Część urobku, którą winda wiertni sama dowozi do bazy (bez transportu)")]
+        [SerializeField, Range(0f, 1f)] private float directShare = 0.3f;
+
+        public static FarTransportManager Instance { get; private set; }
+        public float FarDelivered { get; private set; }
+        /// <summary>Mnożnik wydajności wierceń (decyzja D5: pełna moc 1,5 / ograniczone 0,7).</summary>
+        public float OutputMultiplier { get; set; } = 1f;
+        public string SaveKey => "farTransport";
+
+        private SolClock clock;
+        private ResourceManager resources;
+        private ModuleSimulation modules;
+        private NetworkManager networks;
+        private readonly Dictionary<ModuleRuntime, float> buffers = new Dictionary<ModuleRuntime, float>();
+        /// <summary>Wiertnie, po które jedzie albo leci transport (żeby nie wysyłać wszystkich w jedno miejsce).</summary>
+        private readonly Dictionary<ModuleRuntime, int> claims = new Dictionary<ModuleRuntime, int>();
+        private double lastSols = -1;
+
+        private void Awake()
+        {
+            Instance = this;
+            clock = FindAnyObjectByType<SolClock>();
+            resources = FindAnyObjectByType<ResourceManager>();
+            modules = FindAnyObjectByType<ModuleSimulation>();
+            networks = FindAnyObjectByType<NetworkManager>();
+        }
+
+        private void OnEnable()
+        {
+            SaveExtensions.Register(this);
+            BuildingPanelExtensions.Register(this);
+            ProgressCounters.Register("far_delivered", () => FarDelivered);
+            ProgressCounters.Register("drills", () => ActiveDrills);
+        }
+
+        private void OnDisable()
+        {
+            SaveExtensions.Unregister(this);
+            BuildingPanelExtensions.Unregister(this);
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Ile wiertni teraz pracuje (od tego zależy częstość trzęsień).</summary>
+        public int ActiveDrills
+        {
+            get
+            {
+                int n = 0;
+                foreach (ModuleRuntime m in modules.Modules) if (IsDrill(m) && m.IsOperational && m.IsStaffed) n++;
+                return n;
+            }
+        }
+
+        public static bool IsDrill(ModuleRuntime m) => m != null && m.Definition.HaulRate > 0f && m.Definition.HaulProduct != null;
+
+        private bool RailConnected(ModuleRuntime drill) =>
+            networks != null && networks.IsConnectedToBase(drill.gameObject, TransportType.Rail);
+
+        private float RailBonus
+        {
+            get
+            {
+                float bonus = 0f;
+                foreach (ModuleRuntime m in modules.Modules) if (m != null && m.IsOperational) bonus = Mathf.Max(bonus, m.Definition.RailBonus);
+                return bonus;
+            }
+        }
+
+        public float Buffer(ModuleRuntime drill) => drill != null && buffers.TryGetValue(drill, out float v) ? v : 0f;
+
+        private void Update()
+        {
+            double sols = clock.TotalSols;
+            if (lastSols < 0) lastSols = sols;
+            float delta = (float)(sols - lastSols);
+            lastSols = sols;
+            if (delta <= 0f) return;
+
+            foreach (ModuleRuntime drill in modules.Modules)
+            {
+                if (!IsDrill(drill) || !drill.IsOperational || !drill.IsStaffed) continue;
+                ModuleDefinition def = drill.Definition;
+                float output = def.HaulRate * drill.LevelData.Production * drill.StaffConsumptionFactor * OutputMultiplier * delta;
+                if (RailConnected(drill))
+                {
+                    // Kolej wozi wszystko od razu (z dworcem – więcej).
+                    float railed = output * (1f + RailBonus);
+                    resources.Add(def.HaulProduct, railed);
+                    FarDelivered += railed;
+                    railed = TakeFromBuffer(drill, 2f * delta); // tory opróżniają też zaległy urobek
+                    resources.Add(def.HaulProduct, railed);
+                    FarDelivered += railed;
+                    continue;
+                }
+
+                resources.Add(def.HaulProduct, output * directShare);
+                float stock = Buffer(drill);
+                buffers[drill] = Mathf.Min(def.HaulBuffer, stock + output * (1f - directShare));
+            }
+        }
+
+        private float TakeFromBuffer(ModuleRuntime drill, float max)
+        {
+            float stock = Buffer(drill);
+            float taken = Mathf.Min(stock, max);
+            buffers[drill] = stock - taken;
+            return taken;
+        }
+
+        // ---------- Dla dronów i łazików ----------
+
+        /// <summary>Wiertnia z urobkiem do odebrania, najbliższa punktu i najmniej oblegana (null – brak).</summary>
+        public ModuleRuntime PickDrill(Vector3 from, float minLoad)
+        {
+            ModuleRuntime best = null;
+            float bestScore = float.MaxValue;
+            foreach (ModuleRuntime drill in modules.Modules)
+            {
+                if (!IsDrill(drill) || Buffer(drill) < minLoad || RailConnected(drill)) continue;
+                claims.TryGetValue(drill, out int claimed);
+                float score = Vector3.Distance(from, drill.transform.position) + claimed * 40f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = drill;
+                }
+            }
+
+            return best;
+        }
+
+        public void Claim(ModuleRuntime drill, bool on)
+        {
+            if (drill == null) return;
+            claims.TryGetValue(drill, out int n);
+            claims[drill] = Mathf.Max(0, n + (on ? 1 : -1));
+        }
+
+        /// <summary>Załadunek urobku (zwraca ile wzięto).</summary>
+        public float Load(ModuleRuntime drill, float max) => TakeFromBuffer(drill, max);
+
+        /// <summary>Dowiezienie urobku do bazy.</summary>
+        public void Deliver(ResourceDefinition product, float amount, string by)
+        {
+            if (product == null || amount <= 0f) return;
+            resources.Add(product, amount);
+            FarDelivered += amount;
+            MessageLog.Post($"{by}: dowieziono {TextFormat.Number(amount)} {product.Unit} – {product.DisplayName.ToLowerInvariant()}.", 3f);
+            if (FarDelivered >= 1f) StoryManager.Instance?.RaiseSignal("far_delivery_first");
+        }
+
+        // ---------- Panel wiertni ----------
+
+        public BuildingPanelInfo Describe(ModuleRuntime module)
+        {
+            if (!IsDrill(module)) return null;
+            ModuleDefinition def = module.Definition;
+            bool rail = RailConnected(module);
+            var info = new BuildingPanelInfo
+            {
+                Title = $"Urobek na miejscu: {TextFormat.Number(Buffer(module))}/{TextFormat.Number(def.HaulBuffer)} {def.HaulProduct.Unit}",
+                Text = rail
+                    ? $"Tory do bazy: wszystko jedzie koleją{(RailBonus > 0f ? $" (dworzec: +{Mathf.RoundToInt(RailBonus * 100f)}%)" : "")}."
+                    : $"Winda wiertni dowozi sama {Mathf.RoundToInt(directShare * 100f)}% urobku. Resztę zabiorą: drony w trybie transportu " +
+                      "(panel stacji dronów), łazik ekspedycyjny (panel garażu) albo kolej (tory do bazy)." +
+                      (Buffer(module) >= def.HaulBuffer - 0.01f ? "\nMagazyn wiertni pełny – urobek przepada!" : "")
+            };
+            if (!Mathf.Approximately(OutputMultiplier, 1f))
+                info.Text += $"\nTryb wierceń: ×{TextFormat.Number(OutputMultiplier)} (decyzja D5).";
+            return info;
+        }
+
+        // ---------- Zapis ----------
+
+        [Serializable]
+        private class BufferSave
+        {
+            public int module;
+            public float amount;
+        }
+
+        [Serializable]
+        private class State
+        {
+            public float delivered;
+            public float multiplier = 1f;
+            public List<BufferSave> buffers = new List<BufferSave>();
+        }
+
+        public string Capture(Func<ModuleRuntime, int> idOf)
+        {
+            var s = new State { delivered = FarDelivered, multiplier = OutputMultiplier };
+            foreach (KeyValuePair<ModuleRuntime, float> b in buffers)
+                if (b.Key != null) s.buffers.Add(new BufferSave { module = idOf(b.Key), amount = b.Value });
+            return JsonUtility.ToJson(s);
+        }
+
+        public void Restore(string state, Func<int, ModuleRuntime> moduleOf)
+        {
+            if (string.IsNullOrEmpty(state)) return;
+            State s = JsonUtility.FromJson<State>(state);
+            FarDelivered = s.delivered;
+            OutputMultiplier = s.multiplier > 0f ? s.multiplier : 1f;
+            buffers.Clear();
+            foreach (BufferSave b in s.buffers)
+            {
+                ModuleRuntime m = moduleOf(b.module);
+                if (m != null) buffers[m] = b.amount;
+            }
+        }
+    }
+}

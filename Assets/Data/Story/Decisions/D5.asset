@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac7cb437ed76ce7f59bf28bd5a7f084a, type: 3}
+  m_Name: D5
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.DecisionDefinition
+  id: D5
+  question: "Jak wierci\u0107 dalej?"
+  optionA:
+    label: "Wierci\u0107 pe\u0142n\u0105 moc\u0105"
+    description: "Wiertnie daj\u0105 o po\u0142ow\u0119 wi\u0119cej urobku (wi\u0119cej Funduszy z eksportu), ale trz\u0119sienia przychodz\u0105 dwa razy cz\u0119\u015Bciej."
+    support: 0
+    funds: 0
+    morale: 0
+    gain: []
+    cost: []
+    signal: 
+  optionB:
+    label: "Ograniczy\u0107 wiercenia"
+    description: "Trz\u0119sienia o po\u0142ow\u0119 rzadziej, ale wiertnie daj\u0105 tylko 70% urobku (mniej Funduszy)."
+    support: 2
+    funds: 0
+    morale: 0
+    gain: []
+    cost: []
+    signal: 

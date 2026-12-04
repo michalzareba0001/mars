@@ -160,6 +160,7 @@ namespace MarsColony.EditorTools
             // ---------- Akt IV · Tajemnice Marsa ----------
             MissionDefinition[] act4 = Act4Missions();
             MissionDefinition[] act5 = Act5Missions();
+            MissionDefinition[] act6 = Act6Missions();
 
             // ---------- Akt III · Rozbudowa ----------
             MissionDefinition firstDelivery = Mission("13_FirstDelivery", "Pierwsza dostawa",
@@ -207,7 +208,8 @@ namespace MarsColony.EditorTools
                 MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer,
                                               firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six,
                                               act4[0], act4[1], act4[2], act4[3], act4[4], act4[5],
-                                              act5[0], act5[1], act5[2], act5[3], act5[4], act5[5] };
+                                              act5[0], act5[1], act5[2], act5[3], act5[4], act5[5],
+                                              act6[0], act6[1], act6[2], act6[3], act6[4], act6[5] };
                 list.arraySize = chain.Length;
                 for (int i = 0; i < chain.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = chain[i];
             });
@@ -229,10 +231,12 @@ namespace MarsColony.EditorTools
                 SetControls(other, "", "");
             foreach (MissionDefinition other in act4) SetControls(other, "", "");
             foreach (MissionDefinition other in act5) SetControls(other, "", "");
+            foreach (MissionDefinition other in act6) SetControls(other, "", "");
             SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
             SetAct(acts[2], firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six);
             SetAct(acts[3], act4);
             SetAct(acts[4], act5);
+            SetAct(acts[5], act6);
 
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: misje samouczka, akty, zapasy i dostawy gotowe.");
@@ -416,6 +420,40 @@ namespace MarsColony.EditorTools
 
         private static ObjectiveSpec Signal(string key, string label) =>
             new ObjectiveSpec { type = ObjectiveType.SignalRaised, key = key, count = 1, label = label };
+
+        /// <summary>Akt VI · Niespokojna planeta (misje 31–36).</summary>
+        private static MissionDefinition[] Act6Missions()
+        {
+            return new[]
+            {
+                Mission("31_FarTransport", "Daleki transport",
+                    "Wiertnia stoi daleko, a jej winda dowozi tylko część urobku – reszta czeka na miejscu. Wybierz sposób: drony " +
+                    "w trybie transportu (panel stacji dronów), kursy łazika ekspedycyjnego (panel garażu) albo tory do bazy (kolej wozi wszystko).",
+                    Counter("far_delivered", 15, "Urobek dowieziony transportem (kg)")),
+                Mission("32_Station", "Dworzec",
+                    "Kolej jest droga, ale się opłaca. Postaw dworzec (Budowa → Logistyka) i podłącz go kablem – wiertnie z torami do bazy " +
+                    "wysyłają wtedy o połowę więcej.",
+                    Build("RailStation", 1, true, "")),
+                Mission("33_Quake", "Ziemia drży",
+                    "Sejsmometry pokazują coś niepokojącego. Trzymaj ludzi blisko bazy i przygotuj części na naprawy. " +
+                    "Po wstrząsie napraw uszkodzone budynki.",
+                    Signal("quake_first", "Przetrwać trzęsienie"),
+                    Signal("quake_repaired", "Naprawić szkody po trzęsieniu")),
+                Mission("34_Seismic", "Słuchać planety",
+                    "Zbuduj stację sejsmiczną (Budowa → Podtrzymanie życia) i podłącz ją kablem – ostrzeże przed wstrząsem kilka godzin wcześniej, " +
+                    "a załoga sama schowa się do bazy.",
+                    Build("SeismicStation", 1, true, "")),
+                Mission("35_Reinforce", "Wzmocnienia",
+                    "Wzmocnij konstrukcję najważniejszych budynków (przycisk w panelu budynku) – wzmocnione rzadko psują się przy wstrząsach. " +
+                    "Zacznij od centrum, sypialni, szklarni i generatorów.",
+                    Counter("reinforced", 5, "Wzmocnione budynki")),
+                Mission("36_Cave", "Jaskinia",
+                    "Kolejne wstrząsy otwierają szczeliny w gruncie. Gdy odsłoni się jaskinia lawowa, wyślij tam łazik ekspedycyjny " +
+                    "i zbadaj próbki w laboratorium astrobiologicznym.",
+                    Signal("cave_found", "Jaskinia odkryta"),
+                    Signal("fossils", "Wyniki badań próbek z jaskini"))
+            };
+        }
 
         /// <summary>Akt V · Rachunek (misje 25–30).</summary>
         private static MissionDefinition[] Act5Missions()

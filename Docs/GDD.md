@@ -99,6 +99,16 @@ kabel, operator) daje surowe diamenty; **szlifiernia** (segment, obsada) – szl
 zwrotna (do 10 kg, 12 mln/kg, koszt: energia i woda, co 4 sole). **Hotel Mars** (segment, 4 gości +3/poziom): co 20 soli prom
 z turystami (opłata 15 mln + 1,5 mln/sol, zużywają jak załoga), goście spacerują po bazie, w nocy i w burzę siedzą w hotelu;
 od drugiej grupy 25% szans na chorobę; decyzja D4 (VIP ponad limit).
+
+**Akt VI – jak działa (wdrożone):** wiertnia odkłada urobek na miejscu (magazyn 8 kg); jej winda dowozi sama 30%, resztę:
+**drony** w trybie transportu (przełącznik w panelu stacji; 0,6 kg na kurs), **łazik ekspedycyjny** (kurs po urobek z panelu
+garażu; 3 kg) albo **kolej** (tory wiertnia–baza: 100% automatycznie, z **dworcem** +50%). **Trzęsienia ziemi**: pierwsze
+w misji 33, jedno z kolejnych odsłania jaskinię (misja 36), potem losowo co ~45 soli (częściej przy większej liczbie wiertni,
+decyzja D5 ×2 albo ×0,5); uszkadzają losowe budynki (30%, wzmocnione 5%), ranią ludzi na zewnątrz, czasem wzniecają pożar.
+**Stacja sejsmiczna** ostrzega 8 h wcześniej (załoga chowa się). **Wzmocnienie** budynku – przycisk w panelu (po pierwszym
+trzęsieniu). **Zdarzenia dodatkowe**: koniunkcja słoneczna (sol ~420–470, 14 soli bez transmisji), burza słoneczna (od sol 220,
+co 90–150 soli: wszyscy do środka, promieniowanie na zewnątrz), meteoryty (od sol 160, co 120–200 soli), pierwsze dziecko
+i rocznica katastrofy ARES-2 (transmisje).
 | IV · Tajemnice Marsa | 210–300 | 19–24 | Centrum badań, drony i skany, łazik ekspedycyjny, ślad życia, diamenty i nowy pierwiastek; poparcie Ziemi |
 | V · Rachunek | 300–390 | 25–30 | Duża rakieta – wybuch zbiornika paliwa przy rozładunku; Fundusze, wiertnia, szlifiernia, eksport, hotel |
 | VI · Niespokojna planeta | 390–480 | 31–36 | Transport z dalekich złóż, trzęsienia ziemi (częstsze przy wierceniach), stacja sejsmiczna, jaskinia lawowa |

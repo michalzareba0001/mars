@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: X_SolarStorm
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: solar_storm_first
+  decision: {fileID: 0}
+  delaySeconds: 0.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Rozb\u0142ysk klasy X na S\u0142o\u0144cu \u2013 za chwil\u0119 dotrze do was fala promieniowania. Wszyscy do \u015Brodka bazy, nikt nie wychodzi, dop\xF3ki nie damy zna\u0107."
+    voice: {fileID: 8300000, guid: 5cbe16030fb1450a4b524c3294167f8b, type: 3}
+    spokenText: 

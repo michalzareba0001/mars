@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: X_ConjunctionStart
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: conjunction_start
+  decision: {fileID: 0}
+  delaySeconds: 1
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Za chwil\u0119 S\u0142o\u0144ce stanie dok\u0142adnie mi\u0119dzy Marsem a Ziemi\u0105 \u2013 koniunkcja. Przez ok. dwa tygodnie nie b\u0119dzie \u0142\u0105czno\u015Bci. Jeste\u015Bcie zdani na siebie. Do us\u0142yszenia po drugiej stronie S\u0142o\u0144ca."
+    voice: {fileID: 8300000, guid: 1835889389347e0828a193fb2c633128, type: 3}
+    spokenText: 

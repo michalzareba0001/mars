@@ -275,6 +275,18 @@ namespace MarsColony.Building
         [Tooltip("Hotel: ilu gości mieści (+3 na każdy kolejny poziom)")]
         [SerializeField, Min(0)] private int guestCapacity;
 
+        [Header("Akt VI – daleki transport i trzęsienia")]
+        [Tooltip("Wiertnia: ile kg urobku na sol (zamiast zwykłej produkcji). Część trafia do bazy windą wiertni, resztę trzeba dowieźć")]
+        [SerializeField, Min(0f)] private float haulRate;
+        [Tooltip("Wiertnia: co wydobywa (zasób)")]
+        [SerializeField] private ResourceDefinition haulProduct;
+        [Tooltip("Wiertnia: magazyn urobku na miejscu (kg)")]
+        [SerializeField, Min(0f)] private float haulBuffer = 8f;
+        [Tooltip("Stacja sejsmiczna: ostrzega przed trzęsieniem (godziny wcześniej)")]
+        [SerializeField, Min(0f)] private float seismicWarningHours;
+        [Tooltip("Dworzec (stacja przeładunkowa): wiertnie podłączone torami do bazy wysyłają więcej (premia)")]
+        [SerializeField, Min(0f)] private float railBonus;
+
         [Header("Łaziki")]
         [Tooltip("Czy w tym budynku można zbudować łazik (warsztat)")]
         [SerializeField] private bool buildsRovers;
@@ -400,6 +412,11 @@ namespace MarsColony.Building
         public int RequiredFind => requiredFind;
         public int RequiredFindRadius => requiredFindRadius;
         public int GuestCapacity => guestCapacity;
+        public float HaulRate => haulRate;
+        public ResourceDefinition HaulProduct => haulProduct;
+        public float HaulBuffer => haulBuffer;
+        public float SeismicWarningHours => seismicWarningHours;
+        public float RailBonus => railBonus;
         public bool BuildsRobots => buildsRobots;
         public int RobotCapacity => robotCapacity;
         public int TransportCapacity => transportCapacity;

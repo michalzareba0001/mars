@@ -54,7 +54,15 @@ namespace MarsColony.EditorTools
                 so.FindProperty("canBreakDown").boolValue = true;
                 IndustrySetup.SetAmounts(so.FindProperty("cost"), (IndustrySetup.Res("Materials"), 15f), (IndustrySetup.Res("SpareParts"), 6f));
                 IndustrySetup.SetAmounts(so.FindProperty("consumption"), (IndustrySetup.Res("Energy"), 8f));
-                IndustrySetup.SetAmounts(so.FindProperty("production"), (raw, 1.2f));
+                // Urobek zbiera się na miejscu (FarTransportManager): część dowozi winda wiertni, resztę transport
+                // (drony, łazik ekspedycyjny, kolej – tory do bazy).
+                IndustrySetup.SetAmounts(so.FindProperty("production"));
+                so.FindProperty("haulRate").floatValue = 1.2f;
+                so.FindProperty("haulProduct").objectReferenceValue = raw;
+                so.FindProperty("haulBuffer").floatValue = 8f;
+                SerializedProperty optional = so.FindProperty("optionalConnections");
+                optional.arraySize = 1;
+                optional.GetArrayElementAtIndex(0).enumValueIndex = (int)TransportType.Rail;
                 IndustrySetup.SetAmounts(so.FindProperty("storage"));
                 Act4Setup.Upgrades(so, (8f, 4f, 20f, 0), (12f, 6f, 28f, 0));
                 SetProductionLevels(so, 1.4f, 1.8f);

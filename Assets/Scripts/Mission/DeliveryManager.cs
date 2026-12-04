@@ -84,6 +84,7 @@ namespace MarsColony.Mission
         private readonly List<string> lastArrivedNames = new List<string>();
         public ModuleDefinition LandingPadModule => landingPadModule;
         public ModuleDefinition SpaceportModule => spaceportModule;
+        public ColonySettings Colony => colony;
         /// <summary>Statek stojący na płycie (null = brak) – np. miejsce wybuchu przy rozładunku ARES-5.</summary>
         public GameObject Ship => ship;
         /// <summary>Lądowisko albo kosmoport, na którym stoi statek (null = obok bazy).</summary>

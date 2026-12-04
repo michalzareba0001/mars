@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 36_Cave
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: 36e35c94dcb449728976853a05d8237b, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 2
+  lines:
+  - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
+    text: "Po ostatnich wstrz\u0105sach na zdj\u0119ciach z dron\xF3w pojawiaj\u0105 si\u0119 nowe szczeliny. Pod nami s\u0105 puste przestrzenie \u2013 mo\u017Ce tunele po dawnej lawie. Je\u015Bli kt\xF3ry\u015B si\u0119 otworzy, chc\u0119 tam wjecha\u0107 pierwsza."
+    voice: {fileID: 8300000, guid: 6a1781c60e33fe8869706f170d0ddf93, type: 3}
+    spokenText: 

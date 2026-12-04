@@ -79,7 +79,16 @@ namespace MarsColony.Crew
         public bool StormApproaching { get; set; }
 
         /// <summary>Trzeba się schronić: trwa burza albo właśnie nadciąga. Prace na zewnątrz wstrzymane.</summary>
-        public bool MustTakeShelter => OutdoorBanned || StormApproaching;
+        public bool MustTakeShelter => OutdoorBanned || StormApproaching || shelterReasons.Count > 0;
+
+        /// <summary>Inne powody schronienia (burza słoneczna, ostrzeżenie przed trzęsieniem) – ustawiają je inne systemy.</summary>
+        private readonly HashSet<string> shelterReasons = new HashSet<string>();
+
+        public void SetShelter(string reason, bool active)
+        {
+            if (active) shelterReasons.Add(reason);
+            else shelterReasons.Remove(reason);
+        }
 
         /// <summary>Trwa cyklon (groźniejszy dla osób na zewnątrz niż zwykła burza). Ustawia system zdarzeń.</summary>
         public bool CycloneActive { get; set; }
