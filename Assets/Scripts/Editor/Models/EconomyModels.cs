@@ -119,6 +119,7 @@ namespace MarsColony.EditorTools
             AddRendererChild(root, "Model", mesh, b);
             PrefabUtility.SaveAsPrefabAsset(root, "Assets/Prefabs/Economy/ExportCapsule.prefab");
             Object.DestroyImmediate(root);
+            if (BlenderModels.HasExportCapsule) BlenderModels.ExportCapsule(); // model z Blendera
         }
 
         /// <summary>Turysta: kopia prefabu astronauty bez logiki załogi (zostaje model, animacja chodu i nawigacja).</summary>

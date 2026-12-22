@@ -43,6 +43,18 @@ namespace MarsColony.Networks
         [Tooltip("Ładunek: ruda (bryły)")]
         [SerializeField] private Material oreLoadMaterial;
 
+        [Header("Modele z Blendera (puste = części z prymitywów)")]
+        [Tooltip("Podpora rury: dzieci Clamp (obejma), Post (słupek 1 m, skalowany), Foot (stopa na gruncie)")]
+        [SerializeField] private GameObject supportModel;
+        [Tooltip("Podkład toru")]
+        [SerializeField] private GameObject sleeperModel;
+        [Tooltip("Wagonik: dzieci „Koło…” (obracają się) i „Ruda” (ładunek)")]
+        [SerializeField] private GameObject cartModel;
+
+        public GameObject SupportModel => supportModel;
+        public GameObject SleeperModel => sleeperModel;
+        public GameObject CartModel => cartModel;
+
         public Material CartBodyMaterial => cartBodyMaterial != null ? cartBodyMaterial : material;
         public Material CartFrameMaterial => cartFrameMaterial != null ? cartFrameMaterial : material;
         public Material CartLightMaterial => cartLightMaterial != null ? cartLightMaterial : material;

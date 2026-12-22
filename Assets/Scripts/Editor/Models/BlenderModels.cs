@@ -403,6 +403,121 @@ namespace MarsColony.EditorTools
             Debug.Log("Łazik ekspedycyjny z Blendera podpięty.");
         }
 
+        // ---------- Etap 8: znaleziska i kapsuła eksportowa ----------
+
+        private static readonly string[] Finds = { "FindStrangeRock", "FindMeteorite", "FindDiamond", "FindElement", "FindCave" };
+        private const string ExportCapsuleFbx = "Assets/Models/Blender/ExportCapsule.fbx";
+
+        public static bool HasFind(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/Blender/{name}.fbx") != null;
+        public static bool HasExportCapsule => AssetDatabase.LoadAssetAtPath<GameObject>(ExportCapsuleFbx) != null;
+
+        [MenuItem("Mars Colony/Modele/Blender: znaleziska i kapsuła eksportowa")]
+        public static void FindsAndCapsule()
+        {
+            foreach (string name in Finds) Find(name);
+            ExportCapsule();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Znalezisko: „Model” i świecący znacznik „Beacon” (wspólny wygląd, osobna kopia siatki w każdym pliku).</summary>
+        public static void Find(string name)
+        {
+            string fbxPath = $"Assets/Models/Blender/{name}.fbx";
+            if (!ImportAuto(fbxPath)) return;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath).transform;
+            ReplaceMeshes($"Assets/Prefabs/Exploration/{name}.prefab", fbx, ("Model", "Model", $"{name}_Model"),
+                ("Beacon", "Beacon", "FindBeacon"));
+            Debug.Log($"{name} z Blendera podpięte.");
+        }
+
+        /// <summary>Kapsuła eksportowa / prom turystów: jedna siatka „Model”.</summary>
+        public static void ExportCapsule()
+        {
+            if (!ImportAuto(ExportCapsuleFbx)) return;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(ExportCapsuleFbx).transform;
+            ReplaceMeshes("Assets/Prefabs/Economy/ExportCapsule.prefab", fbx, ("Model", "Model", "ExportCapsule_Model"));
+            Debug.Log("Kapsuła eksportowa z Blendera podpięta.");
+        }
+
+        // ---------- Etap 9: części sieci (podpory rur, podkłady, wagonik) ----------
+
+        private const string NetworkPrefabs = "Assets/Prefabs/Networks";
+
+        [MenuItem("Mars Colony/Modele/Blender: podpory rur, podkłady i wagonik")]
+        public static void NetworkParts()
+        {
+            if (!AssetDatabase.IsValidFolder(NetworkPrefabs)) AssetDatabase.CreateFolder("Assets/Prefabs", "Networks");
+            GameObject support = PartsPrefab("PipeSupport", ("Clamp", "Clamp", Vector3.zero), ("Post", "Post", Vector3.zero),
+                ("Foot", "Foot", new Vector3(0f, -0.3f, 0f)));
+            GameObject sleeper = PartsPrefab("RailSleeper", ("Sleeper", "Sleeper", Vector3.zero));
+            GameObject cart = PartsPrefab("RailCart", ("Body", "Body", Vector3.zero),
+                ("Koło LT", "Wheel", new Vector3(-0.28f, 0.1f, 0.3f)), ("Koło RT", "Wheel", new Vector3(0.28f, 0.1f, 0.3f)),
+                ("Koło LB", "Wheel", new Vector3(-0.28f, 0.1f, -0.3f)), ("Koło RB", "Wheel", new Vector3(0.28f, 0.1f, -0.3f)),
+                ("Ruda", "Ore", Vector3.zero));
+            if (support == null || sleeper == null || cart == null) return;
+
+            Assign("Assets/Data/Networks/Pipe.asset", ("supportModel", support));
+            Assign("Assets/Data/Networks/Rail.asset", ("sleeperModel", sleeper), ("cartModel", cart));
+            AssetDatabase.SaveAssets();
+            Debug.Log("Części sieci z Blendera podpięte (rura: podpory, tory: podkłady i wagonik).");
+        }
+
+        /// <summary>
+        /// Prefab z części FBX: każde dziecko = (nazwa, obiekt w FBX, położenie). Kilka dzieci może dzielić siatkę (koła).
+        /// Cienie wyłączone jak w częściach z prymitywów (setki kopii na długich trasach).
+        /// </summary>
+        private static GameObject PartsPrefab(string name, params (string child, string source, Vector3 position)[] parts)
+        {
+            string fbxPath = $"Assets/Models/Blender/{name}.fbx";
+            if (!ImportAuto(fbxPath)) return null;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath).transform;
+            var root = new GameObject(name);
+            var meshes = new Dictionary<string, (Mesh, Material[])>();
+            foreach ((string child, string sourceName, Vector3 position) in parts)
+            {
+                if (!meshes.TryGetValue(sourceName, out (Mesh mesh, Material[] materials) entry))
+                {
+                    Transform source = fbx.Find(sourceName);
+                    if (source == null && fbx.GetComponent<MeshFilter>() != null) source = fbx;
+                    if (source == null)
+                    {
+                        Debug.LogError($"Brak „{sourceName}” w {fbxPath}.");
+                        Object.DestroyImmediate(root);
+                        return null;
+                    }
+
+                    entry = (Bake(source, fbx, $"{name}_{sourceName}"), source.GetComponent<MeshRenderer>().sharedMaterials);
+                    meshes[sourceName] = entry;
+                }
+
+                var go = new GameObject(child, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = position;
+                go.GetComponent<MeshFilter>().sharedMesh = entry.mesh;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = entry.materials;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{NetworkPrefabs}/{name}.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void Assign(string assetPath, params (string field, GameObject value)[] fields)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(assetPath);
+            if (asset == null)
+            {
+                Debug.LogError($"Brak {assetPath}.");
+                return;
+            }
+
+            var so = new SerializedObject(asset);
+            foreach ((string field, GameObject value) in fields) so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>Dzieci prefabu, których nazwa zaczyna się od prefix, dostają wypieczoną siatkę obiektu source z FBX.</summary>
         private static void ReplaceMeshes(string prefabPath, Transform fbx, params (string prefix, string source, string meshName)[] map)
         {
@@ -410,6 +525,8 @@ namespace MarsColony.EditorTools
             foreach ((string prefix, string sourceName, string meshName) in map)
             {
                 Transform source = fbx.Find(sourceName);
+                // FBX z jednym obiektem: Unity kładzie siatkę na korzeniu.
+                if (source == null && map.Length == 1 && fbx.GetComponent<MeshFilter>() != null) source = fbx;
                 if (source == null)
                 {
                     Debug.LogError($"Brak „{sourceName}” w FBX dla {prefabPath}.");

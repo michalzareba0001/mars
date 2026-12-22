@@ -320,6 +320,7 @@ namespace MarsColony.EditorTools
             AddRendererChild(root, "Beacon", beaconMesh, beacon);
             PrefabUtility.SaveAsPrefabAsset(root, $"{ExplorationFolder}/{name}.prefab");
             Object.DestroyImmediate(root);
+            if (BlenderModels.HasFind(name)) BlenderModels.Find(name); // model z Blendera
         }
     }
 }

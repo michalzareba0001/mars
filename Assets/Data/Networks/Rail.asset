@@ -27,3 +27,6 @@ MonoBehaviour:
   cartFrameMaterial: {fileID: 2100000, guid: 3200a58456a73456ab38fe1d45813d2b, type: 2}
   cartLightMaterial: {fileID: 2100000, guid: 296be5df62e6271abb09364d81456c64, type: 2}
   oreLoadMaterial: {fileID: 2100000, guid: c9236c8cd0eca2742bb8d38d3ba06110, type: 2}
+  supportModel: {fileID: 0}
+  sleeperModel: {fileID: 4851330621692132751, guid: c64f5c4ce0a139a51a43acf27f474db9, type: 3}
+  cartModel: {fileID: 2392088608523304860, guid: e94104d48da9b2841928e558d5434310, type: 3}

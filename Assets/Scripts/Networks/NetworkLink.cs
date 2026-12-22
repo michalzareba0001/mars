@@ -343,6 +343,21 @@ namespace MarsColony.Networks
             Vector3 ground = PointAt(d, out Vector3 forward);
             Vector3 top = ShapeAt(d);
             float height = Mathf.Max(0.05f, top.y - (ground.y - Definition.Lift));
+            if (Definition.SupportModel != null)
+            {
+                // Model z Blendera: słupek ma 1 m wysokości – rozciągamy go, stopa stoi na gruncie.
+                GameObject model = Instantiate(Definition.SupportModel, transform, false);
+                model.name = "Support";
+                model.transform.SetPositionAndRotation(top, Quaternion.LookRotation(forward));
+                Transform modelPost = model.transform.Find("Post"), modelFoot = model.transform.Find("Foot");
+                float toGround = Mathf.Max(0.05f, top.y - (ground.y - Definition.Lift)); // trasa biegnie Lift nad gruntem
+                if (modelPost != null) modelPost.localScale = new Vector3(1f, toGround, 1f);
+                if (modelFoot != null) modelFoot.localPosition = new Vector3(0f, -toGround, 0f);
+                model.SetActive(d <= Progress01 * TotalLength);
+                sleepers.Add((model, d));
+                return;
+            }
+
             var support = new GameObject("Support");
             support.transform.SetParent(transform, false);
             support.transform.SetPositionAndRotation(top, Quaternion.LookRotation(forward));
@@ -505,6 +520,15 @@ namespace MarsColony.Networks
             for (float d = 0.3f; d < total; d += 0.6f)
             {
                 Vector3 p = PointAt(d, out Vector3 forward);
+                if (Definition.SleeperModel != null)
+                {
+                    GameObject model = Instantiate(Definition.SleeperModel, transform, false);
+                    model.name = "Sleeper";
+                    model.transform.SetPositionAndRotation(p, Quaternion.LookRotation(forward));
+                    sleepers.Add((model, d));
+                    continue;
+                }
+
                 GameObject sleeper = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 sleeper.name = "Sleeper";
                 Destroy(sleeper.GetComponent<Collider>());
@@ -525,6 +549,19 @@ namespace MarsColony.Networks
         /// </summary>
         private GameObject CreateCart()
         {
+            if (Definition.CartModel != null)
+            {
+                // Model z Blendera: koła to dzieci „Koło…”, ładunek – „Ruda”.
+                GameObject model = Instantiate(Definition.CartModel, transform, false);
+                model.name = "Wagonik";
+                foreach (Transform child in model.transform)
+                    if (child.name.StartsWith("Koło")) wheels.Add(child);
+                Transform ore = model.transform.Find("Ruda");
+                oreLoad = ore != null ? ore.gameObject : new GameObject("Ruda");
+                oreLoad.SetActive(false);
+                return model;
+            }
+
             var root = new GameObject("Wagonik");
             root.transform.SetParent(transform, false);
             Material frame = Definition.CartFrameMaterial, body = Definition.CartBodyMaterial;
