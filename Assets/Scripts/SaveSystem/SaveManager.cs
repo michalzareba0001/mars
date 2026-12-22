@@ -236,7 +236,8 @@ namespace MarsColony.SaveSystem
             {
                 totalSols = clock.TotalSols,
                 rocketPosition = rocket.transform.position,
-                worldSeed = MarsColony.World.WorldSeed.Current
+                worldSeed = MarsColony.World.WorldSeed.Current,
+                mapCells = MarsColony.World.WorldSeed.MapCells
             };
             var ids = new Dictionary<GameObject, int> { [rocket.gameObject] = 0 };
             var keys = new Dictionary<GameObject, string> { [rocket.gameObject] = "b0" };

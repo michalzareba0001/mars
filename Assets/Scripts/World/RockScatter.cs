@@ -118,10 +118,16 @@ namespace MarsColony.World
         /// <summary>Telefon i przeglądarka: mniej kamieni (mniej wierzchołków do narysowania).</summary>
         private static bool LightPlatform => Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
 
+        /// <summary>
+        /// Większa mapa = więcej kamieni, ale wolniej niż rośnie powierzchnia (√ – mapa 384 m: 2× więcej):
+        /// najgęściej i tak jest na zboczach, a liczba trójkątów zostaje rozsądna w przeglądarce.
+        /// </summary>
+        private float MapCountFactor => Mathf.Sqrt(ground.SizeWorld.x * ground.SizeWorld.y / (192f * 192f));
+
         private void ScatterBoulders(System.Random rng)
         {
             Vector3 center = ground.transform.position;
-            int count = LightPlatform ? rockCount * 3 / 5 : rockCount;
+            int count = Mathf.RoundToInt((LightPlatform ? rockCount * 3 / 5 : rockCount) * MapCountFactor);
             int placed = 0;
             for (int attempt = 0; attempt < count * 6 && placed < count; attempt++)
             {
@@ -143,7 +149,7 @@ namespace MarsColony.World
 
         private void ScatterPebbles(System.Random rng)
         {
-            int count = LightPlatform ? pebbleCount * 2 / 5 : pebbleCount;
+            int count = Mathf.RoundToInt((LightPlatform ? pebbleCount * 2 / 5 : pebbleCount) * MapCountFactor);
             Vector2 half = ground.SizeWorld * 0.5f;
             Vector3 origin = ground.transform.position;
             Vector3 rocket = origin;

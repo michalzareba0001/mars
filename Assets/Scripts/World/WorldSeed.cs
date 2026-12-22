@@ -10,6 +10,14 @@ namespace MarsColony.World
     {
         public static int Current { get; set; }
 
+        /// <summary>Rozmiar mapy nowej gry (pola 1 m): 384 × 384 m, z górami daleko od lądowania.</summary>
+        public const int DefaultMapCells = 384;
+        /// <summary>Rozmiar map sprzed powiększenia – stare zapisy bez rozmiaru mapy wczytują się na takiej.</summary>
+        public const int LegacyMapCells = 192;
+
+        /// <summary>Rozmiar mapy bieżącej gry (liczba pól w boku; 0 = jak na scenie – np. w edytorze bez Play).</summary>
+        public static int MapCells { get; set; }
+
         /// <summary>Nowe losowe ziarno (1–999 999), niezależne od UnityEngine.Random.</summary>
         public static int NewRandom()
         {

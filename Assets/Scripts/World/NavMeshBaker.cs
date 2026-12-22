@@ -54,9 +54,11 @@ namespace MarsColony.World
             settings.agentSlope = maxSlope;
             settings.agentClimb = stepHeight;
             settings.overrideVoxelSize = true;
-            settings.voxelSize = voxelSize;
-
             Bounds bounds = GetComponent<MeshRenderer>().bounds;
+            // Duża mapa (384 m): grubsze voksele, żeby budowa NavMesh przy starcie trwała podobnie jak na mapie 192 m
+            // (liczy się na głównym wątku – ważne w przeglądarce). 0,2 m to nadal mniej niż połowa promienia astronauty.
+            settings.voxelSize = bounds.size.x > 300f ? Mathf.Max(voxelSize, 0.2f) : voxelSize;
+
             bounds.Expand(new Vector3(0f, 4f, 0f));
 
             NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);

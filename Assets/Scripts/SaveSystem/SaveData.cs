@@ -43,6 +43,8 @@ namespace MarsColony.SaveSystem
         public double totalSols;
         /// <summary>Ziarno mapy (0 = stary zapis – mapa ze sceny).</summary>
         public int worldSeed;
+        /// <summary>Rozmiar mapy w polach (0 = stary zapis – mapa 192 m).</summary>
+        public int mapCells;
         public Vector3 rocketPosition;
         public ModuleSave rocket = new ModuleSave();
         public List<AmountSave> resources = new List<AmountSave>();

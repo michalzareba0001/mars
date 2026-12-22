@@ -37,6 +37,7 @@ namespace MarsColony.SaveSystem
             Mode = LaunchMode.MainMenu;
             SlotToLoad = null;
             WorldSeed.Current = WorldSeed.NewRandom();
+            WorldSeed.MapCells = WorldSeed.DefaultMapCells;
         }
 
         public static void StartNewGame() => Reload(LaunchMode.NewGame, null);
@@ -54,10 +55,13 @@ namespace MarsColony.SaveSystem
             {
                 SaveGame game = SaveStorage.Read(slot, out _);
                 WorldSeed.Current = game != null ? game.worldSeed : 0;
+                // Zapisy sprzed powiększenia mapy (bez rozmiaru) – na starej mapie 192 m, żeby budynki stały na swoich polach.
+                WorldSeed.MapCells = game != null && game.mapCells > 0 ? game.mapCells : WorldSeed.LegacyMapCells;
             }
             else
             {
                 WorldSeed.Current = WorldSeed.NewRandom();
+                WorldSeed.MapCells = WorldSeed.DefaultMapCells;
             }
 
             Time.timeScale = 1f;

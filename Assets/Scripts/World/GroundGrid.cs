@@ -24,9 +24,9 @@ namespace MarsColony.World
     {
         [Header("Rozmiar mapy")]
         [Tooltip("Liczba pól w osi X")]
-        [SerializeField, Range(8, 256)] private int cellsX = 192;
+        [SerializeField, Range(8, 512)] private int cellsX = 384;
         [Tooltip("Liczba pól w osi Z")]
-        [SerializeField, Range(8, 256)] private int cellsZ = 192;
+        [SerializeField, Range(8, 512)] private int cellsZ = 384;
         [Tooltip("Rozmiar jednego pola w metrach (jednostkach Unity)")]
         [SerializeField, Min(0.1f)] private float cellSize = 1f;
 
@@ -65,6 +65,22 @@ namespace MarsColony.World
         [SerializeField, Min(0.5f)] private float valleyHalfWidth = 6f;
         [Tooltip("Jak mocno dolina się wije (m)")]
         [SerializeField, Min(0f)] private float valleyMeander = 6f;
+
+        [Header("Góry (tylko na dużej mapie)")]
+        [Tooltip("Góry pojawiają się, gdy bok mapy ma co najmniej tyle pól (stare mapy 192 m zostają bez gór)")]
+        [SerializeField, Min(8)] private int mountainsFromCells = 320;
+        [Tooltip("Od tej odległości od lądowania (m) zaczynają się podnóża")]
+        [SerializeField, Min(20f)] private float mountainStart = 128f;
+        [Tooltip("Od tej odległości (m) góry mają pełną wysokość")]
+        [SerializeField, Min(20f)] private float mountainFull = 158f;
+        [Tooltip("Wysokość szczytów nad podnóżem (m)")]
+        [SerializeField, Min(0f)] private float mountainHeight = 24f;
+        [Tooltip("Ile płaskowyżów w górach (miejsca na posterunek i wiertnię)")]
+        [SerializeField, Range(0, 6)] private int plateauCount = 3;
+        [Tooltip("Promień płaskiego miejsca na płaskowyżu (m)")]
+        [SerializeField, Min(3f)] private float plateauRadius = 8f;
+        [Tooltip("Nachylenie podjazdu na płaskowyż (0,18 = 18 cm na metr – da się po nim budować tory i jeździć)")]
+        [SerializeField, Range(0.05f, 0.3f)] private float rampSlope = 0.17f;
 
         [Header("Wygląd: kolory gruntu Marsa")]
         [Tooltip("Jasny pył (wzniesienia, płaskie tereny)")]
@@ -106,16 +122,23 @@ namespace MarsColony.World
         public int Seed => Application.isPlaying && WorldSeed.Current != 0 ? WorldSeed.Current : seed;
 
         /// <summary>Rozmiar mapy w metrach (X, Z).</summary>
-        public Vector2 SizeWorld => new Vector2(cellsX * cellSize, cellsZ * cellSize);
+        public Vector2 SizeWorld => new Vector2(CellsX * cellSize, CellsZ * cellSize);
         public float CellSize => cellSize;
-        public int CellsX => cellsX;
-        public int CellsZ => cellsZ;
+        /// <summary>Liczba pól w osi X: w grze – rozmiar mapy bieżącej gry (stare zapisy: 192), w edytorze – ze sceny.</summary>
+        public int CellsX => Application.isPlaying && WorldSeed.MapCells > 0 ? WorldSeed.MapCells : cellsX;
+        public int CellsZ => Application.isPlaying && WorldSeed.MapCells > 0 ? WorldSeed.MapCells : cellsZ;
 
         // Elementy terenu wylosowane z ziarna
         private struct Hill { public Vector2 Center; public float Radius; public float Height; }
         private struct Crater { public Vector2 Center; public float Radius; public float Depth; public float Rim; }
 
+        /// <summary>Płaskowyż w górach z podjazdem w stronę bazy (Ramp – koniec podjazdu na dole).</summary>
+        private struct Plateau { public Vector2 Center; public float Height; public Vector2 RampEnd; }
+
         private readonly List<Hill> hills = new List<Hill>();
+        private readonly List<Plateau> plateaus = new List<Plateau>();
+        private Vector2 mountainDirection;
+        private float mountainEdgePhase;
         private readonly List<Crater> craters = new List<Crater>();
         private bool featuresReady;
         /// <summary>Z jakiego ziarna policzono wzgórza/kratery/dolinę (gdy ziarno się zmieni – liczymy od nowa).</summary>
@@ -197,8 +220,10 @@ namespace MarsColony.World
             if (valley) sample.Valley = ValleyFactor(x, z);
             foreach (Crater crater in craters)
             {
-                float d = Vector2.Distance(new Vector2(x, z), crater.Center) / crater.Radius;
-                if (d < 1f) sample.Crater = Mathf.Max(sample.Crater, 1f - d);
+                float sq = (new Vector2(x, z) - crater.Center).sqrMagnitude;
+                if (sq >= crater.Radius * crater.Radius) continue;
+                float d = Mathf.Sqrt(sq) / crater.Radius;
+                sample.Crater = Mathf.Max(sample.Crater, 1f - d);
             }
 
             // W strefie lądowania teren jest wyrównany – nie ma tam ani doliny, ani krateru.
@@ -206,6 +231,37 @@ namespace MarsColony.World
             sample.Valley *= blend;
             sample.Crater *= blend;
             return sample;
+        }
+
+        /// <summary>Czy ta mapa ma góry (duża mapa).</summary>
+        public bool HasMountains => CellsX >= mountainsFromCells && CellsZ >= mountainsFromCells;
+
+        /// <summary>Kierunek (w poziomie, od lądowania) w stronę gór; zero, gdy mapa nie ma gór.</summary>
+        public Vector3 MountainDirection
+        {
+            get
+            {
+                EnsureFeatures();
+                return HasMountains ? new Vector3(mountainDirection.x, 0f, mountainDirection.y) : Vector3.zero;
+            }
+        }
+
+        /// <summary>Środki płaskowyżów w górach (świat) – płaskie miejsca na posterunek i wiertnię.</summary>
+        public List<Vector3> PlateauCenters()
+        {
+            EnsureFeatures();
+            var list = new List<Vector3>();
+            foreach (Plateau plateau in plateaus)
+                list.Add(transform.position + new Vector3(plateau.Center.x, plateau.Height, plateau.Center.y));
+            return list;
+        }
+
+        /// <summary>0 = poza górami, 1 = w pełni w górach (do wyglądu i rozmieszczania).</summary>
+        public float MountainFactor(float worldX, float worldZ)
+        {
+            EnsureFeatures();
+            Vector3 origin = transform.position;
+            return MountainMask(worldX - origin.x, worldZ - origin.z);
         }
 
         /// <summary>Wysokość terenu (świat Y) w punkcie świata (x, z).</summary>
@@ -232,6 +288,7 @@ namespace MarsColony.World
             foreach (Hill hill in hills)
             {
                 float d2 = (new Vector2(x, z) - hill.Center).sqrMagnitude / (hill.Radius * hill.Radius);
+                if (d2 > 6f) continue; // dalej wzgórze nic nie dodaje (exp(−12)) – szybciej na dużej mapie
                 h += hill.Height * Mathf.Exp(-d2 * 2f);
             }
 
@@ -241,7 +298,9 @@ namespace MarsColony.World
             // 4. Kratery: miska w środku, wał na krawędzi, łagodny zanik na zewnątrz
             foreach (Crater crater in craters)
             {
-                float d = Vector2.Distance(new Vector2(x, z), crater.Center) / crater.Radius;
+                float sq = (new Vector2(x, z) - crater.Center).sqrMagnitude;
+                if (sq > crater.Radius * crater.Radius * 6.25f) continue; // poza 2,5 promienia wał już zanikł
+                float d = Mathf.Sqrt(sq) / crater.Radius;
                 if (d < 1f)
                 {
                     float d2 = d * d;
@@ -254,10 +313,112 @@ namespace MarsColony.World
                 }
             }
 
-            // 5. Strefa lądowania: w środku idealnie płasko, dalej płynne przejście
+            // 5. Góry z płaskowyżami i podjazdami (tylko duża mapa)
+            if (HasMountains) h = MountainHeight(x, z, h, true);
+
+            // 6. Strefa lądowania: w środku idealnie płasko, dalej płynne przejście
             float distanceToLanding = Vector2.Distance(new Vector2(x, z), landingZoneCenter);
             float blend = SmoothStep01((distanceToLanding - landingZoneRadius) / landingZoneBlend);
             return h * blend;
+        }
+
+        // ---------- Góry ----------
+
+        /// <summary>Jak bardzo punkt jest w górach (0–1): pas daleko od lądowania, z falującą granicą podnóża.</summary>
+        private float MountainMask(float x, float z)
+        {
+            if (!HasMountains) return 0f;
+            Vector2 p = new Vector2(x, z) - landingZoneCenter;
+            float along = Vector2.Dot(p, mountainDirection);
+            float across = p.x * -mountainDirection.y + p.y * mountainDirection.x;
+            // Granica podnóża nie jest prostą linią: wcina się i wybrzusza.
+            along += (Mathf.PerlinNoise(across * 0.018f + mountainEdgePhase, 3.7f) - 0.5f) * 30f;
+            return SmoothStep01((along - mountainStart) / Mathf.Max(1f, mountainFull - mountainStart));
+        }
+
+        /// <summary>
+        /// Góry: grzbiety z szumu „ridged” (ostre granie, łagodniejsze doliny między nimi) rosnące od podnóża,
+        /// a w nich płaskowyże z podjazdami w stronę bazy (nachylenie rampSlope – da się po nich budować).
+        /// </summary>
+        private float MountainHeight(float x, float z, float baseHeight, bool withPlateaus)
+        {
+            float mask = MountainMask(x, z);
+            float h = baseHeight;
+            if (mask > 0f)
+            {
+                float nx = x + noiseOffset.x * 0.37f, nz = z + noiseOffset.y * 0.37f;
+                float r1 = 1f - Mathf.Abs(Mathf.PerlinNoise(nx * 0.017f, nz * 0.017f) * 2f - 1f);
+                float r2 = 1f - Mathf.Abs(Mathf.PerlinNoise(nx * 0.055f + 31.7f, nz * 0.055f + 12.9f) * 2f - 1f);
+                float ridge = r1 * r1 * 0.8f + r2 * r2 * 0.2f;
+                // Podnóże: najpierw łagodny wał, dalej pełne granie.
+                h += mask * mountainHeight * (0.32f + 0.68f * ridge * mask);
+            }
+
+            if (!withPlateaus) return h;
+
+            foreach (Plateau plateau in plateaus)
+            {
+                Vector2 p = new Vector2(x, z);
+                // Podjazd: odcinek od płaskowyżu do jego dolnego końca, wysokość maleje liniowo.
+                Vector2 ramp = plateau.RampEnd - plateau.Center;
+                float length = ramp.magnitude;
+                Vector2 dir = ramp / Mathf.Max(0.01f, length);
+                float s = Mathf.Clamp(Vector2.Dot(p - plateau.Center, dir), 0f, length);
+                float side = Vector2.Distance(p, plateau.Center + dir * s);
+                float target = plateau.Height * (1f - s / length);
+                // Droga 7 m szerokości, a zbocza wykopu/nasypu tym szersze, im większa różnica wysokości
+                // (ok. 1:1,6 – jak skarpa, bez pionowych ścian).
+                float rampWeight = 1f - SmoothStep01((side - 3.5f) / (3f + Mathf.Abs(h - target) * 1.6f));
+                if (rampWeight > 0f)
+                {
+                    // Na dole podjazd zlewa się z terenem (bez progu).
+                    float fade = 1f - SmoothStep01((s - length * 0.85f) / (length * 0.15f));
+                    h = Mathf.Lerp(h, target, rampWeight * fade);
+                }
+
+                float d = Vector2.Distance(p, plateau.Center);
+                float flat = 1f - SmoothStep01((d - plateauRadius) / (plateauRadius * 0.6f + Mathf.Abs(h - plateau.Height) * 1.6f));
+                if (flat > 0f) h = Mathf.Lerp(h, plateau.Height, flat);
+            }
+
+            return h;
+        }
+
+        /// <summary>Losuje kierunek gór i płaskowyże (wołane z EnsureFeatures, gdy mapa ma góry).</summary>
+        private void PlaceMountains(System.Random rng, Vector2 half)
+        {
+            float Range(float min, float max) => min + (float)rng.NextDouble() * (max - min);
+            plateaus.Clear();
+            // Pasmo wzdłuż jednego boku mapy (lekko skośnie) – w narożniku byłoby małe.
+            float angle = rng.Next(0, 4) * Mathf.PI * 0.5f + Range(-0.25f, 0.25f);
+            mountainDirection = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            mountainEdgePhase = Range(0f, 100f);
+            if (!HasMountains) return;
+
+            Vector2 side = new Vector2(-mountainDirection.y, mountainDirection.x);
+            float spread = 1f / Mathf.Max(1, plateauCount);
+            for (int i = 0; i < plateauCount; i++)
+            {
+                for (int attempt = 0; attempt < 40; attempt++)
+                {
+                    // Płaskowyże rozłożone wzdłuż pasma, na pierwszych grzbietach (nie na samym końcu mapy).
+                    float lateral = Mathf.Lerp(-70f, 70f, (i + 0.5f) * spread) + Range(-12f, 12f);
+                    // Na pierwszych grzbietach, tuż za podnóżem – podjazd krótki, a dalej w górę są już tylko granie.
+                    Vector2 center = landingZoneCenter + mountainDirection * Range(mountainFull - 8f, mountainFull + 4f) + side * lateral;
+                    float margin = plateauRadius * 2f + 4f;
+                    if (Mathf.Abs(center.x) > half.x - margin || Mathf.Abs(center.y) > half.y - margin) continue;
+                    bool tooClose = false;
+                    foreach (Plateau other in plateaus) tooClose |= Vector2.Distance(other.Center, center) < plateauRadius * 5f;
+                    if (tooClose || MountainMask(center.x, center.y) < 0.4f) continue;
+
+                    // Wysokość płaskowyżu: część wysokości gór w tym miejscu, 5–9 m (podjazd ok. 30–55 m).
+                    float height = Mathf.Clamp(MountainHeight(center.x, center.y, 0f, false) * 0.75f, 5f, 9f);
+                    Vector2 toBase = (landingZoneCenter - center).normalized;
+                    Vector2 rampEnd = center + toBase * (plateauRadius + height / rampSlope);
+                    plateaus.Add(new Plateau { Center = center, Height = height, RampEnd = rampEnd });
+                    break;
+                }
+            }
         }
 
         /// <summary>Jak głęboko w dolinie jest punkt (0 = poza, 1 = środek dna).</summary>
@@ -300,6 +461,10 @@ namespace MarsColony.World
             Vector2 half = SizeWorld * 0.5f;
             float keepOut = landingZoneRadius + landingZoneBlend * 0.5f;
             noiseOffset = new Vector2(Range(0f, 1000f), Range(0f, 1000f));
+            // Większa mapa = więcej wzgórz i kraterów (gęstość jak na mapie 192 m).
+            float areaFactor = SizeWorld.x * SizeWorld.y / (192f * 192f);
+            // Góry z osobnego generatora liczb – mapy 192 m (stare zapisy) wyglądają dokładnie jak dawniej.
+            PlaceMountains(new System.Random(Seed * 31 + 7), half);
 
             // 1. Dolina z wodą: losowy kierunek i strona, ale zawsze blisko bazy (omija strefę lądowania).
             valleyAngle = Range(0f, Mathf.PI);
@@ -311,7 +476,7 @@ namespace MarsColony.World
 
             // 2. Wzgórza: dwa blisko bazy (w różnych kierunkach, poza doliną), reszta gdziekolwiek.
             hills.Clear();
-            int totalHills = Mathf.Max(2, hillCount + rng.Next(-1, 3));
+            int totalHills = Mathf.Max(2, Mathf.RoundToInt(hillCount * areaFactor) + rng.Next(-1, 3));
             float firstAngle = Range(0f, Mathf.PI * 2f);
             for (int i = 0; i < 2; i++)
             {
@@ -339,7 +504,7 @@ namespace MarsColony.World
 
             // 3. Kratery: dwa w zasięgu (pod kopalnię – nie za małe, poza doliną i wzgórzami), reszta gdziekolwiek.
             craters.Clear();
-            int totalCraters = Mathf.Max(2, craterCount + rng.Next(-2, 3));
+            int totalCraters = Mathf.Max(2, Mathf.RoundToInt(craterCount * areaFactor) + rng.Next(-2, 3));
             for (int i = 0; i < 2; i++)
             {
                 for (int attempt = 0; attempt < 120; attempt++)
@@ -364,6 +529,8 @@ namespace MarsColony.World
                 // Krater nie może zahaczać o strefę lądowania ani mocno nachodzić na inny krater czy bliskie wzgórze.
                 if (Vector2.Distance(center, landingZoneCenter) <= keepOut + radius * 1.4f) return false;
                 if (IsFarOutside(center, mapHalf, radius)) return false;
+                // W górach kraterów nie ma (granie i płaskowyże zostają czytelne).
+                if (MountainMask(center.x, center.y) > 0.1f) return false;
                 // Krater nie przecina doliny (woda zostaje dostępna na całej długości).
                 if (InValley(center, radius * 0.9f)) return false;
                 foreach (Crater other in craters)
@@ -438,8 +605,8 @@ namespace MarsColony.World
 
         private void BuildMesh(Mesh target)
         {
-            int vertsX = cellsX + 1;
-            int vertsZ = cellsZ + 1;
+            int vertsX = CellsX + 1;
+            int vertsZ = CellsZ + 1;
             Vector2 half = SizeWorld * 0.5f;
 
             vertexHeights = new float[vertsX * vertsZ];
@@ -464,20 +631,20 @@ namespace MarsColony.World
                 {
                     int k = j * vertsX + i;
                     vertices[k] = new Vector3(i * cellSize - half.x, vertexHeights[k], j * cellSize - half.y);
-                    uvs[k] = new Vector2((float)i / cellsX, (float)j / cellsZ);
+                    uvs[k] = new Vector2((float)i / CellsX, (float)j / CellsZ);
                     float hl = vertexHeights[j * vertsX + Mathf.Max(0, i - 1)];
-                    float hr = vertexHeights[j * vertsX + Mathf.Min(cellsX, i + 1)];
+                    float hr = vertexHeights[j * vertsX + Mathf.Min(CellsX, i + 1)];
                     float hd = vertexHeights[Mathf.Max(0, j - 1) * vertsX + i];
-                    float hu = vertexHeights[Mathf.Min(cellsZ, j + 1) * vertsX + i];
+                    float hu = vertexHeights[Mathf.Min(CellsZ, j + 1) * vertsX + i];
                     normals[k] = new Vector3(hl - hr, 2f * cellSize, hd - hu).normalized;
                 }
             }
 
-            var triangles = new int[cellsX * cellsZ * 6];
+            var triangles = new int[CellsX * CellsZ * 6];
             int t = 0;
-            for (int j = 0; j < cellsZ; j++)
+            for (int j = 0; j < CellsZ; j++)
             {
-                for (int i = 0; i < cellsX; i++)
+                for (int i = 0; i < CellsX; i++)
                 {
                     int a = j * vertsX + i, b = a + 1, c = a + vertsX, d = c + 1;
                     triangles[t++] = a; triangles[t++] = c; triangles[t++] = b;
@@ -501,11 +668,11 @@ namespace MarsColony.World
         private float GridHeight(float x, float z)
         {
             Vector2 half = SizeWorld * 0.5f;
-            float fx = Mathf.Clamp((x + half.x) / cellSize, 0f, cellsX - 0.001f);
-            float fz = Mathf.Clamp((z + half.y) / cellSize, 0f, cellsZ - 0.001f);
+            float fx = Mathf.Clamp((x + half.x) / cellSize, 0f, CellsX - 0.001f);
+            float fz = Mathf.Clamp((z + half.y) / cellSize, 0f, CellsZ - 0.001f);
             int i = (int)fx, j = (int)fz;
             float tx = fx - i, tz = fz - j;
-            int vertsX = cellsX + 1;
+            int vertsX = CellsX + 1;
             float h00 = vertexHeights[j * vertsX + i], h10 = vertexHeights[j * vertsX + i + 1];
             float h01 = vertexHeights[(j + 1) * vertsX + i], h11 = vertexHeights[(j + 1) * vertsX + i + 1];
             return Mathf.Lerp(Mathf.Lerp(h00, h10, tx), Mathf.Lerp(h01, h11, tx), tz);
@@ -558,6 +725,8 @@ namespace MarsColony.World
         {
             // Telefon i przeglądarka: mniejsza tekstura (4× mniej pamięci i szybsze generowanie przy starcie).
             bool light = Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
+            // Rozmiar jak na małej mapie także na mapie 384 m (większa tekstura = kilka sekund dłuższy start);
+            // drobną fakturę i tak daje nakładana tekstura detalu.
             int requested = light ? Mathf.Min(macroTextureSize, 512) : macroTextureSize;
             int size = Mathf.Clamp(Mathf.ClosestPowerOfTwo(requested), 128, 2048);
             Vector2 world = SizeWorld;
@@ -578,12 +747,12 @@ namespace MarsColony.World
 
             // 1. Cechy zmieniające się łagodnie liczymy raz na narożnik pola (193×193), potem interpolujemy –
             //    dużo szybciej niż dla każdego piksela (ważne w przeglądarce i na telefonie).
-            int vx = cellsX + 1, vz = cellsZ + 1;
+            int vx = CellsX + 1, vz = CellsZ + 1;
             var vSlope = new float[vx * vz];
             var vCavity = new float[vx * vz];
             var vDark = new float[vx * vz];
             var vEjecta = new float[vx * vz];
-            float H(int i, int j) => vertexHeights[Mathf.Clamp(j, 0, cellsZ) * vx + Mathf.Clamp(i, 0, cellsX)];
+            float H(int i, int j) => vertexHeights[Mathf.Clamp(j, 0, CellsZ) * vx + Mathf.Clamp(i, 0, CellsX)];
             for (int j = 0; j < vz; j++)
             {
                 for (int i = 0; i < vx; i++)
@@ -606,7 +775,9 @@ namespace MarsColony.World
                     {
                         Crater crater = craters[c];
                         Vector2 delta = new Vector2(px, z) - crater.Center;
-                        float d = delta.magnitude / crater.Radius;
+                        float sq = delta.sqrMagnitude, r2 = crater.Radius * crater.Radius;
+                        if (sq > r2 * 5.3f || sq < r2 * 0.72f) continue; // szybki test przed pierwiastkiem
+                        float d = Mathf.Sqrt(sq) / crater.Radius;
                         if (d < 0.85f || d > 2.3f) continue;
                         Vector2 dir = delta / Mathf.Max(0.001f, delta.magnitude);
                         float rays = Mathf.PerlinNoise(dir.x * 3f + c * 7.3f, dir.y * 3f + c * 3.1f);
@@ -623,13 +794,13 @@ namespace MarsColony.World
             for (int y = 0; y < size; y++)
             {
                 float z = (y + 0.5f) * sz - half.y;
-                float fz = Mathf.Clamp((z + half.y) / cellSize, 0f, cellsZ - 0.001f);
+                float fz = Mathf.Clamp((z + half.y) / cellSize, 0f, CellsZ - 0.001f);
                 int j0 = (int)fz;
                 float tz = fz - j0;
                 for (int x = 0; x < size; x++)
                 {
                     float px = (x + 0.5f) * sx - half.x;
-                    float fx = Mathf.Clamp((px + half.x) / cellSize, 0f, cellsX - 0.001f);
+                    float fx = Mathf.Clamp((px + half.x) / cellSize, 0f, CellsX - 0.001f);
                     int i0 = (int)fx;
                     float tx = fx - i0;
                     int k00 = j0 * vx + i0, k10 = k00 + 1, k01 = k00 + vx, k11 = k01 + 1;
