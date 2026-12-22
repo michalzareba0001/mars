@@ -348,6 +348,13 @@ namespace MarsColony.EditorTools
 
         private static void Showers()
         {
+            // Model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasShowers)
+            {
+                BlenderModels.Showers();
+                return;
+            }
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark);
             int accent = b.Mat(M.Load("M_AccentShowers"));
@@ -407,6 +414,13 @@ namespace MarsColony.EditorTools
 
         private static void Kitchen()
         {
+            // Model z Blendera – nie nadpisujemy go wersją z kodu.
+            if (BlenderModels.HasKitchen)
+            {
+                BlenderModels.Kitchen();
+                return;
+            }
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int accent = b.Mat(M.Load("M_AccentKitchen"));
@@ -470,6 +484,7 @@ namespace MarsColony.EditorTools
 
         private static void Workshop()
         {
+            if (BlenderModels.TryModule("Workshop")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int hazard = b.Mat(M.Hazard), accent = b.Mat(M.Load("M_AccentWorkshop"));
@@ -703,6 +718,8 @@ namespace MarsColony.EditorTools
 
         private static void OxygenGenerator()
         {
+            if (BlenderModels.TryModule("OxygenGenerator")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), oxygen = b.Mat(M.Oxygen);
             int status = b.Mat(M.StatusGreen);
@@ -755,6 +772,8 @@ namespace MarsColony.EditorTools
         /// <summary>Siłownia: hala z łukowym dachem w poprzek, duże okno od frontu, czerwony akcent, sztanga na szyldzie.</summary>
         private static void Gym()
         {
+            if (BlenderModels.TryModule("Gym")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int accent = b.Mat(M.Load("M_AccentGym"));
@@ -816,6 +835,8 @@ namespace MarsColony.EditorTools
         /// kopułką lampy ratunkowej i małymi oknami.</summary>
         private static void MedBay()
         {
+            if (BlenderModels.TryModule("MedBay")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), soft = b.Mat(M.Insulation);
             int accent = b.Mat(MedRed()), light = b.Mat(M.Light);
@@ -871,6 +892,8 @@ namespace MarsColony.EditorTools
         /// <summary>Magazyn: niska, szeroka hala z dużymi drzwiami i kontenerami w kolorach zasobów.</summary>
         private static void Storage()
         {
+            if (BlenderModels.TryModule("Storage")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), metal = b.Mat(M.Metal), dark = b.Mat(M.Dark), hazard = b.Mat(M.Hazard);
             int battery = b.Mat(M.Battery), extractor = b.Mat(M.Extractor), accent = b.Mat(M.Load("M_AccentWorkshop"));
@@ -922,6 +945,8 @@ namespace MarsColony.EditorTools
         /// <summary>Recykler wody 3×3: trzy zbiorniki filtrów, kolumna oczyszczania, rury.</summary>
         private static void WaterRecycler()
         {
+            if (BlenderModels.TryModule("WaterRecycler")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), extractor = b.Mat(M.Extractor);
             int status = b.Mat(M.StatusGreen);
@@ -962,6 +987,8 @@ namespace MarsColony.EditorTools
         /// <summary>Stacja meteo 2×2: maszt z anemometrem i chorągiewką, czasza, skrzynka z czujnikami, panel słoneczny.</summary>
         private static void WeatherStation()
         {
+            if (BlenderModels.TryModule("WeatherStation")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), solar = b.Mat(M.Solar), light = b.Mat(M.Light);
             int panels = b.Mat(M.Panels), accent = b.Mat(M.PadMarking);
@@ -1016,6 +1043,8 @@ namespace MarsColony.EditorTools
         /// <summary>Garaż łazików 3×3: wiata na słupach, tylna ściana, słupek ładowania z kontrolką, oznaczenie miejsc.</summary>
         private static void RoverGarage()
         {
+            if (BlenderModels.TryModule("RoverGarage")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int grating = b.Mat(M.Grating), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int hazard = b.Mat(M.Hazard), status = b.Mat(M.StatusGreen), panels = b.Mat(M.Panels), light = b.Mat(M.Light);
@@ -1063,6 +1092,8 @@ namespace MarsColony.EditorTools
         /// <summary>Magazyn jedzenia: chłodzona spiżarnia (izolowane ściany, agregaty chłodnicze na dachu, zielone skrzynie).</summary>
         private static void FoodStorage()
         {
+            if (BlenderModels.TryModule("FoodStorage")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), soft = b.Mat(M.Insulation), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel);
             int plants = b.Mat(M.Plants), status = b.Mat(M.StatusGreen);
@@ -1111,6 +1142,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void OxygenTank()
         {
+            if (BlenderModels.TryModule("OxygenTank")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int oxygen = b.Mat(M.Oxygen), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), hazard = b.Mat(M.Hazard);
             int status = b.Mat(M.StatusGreen), light = b.Mat(M.Light), panels = b.Mat(M.Panels), grating = b.Mat(M.Grating);
@@ -1343,7 +1375,7 @@ namespace MarsColony.EditorTools
                 b.Dome(plants, p + Vector3.up * 0.18f, 0.2f, 0.32f, 8, 2);
             }
 
-            Save("Cemetery", b);
+            if (!BlenderModels.TryModule("Cemetery")) Save("Cemetery", b); // ogrodzenie i pomnik z Blendera, groby niżej z kodu
 
             // Grób: kopczyk z regolitu i nagrobek z tabliczką (od strony ścieżki, +X).
             var g = new ModelBuilder();
@@ -1521,6 +1553,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         public static void Composter()
         {
+            if (BlenderModels.TryModule("Composter")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal), plants = b.Mat(M.Plants);
             int status = b.Mat(M.StatusGreen), soil = b.Mat(M.Ore), insulation = b.Mat(M.Insulation);
@@ -1577,6 +1610,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         public static void MushroomFarm()
         {
+            if (BlenderModels.TryModule("MushroomFarm")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), insulation = b.Mat(M.Insulation), panels = b.Mat(M.Panels);
             int water = b.Mat(M.Water), light = b.Mat(M.Light), metal = b.Mat(M.Metal), soil = b.Mat(M.Ore);
@@ -1649,6 +1683,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         public static void ChickenCoop()
         {
+            if (BlenderModels.TryModule("ChickenCoop")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             // Przezroczyste szkło szklarni – widać kury w środku.
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), panels = b.Mat(M.Panels), glass = b.Mat(M.Load("M_GreenhouseGlass") ?? M.Glass);
@@ -1743,6 +1778,7 @@ namespace MarsColony.EditorTools
         /// <summary>Fabryka robotów 4×4 (na zewnątrz): hala z bramą, ramię robota na dachu, przenośnik, komin, kontrolki.</summary>
         private static void RobotFactory()
         {
+            if (BlenderModels.TryModule("RobotFactory")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), metal = b.Mat(M.Metal), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel);
             int hazard = b.Mat(M.Hazard), accent = b.Mat(M.Load("M_AccentWorkshop")), status = b.Mat(M.StatusGreen);
@@ -1893,6 +1929,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void FishFarm()
         {
+            if (BlenderModels.TryModule("FishFarm")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), panels = b.Mat(M.Panels), water = b.Mat(M.Water);
             int extractor = b.Mat(M.Extractor), glass = b.Mat(M.Load("M_GreenhouseGlass")), status = b.Mat(M.StatusGreen);
@@ -2059,6 +2096,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         private static void WaterTower()
         {
+            if (BlenderModels.TryModule("WaterTower")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), extractor = b.Mat(M.Extractor), panels = b.Mat(M.Panels);
             int light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), grating = b.Mat(M.Grating), status = b.Mat(M.StatusGreen);
@@ -2160,6 +2198,7 @@ namespace MarsColony.EditorTools
         /// <summary>Kino: ciemna hala bez okien ze schodkowym dachem, szyld z lampkami, plakaty, wyjście ewakuacyjne.</summary>
         private static void Cinema()
         {
+            if (BlenderModels.TryModule("Cinema")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal), light = b.Mat(M.Light);
             int accent = b.Mat(M.Load("M_AccentRelax")), gym = b.Mat(M.Load("M_AccentGym")), status = b.Mat(M.StatusGreen);
@@ -2208,6 +2247,7 @@ namespace MarsColony.EditorTools
         /// <summary>Szkoła: jasny budynek z dwoma rzędami okien, żółty dach, maszt z flagą, mały plac zabaw.</summary>
         private static void School()
         {
+            if (BlenderModels.TryModule("School")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), st = b.Mat(M.Steel);
             int yellow = b.Mat(M.Load("M_AccentWorkshop")), med = b.Mat(M.Load("M_AccentMed")), gym = b.Mat(M.Load("M_AccentGym"));
@@ -2268,6 +2308,7 @@ namespace MarsColony.EditorTools
         [MenuItem("Mars Colony/Modele/Centrum badań")]
         public static void ResearchCenter()
         {
+            if (BlenderModels.TryModule("ResearchCenter")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             Material accentMaterial = M.Load("M_AccentResearch");
             if (accentMaterial == null)
             {
@@ -2363,6 +2404,7 @@ namespace MarsColony.EditorTools
         /// <summary>Parter: duża hala laboratoriów z oknami dookoła, wejście od −Z, maszty z antenami przy narożnikach.</summary>
         public static void ScienceCenter()
         {
+            if (BlenderModels.TryModule("ScienceCenter")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), metal = b.Mat(M.Metal);
             int accent = b.Mat(ScienceAccent()), light = b.Mat(M.Light), status = b.Mat(M.StatusGreen);
@@ -2604,6 +2646,8 @@ namespace MarsColony.EditorTools
 
         private static void WaterExtractor()
         {
+            if (BlenderModels.TryModule("WaterExtractor")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int grating = b.Mat(M.Grating), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark);
             int extractor = b.Mat(M.Extractor), hazard = b.Mat(M.Hazard), light = b.Mat(M.Light);
@@ -2665,6 +2709,8 @@ namespace MarsColony.EditorTools
 
         private static void Mine()
         {
+            if (BlenderModels.TryModule("Mine")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int grating = b.Mat(M.Grating), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int hazard = b.Mat(M.Hazard), rock = b.Mat(M.Rock), light = b.Mat(M.Light);
@@ -2749,6 +2795,7 @@ namespace MarsColony.EditorTools
 
         private static void LandingPad()
         {
+            if (BlenderModels.TryModule("LandingPad")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int pad = b.Mat(M.PadSurface), hazard = b.Mat(M.Hazard), marking = b.Mat(M.PadMarking);
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), light = b.Mat(M.Light);

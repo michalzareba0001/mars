@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using M = MarsColony.EditorTools.ModuleTextures;
@@ -182,6 +183,141 @@ namespace MarsColony.EditorTools
             WindTurbine();
             LevelVisualsSetup.RunFor("SolarPanels", "Battery", "WindTurbine");
             AssetDatabase.SaveAssets();
+        }
+
+        private const string KitchenFbx = "Assets/Models/Blender/Kitchen.fbx";
+        private const string ShowersFbx = "Assets/Models/Blender/Showers.fbx";
+
+        public static bool HasKitchen => AssetDatabase.LoadAssetAtPath<GameObject>(KitchenFbx) != null;
+        public static bool HasShowers => AssetDatabase.LoadAssetAtPath<GameObject>(ShowersFbx) != null;
+
+        /// <summary>
+        /// Kuchnia: dach jednospadowy z rąbkiem, komin z odciągami, turbina wyciągu, świetlik, okno wydawki z blatem
+        /// i donicą ziół, butle z gazem, klimatyzator, skrzynie z żywnością, korytarz do bazy (dziecko „Model”).
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Blender: kuchnia")]
+        public static void Kitchen()
+        {
+            if (!ImportWithOurMaterials(KitchenFbx, Same("M_DarkMetal", "M_Metal", "M_Steel", "M_ModulePanels",
+                    "M_AccentKitchen", "M_Hazard", "M_ModuleMetal", "M_ModuleWindow", "M_Beacon", "M_Greenhouse",
+                    "M_Light", "M_StatusGreen", "M_Int_Kitchen"))) return;
+            ApplyToPrefab(KitchenFbx, "Assets/Prefabs/Modules/Kitchen.prefab", "Model");
+            Debug.Log("Kuchnia z Blendera podpięta.");
+        }
+
+        /// <summary>
+        /// Prysznice: ośmiokątny zbiornik z bulajami, barierka na dachu, dwa baki z dennicami, manometrami
+        /// i wskaźnikiem poziomu, rury z zaworami, podgrzewacz, drabinka, korytarz do bazy (dziecko „Model”).
+        /// </summary>
+        [MenuItem("Mars Colony/Modele/Blender: prysznice")]
+        public static void Showers()
+        {
+            if (!ImportWithOurMaterials(ShowersFbx, Same("M_DarkMetal", "M_Metal", "M_Steel", "M_ModulePanels",
+                    "M_ModuleMetal", "M_AccentShowers", "M_ModuleWindow", "M_Hazard", "M_Water", "M_Light",
+                    "M_StatusGreen"))) return;
+            ApplyToPrefab(ShowersFbx, "Assets/Prefabs/Modules/Showers.prefab", "Model");
+            Debug.Log("Prysznice z Blendera podpięte.");
+        }
+
+        /// <summary>Kuchnia i prysznice, potem dopasowanie części ulepszeń i detali do nowych brył.</summary>
+        [MenuItem("Mars Colony/Modele/Blender: segmenty mieszkalne (kuchnia, prysznice)")]
+        public static void Habitat()
+        {
+            Kitchen();
+            Showers();
+            LevelVisualsSetup.RunFor("Kitchen", "Showers");
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Budynki z jednym dzieckiem „Model”, podmieniane paczkami. Nazwa = plik FBX w Assets/Models/Blender
+        /// i prefab w Assets/Prefabs/Modules. Materiały rozpoznajemy same: nazwy z Blendera = nazwy naszych materiałów.
+        /// </summary>
+        private static readonly string[] Batch6b =
+        {
+            "OxygenGenerator", "WaterExtractor", "WaterRecycler", "Storage", "RoverGarage", "Mine", "WeatherStation", "Gym",
+            "MedBay", "FoodStorage",
+        };
+
+        private static readonly string[] Batch6c =
+        {
+            "AstrobiologyLab", "Cutter", "DeepWell", "DiamondDrill", "DroneStation", "Glassworks", "House", "RailStation",
+            "SeismicStation", "Refinery",
+        };
+
+        private static readonly string[] Batch6d = { "Workshop", "OxygenTank", "WaterTower", "RobotFactory", "School", "Cinema", "ResearchCenter", "ScienceCenter", "Hotel", "LandingPad" };
+        // Paczka 4: szklarnia i cmentarz podmieniają tylko „Model” – wnętrze, rośliny i groby zostają z kodu.
+        private static readonly string[] Batch6e =
+        {
+            "Habitat", "Greenhouse", "Cemetery", "Composter", "MushroomFarm", "ChickenCoop", "FishFarm", "Reactor",
+            "ColonyCenter", "Spaceport", "Dome",
+        };
+
+        private static readonly HashSet<string> SimpleModules = new(Batch6b.Concat(Batch6c).Concat(Batch6d).Concat(Batch6e));
+
+        private static string ModuleFbx(string name) => $"Assets/Models/Blender/{name}.fbx";
+
+        /// <summary>
+        /// Jeśli budynek ma model z Blendera – podpina go i zwraca true (generator z kodu wtedy nic nie robi).
+        /// </summary>
+        public static bool TryModule(string name)
+        {
+            if (!SimpleModules.Contains(name) || AssetDatabase.LoadAssetAtPath<GameObject>(ModuleFbx(name)) == null) return false;
+            Module(name);
+            return true;
+        }
+
+        private static void Module(string name)
+        {
+            string fbx = ModuleFbx(name);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (model == null) return;
+            // Materiały z pliku: każdy, który ma nasz odpowiednik o tej samej nazwie, podmieniamy na nasz.
+            var names = new List<string>();
+            foreach (MeshRenderer renderer in model.GetComponentsInChildren<MeshRenderer>())
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (material == null || names.Contains(material.name)) continue;
+                    if (M.Load(material.name) != null) names.Add(material.name);
+                    else Debug.LogWarning($"{name}: brak naszego materiału {material.name}.");
+                }
+            if (!ImportWithOurMaterials(fbx, Same(names.ToArray()))) return;
+            ApplyToPrefab(fbx, $"Assets/Prefabs/Modules/{name}.prefab", "Model");
+            Debug.Log($"{name} z Blendera podpięty.");
+        }
+
+        /// <summary>Podpina paczkę budynków, potem części ulepszeń i miniatury w menu budowy.</summary>
+        private static void ApplyBatch(string[] names)
+        {
+            foreach (string name in names) TryModule(name);
+            LevelVisualsSetup.RunFor(names);
+            foreach (string name in names)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<MarsColony.Building.ModuleDefinition>($"Assets/Data/Modules/{name}.asset");
+                if (def != null) BuildMenuIcons.RenderOne(def);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Mars Colony/Modele/Blender: paczka 1 (tlen, woda, magazyny, garaż, kopalnia, meteo, siłownia, ambulatorium)")]
+        public static void TenBuildings() => ApplyBatch(Batch6b);
+
+        [MenuItem("Mars Colony/Modele/Blender: paczka 2 (laboratorium, szlifiernia, wiertnie, drony, huta, dom, dworzec, sejsmika, rafineria)")]
+        public static void SecondBatch() => ApplyBatch(Batch6c);
+
+        [MenuItem("Mars Colony/Modele/Blender: paczka 3 (warsztat, zbiorniki, fabryka, szkoła, kino, centra, hotel, lądowisko)")]
+        public static void ThirdBatch()
+        {
+            InteriorWindows.Run(); // materiały szyb z wnętrzem muszą istnieć przed podpięciem modeli
+            ApplyBatch(Batch6d);
+        }
+
+        [MenuItem("Mars Colony/Modele/Blender: paczka 4 (habitat, szklarnia, cmentarz, farmy, reaktor, centrum, kosmoport, kopuła)")]
+        public static void FourthBatch()
+        {
+            InteriorWindows.Run();
+            ApplyBatch(Batch6e);
         }
 
         /// <summary>Materiały nazwane w Blenderze tak samo jak nasze (np. „M_Steel” → M_Steel).</summary>

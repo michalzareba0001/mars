@@ -9,6 +9,8 @@ namespace MarsColony.EditorTools
         /// <summary>Dworzec (5×5): peron z wiatą, suwnica nad torem, kontenery z urobkiem i lampy.</summary>
         public static void RailStation()
         {
+            if (BlenderModels.TryModule("RailStation")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int pad = b.Mat(M.PadSurface), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), panels = b.Mat(M.Panels);
             int hazard = b.Mat(M.Hazard), metal = b.Mat(M.Metal), light = b.Mat(M.Light), glass = b.Mat(M.Glass);
@@ -44,6 +46,8 @@ namespace MarsColony.EditorTools
         /// <summary>Stacja sejsmiczna (3×3): kabina z sejsmografem, maszt z anteną, czujniki wbite w grunt połączone kablami.</summary>
         public static void SeismicStation()
         {
+            if (BlenderModels.TryModule("SeismicStation")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), window = b.Mat(M.Window);
             int light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), green = b.Mat(M.StatusGreen), metal = b.Mat(M.Metal);

@@ -69,6 +69,7 @@ namespace MarsColony.EditorTools
             CreateInterior(root);
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             PrefabUtility.UnloadPrefabContents(root);
+            BlenderModels.TryModule("Greenhouse"); // skorupa z Blendera (wnętrze i rośliny zostają z kodu)
 
             AssetDatabase.SaveAssets();
             Debug.Log($"Szklarnia 4×8: {mesh.vertexCount} wierzchołków, {mesh.subMeshCount} materiały.");

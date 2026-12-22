@@ -18,6 +18,8 @@ namespace MarsColony.EditorTools
         /// <summary>Rafineria (segment 4×4): hala z kolumnami destylacyjnymi i rurami, zielonkawe zbiorniki aresytu.</summary>
         public static void Refinery()
         {
+            if (BlenderModels.TryModule("Refinery")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int crystal = b.Mat(M.Load("M_Oxygen") ?? M.Glass), light = b.Mat(M.Light), window = b.Mat(M.Window);
@@ -40,6 +42,8 @@ namespace MarsColony.EditorTools
         /// <summary>Huta szkła (segment 4×4): piec z kominem i żarem, taśma z taflami szkła.</summary>
         public static void Glassworks()
         {
+            if (BlenderModels.TryModule("Glassworks")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), glass = b.Mat(M.Glass);
             int light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), metal = b.Mat(M.Metal);
@@ -59,6 +63,7 @@ namespace MarsColony.EditorTools
         /// <summary>Kopuła (12×12): niski pierścień fundamentu, szklana kopuła z żebrami geodezyjnymi, śluza i światła.</summary>
         public static void Dome()
         {
+            if (BlenderModels.TryModule("Dome")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), panels = b.Mat(M.Panels), light = b.Mat(M.Light);
             int glass = b.Mat(M.Load("M_GreenhouseGlass") ?? M.Glass), hazard = b.Mat(M.Hazard);
@@ -104,6 +109,8 @@ namespace MarsColony.EditorTools
         /// <summary>Dom pod kopułą (3×3): parterowy dom z tarasem, oknami, ogródkiem w donicach i lampką.</summary>
         public static void House()
         {
+            if (BlenderModels.TryModule("House")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), window = b.Mat(M.Window), light = b.Mat(M.Light);
             int accent = b.Mat(M.Load("M_AccentRelax") ?? M.Metal), soil = b.Mat(M.Ore), leaf = b.Mat(M.Plants);
@@ -126,6 +133,8 @@ namespace MarsColony.EditorTools
         /// <summary>Głęboki odwiert (3×3): smukła wieża wiertnicza z rurą, pompa i zbiornik wody.</summary>
         public static void DeepWell()
         {
+            if (BlenderModels.TryModule("DeepWell")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal), water = b.Mat(M.Water), light = b.Mat(M.Light);
             b.Box(dark, new Vector3(0f, 0.08f, 0f), new Vector3(2.8f, 0.16f, 2.8f));

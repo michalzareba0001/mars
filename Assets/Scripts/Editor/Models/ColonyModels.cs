@@ -15,6 +15,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         public static void ColonyCenter()
         {
+            if (BlenderModels.TryModule("ColonyCenter")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
             int window = b.Mat(M.Window), glass = b.Mat(M.Glass), light = b.Mat(M.Light), green = b.Mat(M.StatusGreen);
@@ -105,6 +106,7 @@ namespace MarsColony.EditorTools
         /// </summary>
         public static void Spaceport()
         {
+            if (BlenderModels.TryModule("Spaceport")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int pad = b.Mat(M.PadSurface), hazard = b.Mat(M.Hazard), marking = b.Mat(M.PadMarking);
             int dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), light = b.Mat(M.Light), panels = b.Mat(M.Panels);

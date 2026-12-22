@@ -26,6 +26,8 @@ namespace MarsColony.EditorTools
         /// <summary>Stacja dronów (4×4): płyta startowa z oznaczeniem, hangar z bramą, maszt z anteną i lampami.</summary>
         public static void DroneStation()
         {
+            if (BlenderModels.TryModule("DroneStation")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int pad = b.Mat(M.PadSurface), marking = b.Mat(M.PadMarking), panels = b.Mat(M.Panels), dark = b.Mat(M.Dark);
             int steel = b.Mat(M.Steel), light = b.Mat(M.Light), hazard = b.Mat(M.Hazard), window = b.Mat(M.Window), metal = b.Mat(M.Metal);
@@ -69,6 +71,8 @@ namespace MarsColony.EditorTools
         /// <summary>Laboratorium astrobiologiczne (segment 4×4): biały moduł z kopułką mikroskopu, oknami i zbiornikami próbek.</summary>
         public static void AstrobiologyLab()
         {
+            if (BlenderModels.TryModule("AstrobiologyLab")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), window = b.Mat(M.Window);
             int glass = b.Mat(M.Glass), light = b.Mat(M.Light), green = b.Mat(M.StatusGreen), metal = b.Mat(M.Metal);

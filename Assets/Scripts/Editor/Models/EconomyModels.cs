@@ -19,6 +19,8 @@ namespace MarsColony.EditorTools
         /// <summary>Wiertnia głębinowa (3×3): kratownicowa wieża z głowicą, platforma, zbiornik płuczki, kontener na urobek.</summary>
         public static void DiamondDrill()
         {
+            if (BlenderModels.TryModule("DiamondDrill")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), hazard = b.Mat(M.Hazard), panels = b.Mat(M.Panels);
             int metal = b.Mat(M.Metal), light = b.Mat(M.Light), glass = b.Mat(M.Glass);
@@ -50,6 +52,8 @@ namespace MarsColony.EditorTools
         /// <summary>Szlifiernia (segment 4×4): hala z przeszklonym dachem, stoły z laserem (czerwone światła), szafa sterująca.</summary>
         public static void Cutter()
         {
+            if (BlenderModels.TryModule("Cutter")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), glass = b.Mat(M.Glass);
             int window = b.Mat(M.Window), light = b.Mat(M.Light), metal = b.Mat(M.Metal);
@@ -70,6 +74,7 @@ namespace MarsColony.EditorTools
         /// <summary>Hotel Mars (segment 4×4): trzykondygnacyjna wieża z panoramicznymi oknami, tarasem i neonem.</summary>
         public static void Hotel()
         {
+            if (BlenderModels.TryModule("Hotel")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
             var b = new ModelBuilder();
             int panels = b.Mat(M.Panels), dark = b.Mat(M.Dark), steel = b.Mat(M.Steel), window = b.Mat(M.Window);
             int glass = b.Mat(M.Glass), light = b.Mat(M.Light), accent = b.Mat(M.Load("M_AccentRelax") ?? M.Metal);
