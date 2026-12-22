@@ -58,6 +58,8 @@ namespace MarsColony.World
         private const int FirstPebbleShape = 6;
 
         private Mesh[] shapes;
+        /// <summary>Czy kształty wygenerowaliśmy sami (wtedy sprzątamy je przy zniszczeniu; plików z Blendera nie ruszamy).</summary>
+        private bool ownShapes;
         private Chunk[,] chunks;
         private int chunksX, chunksZ;
 
@@ -67,8 +69,11 @@ namespace MarsColony.World
             var rng = new System.Random(seed + ground.Seed * 7919);
             // 0–5: głazy (gęstsza siatka), 6–11: drobne kamienie (lżejsza siatka).
             shapes = new Mesh[12];
-            for (int i = 0; i < 6; i++) shapes[i] = CreateRockMesh(rng, 0.7f + i * 0.12f, 7, 11);
-            for (int i = 6; i < 12; i++) shapes[i] = CreateRockMesh(rng, 0.6f + (i - 6) * 0.15f, 3, 6);
+            // Kształty z Blendera (Assets/Resources/RockShapes.asset), a gdy ich nie ma – generowane w kodzie.
+            var shapeSet = Resources.Load<RockShapeSet>(RockShapeSet.ResourceName);
+            ownShapes = shapeSet == null || !shapeSet.IsComplete;
+            for (int i = 0; i < 6; i++) shapes[i] = ownShapes ? CreateRockMesh(rng, 0.7f + i * 0.12f, 7, 11) : shapeSet.Boulders[i];
+            for (int i = 6; i < 12; i++) shapes[i] = ownShapes ? CreateRockMesh(rng, 0.6f + (i - 6) * 0.15f, 3, 6) : shapeSet.Pebbles[i - 6];
 
             Vector2 size = ground.SizeWorld;
             chunksX = Mathf.CeilToInt(size.x / chunkSize);
@@ -102,7 +107,7 @@ namespace MarsColony.World
                 }
             }
 
-            if (shapes != null)
+            if (shapes != null && ownShapes)
             {
                 foreach (Mesh shape in shapes) Destroy(shape);
             }

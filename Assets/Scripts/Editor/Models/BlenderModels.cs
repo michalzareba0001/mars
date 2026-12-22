@@ -473,6 +473,44 @@ namespace MarsColony.EditorTools
         /// Prefab z części FBX: każde dziecko = (nazwa, obiekt w FBX, położenie). Kilka dzieci może dzielić siatkę (koła).
         /// Cienie wyłączone jak w częściach z prymitywów (setki kopii na długich trasach).
         /// </summary>
+        // ---------- Etap 10: kształty kamieni ----------
+
+        [MenuItem("Mars Colony/Modele/Blender: kamienie")]
+        public static void Rocks()
+        {
+            const string fbxPath = "Assets/Models/Blender/Rocks.fbx";
+            if (!ImportAuto(fbxPath)) return;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath).transform;
+            var boulders = new Mesh[6];
+            var pebbles = new Mesh[6];
+            for (int i = 0; i < 6; i++)
+            {
+                Transform boulder = fbx.Find($"Boulder{i}"), pebble = fbx.Find($"Pebble{i}");
+                if (boulder == null || pebble == null)
+                {
+                    Debug.LogError($"Brak Boulder{i}/Pebble{i} w {fbxPath}.");
+                    return;
+                }
+
+                boulders[i] = Bake(boulder, fbx, $"Rock_Boulder{i}");
+                pebbles[i] = Bake(pebble, fbx, $"Rock_Pebble{i}");
+            }
+
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            string path = $"Assets/Resources/{MarsColony.World.RockShapeSet.ResourceName}.asset";
+            var set = AssetDatabase.LoadAssetAtPath<MarsColony.World.RockShapeSet>(path);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<MarsColony.World.RockShapeSet>();
+                AssetDatabase.CreateAsset(set, path);
+            }
+
+            set.Set(boulders, pebbles);
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Kamienie z Blendera gotowe (6 głazów, 6 kamyków) – RockScatter użyje ich przy starcie gry.");
+        }
+
         /// <summary>Aparat turysty (siatka i materiały z FBX) – null, gdy nie ma modelu.</summary>
         public static (Mesh mesh, Material[] materials)? TouristCamera()
         {
