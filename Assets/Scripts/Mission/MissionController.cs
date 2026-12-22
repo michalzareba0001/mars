@@ -30,8 +30,10 @@ namespace MarsColony.Mission
     /// Łańcuch misji (GDD): misje idą po kolei, pierwsze są samouczkiem. Misja kończy się,
     /// gdy spełnione są wszystkie cele obowiązkowe – wtedy zaczyna się następna.
     /// Gra trwa dalej po ostatniej misji; porażka tylko, gdy zginie cała załoga.
+    /// Misja z „continueWhileWaiting”, której zostało już tylko czekanie na statek, przechodzi w tło:
+    /// następna zaczyna się od razu, a ta kończy się sama po przylocie (i rozładunku).
     /// </summary>
-    public class MissionController : MonoBehaviour
+    public class MissionController : MonoBehaviour, SaveSystem.ISaveExtension
     {
         [SerializeField] private MissionSettings settings;
         [SerializeField] private SolClock clock;
@@ -61,6 +63,20 @@ namespace MarsColony.Mission
         private bool announced;
         private readonly List<MissionObjective> objectives = new List<MissionObjective>();
 
+        /// <summary>Misje w tle – czekają już tylko na statek (zwykle jedna).</summary>
+        private readonly List<MissionDefinition> background = new List<MissionDefinition>();
+        /// <summary>Od kiedy (sol) bieżąca misja jest bieżąca – w tło przechodzi dopiero po chwili.</summary>
+        private double currentSinceSol = -1;
+
+        public IReadOnlyList<MissionDefinition> Background => background;
+
+        /// <summary>Misja jest bieżąca albo czeka w tle (np. dla transmisji przypiętych do misji).</summary>
+        public bool IsActive(MissionDefinition mission) =>
+            mission != null && (Current == mission || background.Contains(mission));
+
+        private void OnEnable() => SaveSystem.SaveExtensions.Register(this);
+        private void OnDisable() => SaveSystem.SaveExtensions.Unregister(this);
+
         private void Update()
         {
             if (IsOver) return;
@@ -81,16 +97,22 @@ namespace MarsColony.Mission
                 MissionStarted?.Invoke(Current);
             }
 
+            if (currentSinceSol < 0) currentSinceSol = clock.TotalSols;
+
+            UpdateBackground();
             if (AllRequiredMet()) CompleteCurrent();
+            else if (CanMoveToBackground()) MoveCurrentToBackground();
         }
 
         // ---------- Cele ----------
 
         /// <summary>Stan celów bieżącej misji (do panelu misji).</summary>
-        public IReadOnlyList<MissionObjective> EvaluateObjectives()
+        public IReadOnlyList<MissionObjective> EvaluateObjectives() => EvaluateObjectives(Current);
+
+        /// <summary>Stan celów danej misji (bieżącej albo w tle). Lista jest wspólna – odczytaj przed kolejnym wywołaniem.</summary>
+        public IReadOnlyList<MissionObjective> EvaluateObjectives(MissionDefinition mission)
         {
             objectives.Clear();
-            MissionDefinition mission = Current;
             if (mission == null) return objectives;
 
             foreach (ObjectiveSpec spec in mission.Objectives) objectives.Add(Evaluate(spec));
@@ -223,9 +245,11 @@ namespace MarsColony.Mission
             return false;
         }
 
-        private bool AllRequiredMet()
+        private bool AllRequiredMet() => AllRequiredMet(Current);
+
+        private bool AllRequiredMet(MissionDefinition mission)
         {
-            foreach (MissionObjective objective in EvaluateObjectives())
+            foreach (MissionObjective objective in EvaluateObjectives(mission))
             {
                 if (!objective.Optional && !objective.Met) return false;
             }
@@ -233,10 +257,63 @@ namespace MarsColony.Mission
             return true;
         }
 
+        // ---------- Misje w tle (czekanie na statek) ----------
+
+        /// <summary>
+        /// Bieżąca misja może przejść w tło: ma to włączone, jest następna misja, a niespełnione cele
+        /// obowiązkowe to wyłącznie przylot / rozładunek statku, który jeszcze nie wylądował i leci dłużej niż próg.
+        /// </summary>
+        private bool CanMoveToBackground()
+        {
+            MissionDefinition mission = Current;
+            if (mission == null || !mission.ContinueWhileWaiting || index + 1 >= settings.Missions.Count) return false;
+            if (clock.TotalSols - currentSinceSol < settings.BackgroundAfterSols) return false;
+            if (deliveries.ShipInProgress || deliveries.NextDeliverySol - clock.TotalSols < settings.BackgroundMinWaitSols) return false;
+
+            bool waiting = false;
+            foreach (ObjectiveSpec spec in mission.Objectives)
+            {
+                if (spec.optional || Evaluate(spec).Met) continue;
+                bool shipObjective = spec.type == ObjectiveType.DeliveryArrived || spec.type == ObjectiveType.DeliveryUnloaded;
+                if (!shipObjective || deliveries.DeliveriesArrived >= Mathf.Max(1, spec.deliveryNumber)) return false;
+                waiting = true;
+            }
+
+            return waiting;
+        }
+
+        private void MoveCurrentToBackground()
+        {
+            MissionDefinition waiting = Current;
+            background.Add(waiting);
+            index++;
+            currentSinceSol = clock.TotalSols;
+
+            int sols = Mathf.Max(0, deliveries.NextDeliverySol - clock.CurrentSol);
+            announced = true;
+            MessageLog.Post($"„{waiting.Title}” czeka w tle na statek (za {TextFormat.Sols(sols)}). " +
+                            $"W międzyczasie nowa misja: {Current.Title}. {Current.Hint}", 14f, true);
+            MissionStarted?.Invoke(Current);
+        }
+
+        /// <summary>Misje w tle kończą się same, gdy statek wyląduje (i zostanie rozładowany).</summary>
+        private void UpdateBackground()
+        {
+            for (int i = background.Count - 1; i >= 0; i--)
+            {
+                MissionDefinition waiting = background[i];
+                if (waiting != null && !AllRequiredMet(waiting)) continue;
+
+                background.RemoveAt(i);
+                if (waiting != null) MessageLog.Post($"Misja wykonana: {waiting.Title}!", 8f, true);
+            }
+        }
+
         private void CompleteCurrent()
         {
             string done = Current.Title;
             index++;
+            currentSinceSol = clock.TotalSols;
             if (Current == null)
             {
                 MessageLog.Post($"Misja wykonana: {done}! To była ostatnia misja – rozbudowuj bazę dalej.", 10f, true);
@@ -272,7 +349,7 @@ namespace MarsColony.Mission
                 if (module.Definition != null && module.GetComponent<Rocket>() == null) built++;
             }
 
-            return $"Sol {clock.CurrentSol} · misje: {index}/{MissionCount} · dostawy: {deliveries.DeliveriesArrived} · " +
+            return $"Sol {clock.CurrentSol} · misje: {index - background.Count}/{MissionCount} · dostawy: {deliveries.DeliveriesArrived} · " +
                    $"zbudowane moduły: {built}";
         }
 
@@ -321,3 +398,30 @@ namespace MarsColony.Mission
         }
     }
 }
+            currentSinceSol = -1;
+            background.Clear(); // misje w tle wczyta Restore (rozszerzenie zapisu) zaraz potem
+        }
+
+        public string SaveKey => "mission_background";
+
+        public string Capture(Func<ModuleRuntime, int> idOf)
+        {
+            var names = new List<string>();
+            foreach (MissionDefinition m in background)
+                if (m != null) names.Add(m.name);
+            return string.Join("|", names);
+        }
+
+        public void Restore(string state, Func<int, ModuleRuntime> moduleOf)
+        {
+            background.Clear();
+            if (string.IsNullOrEmpty(state)) return;
+
+            foreach (string name in state.Split('|'))
+            {
+                for (int i = 0; i < settings.Missions.Count && i < index; i++)
+                {
+                    MissionDefinition m = settings.Missions[i];
+                    if (m != null && m.name == name && !background.Contains(m)) background.Add(m);
+                }
+            }

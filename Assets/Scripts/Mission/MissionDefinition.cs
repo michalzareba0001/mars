@@ -78,6 +78,9 @@ namespace MarsColony.Mission
         [Tooltip("Porada o sterowaniu – ekran dotykowy (pusta = ta sama co dla myszy)")]
         [SerializeField, TextArea(2, 4)] private string controlsTouch;
         [SerializeField] private List<ObjectiveSpec> objectives = new List<ObjectiveSpec>();
+        [Tooltip("Gdy zostało już tylko czekanie na statek (przylot / rozładunek), następna misja zaczyna się od razu, " +
+                 "a ta kończy się w tle po przylocie (żeby nie czekać bezczynnie)")]
+        [SerializeField] private bool continueWhileWaiting;
 
         public string Title => title;
 
@@ -88,5 +91,6 @@ namespace MarsColony.Mission
         public ActDefinition Act => act;
         public string Hint => hint;
         public IReadOnlyList<ObjectiveSpec> Objectives => objectives;
+        public bool ContinueWhileWaiting => continueWhileWaiting;
     }
 }

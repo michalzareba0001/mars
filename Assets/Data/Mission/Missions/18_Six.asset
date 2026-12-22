@@ -42,3 +42,4 @@ MonoBehaviour:
     amount: 0
     deliveryNumber: 3
     key: 
+  continueWhileWaiting: 1

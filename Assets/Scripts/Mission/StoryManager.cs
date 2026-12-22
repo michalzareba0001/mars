@@ -172,7 +172,7 @@ namespace MarsColony.Mission
             switch (beat.Trigger)
             {
                 case StoryTrigger.MissionActive:
-                    return beat.Mission != null && mission.Current == beat.Mission;
+                    return mission.IsActive(beat.Mission); // bieżąca albo czekająca w tle na statek
                 case StoryTrigger.DeliveryApproaching:
                     return deliveries.NextDeliveryNumber == beat.DeliveryNumber &&
                            deliveries.NextDeliverySol - clock.TotalSols <= beat.SolsBefore;

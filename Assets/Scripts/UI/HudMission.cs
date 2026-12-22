@@ -20,6 +20,8 @@ namespace MarsColony.UI
         private readonly Label objectivesHint;
         private readonly Label objectivesControls;
         private readonly VisualElement objectivesList;
+        /// <summary>Misje w tle (czekają na statek) – pod celami bieżącej misji.</summary>
+        private readonly VisualElement backgroundList;
         private readonly VisualElement stormOverlay;
         private readonly VisualElement endScreen;
         private readonly Label endTitle;
@@ -37,6 +39,10 @@ namespace MarsColony.UI
             objectivesHint = root.Q<Label>("objectives-hint");
             objectivesControls = root.Q<Label>("objectives-controls");
             objectivesList = root.Q("objectives-list");
+            backgroundList = new VisualElement { pickingMode = PickingMode.Ignore };
+            backgroundList.style.marginTop = 6;
+            backgroundList.AddToClassList("hidden");
+            objectivesList.parent.Add(backgroundList);
             stormOverlay = root.Q("storm-overlay");
             endScreen = root.Q("end-screen");
             endTitle = root.Q<Label>("end-title");
@@ -95,10 +101,36 @@ namespace MarsColony.UI
             IReadOnlyList<MissionObjective> objectives = mission.EvaluateObjectives();
             string signature = "";
             foreach (MissionObjective o in objectives) signature += o.Label + o.Met + o.Progress + "|";
+            foreach (MissionDefinition waiting in mission.Background)
+            {
+                signature += "#" + waiting.Title;
+                foreach (MissionObjective o in mission.EvaluateObjectives(waiting)) signature += o.Label + o.Met + o.Progress + "|";
+            }
+
             if (signature == lastObjectivesSignature) return;
             lastObjectivesSignature = signature;
 
-            FillObjectives(objectivesList, objectives);
+            FillObjectives(objectivesList, mission.EvaluateObjectives());
+            FillBackground();
+        }
+
+        /// <summary>„W tle: …” – misje, które czekają już tylko na statek, z ich celami.</summary>
+        private void FillBackground()
+        {
+            backgroundList.Clear();
+            backgroundList.EnableInClassList("hidden", mission.Background.Count == 0);
+            foreach (MissionDefinition waiting in mission.Background)
+            {
+                var title = new Label($"W tle · {waiting.Title}") { pickingMode = PickingMode.Ignore };
+                title.AddToClassList("objectives__hint");
+                title.style.marginBottom = 2;
+                title.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
+                backgroundList.Add(title);
+
+                var list = new VisualElement { pickingMode = PickingMode.Ignore };
+                FillObjectives(list, mission.EvaluateObjectives(waiting));
+                backgroundList.Add(list);
+            }
         }
 
         private static void FillObjectives(VisualElement container, IReadOnlyList<MissionObjective> objectives)

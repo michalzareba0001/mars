@@ -22,7 +22,7 @@ MonoBehaviour:
   delaySeconds: 2
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
-    text: "{us}, mam dla was nowin\u0119 z Ziemi. Odk\u0105d przylecia\u0142a sz\xF3stka, ca\u0142y \u015Bwiat ogl\u0105da koloni\u0119 jak serial. Codziennie pytaj\u0105 nas: co oni tam w\u0142a\u015Bciwie odkryli?"
+    text: "{us}, mam dla was nowin\u0119 z Ziemi. Odk\u0105d og\u0142osili\u015Bmy lot sz\xF3stki, ca\u0142y \u015Bwiat ogl\u0105da koloni\u0119 jak serial. Codziennie pytaj\u0105 nas: co oni tam w\u0142a\u015Bciwie odkryli?"
     voice: {fileID: 8300000, guid: 36414d18b9ed50ac69bd5bc906842277, type: 3}
     spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
