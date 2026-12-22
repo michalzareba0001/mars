@@ -1083,6 +1083,13 @@ MonoBehaviour:
   valleyDepth: 3
   valleyHalfWidth: 6
   valleyMeander: 6
+  mountainsFromCells: 320
+  mountainStart: 128
+  mountainFull: 158
+  mountainHeight: 24
+  plateauCount: 3
+  plateauRadius: 8
+  rampSlope: 0.17
   dustColor: {r: 0.8, g: 0.64, b: 0.5, a: 1}
   regolithColor: {r: 0.66, g: 0.46, b: 0.34, a: 1}
   darkSandColor: {r: 0.32, g: 0.26, b: 0.23, a: 1}
@@ -2143,6 +2150,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 203eb40fc9d3a53e7bb23d5d9517cc97, type: 2}
   - {fileID: 11400000, guid: 49bda6a326e67c0c996b6ae3d92a2d82, type: 2}
   - {fileID: 11400000, guid: b50f1c714540688009b638981066dffe, type: 2}
+  - {fileID: 11400000, guid: c81f556a29ee6dad4b8504568145b176, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379
 MonoBehaviour:

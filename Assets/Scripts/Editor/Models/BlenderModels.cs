@@ -253,7 +253,10 @@ namespace MarsColony.EditorTools
             "ColonyCenter", "Spaceport", "Dome",
         };
 
-        private static readonly HashSet<string> SimpleModules = new(Batch6b.Concat(Batch6c).Concat(Batch6d).Concat(Batch6e));
+        // Nowe budynki dodane już z modelem z Blendera.
+        private static readonly string[] Batch7 = { "Sinterer" };
+
+        private static readonly HashSet<string> SimpleModules = new(Batch6b.Concat(Batch6c).Concat(Batch6d).Concat(Batch6e).Concat(Batch7));
 
         private static string ModuleFbx(string name) => $"Assets/Models/Blender/{name}.fbx";
 
