@@ -2320,6 +2320,7 @@ GameObject:
   - component: {fileID: 1599919083}
   - component: {fileID: 1599919082}
   - component: {fileID: 1599919081}
+  - component: {fileID: 1599919084}
   m_Layer: 0
   m_Name: GameMenus
   m_TagString: Untagged
@@ -2384,6 +2385,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1599919084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599919080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a1c78c4cdcaf8f9eb84d636038cedc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.UI.IntroPlayer
+  sequence: {fileID: 11400000, guid: 963000e5fa352fb3c950b7143ac3ac8b, type: 2}
 --- !u!1 &1649504090
 GameObject:
   m_ObjectHideFlags: 0

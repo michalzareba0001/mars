@@ -24,6 +24,9 @@
                     <ui:Button name="menu-settings" class="menu-btn">
                         <ui:Label text="Ustawienia" class="menu-btn__label" />
                     </ui:Button>
+                    <ui:Button name="menu-intro" class="menu-btn menu-btn--quiet">
+                        <ui:Label text="Intro" class="menu-btn__label" />
+                    </ui:Button>
                     <ui:Button name="menu-quit" class="menu-btn menu-btn--quiet">
                         <ui:Label text="Wyjdź z gry" class="menu-btn__label" />
                     </ui:Button>

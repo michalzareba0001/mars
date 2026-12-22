@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 11400000, guid: 4889e495b19d432f1a190b813ef3959a, type: 2}
   delaySeconds: 4
+  cutscene: {fileID: 11400000, guid: b31923e49a0854e1c8d8bd7aa7c29fd1, type: 2}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}\u2026 stracili\u015Bmy telemetri\u0119 {them} w ostatniej fazie l\u0105dowania. Widzicie ich? Powtarzam: czy widzicie statek?"

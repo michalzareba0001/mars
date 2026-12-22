@@ -1,0 +1,58 @@
+{
+  "id": "intro",
+  "asset": "Assets/Data/Intro/Intro.asset",
+  "textures": "Assets/Textures/Intro",
+  "audio": "Assets/Audio/Intro",
+  "referencePanel": "02_crew",
+  "references": [],
+  "panels": [
+    {
+      "id": "02_crew",
+      "narration": "Czworo ochotników. Inżynierowie Ewa Kowalska i Adam Nowicki. Botanik Marek Zieliński. Lekarka Lena Fischer.",
+      "useCrew": true,
+      "prompt": "Heroic group portrait of the four astronauts standing side by side in a brightly lit hangar, holding their helmets under their arms, a giant rocket engine visible behind them. From left to right: Ewa, Adam, Marek, Lena. Faces clearly visible, confident and a little nervous."
+    },
+    {
+      "id": "01_earth",
+      "narration": "Rok dwa tysiące trzydziesty piąty. Ludzkość od dekad patrzyła w czerwone niebo. Teraz w końcu wyrusza dalej niż kiedykolwiek.",
+      "useCrew": false,
+      "prompt": "A coastal launch complex at dawn: an enormous white-and-orange rocket stands on the launch pad under floodlights, crowds of people watching behind a fence in the foreground, a faint red dot of Mars visible in the pale sky above the rocket."
+    },
+    {
+      "id": "03_launch",
+      "narration": "Misja ARES-1. Ich zadanie: zbudować pierwszą stałą bazę na Marsie.",
+      "useCrew": false,
+      "prompt": "The giant rocket lifting off from the launch pad, a pillar of fire and huge billowing clouds of smoke and steam, seen from a low dramatic angle, the tower falling away."
+    },
+    {
+      "id": "04_space",
+      "narration": "Siedem miesięcy w ciasnym statku. Ziemia z każdym dniem maleje, aż zostaje z niej błękitna gwiazda.",
+      "useCrew": false,
+      "prompt": "A sleek interplanetary spacecraft with solar wings drifting through deep black space full of stars, the Earth far behind it reduced to a small glowing blue disc."
+    },
+    {
+      "id": "05_window",
+      "narration": "Zapasów mają na kilka tygodni. Resztę – tlen, wodę i jedzenie – muszą zdobyć na miejscu.",
+      "useCrew": true,
+      "prompt": "Inside the cramped spacecraft cabin, the four astronauts in light flight overalls float weightlessly and gather at a round porthole, faces lit red by the planet Mars that fills the window, filling with awe and worry. Supply crates strapped to the walls."
+    },
+    {
+      "id": "06_followers",
+      "narration": "A za nimi już lecą następni śmiałkowie. Statek ARES-2 z trojgiem astronautów jest w drodze.",
+      "useCrew": false,
+      "prompt": "Far behind in deep space, a second smaller spacecraft follows the same path, its engine glowing, three small human silhouettes visible in its lit cockpit windows, the distant red Mars ahead of it."
+    },
+    {
+      "id": "07_landing",
+      "narration": "Lądowanie. Siedem minut, w których nikt na Ziemi nie może im pomóc.",
+      "useCrew": false,
+      "prompt": "A tall landing rocket descending tail-first on bright retro-rocket flames onto a rusty orange Martian plain, huge clouds of red dust blasting outward, rocky hills and a pinkish butterscotch sky. The plain is completely empty and untouched: no people, no figures, no buildings, no tents, no vehicles on the ground."
+    },
+    {
+      "id": "08_arrival",
+      "narration": "Tu, na pustej czerwonej równinie, zaczyna się kolonia. Mówi Kontrola Misji. ARES-1 – powodzenia.",
+      "useCrew": true,
+      "prompt": "Seen from behind and slightly to the side, the four astronauts in full spacesuits with helmets on stand next to their landed rocket on the empty Martian plain, looking at a small pale sun rising over distant mountains, long shadows, a vast empty land waiting to be built on."
+    }
+  ]
+}

@@ -43,6 +43,13 @@ namespace MarsColony.SaveSystem
             set => SetInt("AutosaveMinutes", Mathf.Max(0, value));
         }
 
+        /// <summary>Czy gracz widział już intro (przy pierwszej „Nowej grze” pokazuje się samo, potem – z menu).</summary>
+        public static bool IntroSeen
+        {
+            get => GetInt("IntroSeen", 0) == 1;
+            set => SetInt("IntroSeen", value ? 1 : 0);
+        }
+
         /// <summary>Poziom jakości z Project Settings → Quality (0 = Mobile, 1 = PC). -1 = domyślny dla platformy.</summary>
         public static int QualityLevel
         {

@@ -16,7 +16,8 @@ namespace MarsColony.UI
     ///  - ekran początkowy: Kontynuuj (najnowszy zapis) / Nowa gra / Wczytaj grę / Ustawienia / Wyjdź z gry,
     ///    w tle powoli obraca się mapa, a lądowanie czeka na „Nowa gra”;
     ///  - menu pauzy (Esc albo przycisk „Menu”): Wróć / Zapisz / Wczytaj / Ustawienia / Menu główne / Wyjdź;
-    ///  - lista slotów (zapis i wczytanie), ustawienia, okno „Na pewno?” i ekran „Wczytywanie…”.
+    ///  - lista slotów (zapis i wczytanie), ustawienia, okno „Na pewno?” i ekran „Wczytywanie…”;
+    ///  - intro (IntroPlayer na tym samym obiekcie): samo przed pierwszą „Nową grą”, potem przyciskiem „Intro”.
     /// Gdy menu jest otwarte, czas gry stoi, a kamera i klawisze gry nie reagują.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -73,10 +74,12 @@ namespace MarsColony.UI
         private VisualElement qualityOptions;
         private VisualElement fullscreenOptions;
         private VisualElement autosaveOptions;
+        private IntroPlayer intro;
 
         /// <summary>Czy jakiekolwiek menu jest na ekranie (gra wtedy nie przyjmuje kliknięć ani klawiszy).</summary>
         public bool IsOpen => IsVisible(mainMenu) || IsVisible(pauseMenu) || IsVisible(slotsScreen)
-                              || IsVisible(settingsScreen) || IsVisible(confirmDialog) || IsVisible(loadingScreen);
+                              || IsVisible(settingsScreen) || IsVisible(confirmDialog) || IsVisible(loadingScreen)
+                              || (intro != null && intro.IsPlaying);
 
         public bool IsMainMenuOpen => IsVisible(mainMenu);
 
@@ -108,6 +111,10 @@ namespace MarsColony.UI
             root.Q<Button>("menu-new").clicked += StartNewGame;
             root.Q<Button>("menu-load").clicked += () => OpenSlots(SlotsMode.Load);
             root.Q<Button>("menu-settings").clicked += OpenSettings;
+            intro = GetComponent<IntroPlayer>();
+            Button introButton = root.Q<Button>("menu-intro");
+            introButton.clicked += PlayIntroFromMenu;
+            introButton.EnableInClassList("hidden", intro == null || !intro.HasIntro);
             Button quit = root.Q<Button>("menu-quit");
             quit.clicked += GameSession.Quit;
             quit.EnableInClassList("hidden", !GameSession.CanQuit);
@@ -176,7 +183,8 @@ namespace MarsColony.UI
         public void Back()
         {
             if (IsVisible(loadingScreen)) return;
-            if (IsVisible(confirmDialog)) Hide(confirmDialog);
+            if (intro != null && intro.IsPlaying) intro.Skip();
+            else if (IsVisible(confirmDialog)) Hide(confirmDialog);
             else if (IsVisible(slotsScreen) || IsVisible(settingsScreen)) CloseSubScreen();
             else if (IsVisible(pauseMenu)) ClosePause();
         }
@@ -238,7 +246,56 @@ namespace MarsColony.UI
             if (latest != null) StartCoroutine(LoadAfterFrame(latest.slot));
         }
 
+        /// <summary>„Nowa gra”: za pierwszym razem najpierw intro, potem lądowanie.</summary>
         private void StartNewGame()
+        {
+            if (intro != null && intro.HasIntro && !GameSettings.IntroSeen)
+            {
+                GameSettings.IntroSeen = true;
+                Hide(mainMenu);
+                intro.Play(BeginNewGame);
+            }
+            else
+            {
+                BeginNewGame();
+            }
+        }
+
+        /// <summary>Przycisk „Intro” na ekranie początkowym – po obejrzeniu wraca menu.</summary>
+        private void PlayIntroFromMenu()
+        {
+            if (intro == null) return;
+            Hide(mainMenu);
+            intro.Play(() =>
+            {
+                Show(mainMenu);
+                RefreshMainMenu();
+            });
+        }
+
+        /// <summary>
+        /// Wstawka fabularna (komiks) w trakcie gry: HUD schowany, kamera i klawisze gry stoją,
+        /// po końcu albo „Pomiń” wszystko wraca i woła done (StoryManager pokazuje wtedy transmisję).
+        /// </summary>
+        public void PlayCutscene(IntroSequence comic, Action done)
+        {
+            if (intro == null || comic == null)
+            {
+                done?.Invoke();
+                return;
+            }
+
+            SetHudVisible(false);
+            SetGameInputLocked(true);
+            intro.Play(comic, () =>
+            {
+                SetHudVisible(true);
+                SetGameInputLocked(false);
+                done?.Invoke();
+            });
+        }
+
+        private void BeginNewGame()
         {
             Hide(mainMenu);
             SetHudVisible(true);

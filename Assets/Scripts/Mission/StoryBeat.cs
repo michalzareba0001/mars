@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MarsColony.UI;
 using UnityEngine;
 
 namespace MarsColony.Mission
@@ -57,6 +58,8 @@ namespace MarsColony.Mission
         [SerializeField] private DecisionDefinition decision;
         [Tooltip("Ile sekund (prawdziwych) odczekać po spełnieniu warunku – np. żeby gracz zobaczył wrak")]
         [SerializeField, Min(0f)] private float delaySeconds = 1.5f;
+        [Tooltip("Opcjonalnie: komiks (wstawka) pokazywany przed oknem transmisji – tworzy go menu Mars Colony → Dane: intro i wstawki")]
+        [SerializeField] private IntroSequence cutscene;
         [SerializeField] private List<StoryLine> lines = new List<StoryLine>();
 
         public StoryTrigger Trigger => trigger;
@@ -68,5 +71,6 @@ namespace MarsColony.Mission
         public string SignalName => signal;
         public DecisionDefinition Decision => decision;
         public IReadOnlyList<StoryLine> Lines => lines;
+        public IntroSequence Cutscene => cutscene;
     }
 }

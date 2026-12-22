@@ -1,0 +1,33 @@
+{
+  "id": "crash_ares2",
+  "asset": "Assets/Data/Cutscenes/CrashAres2.asset",
+  "textures": "Assets/Textures/Cutscenes/CrashAres2",
+  "audio": "Assets/Audio/Cutscenes/CrashAres2",
+  "storyBeat": "Assets/Data/Story/06_Crash.asset",
+  "referencePanel": "",
+  "references": [
+    "intro/02_crew",
+    "intro/06_followers"
+  ],
+  "panels": [
+    {
+      "id": "01_descent",
+      "narration": "Miesiąc później. ARES-2 schodzi do lądowania. Na pokładzie troje ludzi i zapasy, na które czekała cała kolonia.",
+      "useCrew": false,
+      "prompt": "Seen from the ground of the Martian plain: the second spacecraft from the reference image, now a tall white-and-orange landing rocket, descends tail-first through the pinkish butterscotch sky on a bright engine flame. In the foreground, at the edge of the frame, the small young colony: the first landed rocket and two or three small white habitat modules with solar panels. We are standing ON Mars: there are NO planets and NO moons in the sky. The rocket is coming down to land, slowing on its engine, its landing legs extended below it."
+    },
+    {
+      "id": "02_failure",
+      "narration": "Ostatnie sekundy. Coś zawodzi. Silnik gaśnie za wcześnie.",
+      "useCrew": false,
+      "sound": "Explosion",
+      "prompt": "Dramatic close view of the landing rocket just above the ground, tilting badly to one side, its engine sputtering out with broken flames and black smoke, a landing leg snapping off, red dust exploding upward. Sense of impending impact, motion lines, no people visible."
+    },
+    {
+      "id": "03_wreck",
+      "narration": "Na równinie zostaje dymiący wrak. Od tej chwili kolonia może liczyć tylko na siebie.",
+      "useCrew": true,
+      "prompt": "Wide shot of the empty Martian plain after the crash: the broken landing rocket lies on its side, smoking, scattered debris and torn cargo containers around it. In the foreground, seen from behind, the four astronauts in full spacesuits with helmets on stand frozen and stare at the wreck. Somber mood, long shadows, low sun. IMPORTANT: this is outside on Mars with no air, so every astronaut wears a closed round helmet with a dark visor on the head – no bare heads, no visible hair."
+    }
+  ]
+}

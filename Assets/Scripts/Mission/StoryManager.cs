@@ -104,7 +104,10 @@ namespace MarsColony.Mission
         private GameSpeed speedBeforeTransmission = GameSpeed.Normal;
 
         /// <summary>Na ekranie jest transmisja albo plansza aktu – gra stoi.</summary>
-        public bool IsShowing => Current != null || CurrentAct != null;
+        public bool IsShowing => Current != null || CurrentAct != null || PlayingCutscene;
+
+        /// <summary>Leci komiks (wstawka) przed transmisją – gra stoi, okno transmisji jeszcze zamknięte.</summary>
+        public bool PlayingCutscene { get; private set; }
         public StoryLine CurrentLine => Current != null && LineIndex < Current.Lines.Count ? Current.Lines[LineIndex] : default;
         public int LineCount => Current != null ? Current.Lines.Count : 0;
 
@@ -191,15 +194,41 @@ namespace MarsColony.Mission
         {
             queue.Remove(beat);
             readySince.Remove(beat);
-            if (beat.Lines.Count == 0)
+            if (beat.Lines.Count == 0 && beat.Cutscene == null)
             {
                 played.Add(beat);
                 return;
             }
 
+            PauseForStory();
+            if (beat.Cutscene != null && menus != null)
+            {
+                // Najpierw komiks, potem okno transmisji. Zapis w trakcie wstawki nie zna tej transmisji –
+                // po wczytaniu wstawka poleci jeszcze raz.
+                PlayingCutscene = true;
+                menus.PlayCutscene(beat.Cutscene, () =>
+                {
+                    PlayingCutscene = false;
+                    ShowLines(beat);
+                });
+                return;
+            }
+
+            ShowLines(beat);
+        }
+
+        /// <summary>Okno transmisji z pierwszą wypowiedzią (gra już stoi).</summary>
+        private void ShowLines(StoryBeat beat)
+        {
+            if (beat.Lines.Count == 0)
+            {
+                played.Add(beat);
+                if (queue.Count == 0) ResumeAfterStory();
+                return;
+            }
+
             Current = beat;
             LineIndex = 0;
-            PauseForStory();
             GameSounds.Play(GameSound.Warning);
             Changed?.Invoke();
         }

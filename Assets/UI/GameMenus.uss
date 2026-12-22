@@ -324,3 +324,67 @@
     -unity-font-style: bold;
     color: var(--accent);
 }
+
+/* ---------- Intro: kadry komiksu z napisami (Assets/Scripts/UI/IntroPlayer.cs) ---------- */
+
+.intro {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    overflow: hidden;
+}
+
+.intro__image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.intro__caption {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 6%;
+    padding: 14px 26px;
+    border-radius: 12px;
+    background-color: rgba(10, 6, 8, 0.72);
+    color: var(--text);
+    font-size: 32px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.intro__skip {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    height: 56px;
+    min-width: 150px;
+    padding: 0 24px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(10, 6, 8, 0.6);
+    color: var(--text);
+    font-size: 22px;
+}
+
+.intro__skip:hover {
+    background-color: rgba(60, 52, 58, 0.9);
+}
+
+.intro__fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 0;
+}

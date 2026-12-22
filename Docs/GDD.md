@@ -161,6 +161,15 @@ Nagrania z darmowego planu ElevenLabs nie mają licencji komercyjnej – przed w
 lektor mówi wtedy ogólniej („za kilka tygodni”), dokładna liczba jest w oknie. Muzyka cichnie, gdy ktoś mówi; osobny suwak „Głos”
 w ustawieniach. Nagrania odświeża menu Mars Colony → Dane: głosy transmisji (tylko zmienione kwestie).
 
+**Intro** (wdrożone): 8 kadrów komiksu – rok 2035, czworo z ARES-1 (Ewa, Adam, Marek, Lena), start, lot, za nimi leci ARES-2,
+lądowanie. Lektor: Marta (głos „Alice”, bez efektu radia), napisy na dole, powolny najazd na kadry, „Pomiń” / Esc, stuknięcie – następny kadr.
+Pokazuje się samo przed pierwszą „Nową grą” (PlayerPrefs), potem z przycisku „Intro” w menu. Kadry generuje n8n + Gemini
+(`Tools/Cutscenes/generate_panels.py`), lektora ElevenLabs (`Tools/Cutscenes/generate_voice.py`), teksty w `Tools/Cutscenes/intro.json`;
+dane w grze składa menu Mars Colony → Dane: intro i wstawki (`Assets/Data/Intro/Intro.asset`). Bez nagrań kadr trwa tyle, ile czytanie napisu.
+**Wstawki** (wdrożone: katastrofa ARES-2): krótkie komiksy (2–4 kadry, lektor Marta) podpięte pod transmisję (`StoryBeat.cutscene`) –
+lecą przed jej oknem, raz na grę (jak transmisja). Każda ma swój plik w `Tools/Cutscenes/` (pole `storyBeat` wskazuje transmisję).
+Katastrofa nie pokazuje ofiar – kto zginął, mówi dopiero transmisja.
+
 Wrak (25 t materiałów, 8 części) i puste kapsuły (po 2 t) załoga rozbiera, gdy nie ma pilniejszej pracy albo gdy wskaże je gracz.
 
 ## Zasoby i produkcja
