@@ -89,6 +89,8 @@ namespace MarsColony.Exploration
             story = FindAnyObjectByType<StoryManager>();
             if (settings != null && settings.DroneEnergyPerSol.Resource != null) energy = settings.DroneEnergyPerSol.Resource;
             if (parent == null) parent = transform;
+            // Wyprawy piesze (akt I) – osobny komponent obok, dokładany tutaj, żeby nie zmieniać sceny.
+            if (GetComponent<FootExpeditions>() == null) gameObject.AddComponent<FootExpeditions>();
         }
 
         /// <summary>Sektory liczymy, gdy siatka jest gotowa (BuildGrid ustawia się w swoim Awake).</summary>

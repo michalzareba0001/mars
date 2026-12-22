@@ -71,6 +71,24 @@ namespace MarsColony.Exploration
         [SerializeField] private List<ResourceAmount> expeditionCost = new List<ResourceAmount>();
         [SerializeField, Min(1f)] private float expeditionBuildHours = 24f;
 
+        [Header("Wyprawy piesze (akt I – zanim są drony)")]
+        [Tooltip("Do jakiej odległości od rakiety (środek sektora, metry) da się dojść pieszo")]
+        [SerializeField, Min(10f)] private float footRange = 75f;
+        [Tooltip("Ile osobogodzin trwa przeszukanie sektora (2 osoby – o połowę krócej)")]
+        [SerializeField, Min(0.5f)] private float footWorkHours = 8f;
+        [SerializeField, Min(1)] private int footWorkers = 2;
+        [Tooltip("Materiały z jednej wyprawy (fragmenty żelaznych meteorytów, płyty bazaltu): od–do, w tonach")]
+        [SerializeField] private Vector2 footMaterials = new Vector2(1f, 2.2f);
+        [Tooltip("Szansa, że w sektorze nie ma nic przydatnego (0–1)")]
+        [SerializeField, Range(0f, 1f)] private float footEmptyChance = 0.25f;
+        [Tooltip("Szansa na części zamienne (szczątki osłony z lądowania, stary sprzęt) zamiast materiałów (0–1)")]
+        [SerializeField, Range(0f, 1f)] private float footPartsChance = 0.12f;
+        [SerializeField] private Vector2Int footParts = new Vector2Int(1, 2);
+        [Tooltip("Morale dla każdego uczestnika wyprawy (przygoda!)")]
+        [SerializeField] private float footMorale = 3f;
+        [SerializeField] private ResourceDefinition materialsResource;
+        [SerializeField] private ResourceDefinition partsResource;
+
         [Header("Laboratorium")]
         [Tooltip("Godziny pracy pełnej obsady na zbadanie próbki")]
         [SerializeField, Min(1f)] private float sampleHours = 40f;
@@ -94,6 +112,16 @@ namespace MarsColony.Exploration
         public IReadOnlyList<ResourceAmount> ExpeditionCost => expeditionCost;
         public float ExpeditionBuildHours => expeditionBuildHours;
         public float SampleHours => sampleHours;
+        public float FootRange => footRange;
+        public float FootWorkHours => footWorkHours;
+        public int FootWorkers => footWorkers;
+        public Vector2 FootMaterials => footMaterials;
+        public float FootEmptyChance => footEmptyChance;
+        public float FootPartsChance => footPartsChance;
+        public Vector2Int FootParts => footParts;
+        public float FootMorale => footMorale;
+        public ResourceDefinition MaterialsResource => materialsResource;
+        public ResourceDefinition PartsResource => partsResource;
 
         public GameObject PrefabFor(FindKind kind)
         {

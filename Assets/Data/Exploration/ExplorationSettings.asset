@@ -67,4 +67,14 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
     amount: 3
   expeditionBuildHours: 24
+  footRange: 75
+  footWorkHours: 8
+  footWorkers: 2
+  footMaterials: {x: 1, y: 2.2}
+  footEmptyChance: 0.25
+  footPartsChance: 0.12
+  footParts: {x: 1, y: 2}
+  footMorale: 3
+  materialsResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+  partsResource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
   sampleHours: 40
