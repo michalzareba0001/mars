@@ -138,6 +138,7 @@ namespace MarsColony.EditorTools
             root.transform.localScale = Vector3.one * 1.6f;
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
+            if (BlenderModels.HasDrone) BlenderModels.Drone(); // model z Blendera
         }
 
         /// <summary>Łazik ekspedycyjny: sześć kół, kabina z oknami, maszt z kamerami i ramię z wiertłem (dziecko „Arm”).</summary>
@@ -194,6 +195,7 @@ namespace MarsColony.EditorTools
             root.transform.localScale = Vector3.one * 1.15f;
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
+            if (BlenderModels.HasExpeditionRover) BlenderModels.ExpeditionRover(); // model z Blendera
         }
 
         /// <summary>Znaleziska: model (dziecko „Model”) i świecący znacznik „Beacon” (widoczny, gdy czeka na wyprawę).</summary>

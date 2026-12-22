@@ -320,6 +320,175 @@ namespace MarsColony.EditorTools
             ApplyBatch(Batch6e);
         }
 
+        // ---------- Etap 7: astronauta, dron, łazik ekspedycyjny ----------
+        // Części ruchome zostają w prefabach (stawy astronauty, wirniki drona, ramię łazika) – podmieniamy tylko siatki.
+        // Siatki „wypiekamy” do osobnych plików (bez obrotów z FBX), żeby części kręciły się wokół właściwych osi.
+
+        private const string AstronautFbx = "Assets/Models/Blender/Astronaut.fbx";
+        private const string DroneFbx = "Assets/Models/Blender/Drone.fbx";
+        private const string ExpeditionRoverFbx = "Assets/Models/Blender/ExpeditionRover.fbx";
+        private const string BakedFolder = "Assets/Models/Blender/Baked";
+
+        public static bool HasAstronaut => AssetDatabase.LoadAssetAtPath<GameObject>(AstronautFbx) != null;
+        public static bool HasDrone => AssetDatabase.LoadAssetAtPath<GameObject>(DroneFbx) != null;
+        public static bool HasExpeditionRover => AssetDatabase.LoadAssetAtPath<GameObject>(ExpeditionRoverFbx) != null;
+
+        [MenuItem("Mars Colony/Modele/Blender: astronauta, dron, łazik ekspedycyjny")]
+        public static void Units()
+        {
+            Astronaut();
+            Drone();
+            ExpeditionRover();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Astronauta: obiekty „Staw__Materiał” z FBX trafiają jako dzieci do stawów modelu (Pelvis, LegL, KneeL, Torso,
+        /// Helmet, ArmL, ElbowL, Tool…), które porusza AstronautAnimator. Części z M_SuitAccent nazywamy „Accent_…” –
+        /// gra barwi je kolorem specjalizacji.
+        /// </summary>
+        public static void Astronaut()
+        {
+            if (!ImportAuto(AstronautFbx)) return;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(AstronautFbx).transform;
+            const string prefabPath = "Assets/Prefabs/Astronaut.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            Transform model = root.transform.Find("Model");
+            var joints = new Dictionary<string, Transform>();
+            foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
+                if (t != model && t.GetComponent<MeshRenderer>() == null) joints[t.name] = t;
+
+            foreach (Transform joint in joints.Values)
+                for (int i = joint.childCount - 1; i >= 0; i--)
+                    if (joint.GetChild(i).GetComponent<MeshRenderer>() != null) Object.DestroyImmediate(joint.GetChild(i).gameObject);
+
+            foreach (Transform source in fbx)
+            {
+                string[] parts = source.name.Split(new[] { "__" }, System.StringSplitOptions.None);
+                if (parts.Length != 2 || !joints.TryGetValue(parts[0], out Transform joint))
+                {
+                    Debug.LogWarning($"Astronauta: nie wiem, gdzie dać {source.name}.");
+                    continue;
+                }
+
+                string material = parts[1];
+                Mesh mesh = Bake(source, fbx, $"Astronaut_{parts[0]}_{material.Replace("M_", "")}");
+                var piece = new GameObject(material == "M_SuitAccent" ? $"Accent_{parts[0]}" : $"{parts[0]}_{material.Replace("M_", "")}");
+                piece.transform.SetParent(joint, false);
+                piece.AddComponent<MeshFilter>().sharedMesh = mesh;
+                piece.AddComponent<MeshRenderer>().sharedMaterials = source.GetComponent<MeshRenderer>().sharedMaterials;
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+            Debug.Log("Astronauta z Blendera podpięty.");
+        }
+
+        /// <summary>Dron: korpus „Model” i ta sama siatka wirnika w Rotor0…3 (pozycje wirników bez zmian).</summary>
+        public static void Drone()
+        {
+            if (!ImportAuto(DroneFbx)) return;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(DroneFbx).transform;
+            ReplaceMeshes("Assets/Prefabs/Exploration/Drone.prefab", fbx, ("Model", "Model", "Drone_Model"), ("Rotor", "Rotor", "Drone_Rotor"));
+            Debug.Log("Dron z Blendera podpięty.");
+        }
+
+        /// <summary>Łazik ekspedycyjny: „Model” i ramię z wiertłem „Arm” (przegub ramienia bez zmian).</summary>
+        public static void ExpeditionRover()
+        {
+            if (!ImportAuto(ExpeditionRoverFbx)) return;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(ExpeditionRoverFbx).transform;
+            ReplaceMeshes("Assets/Prefabs/Exploration/ExpeditionRover.prefab", fbx, ("Model", "Model", "ExpeditionRover_Model"),
+                ("Arm", "Arm", "ExpeditionRover_Arm"));
+            Debug.Log("Łazik ekspedycyjny z Blendera podpięty.");
+        }
+
+        /// <summary>Dzieci prefabu, których nazwa zaczyna się od prefix, dostają wypieczoną siatkę obiektu source z FBX.</summary>
+        private static void ReplaceMeshes(string prefabPath, Transform fbx, params (string prefix, string source, string meshName)[] map)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            foreach ((string prefix, string sourceName, string meshName) in map)
+            {
+                Transform source = fbx.Find(sourceName);
+                if (source == null)
+                {
+                    Debug.LogError($"Brak „{sourceName}” w FBX dla {prefabPath}.");
+                    continue;
+                }
+
+                Mesh mesh = Bake(source, fbx, meshName);
+                Material[] materials = source.GetComponent<MeshRenderer>().sharedMaterials;
+                foreach (Transform child in root.transform)
+                {
+                    if (!child.name.StartsWith(prefix) || child.GetComponent<MeshFilter>() == null) continue;
+                    child.GetComponent<MeshFilter>().sharedMesh = mesh;
+                    child.GetComponent<MeshRenderer>().sharedMaterials = materials;
+                }
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// <summary>Import FBX z materiałami rozpoznanymi po nazwie (jak w budynkach).</summary>
+        private static bool ImportAuto(string fbxPath)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (model == null)
+            {
+                Debug.LogError($"Brak modelu {fbxPath} – najpierw wyeksportuj go z Blendera.");
+                return false;
+            }
+
+            var names = new List<string>();
+            foreach (MeshRenderer renderer in model.GetComponentsInChildren<MeshRenderer>())
+                foreach (Material material in renderer.sharedMaterials)
+                    if (material != null && !names.Contains(material.name) && M.Load(material.name) != null) names.Add(material.name);
+            return ImportWithOurMaterials(fbxPath, Same(names.ToArray()));
+        }
+
+        /// <summary>
+        /// Kopia siatki z FBX z przeliczonym położeniem względem korzenia pliku (bez obrotu osi z importu) – zapisana
+        /// jako osobny plik; istniejący plik nadpisujemy, żeby prefaby dalej na niego wskazywały.
+        /// </summary>
+        private static Mesh Bake(Transform source, Transform fbxRoot, string name)
+        {
+            Mesh src = source.GetComponent<MeshFilter>().sharedMesh;
+            Matrix4x4 m = fbxRoot.worldToLocalMatrix * source.localToWorldMatrix;
+            bool flip = m.determinant < 0f;
+            Vector3[] vertices = src.vertices, normals = src.normals;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                vertices[i] = m.MultiplyPoint3x4(vertices[i]);
+                if (i < normals.Length) normals[i] = m.MultiplyVector(normals[i]).normalized;
+            }
+
+            if (!AssetDatabase.IsValidFolder(BakedFolder)) AssetDatabase.CreateFolder("Assets/Models/Blender", "Baked");
+            string path = $"{BakedFolder}/{name}.asset";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool created = mesh == null;
+            if (created) mesh = new Mesh();
+            mesh.Clear();
+            mesh.name = name;
+            mesh.indexFormat = src.indexFormat;
+            mesh.vertices = vertices;
+            mesh.normals = normals;
+            mesh.uv = src.uv;
+            mesh.subMeshCount = src.subMeshCount;
+            for (int s = 0; s < src.subMeshCount; s++)
+            {
+                int[] triangles = src.GetTriangles(s);
+                if (flip) System.Array.Reverse(triangles);
+                mesh.SetTriangles(triangles, s);
+            }
+
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            if (created) AssetDatabase.CreateAsset(mesh, path);
+            else EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+
         /// <summary>Materiały nazwane w Blenderze tak samo jak nasze (np. „M_Steel” → M_Steel).</summary>
         private static Dictionary<string, string> Same(params string[] names)
         {

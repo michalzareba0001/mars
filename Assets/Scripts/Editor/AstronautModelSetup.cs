@@ -159,6 +159,7 @@ namespace MarsColony.EditorTools
             }
 
             ReplaceInPrefab(model);
+            if (BlenderModels.HasAstronaut) BlenderModels.Astronaut(); // siatki z Blendera na tych samych stawach
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: nowy model astronauty gotowy.");
         }
