@@ -211,11 +211,108 @@ namespace MarsColony.Networks
             foreach ((GameObject sleeper, float distance) in sleepers) sleeper.SetActive(distance <= reached);
 
             // Bryłę kabla/rury przebudowujemy, gdy ułożony odcinek urośnie o kilka cm (nie co klatkę).
+            if (railMesh != null && (Mathf.Abs(reached - railReached) > 0.05f || (reached >= TotalLength && railReached < TotalLength)))
+            {
+                railReached = reached;
+                RebuildRails(reached);
+            }
+
             if (tubeMesh != null && (Mathf.Abs(reached - tubeReached) > 0.05f || (reached >= TotalLength && tubeReached < TotalLength)))
             {
                 tubeReached = reached;
                 RebuildTube(reached);
             }
+        }
+
+        // ---------- Szyny 3D ----------
+
+        /// <summary>
+        /// Przekrój szyny (x – w poprzek, y – w górę, względem punktu trasy): stopka leży na podkładach (−0,005),
+        /// główka sięga 4 cm. Kolejne punkty obchodzą przekrój dookoła.
+        /// </summary>
+        private static readonly Vector2[] RailProfile =
+        {
+            new Vector2(-0.024f, -0.005f), new Vector2(0.024f, -0.005f), new Vector2(0.024f, 0.002f), new Vector2(0.006f, 0.008f),
+            new Vector2(0.006f, 0.027f), new Vector2(0.014f, 0.03f), new Vector2(0.014f, 0.04f), new Vector2(-0.014f, 0.04f),
+            new Vector2(-0.014f, 0.03f), new Vector2(-0.006f, 0.027f), new Vector2(-0.006f, 0.008f), new Vector2(-0.024f, 0.002f),
+        };
+
+        /// <summary>O tyle wagonik z modelu jedzie wyżej – koła toczą się po główkach szyn.</summary>
+        private const float RailHeadHeight = 0.04f;
+
+        private Mesh railMesh;
+        private Vector3[] railLeft, railRight;
+        private float railReached = -1f;
+
+        /// <summary>Obie szyny do odległości „reached” (ułożona część toru); ostre krawędzie – każda ścianka ma własne wierzchołki.</summary>
+        private void RebuildRails(float reached)
+        {
+            railMesh.Clear();
+            if (reached <= 0.01f) return;
+
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            foreach (Vector3[] rail in new[] { railLeft, railRight })
+            {
+                // Punkty tej szyny do miejsca, gdzie doszło układanie.
+                var path = new List<Vector3> { rail[0] };
+                for (int i = 1; i < rail.Length; i++)
+                {
+                    if (distances[i] <= reached)
+                    {
+                        path.Add(rail[i]);
+                        continue;
+                    }
+
+                    float segment = distances[i] - distances[i - 1];
+                    float t = segment > 0f ? Mathf.Clamp01((reached - distances[i - 1]) / segment) : 0f;
+                    path.Add(Vector3.Lerp(rail[i - 1], rail[i], t));
+                    break;
+                }
+
+                if (path.Count < 2) continue;
+
+                // Dla każdego punktu: kierunek w bok (poziomo) – szyna stoi pionowo także na zboczu.
+                var sides = new Vector3[path.Count];
+                for (int k = 0; k < path.Count; k++)
+                {
+                    Vector3 forward = path[Mathf.Min(k + 1, path.Count - 1)] - path[Mathf.Max(k - 1, 0)];
+                    forward.y = 0f;
+                    if (forward.sqrMagnitude < 1e-6f) forward = Vector3.forward;
+                    sides[k] = Vector3.Cross(Vector3.up, forward.normalized);
+                }
+
+                for (int e = 0; e < RailProfile.Length; e++)
+                {
+                    Vector2 a = RailProfile[e], b = RailProfile[(e + 1) % RailProfile.Length];
+                    Vector2 edge = b - a;
+                    var normal2 = new Vector2(edge.y, -edge.x).normalized; // na zewnątrz przekroju
+                    int start = vertices.Count;
+                    for (int k = 0; k < path.Count; k++)
+                    {
+                        Vector3 side = sides[k];
+                        vertices.Add(path[k] + side * a.x + Vector3.up * a.y);
+                        vertices.Add(path[k] + side * b.x + Vector3.up * b.y);
+                        Vector3 n = (side * normal2.x + Vector3.up * normal2.y).normalized;
+                        normals.Add(n);
+                        normals.Add(n);
+                    }
+
+                    for (int k = 0; k < path.Count - 1; k++)
+                    {
+                        int i0 = start + k * 2, i1 = i0 + 1, i2 = i0 + 2, i3 = i0 + 3;
+                        triangles.Add(i0); triangles.Add(i1); triangles.Add(i2);
+                        triangles.Add(i1); triangles.Add(i3); triangles.Add(i2);
+                    }
+                }
+            }
+
+            railMesh.indexFormat = vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            railMesh.SetVertices(vertices);
+            railMesh.SetNormals(normals);
+            railMesh.SetTriangles(triangles, 0);
+            railMesh.RecalculateBounds();
         }
 
         // ---------- Bryła kabla / rury ----------
@@ -512,8 +609,18 @@ namespace MarsColony.Networks
                 right[i] = points[i] - side;
             }
 
-            builtLines.Add((AddLine("Rail L", left, Definition.Width), left));
-            builtLines.Add((AddLine("Rail R", right, Definition.Width), right));
+            // Szyny jako bryły (profil: stopka, szyjka, główka), budowane w miarę układania toru.
+            railLeft = left;
+            railRight = right;
+            var railObject = new GameObject("Rails", typeof(MeshFilter), typeof(MeshRenderer));
+            railObject.transform.SetParent(transform, false);
+            railObject.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); // wierzchołki w świecie
+            railMesh = new Mesh { name = "Rails" };
+            railMesh.MarkDynamic();
+            railObject.GetComponent<MeshFilter>().sharedMesh = railMesh;
+            var railRenderer = railObject.GetComponent<MeshRenderer>();
+            railRenderer.sharedMaterial = Definition.Material;
+            railRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             // Podkłady co ok. 0,6 m.
             float total = distances[distances.Length - 1];
@@ -555,7 +662,10 @@ namespace MarsColony.Networks
                 GameObject model = Instantiate(Definition.CartModel, transform, false);
                 model.name = "Wagonik";
                 foreach (Transform child in model.transform)
+                {
+                    child.localPosition += Vector3.up * RailHeadHeight; // koła na główkach szyn
                     if (child.name.StartsWith("Koło")) wheels.Add(child);
+                }
                 Transform ore = model.transform.Find("Ruda");
                 oreLoad = ore != null ? ore.gameObject : new GameObject("Ruda");
                 oreLoad.SetActive(false);
