@@ -39,15 +39,19 @@ namespace MarsColony.Economy
             PickNext();
         }
 
-        /// <summary>Kolorowy skafander (goście w niebieskim, VIP w złotym).</summary>
+        /// <summary>
+        /// Kolorowy skafander (goście w niebieskim, VIP w złotym). Barwimy tylko tkaninę skafandra i wstawki
+        /// (części „…_Suit” i „Accent…”) – szybka hełmu, metal i lampki zostają jak u załogi.
+        /// </summary>
         private void Tint(Color color)
         {
             var block = new MaterialPropertyBlock();
             foreach (Renderer r in renderers)
             {
                 if (r is ParticleSystemRenderer) continue;
+                if (!r.name.EndsWith("_Suit") && !r.name.StartsWith("Accent")) continue;
                 r.GetPropertyBlock(block);
-                block.SetColor("_BaseColor", Color.Lerp(Color.white, color, 0.55f));
+                block.SetColor("_BaseColor", Color.Lerp(Color.white, color, 0.7f));
                 r.SetPropertyBlock(block);
             }
         }

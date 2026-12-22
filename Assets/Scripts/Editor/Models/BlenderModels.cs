@@ -382,6 +382,8 @@ namespace MarsColony.EditorTools
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             PrefabUtility.UnloadPrefabContents(root);
             Debug.Log("Astronauta z Blendera podpięty.");
+            // Turysta to kopia astronauty – odświeżamy go razem z nim.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Economy/Tourist.prefab") != null) ModuleModels.TouristPrefab();
         }
 
         /// <summary>Dron: korpus „Model” i ta sama siatka wirnika w Rotor0…3 (pozycje wirników bez zmian).</summary>
@@ -443,7 +445,7 @@ namespace MarsColony.EditorTools
 
         private const string NetworkPrefabs = "Assets/Prefabs/Networks";
 
-        [MenuItem("Mars Colony/Modele/Blender: podpory rur, podkłady i wagonik")]
+        [MenuItem("Mars Colony/Modele/Blender: podpory rur, podkłady, wagonik i znaczniki kabli")]
         public static void NetworkParts()
         {
             if (!AssetDatabase.IsValidFolder(NetworkPrefabs)) AssetDatabase.CreateFolder("Assets/Prefabs", "Networks");
@@ -454,9 +456,14 @@ namespace MarsColony.EditorTools
                 ("Koło LT", "Wheel", new Vector3(-0.28f, 0.1f, 0.3f)), ("Koło RT", "Wheel", new Vector3(0.28f, 0.1f, 0.3f)),
                 ("Koło LB", "Wheel", new Vector3(-0.28f, 0.1f, -0.3f)), ("Koło RB", "Wheel", new Vector3(0.28f, 0.1f, -0.3f)),
                 ("Ruda", "Ore", Vector3.zero));
-            if (support == null || sleeper == null || cart == null) return;
+            GameObject marker = PartsPrefab("CableMarker", ("Marker", "Marker", Vector3.zero));
+            if (support == null || sleeper == null || cart == null || marker == null) return;
 
             Assign("Assets/Data/Networks/Pipe.asset", ("supportModel", support));
+            Assign("Assets/Data/Networks/Cable.asset", ("supportModel", marker));
+            var cable = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Data/Networks/Cable.asset"));
+            cable.FindProperty("supportSpacing").floatValue = 3f; // znacznik co 3 m
+            cable.ApplyModifiedPropertiesWithoutUndo();
             Assign("Assets/Data/Networks/Rail.asset", ("sleeperModel", sleeper), ("cartModel", cart));
             AssetDatabase.SaveAssets();
             Debug.Log("Części sieci z Blendera podpięte (rura: podpory, tory: podkłady i wagonik).");
@@ -466,6 +473,17 @@ namespace MarsColony.EditorTools
         /// Prefab z części FBX: każde dziecko = (nazwa, obiekt w FBX, położenie). Kilka dzieci może dzielić siatkę (koła).
         /// Cienie wyłączone jak w częściach z prymitywów (setki kopii na długich trasach).
         /// </summary>
+        /// <summary>Aparat turysty (siatka i materiały z FBX) – null, gdy nie ma modelu.</summary>
+        public static (Mesh mesh, Material[] materials)? TouristCamera()
+        {
+            const string fbxPath = "Assets/Models/Blender/TouristCamera.fbx";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath) == null || !ImportAuto(fbxPath)) return null;
+            Transform fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath).transform;
+            Transform source = fbx.GetComponent<MeshFilter>() != null ? fbx : fbx.Find("Camera");
+            if (source == null) return null;
+            return (Bake(source, fbx, "TouristCamera"), source.GetComponent<MeshRenderer>().sharedMaterials);
+        }
+
         private static GameObject PartsPrefab(string name, params (string child, string source, Vector3 position)[] parts)
         {
             string fbxPath = $"Assets/Models/Blender/{name}.fbx";

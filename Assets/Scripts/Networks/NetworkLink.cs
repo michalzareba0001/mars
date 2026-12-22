@@ -87,7 +87,7 @@ namespace MarsColony.Networks
             {
                 // Kabel / rura: prawdziwa bryła (rura z pierścieni) leżąca na gruncie; rura na podporach.
                 CreateTube();
-                if (definition.Transport == TransportType.Pipe) BuildSupports();
+                if (HasSupports) BuildSupports();
             }
 
             // Plan trasy: cienka linia, dopóki załoga nie ułoży całości.
@@ -408,13 +408,15 @@ namespace MarsColony.Networks
             sleepers.Clear();
 
             float total = TotalLength;
-            for (float d = 1f; d < total - 0.5f; d += 2f)
+            float spacing = Definition.SupportSpacing;
+            for (float d = spacing * 0.5f; d < total - 0.5f; d += spacing)
             {
                 if (onRail != null && IsNearRail(d, onRail, 0.6f)) continue;
                 AddSupport(d);
             }
 
-            if (onRail == null) return;
+            // Słupy mostka – tylko rura (kabel chowa się pod podkłady).
+            if (onRail == null || Definition.Transport != TransportType.Pipe) return;
             // Słupy mostka: tuż przed i tuż za każdym odcinkiem na torach.
             for (int i = 1; i < points.Length; i++)
             {
@@ -424,6 +426,10 @@ namespace MarsColony.Networks
                 if (d > 0.2f && d < total - 0.2f) AddSupport(d);
             }
         }
+
+        /// <summary>Rura ma zawsze podpory; kabel – znaczniki trasy, gdy ma model z Blendera.</summary>
+        private bool HasSupports => Definition.Transport == TransportType.Pipe
+                                    || (Definition.Transport == TransportType.Cable && Definition.SupportModel != null);
 
         private bool IsNearRail(float d, bool[] onRail, float margin)
         {
@@ -562,7 +568,7 @@ namespace MarsColony.Networks
                 }
             }
 
-            if (Definition.Transport == TransportType.Pipe) BuildSupports(any ? onRail : null);
+            if (HasSupports) BuildSupports(any ? onRail : null);
             tubeReached = -1f; // przebuduj bryłę
             ShowProgress();
         }

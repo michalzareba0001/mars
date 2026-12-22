@@ -122,6 +122,18 @@ namespace MarsColony.EditorTools
             if (BlenderModels.HasExportCapsule) BlenderModels.ExportCapsule(); // model z Blendera
         }
 
+        private static Transform FindDeep(Transform parent, string childName)
+        {
+            foreach (Transform child in parent)
+            {
+                if (child.name == childName) return child;
+                Transform found = FindDeep(child, childName);
+                if (found != null) return found;
+            }
+
+            return null;
+        }
+
         /// <summary>Turysta: kopia prefabu astronauty bez logiki załogi (zostaje model, animacja chodu i nawigacja).</summary>
         public static void TouristPrefab()
         {
@@ -133,6 +145,18 @@ namespace MarsColony.EditorTools
             if (root.GetComponent<UnityEngine.AI.NavMeshAgent>() == null) root.AddComponent<UnityEngine.AI.NavMeshAgent>();
             if (root.GetComponent<MarsColony.Economy.Tourist>() == null) root.AddComponent<MarsColony.Economy.Tourist>();
             root.name = "Tourist";
+            // Turysta zamiast klucza trzyma aparat i robi zdjęcia.
+            Transform tool = FindDeep(root.transform, "Tool");
+            var camera = BlenderModels.TouristCamera();
+            if (tool != null && camera.HasValue)
+            {
+                for (int i = tool.childCount - 1; i >= 0; i--) Object.DestroyImmediate(tool.GetChild(i).gameObject);
+                var go = new GameObject("Tool_Camera", typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(tool, false);
+                go.GetComponent<MeshFilter>().sharedMesh = camera.Value.mesh;
+                go.GetComponent<MeshRenderer>().sharedMaterials = camera.Value.materials;
+            }
+
             PrefabUtility.SaveAsPrefabAsset(root, target);
             PrefabUtility.UnloadPrefabContents(root);
         }

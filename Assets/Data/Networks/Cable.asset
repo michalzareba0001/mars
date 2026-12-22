@@ -23,3 +23,11 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 3200a58456a73456ab38fe1d45813d2b, type: 2}
   width: 0.06
   lift: 0.035
+  cartBodyMaterial: {fileID: 0}
+  cartFrameMaterial: {fileID: 0}
+  cartLightMaterial: {fileID: 0}
+  oreLoadMaterial: {fileID: 0}
+  supportModel: {fileID: 4961341742373072862, guid: 1133514c39ba67e3fb653c21660aeefe, type: 3}
+  supportSpacing: 3
+  sleeperModel: {fileID: 0}
+  cartModel: {fileID: 0}

@@ -46,12 +46,15 @@ namespace MarsColony.Networks
         [Header("Modele z Blendera (puste = części z prymitywów)")]
         [Tooltip("Podpora rury: dzieci Clamp (obejma), Post (słupek 1 m, skalowany), Foot (stopa na gruncie)")]
         [SerializeField] private GameObject supportModel;
+        [Tooltip("Co ile metrów stawiać podporę / znacznik (rura: podpory, kabel: znaczniki trasy)")]
+        [SerializeField, Min(0.5f)] private float supportSpacing = 2f;
         [Tooltip("Podkład toru")]
         [SerializeField] private GameObject sleeperModel;
         [Tooltip("Wagonik: dzieci „Koło…” (obracają się) i „Ruda” (ładunek)")]
         [SerializeField] private GameObject cartModel;
 
         public GameObject SupportModel => supportModel;
+        public float SupportSpacing => supportSpacing;
         public GameObject SleeperModel => sleeperModel;
         public GameObject CartModel => cartModel;
 
