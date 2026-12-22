@@ -122,8 +122,7 @@ namespace MarsColony.EditorTools
                             "Kolonia musi być na to gotowa.")),
 
                 OnMission("14_ColonyCenter", "14_ColonyCenter", 2f,
-                    L(earth, "ARES-3 na miejscu – witajcie, Saro, Piotrze, Mario! {us}, przy kilkunastu osobach rakieta przestaje wystarczać " +
-                            "jako serce bazy. Inżynierowie przysłali projekt centrum kolonii."),
+                    L(earth, ColonyCenterOpening),
                     L(earth, "To duży segment: sala dowodzenia, łączność, magazyn, kantyna i kwatery. Ma osiem złączy, więc baza będzie mogła " +
                             "rosnąć we wszystkie strony. Zostawcie na nie sporo miejsca.")),
 
@@ -156,6 +155,7 @@ namespace MarsColony.EditorTools
             StoryBeat crash = beats.Find(b => b != null && b.name == "06_Crash");
             if (crash != null) WithDecision(crash, DecisionD1());
 
+            beats.AddRange(CrewLifeBeats(earth));
             beats.AddRange(Act4Beats(earth, nora));
             StorySpeaker cfo = Speaker("Speaker_Cfo", "Henryk Wolski", "dyrektor finansowy agencji",
                 "Agencja kosmiczna · Ziemia", new Color(0.95f, 0.85f, 0.4f), true);

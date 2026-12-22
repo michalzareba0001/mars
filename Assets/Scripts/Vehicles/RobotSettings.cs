@@ -24,6 +24,8 @@ namespace MarsColony.Vehicles
         [SerializeField, Range(0.1f, 3f)] private float workSpeed = 0.8f;
         [Tooltip("Zużycie prądu w czasie jazdy i pracy (na sol)")]
         [SerializeField] private ResourceAmount energyPerSol;
+        [Tooltip("Ile robotów przylatuje z pierwszą rakietą (pojawiają się przy lądowaniu) – mała załoga ma od początku pomoc przy budowie")]
+        [SerializeField, Min(0)] private int startingRobots = 1;
 
         public GameObject Prefab => prefab;
         public IReadOnlyList<ResourceAmount> Cost => cost;
@@ -31,5 +33,6 @@ namespace MarsColony.Vehicles
         public float Speed => speed;
         public float WorkSpeed => workSpeed;
         public ResourceAmount EnergyPerSol => energyPerSol;
+        public int StartingRobots => startingRobots;
     }
 }

@@ -78,9 +78,11 @@ którym statkiem – `DeliverySettings → Newcomers By Delivery` (3, 3, 6). **C
 klik otwiera panel bazy jak rakieta; wymaga warsztatu i kuchni. **Kosmoport** – płyta 12×12 z wieżą i instalacją paliwową
 (kabel + rura, zużywa prąd i wodę); duży statek (od 6 osób, `Large Ship Crew`) ląduje tylko na nim, bez niego – obok bazy
 z ryzykiem jak bez lądowiska; zwykłe dostawy wolą lądowisko. Nowe cele misji: „Rozładunek” (kontener dostawy pusty)
-i „Produkcja pokrywa zużycie” (bilans zasobu na sol ≥ 0). **Misja w tle:** misja z „Continue While Waiting”
-(„Sześcioro”), której zostało już tylko czekanie na statek (≥ 5 soli, `MissionSettings`), przechodzi w tło – następna
-misja (akt IV) zaczyna się od razu, a ta kończy się sama po przylocie i rozładunku (panel misji: „W tle · …”).
+i „Produkcja pokrywa zużycie” (bilans zasobu na sol ≥ 0). **Czekanie na statek nie blokuje misji:** misja z „Continue
+While Waiting” („Pierwsza dostawa”, „Sześcioro”), której zostało już tylko czekanie na statek (≥ 5 soli, `MissionSettings`),
+przechodzi w tło – następna zaczyna się od razu, a ta kończy się sama po przylocie i rozładunku (panel misji: „W tle · …”).
+W międzyczasie misje dla załogi: **„Życie w bazie”** (po pierwszej dostawie: siłownia, pokój relaksu, opcjonalnie pokój
+relaksu poz. 2) i **„Wieczory na Marsie”** (po wyżywieniu kolonii: taras widokowy, opcjonalnie kino).
 
 **Akt IV – jak działa (wdrożone):** od aktu IV na górnym pasku jest **poparcie Ziemi** (start 60%; + udane lądowania,
 odkrycia, narodziny; − katastrofy, śmierci; powoli wraca do 50%), od aktu V **Fundusze**. Mapa ma 8×8 sektorów (po 24 pola).

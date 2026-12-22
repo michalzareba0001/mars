@@ -129,13 +129,13 @@ namespace MarsColony.EditorTools
                     "Na zewnątrz – podłącz kablem (prąd) i rurą (woda). Stałe plony: jeden pracownik wyżywi ok. 2 osoby, " +
                     "botanik więcej, kompostownik +25%. Obsługa 1–3 osoby.";
                 // 11,1/sol przy pełnej obsadzie (3 os.): jeden pracownik = 3,7/sol, a osoba je 1,6/sol → ok. 2 osoby na pracownika.
-                // (Połowa wcześniejszych 22,2 – jedzenia było za łatwo.)
+                // (Połowa wcześniejszych 22,2 – jedzenia było za łatwo; potem +15% – 12,77, bo było za trudno.)
                 SerializedProperty production = so.FindProperty("production");
                 for (int i = 0; i < production.arraySize; i++)
                 {
                     SerializedProperty item = production.GetArrayElementAtIndex(i);
                     var resource = item.FindPropertyRelative("resource").objectReferenceValue as ResourceDefinition;
-                    if (resource != null && resource.name == "Food") item.FindPropertyRelative("amount").floatValue = 11.1f;
+                    if (resource != null && resource.name == "Food") item.FindPropertyRelative("amount").floatValue = 12.77f;
                 }
             });
 

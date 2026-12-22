@@ -420,6 +420,8 @@ namespace MarsColony.Landing
                 MarsColony.Audio.GameSounds.Play(MarsColony.Audio.GameSound.Touchdown);
             }
             crew.SpawnCrew();
+            var robotManager = FindAnyObjectByType<MarsColony.Vehicles.RobotManager>();
+            if (robotManager != null) robotManager.SpawnStarting(landingPosition);
             placer.Locked = false;
             clock.SetNormalSpeed();
             phase = Phase.Done;

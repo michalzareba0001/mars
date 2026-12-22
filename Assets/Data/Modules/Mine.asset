@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Tylko w kraterze. Wydobywa du\u017Co rudy (4 t/sol \u2013 tyle co kilka \u0142azik\xF3w). Pod\u0142\u0105cz kablem (pr\u0105d) i poprowad\u017A tory do warsztatu: wagonik wozi rud\u0119."
   footprint: {x: 3, y: 3}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 4
+  revealedBy: {fileID: 11400000, guid: 036bb6f6d394b9948bcd3f81cf8ad898, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
     minLevel: 2
@@ -62,10 +65,25 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -91,6 +109,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -105,4 +124,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 10a_Robots
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: Roboty
+  act: {fileID: 11400000, guid: 91e4e05cfdf4118f6aa2c8638b3319e5, type: 2}
+  hint: "Ludzi jest za ma\u0142o, \u017Ceby obsadzi\u0107 szklarni\u0119, warsztat i laboratorium, a do tego jeszcze budowa\u0107. Roboty buduj\u0105, ulepszaj\u0105, k\u0142ad\u0105 kable i rury i naprawiaj\u0105 \u2013 tak\u017Ce w burzy. Nie jedz\u0105 i nie \u015Bpi\u0105, potrzebuj\u0105 tylko pr\u0105du. Zbuduj fabryk\u0119 robot\xF3w (Budowa \u2192 Produkcja), pod\u0142\u0105cz j\u0105 kablem, kliknij j\u0105 i z\u0142\xF3\u017C dwa roboty (fabryka potrzebuje obs\u0142ugi). Gdy stanie, odblokuje si\u0119 centrum bada\u0144 naukowych."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 0
+    label: "Fabryka robot\xF3w"
+    optional: 0
+    module: {fileID: 11400000, guid: fcc025369db235e218e444caf6af8a67, type: 2}
+    count: 1
+    mustBeConnected: 1
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  - type: 7
+    label: Roboty w bazie (z robotem z rakiety)
+    optional: 0
+    module: {fileID: 0}
+    count: 1
+    mustBeConnected: 0
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 3
+    deliveryNumber: 1
+    key: robots

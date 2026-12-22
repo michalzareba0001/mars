@@ -873,6 +873,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b067ddd0b0b0b452e9521f4f68eadd94, type: 2}
   - {fileID: 11400000, guid: 633fcbe200dfae2e0b8a5e7d6e6869ee, type: 2}
   - {fileID: 11400000, guid: c3816f5dba010929e91f2fc9c5df84fb, type: 2}
+  - {fileID: 11400000, guid: 10b6f19e1e7d23ba1bda1c2f347993e6, type: 2}
+  - {fileID: 11400000, guid: a20a7da468636795d82b1157559d273e, type: 2}
 --- !u!4 &496219573
 Transform:
   m_ObjectHideFlags: 0
@@ -2150,6 +2152,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 203eb40fc9d3a53e7bb23d5d9517cc97, type: 2}
   - {fileID: 11400000, guid: 49bda6a326e67c0c996b6ae3d92a2d82, type: 2}
   - {fileID: 11400000, guid: b50f1c714540688009b638981066dffe, type: 2}
+  - {fileID: 11400000, guid: f8fba4501ed9a68a49b8989388230d7a, type: 2}
   - {fileID: 11400000, guid: c81f556a29ee6dad4b8504568145b176, type: 2}
   refreshInterval: 0.2
 --- !u!114 &1501730379

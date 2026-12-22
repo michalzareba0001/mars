@@ -19,6 +19,7 @@ MonoBehaviour:
   connectorsPerSide: 1
   colonyCenter: 0
   category: 4
+  revealedBy: {fileID: 11400000, guid: 0e7e3c3b667c617f684ea36088fdf3c4, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 3df51e6e44ff70f70abcd48656bb0599, type: 2}
     minLevel: 1
@@ -72,6 +73,16 @@ MonoBehaviour:
   droneCapacity: 2
   expeditionFromLevel: 0
   sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0

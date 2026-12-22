@@ -57,7 +57,35 @@ namespace MarsColony.Vehicles
 
         public int CountWithBuilds => robots.Count + builds.Count;
 
+        private void OnEnable() => MarsColony.Mission.ProgressCounters.Register("robots", () => robots.Count);
+
+        private void OnDisable() => MarsColony.Mission.ProgressCounters.Unregister("robots");
+
         private void Update() => AdvanceBuilds();
+
+        /// <summary>
+        /// Roboty z pierwszej rakiety (RobotSettings.StartingRobots) – wysiadają po lądowaniu obok rakiety.
+        /// Tylko w nowej grze: po wczytaniu zapisu roboty odtwarza RestoreState.
+        /// </summary>
+        public void SpawnStarting(Vector3 near)
+        {
+            if (settings == null || settings.Prefab == null) return;
+            for (int i = 0; i < settings.StartingRobots; i++)
+            {
+                Vector3 position = near + Quaternion.Euler(0f, 140f + i * 40f, 0f) * Vector3.forward * 6f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(position, out UnityEngine.AI.NavMeshHit hit, 6f, UnityEngine.AI.NavMesh.AllAreas))
+                    position = hit.position;
+                GameObject go = Instantiate(settings.Prefab, position, Quaternion.identity, parent);
+                var robot = go.GetComponent<Robot>();
+                if (robot == null) robot = go.AddComponent<Robot>();
+                robot.Init(this, $"Robot {nextNumber++}");
+                robots.Add(robot);
+            }
+
+            if (settings.StartingRobots > 0)
+                MessageLog.Post("Z rakiety wyjechał robot pomocniczy: sam buduje, kładzie kable i rury i naprawia (także w burzy). " +
+                                "Ludzi jest mało – niech obsługują budynki, a budowę zostawcie robotom.", 12f);
+        }
 
         // ---------- Budowa robotów ----------
 

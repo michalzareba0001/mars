@@ -156,6 +156,7 @@ namespace MarsColony.EditorTools
                 padLevel2);
 
             MissionDefinition workshop = WorkshopMission();
+            MissionDefinition robots = RobotsMission();
 
             // ---------- Akt IV · Tajemnice Marsa ----------
             MissionDefinition[] act4 = Act4Missions();
@@ -196,6 +197,9 @@ namespace MarsColony.EditorTools
                 new ObjectiveSpec { type = ObjectiveType.DeliveryArrived, deliveryNumber = 3, count = 1 },
                 new ObjectiveSpec { type = ObjectiveType.DeliveryUnloaded, deliveryNumber = 3, count = 1 });
 
+            // Czekanie na statki nie blokuje misji: w międzyczasie misje dla załogi (siłownia, relaks, taras, kino).
+            MissionDefinition[] crewLife = CrewLifeMissions();
+
             // Misje ze starego scenariusza.
             foreach (string old in new[] { "05_FirstDelivery", "06_LandingPad", "07_Newcomers", "08_ThirdDelivery", "09_RepairPad", "10_SaferLandings" })
             {
@@ -206,8 +210,8 @@ namespace MarsColony.EditorTools
             Set(settings, so =>
             {
                 SerializedProperty list = so.FindProperty("missions");
-                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer,
-                                              firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six,
+                MissionDefinition[] chain = { power, waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, robots, pad, safer,
+                                              firstDelivery, crewLife[0], colonyCenter, roomForSix, feedColony, crewLife[1], spaceport, six,
                                               act4[0], act4[1], act4[2], act4[3], act4[4], act4[5],
                                               act5[0], act5[1], act5[2], act5[3], act5[4], act5[5],
                                               act6[0], act6[1], act6[2], act6[3], act6[4], act6[5],
@@ -229,14 +233,14 @@ namespace MarsColony.EditorTools
                 "Kilka osób: przytrzymaj palec w miejscu i przeciągnij ramkę. " +
                 "Stuknięcie w kartę osoby też ją zaznacza, drugie stuknięcie pokazuje, gdzie jest.");
             foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer, firstDelivery,
-                                                        colonyCenter, roomForSix, feedColony, spaceport, six })
+                                                        crewLife[0], colonyCenter, roomForSix, feedColony, crewLife[1], spaceport, six })
                 SetControls(other, "", "");
             foreach (MissionDefinition other in act4) SetControls(other, "", "");
             foreach (MissionDefinition other in act5) SetControls(other, "", "");
             foreach (MissionDefinition other in act6) SetControls(other, "", "");
             foreach (MissionDefinition other in act7) SetControls(other, "", "");
-            SetAct(acts[1], crash, lifeSupport, workshop, pad, safer);
-            SetAct(acts[2], firstDelivery, colonyCenter, roomForSix, feedColony, spaceport, six);
+            SetAct(acts[1], crash, lifeSupport, workshop, robots, pad, safer);
+            SetAct(acts[2], firstDelivery, crewLife[0], colonyCenter, roomForSix, feedColony, crewLife[1], spaceport, six);
             SetAct(acts[3], act4);
             SetAct(acts[4], act5);
             SetAct(acts[5], act6);
@@ -346,8 +350,8 @@ namespace MarsColony.EditorTools
         }
 
         /// <summary>
-        /// Misja po katastrofie (po szklarni, przed lądowiskiem): przemysł – warsztat, garaż łazików, laboratorium
-        /// i fabryka robotów (dopiero wtedy odblokowuje się centrum badań naukowych).
+        /// Misja po katastrofie (po szklarni, przed lądowiskiem): przemysł – warsztat, garaż łazików i laboratorium.
+        /// Fabryka robotów ma osobną misję zaraz potem (RobotsMission).
         /// Plik nazywa się „10_Workshop” z historii (kolejność ustala lista w MissionSettings).
         /// </summary>
         public static MissionDefinition WorkshopMission()
@@ -355,12 +359,62 @@ namespace MarsColony.EditorTools
             return Mission("10_Workshop", "Własny przemysł",
                 "Wrak nie wystarczy na długo, a materiały i części z Ziemi są drogie. Zbuduj warsztat (Budowa → Produkcja) – " +
                 "z rudy robi materiały budowlane. Potem garaż łazików: pierwszy łazik składa w cenie, a łaziki zbierają rudę " +
-                "ze złóż. Laboratorium robi części zamienne z materiałów, a fabryka robotów składa roboty, które budują " +
-                "i naprawiają nawet w burzy. Wszystko podłącz kablem. Gdy staną cztery, odblokuje się centrum badań naukowych.",
+                "ze złóż. Laboratorium robi części zamienne z materiałów. Wszystko podłącz kablem.",
                 Build("Workshop", 1, true, ""),
                 Build("RoverGarage", 1, true, "Garaż łazików"),
-                Build("ResearchCenter", 1, true, "Laboratorium"),
-                Build("RobotFactory", 1, true, "Fabryka robotów"));
+                Build("ResearchCenter", 1, true, "Laboratorium"));
+        }
+
+        /// <summary>
+        /// Misja „Roboty” (po warsztacie): fabryka robotów i dwa nowe roboty. Ma uświadomić graczowi, że ludzi jest
+        /// za mało, żeby i budować, i obsadzić budynki – roboty przejmują budowę, kable i naprawy.
+        /// Cel „robots” liczy wszystkie roboty, razem z robotem z pierwszej rakiety (stąd 3).
+        /// </summary>
+        public static MissionDefinition RobotsMission()
+        {
+            return Mission("10a_Robots", "Roboty",
+                "Ludzi jest za mało, żeby obsadzić szklarnię, warsztat i laboratorium, a do tego jeszcze budować. " +
+                "Roboty budują, ulepszają, kładą kable i rury i naprawiają – także w burzy. Nie jedzą i nie śpią, " +
+                "potrzebują tylko prądu. Zbuduj fabrykę robotów (Budowa → Produkcja), podłącz ją kablem, kliknij ją " +
+                "i złóż dwa roboty (fabryka potrzebuje obsługi). Gdy stanie, odblokuje się centrum badań naukowych.",
+                Build("RobotFactory", 1, true, "Fabryka robotów"),
+                Counter("robots", 3f, "Roboty w bazie (z robotem z rakiety)"));
+        }
+
+        /// <summary>
+        /// Akt III: przylot statku nie blokuje misji. „Pierwsza dostawa” i „Sześcioro” czekają w tle
+        /// (continueWhileWaiting), a w międzyczasie są misje dla załogi:
+        /// „Życie w bazie” (po pierwszej dostawie) i „Wieczory na Marsie” (po wyżywieniu kolonii).
+        /// Zwraca { życie w bazie, wieczory }; w łańcuchu ustawia je MissionDataSetup albo StorySetup.SetupCrewLife.
+        /// </summary>
+        public static MissionDefinition[] CrewLifeMissions()
+        {
+            ObjectiveSpec relaxLevel2 = Build("RelaxRoom", 1, true, "", optional: true);
+            relaxLevel2.minLevel = 2;
+            MissionDefinition crewLife = Mission("13a_CrewLife", "Życie w bazie",
+                "Do przylotu statku zostało sporo czasu, a ludzie zamknięci w bazie słabną i tracą humor. Zbuduj siłownię " +
+                "i pokój relaksu (Budowa → Załoga) i dołącz je do bazy – trening to zdrowie, odpoczynek to morale. " +
+                "Ulepszony pokój relaksu (poziom 2) otworzy później taras widokowy.",
+                Build("Gym", 1, true, ""),
+                Build("RelaxRoom", 1, true, ""),
+                relaxLevel2);
+            MissionDefinition evenings = Mission("16a_Evenings", "Wieczory na Marsie",
+                "Przy kilkunastu osobach jedna świetlica nie wystarczy. Zbuduj taras widokowy (Budowa → Załoga; wymaga pokoju " +
+                "relaksu na poziomie 2) – panorama Marsa poprawia nastrój całej kolonii. Kino (od 8 mieszkańców) – jeśli dasz radę.",
+                Build("ObservationDeck", 1, true, ""),
+                Build("Cinema", 1, true, "", optional: true));
+
+            var act3 = AssetDatabase.LoadAssetAtPath<ActDefinition>($"{ActFolder}/Act3.asset");
+            foreach (MissionDefinition m in new[] { crewLife, evenings })
+                Set(m, so => so.FindProperty("act").objectReferenceValue = act3);
+
+            foreach (string waiting in new[] { "13_FirstDelivery", "18_Six" })
+            {
+                var mission = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"{MissionFolder}/{waiting}.asset");
+                if (mission != null) Set(mission, so => so.FindProperty("continueWhileWaiting").boolValue = true);
+            }
+
+            return new[] { crewLife, evenings };
         }
 
         // ---------- Pomocnicze ----------

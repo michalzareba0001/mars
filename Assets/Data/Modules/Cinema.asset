@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Segment bazy. Seanse filmowe: rozrywka, a ca\u0142e miasteczko ma lepsze morale (+2/sol dla wszystkich). Od 8 mieszka\u0144c\xF3w."
   footprint: {x: 4, y: 4}
   placement: 0
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 11400000, guid: a61b28dc2b85404649d9751846d48068, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 2703368475d7f8605ac6fddca340c132, type: 2}
     minLevel: 1
@@ -67,6 +70,19 @@ MonoBehaviour:
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -92,6 +108,7 @@ MonoBehaviour:
     effectMultiplier: 1.25
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -106,6 +123,7 @@ MonoBehaviour:
     effectMultiplier: 1.5
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities:
   - activity: {fileID: 11400000, guid: 4ef0d86b9ec0750e8b3b34da134e3b55, type: 2}
     quality: 1

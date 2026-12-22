@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: Reactor
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: Reaktor
+  description: "Ma\u0142y reaktor j\u0105drowy: 60 kWh/sol w dzie\u0144 i w nocy, bez wzgl\u0119du na burze i kurz. Ch\u0142odzi go woda (2 L/sol) \u2013 pod\u0142\u0105cz kablem i rur\u0105. Drogi; przy awarii stoi do naprawy."
+  footprint: {x: 4, y: 4}
+  placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
+  category: 0
+  revealedBy: {fileID: 11400000, guid: 08c325af1aeed00fb89e2bd8556b2b1d, type: 2}
+  requirements:
+  - module: {fileID: 11400000, guid: 3df51e6e44ff70f70abcd48656bb0599, type: 2}
+    minLevel: 2
+  maxCount: 2
+  minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: f3dfcf26e59b0398483184908fa7af57, type: 3}
+  lockedIcon: {fileID: 2800000, guid: 9e76518d6bf1c8d09aa30c46a51c516b, type: 3}
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 8795519928205785944, guid: 8074a5b6ebb92387bbb29dcfe57c13cf, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 12
+  production:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 60
+  consumption:
+  - resource: {fileID: 11400000, guid: 06c00d6c9534762e089bde8f89f3ead4, type: 2}
+    amount: 2
+  storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 
+  boostProvider: {fileID: 0}
+  boostMultiplier: 1
+  priority: 45
+  productionDelaySols: 0
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 40
+  careHoursPerSol: 0
+  maxWorkers: 0
+  minWorkers: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  stormAlarmHours: 0
+  moraleAuraPerSol: 0
+  restBonus: 0
+  childGrowthBonus: 0
+  researchCenter: 0
+  stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades: []
+  activities: []

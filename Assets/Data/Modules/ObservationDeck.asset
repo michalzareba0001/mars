@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Segment bazy pod szklan\u0105 kopu\u0142\u0105 \u2013 panorama Marsa, \u0142awki, ro\u015Bliny i teleskop. Za\u0142oga przychodzi tu podziwia\u0107 widok (rozrywka i du\u017Co morale), a sam taras poprawia nastr\xF3j ca\u0142ej kolonii (+1,5 morale/sol). Dost\u0119pny, gdy pok\xF3j relaksu ma poziom 2. Mo\u017Cna mie\u0107 jeden."
   footprint: {x: 6, y: 6}
   placement: 0
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 11400000, guid: 35ee3ae838d562f8da8e03fb78b400a2, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 2703368475d7f8605ac6fddca340c132, type: 2}
     minLevel: 2
@@ -67,6 +70,19 @@ MonoBehaviour:
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -92,6 +108,7 @@ MonoBehaviour:
     effectMultiplier: 1.25
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 3
@@ -106,6 +123,7 @@ MonoBehaviour:
     effectMultiplier: 1.5
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities:
   - activity: {fileID: 11400000, guid: c7cd454ddd6047658a63186eb631ed8e, type: 2}
     quality: 1.2

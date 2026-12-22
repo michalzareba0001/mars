@@ -19,6 +19,7 @@ MonoBehaviour:
   connectorsPerSide: 1
   colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 11400000, guid: d1107dcc192c62d4bb7b7b86f2141bca, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 3e98073263de3aea180b70d2916beec5, type: 2}
     minLevel: 1
@@ -82,6 +83,8 @@ MonoBehaviour:
   haulBuffer: 8
   seismicWarningHours: 0
   railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0

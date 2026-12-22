@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134bd44aef5a29875865acc5aa912b61, type: 3}
+  m_Name: 13a_CrewLife
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
+  title: "\u017Bycie w bazie"
+  act: {fileID: 11400000, guid: 6267c68e6f5794b7a8d9ab284a7014c2, type: 2}
+  hint: "Do przylotu statku zosta\u0142o sporo czasu, a ludzie zamkni\u0119ci w bazie s\u0142abn\u0105 i trac\u0105 humor. Zbuduj si\u0142owni\u0119 i pok\xF3j relaksu (Budowa \u2192 Za\u0142oga) i do\u0142\u0105cz je do bazy \u2013 trening to zdrowie, odpoczynek to morale. Ulepszony pok\xF3j relaksu (poziom 2) otworzy p\xF3\u017Aniej taras widokowy."
+  controlsMouse: 
+  controlsTouch: 
+  objectives:
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: aaa839b06dc2501b9b2a5302cfe1912a, type: 2}
+    count: 1
+    mustBeConnected: 1
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  - type: 0
+    label: 
+    optional: 0
+    module: {fileID: 11400000, guid: 2703368475d7f8605ac6fddca340c132, type: 2}
+    count: 1
+    mustBeConnected: 1
+    mustWork: 0
+    minLevel: 0
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  - type: 0
+    label: 
+    optional: 1
+    module: {fileID: 11400000, guid: 2703368475d7f8605ac6fddca340c132, type: 2}
+    count: 1
+    mustBeConnected: 1
+    mustWork: 0
+    minLevel: 2
+    resource: {fileID: 0}
+    amount: 0
+    deliveryNumber: 1
+    key: 
+  continueWhileWaiting: 0

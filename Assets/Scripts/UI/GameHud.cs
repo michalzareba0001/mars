@@ -97,7 +97,7 @@ namespace MarsColony.UI
                 () => mission != null && mission.Deliveries.WaitingForStorm);
             warnings = new HudWarnings(root, resources, modules, crew, clock, cameraController, events, mission);
             crewPanel = new HudCrewPanel(root, crew, cameraController);
-            buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules, modules);
+            buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules, modules, mission);
             missionView = new HudMission(root, mission, events);
             basePanel = new HudBasePanel(root, crew, modules);
             buildingPanel = new HudBuildingPanel(root, crew, resources, clock, mission != null ? mission.Deliveries : null,

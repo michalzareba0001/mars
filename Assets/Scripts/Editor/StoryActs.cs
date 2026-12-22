@@ -289,7 +289,7 @@ namespace MarsColony.EditorTools
             return new List<StoryBeat>
             {
                 OnMission("19_ResearchCenter", "19_ResearchCenter", 2f,
-                    L(earth, "{us}, mam dla was nowinę z Ziemi. Odkąd przyleciała szóstka, cały świat ogląda kolonię jak serial. " +
+                    L(earth, "{us}, mam dla was nowinę z Ziemi. Odkąd ogłosiliśmy lot szóstki, cały świat ogląda kolonię jak serial. " +
                              "Codziennie pytają nas: co oni tam właściwie odkryli?"),
                     L(earth, "Od teraz liczy się poparcie Ziemi – od niego zależy, ile pieniędzy dostanie program. " +
                              "Pokażcie im naukę: centrum badań naukowych i pierwsze ukończone badanie.")),

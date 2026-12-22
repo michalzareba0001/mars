@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz rur\u0105 do bazy. Wielka kula ciek\u0142ego tlenu na nogach (4\xD74 pola): +400 kg tlenu (rakieta mie\u015Bci 120 kg)."
   footprint: {x: 4, y: 4}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 1
+  revealedBy: {fileID: 11400000, guid: c753eca72d50260509123430d71ee8cb, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 1e09bf9c1694ebed19a797fe74f5cb5c, type: 2}
     minLevel: 1
@@ -61,10 +64,25 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -90,6 +108,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2
@@ -104,4 +123,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []

@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Z rudy robi materia\u0142y budowlane (1,2 t rudy \u2192 1 t). Cz\u0119\u015Bci zamienne robi centrum bada\u0144. Rud\u0119 dowo\u017C\u0105 \u0142aziki, a z kopalni przyje\u017Cd\u017Ca torami. Sk\u0142ada te\u017C \u0142aziki. Obs\u0142uga 1\u20132 osoby (in\u017Cynier +25%)."
   footprint: {x: 4, y: 8}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 4
+  revealedBy: {fileID: 11400000, guid: 036bb6f6d394b9948bcd3f81cf8ad898, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: d25e873ecbf77baef82e5cd05bca351c, type: 2}
     minLevel: 1
@@ -74,6 +77,19 @@ MonoBehaviour:
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 1
   firstRoverFree: 0
   roverCapacity: 3

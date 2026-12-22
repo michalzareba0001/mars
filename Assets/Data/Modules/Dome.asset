@@ -19,6 +19,7 @@ MonoBehaviour:
   connectorsPerSide: 1
   colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 11400000, guid: 341204e0ff0e1cd77bb92afb658b8cd5, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 97720b211e313fcddab74567eaa515bc, type: 2}
     minLevel: 1

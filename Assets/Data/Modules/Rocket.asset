@@ -19,6 +19,7 @@ MonoBehaviour:
   connectorsPerSide: 1
   colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 0}
   requirements: []
   maxCount: 0
   minPopulation: 0

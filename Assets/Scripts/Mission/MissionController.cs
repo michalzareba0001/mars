@@ -176,8 +176,9 @@ namespace MarsColony.Mission
                     int number = Mathf.Max(1, spec.deliveryNumber);
                     result.Met = deliveries.DeliveriesArrived >= number;
                     result.Label = Label(spec, $"Przylot: {deliveries.ShipName(number)}");
-                    int sols = Mathf.Max(0, deliveries.NextDeliverySol - clock.CurrentSol);
-                    result.Progress = result.Met ? "wylądował" : deliveries.ShipInProgress ? "ląduje!" : $"za {TextFormat.Sols(sols)}";
+                    int sols = deliveries.SolsUntilDelivery(number);
+                    bool landingNow = deliveries.ShipInProgress && number == deliveries.NextDeliveryNumber;
+                    result.Progress = result.Met ? "wylądował" : landingNow ? "ląduje!" : $"za {TextFormat.Sols(sols)}";
                     break;
                 case ObjectiveType.DeliveryUnloaded:
                     int unloadNumber = Mathf.Max(1, spec.deliveryNumber);
@@ -268,14 +269,16 @@ namespace MarsColony.Mission
             MissionDefinition mission = Current;
             if (mission == null || !mission.ContinueWhileWaiting || index + 1 >= settings.Missions.Count) return false;
             if (clock.TotalSols - currentSinceSol < settings.BackgroundAfterSols) return false;
-            if (deliveries.ShipInProgress || deliveries.NextDeliverySol - clock.TotalSols < settings.BackgroundMinWaitSols) return false;
 
             bool waiting = false;
             foreach (ObjectiveSpec spec in mission.Objectives)
             {
                 if (spec.optional || Evaluate(spec).Met) continue;
                 bool shipObjective = spec.type == ObjectiveType.DeliveryArrived || spec.type == ObjectiveType.DeliveryUnloaded;
-                if (!shipObjective || deliveries.DeliveriesArrived >= Mathf.Max(1, spec.deliveryNumber)) return false;
+                int number = Mathf.Max(1, spec.deliveryNumber);
+                if (!shipObjective || deliveries.DeliveriesArrived >= number) return false;
+                if (number == deliveries.NextDeliveryNumber &&
+                    (deliveries.ShipInProgress || deliveries.SolsUntilDelivery(number) < settings.BackgroundMinWaitSols)) return false;
                 waiting = true;
             }
 
@@ -289,11 +292,24 @@ namespace MarsColony.Mission
             index++;
             currentSinceSol = clock.TotalSols;
 
-            int sols = Mathf.Max(0, deliveries.NextDeliverySol - clock.CurrentSol);
+            int sols = deliveries.SolsUntilDelivery(WaitedDelivery(waiting));
             announced = true;
             MessageLog.Post($"„{waiting.Title}” czeka w tle na statek (za {TextFormat.Sols(sols)}). " +
                             $"W międzyczasie nowa misja: {Current.Title}. {Current.Hint}", 14f, true);
             MissionStarted?.Invoke(Current);
+        }
+
+        /// <summary>Numer statku, na który czeka misja (najdalszy z jej celów przylotu / rozładunku).</summary>
+        private static int WaitedDelivery(MissionDefinition mission)
+        {
+            int number = 1;
+            foreach (ObjectiveSpec spec in mission.Objectives)
+            {
+                if (spec.type == ObjectiveType.DeliveryArrived || spec.type == ObjectiveType.DeliveryUnloaded)
+                    number = Mathf.Max(number, spec.deliveryNumber);
+            }
+
+            return number;
         }
 
         /// <summary>Misje w tle kończą się same, gdy statek wyląduje (i zostanie rozładowany).</summary>
@@ -364,6 +380,18 @@ namespace MarsColony.Mission
         /// <summary>Numer bieżącej misji od zera (do zapisu).</summary>
         public int MissionIndex => index;
 
+        /// <summary>
+        /// Czy scenariusz doszedł już do tej misji (jest bieżąca albo za nami). Misja spoza listy – tak
+        /// (żeby budynek nie zniknął na zawsze); po ostatniej misji (tryb bez końca) – wszystkie tak.
+        /// </summary>
+        public bool HasReached(MissionDefinition mission)
+        {
+            if (mission == null) return true;
+            for (int i = 0; i < settings.Missions.Count; i++)
+                if (settings.Missions[i] == mission) return index >= i;
+            return true;
+        }
+
         /// <summary>Nazwa pliku bieżącej misji (do zapisu; pusta po ostatniej misji).</summary>
         public string MissionId => Current != null ? Current.name : "";
 
@@ -395,9 +423,6 @@ namespace MarsColony.Mission
 
             index = Mathf.Clamp(found, 0, settings.Missions.Count);
             announced = false;
-        }
-    }
-}
             currentSinceSol = -1;
             background.Clear(); // misje w tle wczyta Restore (rozszerzenie zapisu) zaraz potem
         }
@@ -425,3 +450,6 @@ namespace MarsColony.Mission
                     if (m != null && m.name == name && !background.Contains(m)) background.Add(m);
                 }
             }
+        }
+    }
+}

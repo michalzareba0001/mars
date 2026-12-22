@@ -11,6 +11,7 @@ namespace MarsColony.EditorTools
     /// Budowanie gry jednym kliknięciem (krok 10):
     ///  - Mars Colony → Build → Android APK  → Builds/Android/MarsColony.apk
     ///  - Mars Colony → Build → PC (Linux)    → Builds/Linux/MarsColony.x86_64
+    ///  - Mars Colony → Build → PC (Windows)  → Builds/Windows/MarsColony.exe
     /// Ustawia też wspólne opcje gracza (nazwa, identyfikator, tylko poziomo) i zapisuje otwarte sceny.
     /// Wynik (sukces/błąd, rozmiar, czas) trafia do konsoli i do Builds/build_result.txt.
     /// (Skrypt edytora – nie trafia do gry.)
@@ -41,6 +42,13 @@ namespace MarsColony.EditorTools
         {
             ApplyCommonSettings();
             Build(BuildTarget.StandaloneLinux64, "Builds/Linux/MarsColony.x86_64");
+        }
+
+        [MenuItem("Mars Colony/Build/PC (Windows)")]
+        public static void BuildWindows()
+        {
+            ApplyCommonSettings();
+            Build(BuildTarget.StandaloneWindows64, "Builds/Windows/MarsColony.exe");
         }
 
         private static void ApplyCommonSettings()

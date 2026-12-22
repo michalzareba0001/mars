@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Na zewn\u0105trz, bez pr\u0105du. Za\u0142oga przenosi tu cia\u0142a zmar\u0142ych i je chowa: 12 grob\xF3w, poziom 2 \u2013 kolumbarium (+12 nisz), poziom 3 \u2013 pawilon pami\u0119ci (+12 nisz). Niepochowane cia\u0142o obni\u017Ca morale wszystkich, pogrzeb przynosi ulg\u0119. Pomnik upami\u0119tnia ofiary katastrof."
   footprint: {x: 6, y: 6}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 0}
   requirements: []
   maxCount: 0
   minPopulation: 0
@@ -55,10 +58,25 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -82,6 +100,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -96,4 +115,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []

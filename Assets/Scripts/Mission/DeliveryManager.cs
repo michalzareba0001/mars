@@ -69,6 +69,18 @@ namespace MarsColony.Mission
         public int NextDeliverySol { get; private set; }
         /// <summary>Numer najbliższej dostawy (1 = pierwsza).</summary>
         public int NextDeliveryNumber => DeliveriesArrived + 1;
+
+        /// <summary>
+        /// Ile soli do przylotu statku o danym numerze (0 = już wylądował albo ląduje). Dalsze statki – szacunkowo:
+        /// najbliższy + kolejne odstępy (IntervalSols).
+        /// </summary>
+        public int SolsUntilDelivery(int number)
+        {
+            if (number < NextDeliveryNumber) return 0;
+            int interval = settings != null ? settings.IntervalSols : 90;
+            int sol = NextDeliverySol + (number - NextDeliveryNumber) * interval;
+            return Mathf.Max(0, sol - clock.CurrentSol);
+        }
         public int DeliveriesArrived { get; private set; }
         public bool IsDelayed { get; private set; }
         /// <summary>Statek jest już nad Marsem, ale czeka na orbicie, aż minie burza piaskowa.</summary>

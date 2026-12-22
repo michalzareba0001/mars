@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Na zewn\u0105trz \u2013 pod\u0142\u0105cz kablem. Kompost z resztek ro\u015Blin u\u017Cy\u017Ania gleb\u0119: ka\u017Cdy dzia\u0142aj\u0105cy kompostownik zwi\u0119ksza plony jednej szklarni o 25% (dwie szklarnie = dwa kompostowniki). Bez obs\u0142ugi."
   footprint: {x: 2, y: 2}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 2
+  revealedBy: {fileID: 11400000, guid: c753eca72d50260509123430d71ee8cb, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 3dafd7c4c2b69b059ae2bf7f91808577, type: 2}
     minLevel: 1
@@ -59,10 +62,25 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -88,6 +106,7 @@ MonoBehaviour:
     effectMultiplier: 1.25
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -102,4 +121,5 @@ MonoBehaviour:
     effectMultiplier: 1.5
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []

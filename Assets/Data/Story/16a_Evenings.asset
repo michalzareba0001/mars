@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 16a_Evenings
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 0
+  mission: {fileID: 11400000, guid: db5139125ed6c9297a17919744da9b0c, type: 2}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: 
+  decision: {fileID: 0}
+  delaySeconds: 1.5
+  lines:
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "Na Ziemi wszyscy pytaj\u0105, jak wygl\u0105da zach\xF3d s\u0142o\u0144ca na Marsie. Podobno niebieski \u2013 poka\u017Ccie go nam! Taras widokowy z teleskopem to miejsce, gdzie za\u0142oga odpocznie po zmianie, a my dostaniemy pi\u0119kne zdj\u0119cia."
+    voice: {fileID: 0}
+    spokenText: 
+  - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
+    text: "A je\u015Bli starczy materia\u0142\xF3w \u2013 kino. Wsp\xF3lny seans to najlepszy spos\xF3b, \u017Ceby kilkana\u015Bcie os\xF3b z r\xF3\u017Cnych misji poczu\u0142o si\u0119 jedn\u0105 za\u0142og\u0105."
+    voice: {fileID: 0}
+    spokenText: 

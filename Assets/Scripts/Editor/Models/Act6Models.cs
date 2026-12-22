@@ -3,7 +3,7 @@ using M = MarsColony.EditorTools.ModuleTextures;
 
 namespace MarsColony.EditorTools
 {
-    /// <summary>Modele aktu VI (z kodu, low-poly): dworzec (stacja przeładunkowa) i stacja sejsmiczna.</summary>
+    /// <summary>Modele aktu VI (z kodu, low-poly): dworzec (stacja przeładunkowa), stacja sejsmiczna i reaktor.</summary>
     public static partial class ModuleModels
     {
         /// <summary>Dworzec (5×5): peron z wiatą, suwnica nad torem, kontenery z urobkiem i lampy.</summary>
@@ -69,6 +69,36 @@ namespace MarsColony.EditorTools
             }
 
             Save("SeismicStation", b);
+        }
+
+        /// <summary>Reaktor (4×4): betonowa obudowa z kopułą, wieża chłodnicza, rury z wodą chłodzącą i lampy ostrzegawcze.</summary>
+        public static void Reactor()
+        {
+            if (BlenderModels.TryModule("Reactor")) return; // model z Blendera – nie nadpisujemy go wersją z kodu
+            var b = new ModelBuilder();
+            int panels = b.Mat(M.Panels), steel = b.Mat(M.Steel), dark = b.Mat(M.Dark), metal = b.Mat(M.Metal);
+            int hazard = b.Mat(M.Hazard), light = b.Mat(M.Light), green = b.Mat(M.StatusGreen), water = b.Mat(M.Water);
+            b.Box(dark, new Vector3(0f, 0.1f, 0f), new Vector3(3.8f, 0.2f, 3.8f));
+            // Obudowa reaktora: walec z kopułą i pasem ostrzegawczym.
+            Vector3 core = new Vector3(-0.6f, 0f, 0.5f);
+            b.Cylinder(panels, core + Vector3.up * 0.2f, core + Vector3.up * 1.5f, 1.05f, 14);
+            b.Tube(hazard, core + Vector3.up * 1.15f, core + Vector3.up * 1.3f, 1.07f, 1.07f, 14, false, false);
+            b.Dome(metal, core + Vector3.up * 1.5f, 1.05f, 0.7f, 14, 3);
+            b.Box(light, core + new Vector3(0f, 2.25f, 0f), new Vector3(0.12f, 0.1f, 0.12f));
+            // Wieża chłodnicza: przewężona w połowie, z parą (jasny pierścień) u góry.
+            Vector3 tower = new Vector3(1.05f, 0f, -0.9f);
+            b.Tube(steel, tower + Vector3.up * 0.2f, tower + Vector3.up * 1.3f, 0.75f, 0.48f, 12, false, false);
+            b.Tube(steel, tower + Vector3.up * 1.3f, tower + Vector3.up * 2.3f, 0.48f, 0.6f, 12, false, false);
+            b.Tube(water, tower + Vector3.up * 2.05f, tower + Vector3.up * 2.08f, 0.56f, 0.56f, 12, true, false);
+            // Rury chłodzenia między reaktorem a wieżą.
+            foreach (float y in new[] { 0.45f, 0.75f })
+                b.Cylinder(metal, core + new Vector3(0.9f, y, -0.6f), tower + new Vector3(-0.6f, y, 0.35f), 0.09f, 6);
+            // Szafa sterownicza z kontrolką.
+            b.ChamferBox(panels, new Vector3(1.2f, 0.55f, 1.2f), new Vector3(0.8f, 0.7f, 0.6f), 0.06f);
+            b.Box(green, new Vector3(1.2f, 0.75f, 0.89f), new Vector3(0.16f, 0.08f, 0.02f));
+            b.Box(light, new Vector3(-1.75f, 0.45f, -1.75f), new Vector3(0.1f, 0.5f, 0.1f));
+            b.Box(light, new Vector3(1.75f, 0.45f, 1.75f), new Vector3(0.1f, 0.5f, 0.1f));
+            Save("Reactor", b);
         }
     }
 }

@@ -1579,3 +1579,9 @@ Button:disabled {
     background-color: rgba(255, 255, 255, 0.06);
     font-size: 14px;
 }
+
+/* Przycisk „Budowa”, gdy scenariusz odsłonił nowe budynki (znika po otwarciu menu). */
+.build-toggle--new {
+    border-width: 3px;
+    border-color: var(--good);
+}

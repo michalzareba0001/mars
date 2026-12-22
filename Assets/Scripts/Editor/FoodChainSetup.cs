@@ -38,21 +38,21 @@ namespace MarsColony.EditorTools
 
             Module("MushroomFarm", "Hodowla grzybów",
                 "Na zewnątrz – kabel i rura (woda). Grzyby rosną w ciemności: pierwszy zbiór po 5 solach, " +
-                "potem 3,5 kg jedzenia na sol (4 L wody). Obsługa 1–2 osoby (botanik szybciej).",
+                "potem 4 kg jedzenia na sol (4 L wody). Obsługa 1–2 osoby (botanik szybciej).",
                 new Vector2Int(4, 4), 12f, 2, 1, TaskType.Tend,
                 cost: new[] { (materials, 3f), (parts, 1f) },
                 consumption: new[] { (energy, 5f), (water, 4f) },
-                production: new[] { (food, 3.5f) },
+                production: new[] { (food, 4.0f) }, // 3,5 + 15%
                 configure: so => so.FindProperty("productionDelaySols").floatValue = 5f);
 
             Module("ChickenCoop", "Kurnik",
-                "Na zewnątrz – kabel i rura (woda, tlen). Kury dają jajka: 2 kg jedzenia na sol " +
+                "Na zewnątrz – kabel i rura (woda, tlen). Kury dają jajka: 2,3 kg jedzenia na sol " +
                 "(3 L wody, 0,5 kg tlenu). Zwierzęta poprawiają nastrój całej załogi (+0,5 morale/sol). " +
                 "Pierwsze jajka po 3 solach. Obsługa 1 osoba.",
                 new Vector2Int(4, 4), 10f, 1, 1, TaskType.Tend,
                 cost: new[] { (materials, 2.5f) },
                 consumption: new[] { (energy, 3f), (water, 3f), (oxygen, 0.5f) },
-                production: new[] { (food, 2f) },
+                production: new[] { (food, 2.3f) }, // 2 + 15%
                 configure: so =>
                 {
                     so.FindProperty("productionDelaySols").floatValue = 3f;

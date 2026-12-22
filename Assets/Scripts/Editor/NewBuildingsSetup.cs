@@ -120,11 +120,11 @@ namespace MarsColony.EditorTools
                     so.FindProperty("maxHeightDifference").floatValue = 0.3f;
                 });
 
-            Module("FishFarm", "Hodowla ryb", "Na zewnątrz – kabel i rura. Baseny z rybami: sporo jedzenia (6/sol na pracownika), " +
+            Module("FishFarm", "Hodowla ryb", "Na zewnątrz – kabel i rura. Baseny z rybami: sporo jedzenia (6,9/sol na pracownika), " +
                                               "ale zużywa dużo wody (40/sol – potrzebne ok. 2 ekstraktory). Dla bazy od 6 mieszkańców.",
                 new Vector2Int(6, 6), ModulePlacement.Freestanding, 18f,
                 cost: new[] { (Materials, 4f), (Parts, 2f) },
-                consumption: new[] { (Water, 40f), (Energy, 15f) }, production: new[] { (Res("Food"), 12f) },
+                consumption: new[] { (Water, 40f), (Energy, 15f) }, production: new[] { (Res("Food"), 13.8f) }, // 12 + 15%
                 configure: so =>
                 {
                     so.FindProperty("maxWorkers").intValue = 2;

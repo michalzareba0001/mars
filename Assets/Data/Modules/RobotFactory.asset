@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Na zewn\u0105trz. Sk\u0142ada roboty (buduj\u0105 i naprawiaj\u0105, tak\u017Ce w burzy; do 4) i \u0142aziki transportowe (podwo\u017C\u0105 ludzi i roboty na dalekie budowy; do 2). Obs\u0142uga 1\u20132 osoby (in\u017Cynier +25%). Potrzebuje kabla."
   footprint: {x: 4, y: 4}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 4
+  revealedBy: {fileID: 11400000, guid: 8e5c337521b7f2d2693fa901f3f6c716, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: df299b2a3e15dbe9dbee66b013656d92, type: 2}
     minLevel: 1
@@ -61,10 +64,25 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -90,6 +108,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 1
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 3
@@ -104,4 +123,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 2
     extraWorkers: 0
+    needsPipe: 0
   activities: []

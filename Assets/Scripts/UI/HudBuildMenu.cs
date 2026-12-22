@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using MarsColony.Building;
 using MarsColony.Landing;
+using MarsColony.Mission;
 using MarsColony.Networks;
 using MarsColony.ResourceSystem;
 using UnityEngine.UIElements;
@@ -14,6 +15,8 @@ namespace MarsColony.UI
     /// Logistyka, Sieci), karty modułów (koszt, efekty, czas budowy, najlepszy teren) i połączeń.
     /// Budynek bez wymaganych budynków jest zablokowany: karta szara z opisem „Wymaga: …”;
     /// gdy wymagania zostaną spełnione, gra ogłasza „Odblokowano: …”.
+    /// Budynki odsłaniają się zgodnie ze scenariuszem (ModuleDefinition.RevealedBy): wcześniej karty nie ma,
+    /// a gdy się pojawi – komunikat „Nowy budynek w menu budowy”, zielona ramka karty, zakładki i przycisku „Budowa”.
     /// Dół, środek: pasek akcji w trybie budowy („Zbuduj” / „Anuluj”), przy łączeniu („Połącz”)
     /// i przy lądowaniu („Wyląduj tutaj”),
     /// a poza nimi – informacja o module pod kursorem.
@@ -32,6 +35,11 @@ namespace MarsColony.UI
         private readonly Button cancelButton;
         private readonly Label hoverInfo;
         private readonly ModuleSimulation simulation;
+        private readonly MissionController mission;
+        /// <summary>Budynki odsłonięte przez scenariusz (null = jeszcze nie sprawdzaliśmy).</summary>
+        private HashSet<ModuleDefinition> revealed;
+        /// <summary>Numer misji przy ostatnim liczeniu odsłoniętych budynków (-1 = trzeba policzyć).</summary>
+        private int revealedAtMission = -1;
         private readonly List<(ModuleDefinition module, VisualElement card, Label requires)> cards = new List<(ModuleDefinition, VisualElement, Label)>();
         private readonly List<VisualElement> linkCards = new List<VisualElement>();
         /// <summary>Miniatury na kartach – kolorowa albo szara sylwetka (budynek jeszcze niedostępny).</summary>
@@ -57,9 +65,11 @@ namespace MarsColony.UI
         private const string LinksTab = "Links";
 
         public HudBuildMenu(VisualElement root, BuildingPlacer placer, LinkPlacer links, LandingSequence landing,
-            IEnumerable<LinkDefinition> linkTypes, IEnumerable<ModuleDefinition> modules, ModuleSimulation simulation)
+            IEnumerable<LinkDefinition> linkTypes, IEnumerable<ModuleDefinition> modules, ModuleSimulation simulation,
+            MissionController mission = null)
         {
             this.simulation = simulation;
+            this.mission = mission;
             this.placer = placer;
             this.links = links;
             this.landing = landing;
@@ -120,8 +130,53 @@ namespace MarsColony.UI
             currentTab = key;
             foreach (KeyValuePair<string, Button> tab in tabs) tab.Value.EnableInClassList("build-tab--active", tab.Key == key);
             foreach ((ModuleDefinition module, VisualElement card, Label _) in cards)
-                card.EnableInClassList("hidden", module.Category.ToString() != key);
+                card.EnableInClassList("hidden", module.Category.ToString() != key || !IsRevealed(module));
             foreach (VisualElement card in linkCards) card.EnableInClassList("hidden", key != LinksTab);
+            ClearTabNew(key);
+        }
+
+        private void ClearTabNew(string key)
+        {
+            if (tabs.TryGetValue(key, out Button tab)) tab.RemoveFromClassList("build-tab--new");
+        }
+
+        /// <summary>Czy scenariusz odsłonił już budynek (do tej pory karty w menu nie ma).</summary>
+        private bool IsRevealed(ModuleDefinition module) => revealed == null || revealed.Contains(module);
+
+        /// <summary>
+        /// Przelicza odsłonięte budynki, gdy zmieni się misja. Zwraca nowo odsłonięte (puste przy pierwszym liczeniu
+        /// i przy skoku o kilka misji – wtedy to stan startowy albo wczytany zapis, bez ogłoszeń).
+        /// </summary>
+        private List<ModuleDefinition> UpdateRevealed()
+        {
+            var fresh = new List<ModuleDefinition>();
+            int now = mission != null ? mission.MissionIndex : 0;
+            if (revealed != null && now == revealedAtMission) return fresh;
+
+            // Ogłaszamy tylko przejście do następnej misji; skok (wczytanie zapisu, nowa gra) – bez komunikatów.
+            bool announce = revealed != null && now == revealedAtMission + 1;
+            var next = new HashSet<ModuleDefinition>();
+            foreach ((ModuleDefinition module, VisualElement _, Label _) in cards)
+            {
+                if (mission != null && !mission.HasReached(module.RevealedBy)) continue;
+                next.Add(module);
+                if (announce && !revealed.Contains(module)) fresh.Add(module);
+            }
+
+            revealed = next;
+            revealedAtMission = now;
+            // Zakładka bez żadnego odsłoniętego budynku – ukryta (Sieci zawsze widać).
+            foreach ((string key, string _) in TabList)
+            {
+                if (key == LinksTab || !tabs.TryGetValue(key, out Button tab)) continue;
+                bool any = false;
+                foreach (ModuleDefinition module in next)
+                    if (module.Category.ToString() == key) any = true;
+                tab.EnableInClassList("hidden", !any);
+            }
+
+            if (currentTab != null) ShowTab(currentTab);
+            return fresh;
         }
 
         private bool IsUnlocked(ModuleDefinition module, out string missing)
@@ -140,6 +195,7 @@ namespace MarsColony.UI
         {
             if (open && placer.Locked) open = false;
             menu.EnableInClassList("hidden", !open);
+            if (open) toggle.RemoveFromClassList("build-toggle--new");
             toggle.EnableInClassList("build-toggle--open", open);
         }
 
@@ -328,10 +384,20 @@ namespace MarsColony.UI
         /// <summary>Zablokowane / dostępne karty i ogłoszenie nowo odblokowanych budynków.</summary>
         private void RefreshLocks()
         {
+            List<ModuleDefinition> fresh = UpdateRevealed();
             var nowUnlocked = new HashSet<ModuleDefinition>();
             var tabsWithNew = new HashSet<string>();
             foreach ((ModuleDefinition module, VisualElement card, Label requires) in cards)
             {
+                // Budynek jeszcze nieodsłonięty przez scenariusz – bez karty i bez ogłoszeń.
+                if (!IsRevealed(module)) continue;
+                bool isFresh = fresh.Contains(module);
+                if (isFresh)
+                {
+                    card.AddToClassList("module-card--new");
+                    tabsWithNew.Add(module.Category.ToString());
+                }
+
                 bool open = IsUnlocked(module, out string missing);
                 string limit = "";
                 bool atLimit = open && IsAtLimit(module, out limit);
@@ -343,8 +409,9 @@ namespace MarsColony.UI
                 else if (atLimit) requires.text = $"Zbudowano – {limit}";
                 SetThumbLocked(module, !open);
 
-                // Nowo odblokowany (nie przy pierwszym sprawdzeniu – wtedy to stan startowy).
-                if (open && unlocked != null && !unlocked.Contains(module))
+                // Nowo odblokowany (nie przy pierwszym sprawdzeniu – wtedy to stan startowy;
+                // nowo odsłonięty ogłaszamy niżej jednym komunikatem).
+                if (open && unlocked != null && !unlocked.Contains(module) && !isFresh)
                 {
                     MessageLog.Post($"Odblokowano budynek: {module.DisplayName} (zakładka {TabLabel(module.Category.ToString())}).", 6f);
                     card.AddToClassList("module-card--new");
@@ -352,10 +419,31 @@ namespace MarsColony.UI
                 }
             }
 
+            AnnounceRevealed(fresh);
             foreach (string key in tabsWithNew)
                 if (tabs.TryGetValue(key, out Button tab)) tab.AddToClassList("build-tab--new");
+            if (tabsWithNew.Count > 0 && menu.ClassListContains("hidden")) toggle.AddToClassList("build-toggle--new");
             if (currentTab != null && tabs.TryGetValue(currentTab, out Button shown)) shown.RemoveFromClassList("build-tab--new");
             unlocked = nowUnlocked;
+        }
+
+        /// <summary>„Nowy budynek w menu budowy: …” – przy kilku naraz jeden zbiorczy komunikat.</summary>
+        private void AnnounceRevealed(List<ModuleDefinition> fresh)
+        {
+            if (fresh.Count == 0) return;
+            if (fresh.Count == 1)
+            {
+                ModuleDefinition module = fresh[0];
+                MessageLog.Post($"Nowy budynek w menu budowy: {module.DisplayName} (Budowa → {TabLabel(module.Category.ToString())}).", 8f);
+            }
+            else
+            {
+                var names = new List<string>();
+                foreach (ModuleDefinition module in fresh) names.Add(module.DisplayName);
+                MessageLog.Post($"Nowe budynki w menu budowy: {string.Join(", ", names)}. Zajrzyj do „Budowa” – nowe mają zieloną ramkę.", 9f);
+            }
+
+            GameSounds.Play(GameSound.Complete);
         }
 
         /// <summary>Niedostępny budynek: szara sylwetka zamiast kolorowej miniatury (zmieniamy tylko przy zmianie stanu).</summary>

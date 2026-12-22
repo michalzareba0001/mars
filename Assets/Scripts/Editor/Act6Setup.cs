@@ -76,6 +76,7 @@ namespace MarsColony.EditorTools
             }
 
             SetupScene();
+            ReactorSetup.Run();
             SaveSystemSetup.RefreshRegistry(false);
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: akt VI – daleki transport, trzęsienia, stacja sejsmiczna i zdarzenia dodatkowe gotowe.");

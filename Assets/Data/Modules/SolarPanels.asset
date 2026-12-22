@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Energia w dzie\u0144, s\u0142abn\u0105 w burzy i od kurzu."
   footprint: {x: 3, y: 2}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 0
+  revealedBy: {fileID: 0}
   requirements: []
   maxCount: 0
   minPopulation: 0
@@ -59,9 +62,23 @@ MonoBehaviour:
   stormWarningBonusSols: 0
   stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -87,6 +104,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 1.5
@@ -101,4 +119,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []

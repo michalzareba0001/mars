@@ -16,7 +16,10 @@ MonoBehaviour:
   description: "Segment bazy. \u0141\xF3\u017Cka dla chorych i rannych: 1 na start i +1 z ka\u017Cdym poziomem ambulatorium (do 5). W \u0142\xF3\u017Cku pacjent ma opiek\u0119 i nie s\u0142abnie. Obs\u0142uga 1\u20132 osoby (lekarz +40%) \u2013 leczenie du\u017Co szybsze, a ca\u0142a za\u0142oga szybciej wraca do zdrowia."
   footprint: {x: 4, y: 4}
   placement: 0
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 3
+  revealedBy: {fileID: 11400000, guid: bbce950d95f16971ab554a0b5e6386da, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: d25e873ecbf77baef82e5cd05bca351c, type: 2}
     minLevel: 1
@@ -63,10 +66,25 @@ MonoBehaviour:
   patientBeds: 1
   patientBedsPerLevel: 1
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -92,6 +110,7 @@ MonoBehaviour:
     effectMultiplier: 1.3
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2
@@ -106,6 +125,7 @@ MonoBehaviour:
     effectMultiplier: 1.6
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 3
@@ -120,6 +140,7 @@ MonoBehaviour:
     effectMultiplier: 1.8
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 4
@@ -134,4 +155,5 @@ MonoBehaviour:
     effectMultiplier: 2
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []

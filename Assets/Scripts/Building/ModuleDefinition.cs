@@ -140,6 +140,9 @@ namespace MarsColony.Building
         [Header("Menu budowy")]
         [Tooltip("Zakładka w menu budowy")]
         [SerializeField] private BuildCategory category = BuildCategory.Crew;
+        [Tooltip("Misja, od której budynek pojawia się w menu budowy (puste = od początku gry). Wcześniej jest ukryty – " +
+                 "budynki odsłaniają się zgodnie ze scenariuszem. Ustawia je menu Mars Colony → Dane: odsłanianie budynków.")]
+        [SerializeField] private MarsColony.Mission.MissionDefinition revealedBy;
         [Tooltip("Budynki, które muszą już stać, żeby ten był dostępny (puste = od razu dostępny)")]
         [SerializeField] private List<ModuleRequirement> requirements = new List<ModuleRequirement>();
         [Tooltip("Ile takich budynków można mieć (0 = bez limitu). Np. kuchnia, prysznice: 1; sypialnie: bez limitu")]
@@ -337,6 +340,8 @@ namespace MarsColony.Building
         public bool IsColonyCenter => colonyCenter;
         public BuildCategory Category => category;
         public IReadOnlyList<ModuleRequirement> Requirements => requirements;
+        /// <summary>Misja, od której budynek widać w menu budowy (null = od początku).</summary>
+        public MarsColony.Mission.MissionDefinition RevealedBy => revealedBy;
         public int MaxCount => maxCount;
         public int MinPopulation => minPopulation;
         public bool RequiresChild => requiresChild;

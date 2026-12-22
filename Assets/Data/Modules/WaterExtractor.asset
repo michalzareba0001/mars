@@ -16,7 +16,10 @@ MonoBehaviour:
   description: Woda z lodu w gruncie.
   footprint: {x: 2, y: 2}
   placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
   category: 1
+  revealedBy: {fileID: 11400000, guid: f0b534f624b439cf5901bc3c1684b7e7, type: 2}
   requirements:
   - module: {fileID: 11400000, guid: 207925a9b0eae81058f23bde7526f7c6, type: 2}
     minLevel: 1
@@ -61,10 +64,25 @@ MonoBehaviour:
   patientBeds: 0
   patientBedsPerLevel: 0
   stormWarningBonusSols: 0
+  stormAlarmHours: 0
   moraleAuraPerSol: 0
+  restBonus: 0
   childGrowthBonus: 0
   researchCenter: 0
   stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: -1
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 0
+  haulProduct: {fileID: 0}
+  haulBuffer: 8
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
   buildsRovers: 0
   firstRoverFree: 0
   roverCapacity: 0
@@ -90,6 +108,7 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   - cost:
     - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
       amount: 2.5
@@ -104,4 +123,5 @@ MonoBehaviour:
     effectMultiplier: 0
     extraVehicles: 0
     extraWorkers: 0
+    needsPipe: 0
   activities: []
