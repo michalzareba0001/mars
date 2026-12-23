@@ -31,9 +31,9 @@ Material:
     m_Floats:
     - _Brightness: 1
     - _Reflection: 0.15
-    - _WindowHeight: 0.0040341183
+    - _WindowHeight: 0.46787587
     m_Colors:
     - _GlassColor: {r: 0.42, g: 0.38, b: 0.36, a: 1}
-    - _Room: {r: 1.8, g: 1.0080682, b: 1.6, a: 1.8}
+    - _Room: {r: 3, g: 2.1357517, b: 2.8, a: 3}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
