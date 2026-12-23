@@ -65,6 +65,7 @@ namespace MarsColony.EditorTools
                 "Woda i tlen: ekstraktor wody, zbiornik tlenu ↔ baza.");
             CreateLink("Rail", "Tory", TransportType.Rail, materials, 0.06f, 0.4f, "M_Steel", 0.06f, 0.08f,
                 "Ruda z kopalni do bazy (warsztat). Jeździ nimi wagonik.");
+            RailLongRoute();
 
             // ---------- Teren ----------
             SetModule("SolarPanels", so =>
@@ -232,6 +233,25 @@ namespace MarsColony.EditorTools
         }
 
         // ---------- Pomocnicze ----------
+
+        /// <summary>
+        /// Droga kolej na długich trasach (posterunek w górach): pierwsze 40 pól w normalnej cenie, każde dalsze
+        /// ×6 materiałów i ×5 pracy. Krótkie tory (kopalnia → warsztat) bez zmian. Publiczne – do poprawki danych bez całego skryptu.
+        /// </summary>
+        public static void RailLongRoute()
+        {
+            var rail = AssetDatabase.LoadAssetAtPath<LinkDefinition>("Assets/Data/Networks/Rail.asset");
+            if (rail == null) return;
+            var so = new SerializedObject(rail);
+            so.FindProperty("longRouteCells").intValue = 40;
+            so.FindProperty("longRouteCostMultiplier").floatValue = 6f;
+            so.FindProperty("longRouteHoursMultiplier").floatValue = 5f;
+            so.FindProperty("description").stringValue =
+                "Ruda z kopalni do warsztatu i urobek z dalekich wiertni do bazy (wagonik wozi wszystko). " +
+                "Długa trasa jest droga i długo się buduje: każde pole ponad 40 kosztuje ×6 i wymaga ×5 pracy.";
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(rail);
+        }
 
         private static void SetModule(string file, System.Action<SerializedObject> change)
         {

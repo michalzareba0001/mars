@@ -367,8 +367,11 @@ namespace MarsColony.Networks
                 ? $"{TextFormat.Number(networks.GetCost(current, path.Count))} {current.CostResource.Unit}"
                 : "za darmo";
             string end = affordable ? (usingTouch ? "stuknij „Połącz”" : "kliknij, aby połączyć") : "brakuje materiałów";
-            string work = TextFormat.Number(path.Count * current.BuildHoursPerCell);
-            return $"{from} – {to}: {path.Count} pól, koszt {cost}, praca {work} h – {end}";
+            string work = TextFormat.Number(current.GetBuildHours(path.Count));
+            string far = current.LongRouteCells > 0 && path.Count > current.LongRouteCells
+                ? $" (długa trasa: pola ponad {current.LongRouteCells} ×{TextFormat.Number(current.LongRouteCostMultiplier)} koszt, ×{TextFormat.Number(current.LongRouteHoursMultiplier)} praca)"
+                : "";
+            return $"{from} – {to}: {path.Count} pól, koszt {cost}, praca {work} h{far} – {end}";
         }
 
         private void ClearSelection()

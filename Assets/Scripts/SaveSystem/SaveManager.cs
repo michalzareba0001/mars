@@ -312,6 +312,7 @@ namespace MarsColony.SaveSystem
                     b = b,
                     paidCost = link.PaidCost,
                     workDone = link.WorkDone,
+                    workRequired = link.WorkRequired,
                     dismantling = link.IsDismantling
                 };
                 foreach (Vector2Int cell in link.Cells)
@@ -495,7 +496,15 @@ namespace MarsColony.SaveSystem
                 GameObject b = saved.b >= 0 && saved.b < objects.Count ? objects[saved.b] : null;
                 var path = new List<Vector2Int>();
                 for (int c = 0; c + 1 < saved.cells.Count; c += 2) path.Add(new Vector2Int(saved.cells[c], saved.cells[c + 1]));
-                NetworkLink link = networks.RestoreLink(definition, a, b, path, saved.paidCost, saved.workDone, saved.dismantling);
+                // Połączenie gotowe w chwili zapisu zostaje gotowe, nawet gdy zmieniła się cena pracy (dopłata za długie trasy).
+                float work = saved.workDone;
+                if (definition != null && !saved.dismantling)
+                {
+                    float required = saved.workRequired > 0f ? saved.workRequired : path.Count * definition.BuildHoursPerCell;
+                    if (work >= required - 0.001f) work = float.MaxValue;
+                }
+
+                NetworkLink link = networks.RestoreLink(definition, a, b, path, saved.paidCost, work, saved.dismantling);
                 if (link != null) keys["l" + i] = link.gameObject;
                 else Debug.LogWarning($"Zapis: pominięto połączenie {saved.definition} ({saved.a}–{saved.b}).");
             }

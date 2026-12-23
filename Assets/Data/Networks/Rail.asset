@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: Rail
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Networks.LinkDefinition
   displayName: Tory
-  description: "Ruda: kopalnia \u2192 warsztat (wagonik)."
+  description: "Ruda z kopalni do warsztatu i urobek z dalekich wiertni do bazy (wagonik wozi wszystko). D\u0142uga trasa jest droga i d\u0142ugo si\u0119 buduje: ka\u017Cde pole ponad 40 kosztuje \xD76 i wymaga \xD75 pracy."
   transport: 3
   costResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
   costPerCell: 0.06
   buildHoursPerCell: 0.4
+  longRouteCells: 40
+  longRouteCostMultiplier: 6
+  longRouteHoursMultiplier: 5
   refundOnRemove: 0.5
   dismantleHoursFactor: 0.5
   material: {fileID: 2100000, guid: 2e1276c2dff9049b487e6ae319b840b7, type: 2}
@@ -28,5 +31,6 @@ MonoBehaviour:
   cartLightMaterial: {fileID: 2100000, guid: 296be5df62e6271abb09364d81456c64, type: 2}
   oreLoadMaterial: {fileID: 2100000, guid: c9236c8cd0eca2742bb8d38d3ba06110, type: 2}
   supportModel: {fileID: 0}
+  supportSpacing: 2
   sleeperModel: {fileID: 4851330621692132751, guid: c64f5c4ce0a139a51a43acf27f474db9, type: 3}
   cartModel: {fileID: 2392088608523304860, guid: e94104d48da9b2841928e558d5434310, type: 3}

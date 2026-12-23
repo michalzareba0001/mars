@@ -287,7 +287,10 @@ namespace MarsColony.UI
             header.Add(cost);
             card.Add(header);
 
-            var tag = new Label($"Klik źródło → klik cel · praca {TextFormat.Number(link.BuildHoursPerCell * 10f)} h / 10 pól");
+            string far = link.LongRouteCells > 0
+                ? $" · ponad {link.LongRouteCells} pól: ×{TextFormat.Number(link.LongRouteCostMultiplier)} koszt, ×{TextFormat.Number(link.LongRouteHoursMultiplier)} praca"
+                : "";
+            var tag = new Label($"Klik źródło → klik cel · praca {TextFormat.Number(link.BuildHoursPerCell * 10f)} h / 10 pól{far}");
             tag.AddToClassList("module-card__tag");
             card.Add(tag);
 

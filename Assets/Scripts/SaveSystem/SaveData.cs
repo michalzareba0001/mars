@@ -151,6 +151,8 @@ namespace MarsColony.SaveSystem
         public List<int> cells = new List<int>();
         public float paidCost;
         public float workDone;
+        /// <summary>Ile pracy wymagało połączenie przy zapisie (0 = stary zapis, sprzed dopłaty za długie trasy).</summary>
+        public float workRequired;
         public bool dismantling;
     }
 

@@ -21,6 +21,13 @@ namespace MarsColony.Networks
         [SerializeField, Min(0f)] private float costPerCell = 0.01f;
         [Tooltip("Ile godzin pracy załogi zajmuje ułożenie jednego pola")]
         [SerializeField, Min(0.01f)] private float buildHoursPerCell = 0.2f;
+        [Tooltip("Długa trasa: ile pierwszych pól kosztuje normalnie (0 = bez dopłaty). Dalej każde pole jest droższe " +
+                 "i buduje się dłużej – np. tory z bazy w góry")]
+        [SerializeField, Min(0)] private int longRouteCells;
+        [Tooltip("Ile razy droższe jest pole trasy ponad longRouteCells")]
+        [SerializeField, Min(1f)] private float longRouteCostMultiplier = 1f;
+        [Tooltip("Ile razy dłużej układa się pole trasy ponad longRouteCells")]
+        [SerializeField, Min(1f)] private float longRouteHoursMultiplier = 1f;
         [Tooltip("Jaką część kosztu odzyskujemy przy rozebraniu")]
         [SerializeField, Range(0f, 1f)] private float refundOnRemove = 0.5f;
         [Tooltip("Rozbiórka trwa tyle razy czas ułożenia (0.5 = dwa razy szybciej niż układanie)")]
@@ -76,6 +83,20 @@ namespace MarsColony.Networks
         public float Lift => lift;
 
         /// <summary>Koszt trasy o danej liczbie pól (zaokrąglony do 0,1).</summary>
-        public float GetCost(int cells) => Mathf.Ceil(costPerCell * cells * 10f) / 10f;
+        public float GetCost(int cells) => Mathf.Ceil(costPerCell * WeightedCells(cells, longRouteCostMultiplier) * 10f) / 10f;
+
+        /// <summary>Godziny pracy na ułożenie trasy (z dopłatą za długą trasę).</summary>
+        public float GetBuildHours(int cells) => buildHoursPerCell * WeightedCells(cells, longRouteHoursMultiplier);
+
+        public int LongRouteCells => longRouteCells;
+        public float LongRouteCostMultiplier => longRouteCostMultiplier;
+        public float LongRouteHoursMultiplier => longRouteHoursMultiplier;
+
+        /// <summary>Pola trasy „ważone”: te ponad longRouteCells liczą się kilka razy.</summary>
+        private float WeightedCells(int cells, float multiplier)
+        {
+            if (longRouteCells <= 0 || cells <= longRouteCells) return cells;
+            return longRouteCells + (cells - longRouteCells) * multiplier;
+        }
     }
 }

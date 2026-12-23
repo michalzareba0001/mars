@@ -68,7 +68,7 @@ namespace MarsColony.Networks
             Vector3[] polyline, float paidCost, NetworkManager manager)
         {
             owner = manager;
-            workRequired = route.Count * definition.BuildHoursPerCell;
+            workRequired = definition.GetBuildHours(route.Count);
             Definition = definition;
             A = a;
             B = b;
@@ -126,6 +126,7 @@ namespace MarsColony.Networks
 
         /// <summary>Ile godzin pracy już włożono (przy rozbiórce maleje do zera).</summary>
         public float WorkDone => workDone;
+        public float WorkRequired => workRequired;
 
         /// <summary>Wczytanie zapisu (po Init): ułożona część trasy i ewentualna rozbiórka w toku.</summary>
         internal void RestoreProgress(float work, bool dismantling)
