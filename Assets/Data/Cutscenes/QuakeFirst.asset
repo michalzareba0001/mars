@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d0862eec883d2c0f8bae05069c7bff6, type: 3}
+  m_Name: QuakeFirst
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.UI.IntroSequence
+  panels:
+  - id: 01_tremor
+    image: {fileID: 2800000, guid: 47d8514bfc5a355018052138de6e61f1, type: 3}
+    voice: {fileID: 0}
+    subtitle: "Bez \u017Cadnego ostrze\u017Cenia. Najpierw dr\u017Cy kubek na stole."
+    playSound: 0
+    sound: 10
+  - id: 02_shake
+    image: {fileID: 2800000, guid: 656b0770aa6159f918dc41e80e37d962, type: 3}
+    voice: {fileID: 0}
+    subtitle: "Potem ca\u0142a baza."
+    playSound: 1
+    sound: 9
+  - id: 03_silence
+    image: {fileID: 2800000, guid: 363bdd4a411cac399a86c9bb90e03567, type: 3}
+    voice: {fileID: 0}
+    subtitle: "Po minucie zapada cisza. Mars si\u0119 obudzi\u0142."
+    playSound: 0
+    sound: 10
+  minPanelSeconds: 4
+  secondsPerCharacter: 0.07
+  pauseAfterVoice: 0.9
+  fadeSeconds: 0.8
+  zoom: 1.1
+  pan: 0.03

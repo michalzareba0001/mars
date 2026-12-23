@@ -1,0 +1,34 @@
+{
+  "id": "quake_first",
+  "asset": "Assets/Data/Cutscenes/QuakeFirst.asset",
+  "textures": "Assets/Textures/Cutscenes/QuakeFirst",
+  "audio": "Assets/Audio/Cutscenes/QuakeFirst",
+  "storyBeat": "Assets/Data/Story/33_QuakeHit.asset",
+  "referencePanel": "",
+  "references": [
+    "ares3_landing/03_welcome",
+    "intro/08_arrival"
+  ],
+  "panels": [
+    {
+      "id": "01_tremor",
+      "narration": "Bez żadnego ostrzeżenia. Najpierw drży kubek na stole.",
+      "useCrew": false,
+      "references": ["intro/05_window"],
+      "prompt": "Close-up inside a cramped habitat module on Mars: a metal mug of coffee on a small table, the surface of the coffee rippling in concentric rings, the mug rattling with small vibration lines, a pen rolling off the edge, tools on a wall shelf starting to jitter. A small round porthole in the background shows the red Martian plain. Quiet, ominous mood. No people visible, no planets in the sky."
+    },
+    {
+      "id": "02_shake",
+      "narration": "Potem cała baza.",
+      "useCrew": false,
+      "sound": "Touchdown",
+      "prompt": "The small Martian colony – white cylindrical habitat modules joined by short corridors, solar panels and a radio mast – shaking violently in a strong marsquake. A jagged crack splits the red ground and runs toward the modules, dust spouts up from the regolith, the radio mast tilts, solar panels jump, rocks tumble down a nearby slope. Two small astronauts outside in white spacesuits with closed round helmets lose their footing and grab a railing. Heavy comic-book shake lines and doubled outlines show the trembling. Pinkish butterscotch sky, NO planets or moons. No gore."
+    },
+    {
+      "id": "03_silence",
+      "narration": "Po minucie zapada cisza. Mars się obudził.",
+      "useCrew": false,
+      "prompt": "Quiet aftermath at dusk: red dust slowly settling over the small colony of white cylindrical modules, a long fresh crack in the ground beside them, one corridor bent and a solar panel lying tilted. Three astronauts in white spacesuits with closed round helmets and helmet lamps stand still, looking at the crack, one kneels and shines a flashlight into it. Calm, uneasy, wide shot, long shadows, the small sun low on the horizon. NO planets or moons in the sky."
+    }
+  ]
+}
