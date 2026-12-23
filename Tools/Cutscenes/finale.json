@@ -1,0 +1,47 @@
+{
+  "id": "finale",
+  "asset": "Assets/Data/Cutscenes/Finale.asset",
+  "textures": "Assets/Textures/Cutscenes/Finale",
+  "audio": "Assets/Audio/Cutscenes/Finale",
+  "storyBeat": "Assets/Data/Story/43_Farewell.asset",
+  "referencePanel": "",
+  "references": [
+    "quake_first/02_shake",
+    "intro/08_arrival"
+  ],
+  "panels": [
+    {
+      "id": "01_memory",
+      "narration": "Sol pierwszy: czworo ludzi i jedna rakieta na pustej równinie.",
+      "useCrew": false,
+      "references": [
+        "intro/08_arrival"
+      ],
+      "prompt": "Full-bleed image filling the whole frame edge to edge, NO border, NO frame, NO vignette edges. A nostalgic memory scene in a warm, slightly faded sepia-orange palette: four astronauts in white spacesuits with closed round helmets stand side by side, seen from behind, looking at EXACTLY ONE landed rocket standing on its legs in the left-center of the image, tall and clearly visible (about half the image height), on an empty red Martian plain. Only one rocket in the whole image, nothing near the image edges. Long shadows, the small sun low on the horizon. Nothing else around – no buildings, no other vehicles. Quiet, tender mood. No planets or moons in the sky."
+    },
+    {
+      "id": "02_dome",
+      "narration": "Dziś stoi tu kopuła, domy z oknami na ogródek i tory aż po horyzont.",
+      "useCrew": false,
+      "prompt": "Wide panoramic view at golden evening of a thriving Martian town: a large glowing geodesic glass dome with small houses, green trees and gardens visible inside, surrounded by many white cylindrical modules, greenhouses, solar fields, a radio mast, a landing pad with a rocket, and a railway line with a small train running toward the far mountains. Warm lights in windows. Proud, hopeful, epic mood. Pinkish butterscotch sky, NO planets or moons."
+    },
+    {
+      "id": "03_children",
+      "narration": "Dorastają tu dzieci, dla których Ziemia to tylko jasna gwiazda.",
+      "useCrew": false,
+      "references": [
+        "finale/02_dome"
+      ],
+      "prompt": "Inside the geodesic glass dome at dusk, in a small green garden between little houses: three children in simple colony clothes (no helmets, they are safely inside the dome) and one adult sit on the grass, a child points up through the glass panes at a single small bright blue star low in the darkening teal sky – that tiny dot is Earth. Tender, wondering mood, warm lamp light. Only one tiny blue dot in the sky, no big planets, no moons."
+    },
+    {
+      "id": "04_horizon",
+      "narration": "Program ARES dobiega końca. Historia Marsjan dopiero się zaczyna.",
+      "useCrew": false,
+      "references": [
+        "finale/02_dome"
+      ],
+      "prompt": "Sunrise over the Martian town with its glowing geodesic dome on one side; beyond it, on the open plain, construction is just beginning: cranes lifting the first frame of a SECOND, half-built dome, fresh foundations and surveying flags, and an expedition rover with headlights driving away toward the bright horizon and distant mountains. A few astronauts in white spacesuits with closed round helmets wave the rover off. Sense of a new beginning, open future, lots of empty land waiting. Pinkish dawn sky, NO planets or moons."
+    }
+  ]
+}
