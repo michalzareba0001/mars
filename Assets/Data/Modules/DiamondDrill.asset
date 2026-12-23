@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DiamondDrill
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
   displayName: "Wiertnia g\u0142\u0119binowa"
-  description: "Wierci setki metr\xF3w w g\u0142\u0105b, do z\u0142o\u017Ca diament\xF3w. Stawia si\u0119 j\u0105 przy odkrytym z\u0142o\u017Cu (drony). Potrzebuje du\u017Co pr\u0105du (kabel), wody do p\u0142uczki (rura) i operatora. Kable i rury mog\u0105 prowadzi\u0107 do bazy albo do w\u0142asnych paneli i \u017Ar\xF3d\u0142a wody obok (posterunek w g\xF3rach). Daje surowe diamenty \u2013 szlifiernia zrobi z nich towar na eksport."
+  description: "Wierci setki metr\xF3w w g\u0142\u0105b, do z\u0142o\u017Ca diament\xF3w. Stawia si\u0119 j\u0105 przy odkrytym z\u0142o\u017Cu (drony). Potrzebuje du\u017Co pr\u0105du (kabel), wody do p\u0142uczki (rura) i robota-operatora (wolny robot sam przyje\u017Cd\u017Ca i zostaje na sta\u0142e). Kable i rury mog\u0105 prowadzi\u0107 do bazy albo do w\u0142asnych paneli i \u017Ar\xF3d\u0142a wody obok (posterunek w g\xF3rach). Daje surowe diamenty \u2013 szlifiernia zrobi z nich towar na eksport."
   footprint: {x: 3, y: 3}
   placement: 1
   connectorsPerSide: 1
@@ -57,6 +57,7 @@ MonoBehaviour:
   careHoursPerSol: 0
   maxWorkers: 1
   minWorkers: 1
+  robotOperated: 1
   staffTaskType: 3
   quartersCapacity: 0
   bedsPerFloor: 0

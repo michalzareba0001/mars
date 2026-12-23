@@ -223,6 +223,8 @@ namespace MarsColony.Building
         [SerializeField, Min(0)] private int maxWorkers;
         [Tooltip("Ile osób musi być na miejscu, żeby budynek w ogóle działał")]
         [SerializeField, Min(1)] private int minWorkers = 1;
+        [Tooltip("Obsługują roboty, nie astronauci: wolny robot sam przyjeżdża i zostaje na stałe (np. wiertnia głębinowa)")]
+        [SerializeField] private bool robotOperated;
         [Tooltip("Rodzaj pracy – decyduje o bonusie specjalizacji (Tend = uprawa: botanik, Repair = technika: inżynier)")]
         [SerializeField] private TaskType staffTaskType = TaskType.Tend;
 
@@ -407,6 +409,8 @@ namespace MarsColony.Building
         public float CareHoursPerSol => careHoursPerSol;
         /// <summary>Czy budynek potrzebuje przydzielonej obsługi (szklarnia, warsztat).</summary>
         public bool NeedsStaff => maxWorkers > 0;
+        /// <summary>Obsadę stanowią roboty (RobotManager.PickPost), astronautów nie da się przydzielić.</summary>
+        public bool RobotOperated => robotOperated && maxWorkers > 0;
         public int MaxWorkers => maxWorkers;
         public int MinWorkers => Mathf.Clamp(minWorkers, 1, Mathf.Max(1, maxWorkers));
         public TaskType StaffTaskType => staffTaskType;

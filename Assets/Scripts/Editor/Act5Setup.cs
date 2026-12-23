@@ -39,7 +39,7 @@ namespace MarsColony.EditorTools
                 so.FindProperty("displayName").stringValue = "Wiertnia głębinowa";
                 so.FindProperty("description").stringValue =
                     "Wierci setki metrów w głąb, do złoża diamentów. Stawia się ją przy odkrytym złożu (drony). " +
-                    "Potrzebuje dużo prądu (kabel), wody do płuczki (rura) i operatora. Kable i rury mogą prowadzić do bazy " +
+                    "Potrzebuje dużo prądu (kabel), wody do płuczki (rura) i robota-operatora (wolny robot sam przyjeżdża i zostaje na stałe). Kable i rury mogą prowadzić do bazy " +
                     "albo do własnych paneli i źródła wody obok (posterunek w górach). Daje surowe diamenty – szlifiernia zrobi z nich towar na eksport.";
                 so.FindProperty("footprint").vector2IntValue = new Vector2Int(3, 3);
                 so.FindProperty("placement").enumValueIndex = (int)ModulePlacement.Freestanding;
@@ -51,6 +51,7 @@ namespace MarsColony.EditorTools
                 so.FindProperty("minWorkers").intValue = 1;
                 so.FindProperty("staffTaskType").enumValueIndex = (int)TaskType.Tend;
                 so.FindProperty("requiredFind").intValue = (int)FindKind.DiamondDeposit;
+                so.FindProperty("robotOperated").boolValue = true;
                 so.FindProperty("requiredFindRadius").intValue = 6;
                 so.FindProperty("canBreakDown").boolValue = true;
                 IndustrySetup.SetAmounts(so.FindProperty("cost"), (IndustrySetup.Res("Materials"), 15f), (IndustrySetup.Res("SpareParts"), 6f));

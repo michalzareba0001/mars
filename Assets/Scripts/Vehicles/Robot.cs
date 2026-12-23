@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MarsColony.Building;
 using MarsColony.Crew;
 using MarsColony.ResourceSystem;
 using UnityEngine;
@@ -29,6 +30,8 @@ namespace MarsColony.Vehicles
         public string DisplayName { get; private set; }
         /// <summary>Zadanie, nad którym robot pracuje albo do którego jedzie.</summary>
         public CrewTask Task { get; private set; }
+        /// <summary>Budynek, który robot obsługuje na stałe (np. wiertnia) – null, gdy bierze zwykłe zadania.</summary>
+        public ModuleRuntime Post { get; private set; }
 
         private RobotManager manager;
         private RobotSettings settings;
@@ -66,6 +69,7 @@ namespace MarsColony.Vehicles
             get
             {
                 if (state == State.NoPower) return "brak prądu – stoi";
+                if (Post != null) return (state == State.Moving ? "jedzie → obsługa: " : "obsługuje: ") + Post.Definition.DisplayName;
                 if (Task == null || !Task.IsValid) return parked ? "czeka w fabryce" : "wraca do fabryki";
                 string progress = string.IsNullOrEmpty(Task.Progress) ? "" : $" ({Task.Progress})";
                 return (state == State.Moving ? "jedzie → " : "") + Task.Title + progress;
@@ -75,6 +79,11 @@ namespace MarsColony.Vehicles
         private void Update()
         {
             if (HandlePower()) return;
+            if (UpdatePost())
+            {
+                if (flowId >= 0) manager.Resources.SetFlowState(flowId, true, 0f);
+                return;
+            }
 
             if (Task != null && (!Task.IsValid || Task.IsComplete)) ReleaseTask();
 
@@ -148,9 +157,54 @@ namespace MarsColony.Vehicles
             return true;
         }
 
+        /// <summary>
+        /// Stała obsługa budynku: dojazd i praca na miejscu (melduje się jako obsada). Zwraca false, gdy robot
+        /// nie ma stanowiska (albo jego budynek zniknął).
+        /// </summary>
+        private bool UpdatePost()
+        {
+            if (Post == null) return false;
+            if (!Post || !Post.Definition.RobotOperated)
+            {
+                Post = null;
+                state = State.Idle;
+                return false;
+            }
+
+            if (state == State.Moving)
+            {
+                if (HasArrived())
+                {
+                    agent.ResetPath();
+                    state = State.Working;
+                }
+
+                return true;
+            }
+
+            state = State.Working;
+            float efficiency = settings.WorkSpeed;
+            Post.ReportStaffWork(this, efficiency, manager.Clock.TotalSols);
+            return true;
+        }
+
+        private bool TakePost()
+        {
+            ModuleRuntime post = manager.PickPost(this);
+            if (post == null) return false;
+            if (!MoveTo(manager.Grid.GetApproachPoint(post.Area, transform.position, 1f))) return false;
+            ReleaseTask();
+            Post = post;
+            parked = false;
+            state = State.Moving;
+            MarsColony.UI.MessageLog.Post($"{DisplayName} jedzie obsługiwać: {post.Definition.DisplayName} (zostanie tam na stałe).", 4f);
+            return true;
+        }
+
         private void FindWork()
         {
             nextSearch = Time.time + 1f;
+            if (TakePost()) return;
             CrewTask task = manager.PickTask(this);
             if (task != null)
             {

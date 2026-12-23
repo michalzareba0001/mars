@@ -826,7 +826,7 @@ namespace MarsColony.Crew
             if (astronaut == null) return false;
             if (module != null)
             {
-                if (astronaut.IsDead || astronaut.IsChild || !module.Definition.NeedsStaff) return false;
+                if (astronaut.IsDead || astronaut.IsChild || !module.Definition.NeedsStaff || module.Definition.RobotOperated) return false;
                 if (astronaut.Workplace != module && CountAssigned(module) >= module.MaxWorkers) return false;
             }
 
@@ -843,6 +843,14 @@ namespace MarsColony.Crew
         {
             ModuleRuntime workplace = astronaut.Workplace;
             if (workplace == null) return null;
+            if (workplace.Definition.RobotOperated)
+            {
+                // Stary zapis: astronauta przy budynku, który teraz obsługują roboty – wraca do budowania.
+                astronaut.SetWorkplace(null);
+                WorkplacesChanged?.Invoke();
+                return null;
+            }
+
             if (workplace.IsBroken)
             {
                 CrewTask repair = GetRepairTask(workplace, false);
@@ -1072,7 +1080,7 @@ namespace MarsColony.Crew
             foreach (ModuleRuntime module in modules.Modules)
             {
                 if (module.IsRocket) rocket = module;
-                if (module.IsBaseSegment || !module.Definition.NeedsStaff) continue;
+                if (module.IsBaseSegment || !module.Definition.NeedsStaff || module.Definition.RobotOperated) continue;
                 float distance = Vector3.Distance(from, grid.GetApproachPoint(module.Area, from));
                 if (distance < hallDistance)
                 {

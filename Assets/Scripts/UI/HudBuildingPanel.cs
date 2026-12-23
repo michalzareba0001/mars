@@ -584,6 +584,15 @@ namespace MarsColony.UI
             }
 
             staffSection.RemoveFromClassList("hidden");
+            if (def.RobotOperated)
+            {
+                if (staffRows.Count > 0) ClearStaffRows();
+                staffTitle.text = $"Obsługa: robot · na miejscu {module.StaffPresent}/{module.MaxWorkers}. " +
+                                  "Wolny robot sam tu przyjedzie i zostanie na stałe (nie bierze wtedy innych prac). " +
+                                  "Brak wolnego robota? Zbuduj go w fabryce robotów.";
+                return;
+            }
+
             int assigned = crew.CountAssigned(module);
             staffTitle.text = $"Obsługa: {assigned}/{module.MaxWorkers} przydzielonych · na miejscu {module.StaffPresent} · " +
                               $"min. {def.MinWorkers}, żeby działało. Kliknij osobę, żeby ją przydzielić lub zwolnić. " +

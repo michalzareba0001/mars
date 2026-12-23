@@ -14,7 +14,8 @@ namespace MarsColony.Vehicles
     ///  - limit = suma „robotCapacity” zbudowanych budynków (fabryka robotów 4),
     ///  - budowa: gracz zleca ją w panelu fabryki (płaci od razu), fabryka składa robota, gdy ma obsługę,
     ///  - przydział pracy: robot bierze z tablicy załogi budowę, ulepszenie, układanie kabla/rury, naprawę
-    ///    albo czyszczenie paneli – najbliższe i takie, przy którym pracuje najmniej innych robotów.
+    ///    albo czyszczenie paneli – najbliższe i takie, przy którym pracuje najmniej innych robotów,
+    ///  - stanowiska: budynek obsługiwany przez roboty (wiertnia) dostaje wolnego robota na stałe (PickPost).
     /// Liczby: RobotSettings.
     /// </summary>
     public class RobotManager : MonoBehaviour
@@ -35,6 +36,7 @@ namespace MarsColony.Vehicles
         public ResourceManager Resources => resources;
         public IReadOnlyList<Robot> Robots => robots;
         public TransportManager Transport => transport;
+        public BuildGrid Grid => grid;
 
         private readonly List<Robot> robots = new List<Robot>();
         private readonly Dictionary<ModuleRuntime, float> builds = new Dictionary<ModuleRuntime, float>();
@@ -261,6 +263,31 @@ namespace MarsColony.Vehicles
             if (!claims.TryGetValue(task, out int taken)) return;
             if (taken <= 1) claims.Remove(task);
             else claims[task] = taken - 1;
+        }
+
+        /// <summary>
+        /// Stanowisko dla robota: najbliższy budynek obsługiwany przez roboty (np. wiertnia), w którym brakuje obsady.
+        /// Robot jedzie tam i zostaje na stałe (Robot.Post). Null – brak wolnych stanowisk.
+        /// </summary>
+        public ModuleRuntime PickPost(Robot robot)
+        {
+            ModuleRuntime best = null;
+            float bestDistance = float.MaxValue;
+            foreach (ModuleRuntime module in modules.Modules)
+            {
+                if (module == null || !module.Definition.RobotOperated) continue;
+                int taken = 0;
+                foreach (Robot other in robots) if (other != null && other != robot && other.Post == module) taken++;
+                if (taken >= module.MaxWorkers) continue;
+                float distance = Vector3.Distance(robot.transform.position, module.transform.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = module;
+                }
+            }
+
+            return best;
         }
 
         /// <summary>Gdzie robot czeka bez pracy: przy najbliższej fabryce robotów.</summary>

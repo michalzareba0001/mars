@@ -267,7 +267,7 @@ namespace MarsColony.Crew
             if (occupant != null)
             {
                 var staffed = occupant.GetComponent<ModuleRuntime>();
-                if (staffed != null && staffed.Definition.NeedsStaff && !staffed.IsBroken
+                if (staffed != null && staffed.Definition.NeedsStaff && !staffed.Definition.RobotOperated && !staffed.IsBroken
                     && occupant.GetComponent<ConstructionSite>() == null)
                 {
                     AssignGroup(group, staffed);

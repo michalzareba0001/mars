@@ -297,6 +297,8 @@ namespace MarsColony.Building
                 case ModuleState.NoCare:
                     return "brak opieki – uprawa stoi";
                 case ModuleState.NoStaff:
+                    if (Definition.RobotOperated)
+                        return "czeka na robota – wolny robot sam tu przyjedzie (zbuduj go w fabryce robotów)";
                     return StaffPresent > 0
                         ? $"za mało obsługi na miejscu ({StaffPresent}/{Definition.MinWorkers}) – stoi"
                         : $"brak obsługi – przydziel astronautę (min. {Definition.MinWorkers})";

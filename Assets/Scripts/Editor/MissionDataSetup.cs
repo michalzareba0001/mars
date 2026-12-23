@@ -583,7 +583,7 @@ namespace MarsColony.EditorTools
                     spaceportFixed),
                 Mission("27_Bill", "Rachunek",
                     "Program potrzebuje pieniędzy. Postaw wiertnię głębinową przy odkrytym złożu diamentów (Budowa → Produkcja), " +
-                    "podłącz ją kablem i przydziel operatora.",
+                    "podłącz ją kablem i rurą – wolny robot sam przyjedzie ją obsługiwać.",
                     Build("DiamondDrill", 1, true, ""),
                     new ObjectiveSpec { type = ObjectiveType.ResourceAtLeast, resource = Res("RawDiamonds"), amount = 3f, count = 1 }),
                 Mission("28_Polish", "Szlif",

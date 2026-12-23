@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: Rachunek
   act: {fileID: 11400000, guid: 6f37df923f03c20a7a477e86d09a6f08, type: 2}
-  hint: "Program potrzebuje pieni\u0119dzy. Postaw wiertni\u0119 g\u0142\u0119binow\u0105 przy odkrytym z\u0142o\u017Cu diament\xF3w (Budowa \u2192 Produkcja), pod\u0142\u0105cz j\u0105 kablem i przydziel operatora."
+  hint: "Program potrzebuje pieni\u0119dzy. Postaw wiertni\u0119 g\u0142\u0119binow\u0105 przy odkrytym z\u0142o\u017Cu diament\xF3w (Budowa \u2192 Produkcja), pod\u0142\u0105cz j\u0105 kablem i rur\u0105 \u2013 wolny robot sam przyjedzie j\u0105 obs\u0142ugiwa\u0107."
   controlsMouse: 
   controlsTouch: 
   objectives:
@@ -42,3 +42,4 @@ MonoBehaviour:
     amount: 3
     deliveryNumber: 1
     key: 
+  continueWhileWaiting: 0
