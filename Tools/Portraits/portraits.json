@@ -1,0 +1,57 @@
+{
+  "style": "Portrait for a character profile in a video game, in the style of a European graphic novel: bold clean ink linework, flat colors with subtle halftone dot shading, limited palette of rust orange, deep teal, cream and charcoal, soft dramatic light. Head and shoulders, the person faces the viewer slightly turned, centered, plain softly lit interior of a Mars base in the background (blurred metal panels, a small round window with the orange Martian sky). Square 1:1 composition. Absolutely no text, no letters, no name tags, no logos, no numbers anywhere in the image.",
+  "suit": "The person wears the colony's white work suit (no helmet) with rust-orange shoulder panels and teal trim, plus a coloured collar stripe showing their profession: {color}.",
+  "colors": {
+    "engineer": "orange (engineer)",
+    "botanist": "green (botanist)",
+    "doctor": "red (doctor)",
+    "child": "none"
+  },
+  "referencePortrait": "Ewa Kowalska",
+  "people": [
+    {"name": "Ewa Kowalska", "spec": "engineer", "look": "woman in her mid thirties, short platinum-blonde pixie haircut, sharp determined face", "refs": ["intro/02_crew"]},
+    {"name": "Marek Zieliński", "spec": "botanist", "look": "slim man around thirty, round glasses, wavy brown hair, friendly curious face", "refs": ["intro/02_crew"]},
+    {"name": "Lena Fischer", "spec": "doctor", "look": "woman in her late thirties, dark curly hair tied in a bun, warm calm smile", "refs": ["intro/02_crew"]},
+    {"name": "Adam Nowicki", "spec": "engineer", "look": "broad-shouldered man around forty, short dark hair and a full dark beard", "refs": ["intro/02_crew"]},
+    {"name": "Nora Berg", "spec": "botanist", "look": "tall woman around forty with copper-red hair in one long braid, light freckles, sharp attentive eyes", "refs": ["life_confirmed/03_nora"]},
+    {"name": "Tomasz Nowak", "spec": "engineer", "look": "man in his early fifties, grey crew-cut hair, weathered face with laugh lines, thick eyebrows"},
+    {"name": "Aiko Tanaka", "spec": "botanist", "look": "Japanese woman around thirty, straight black hair in a neat bob with bangs, gentle focused expression"},
+    {"name": "Jan Wiśniewski", "spec": "doctor", "look": "Polish man around forty-five, thinning sandy hair, neatly trimmed goatee, kind tired eyes"},
+    {"name": "Sara Okafor", "spec": "engineer", "look": "Nigerian woman in her early thirties, dark skin, short natural hair with a teal headband, confident grin"},
+    {"name": "Piotr Lewandowski", "spec": "botanist", "look": "tall lanky man in his late twenties, messy light-brown hair, stubble, cheerful freckled face"},
+    {"name": "Maria Silva", "spec": "doctor", "look": "Brazilian woman in her forties, olive skin, long dark wavy hair in a low ponytail, serious caring look"},
+    {"name": "Igor Kamiński", "spec": "engineer", "look": "stocky man in his late thirties, shaved head, short reddish beard, small scar on the eyebrow"},
+    {"name": "Leo Martin", "spec": "doctor", "look": "French man in his early thirties, short curly black hair, clean-shaven, thin rectangular glasses"},
+    {"name": "Hana Kowalczyk", "spec": "engineer", "look": "young Polish woman in her mid twenties, long blonde hair in two braids, energetic smile"},
+    {"name": "Omar Haddad", "spec": "doctor", "look": "Lebanese man around fifty, salt-and-pepper short hair and beard, warm brown eyes"},
+    {"name": "Julia Mazur", "spec": "botanist", "look": "Polish woman in her early forties, shoulder-length chestnut hair, round glasses, calm smile"},
+    {"name": "Kenji Sato", "spec": "engineer", "look": "Japanese man in his mid thirties, short spiky black hair, angular face, focused expression"},
+    {"name": "Amara Diallo", "spec": "doctor", "look": "Senegalese woman in her late twenties, dark skin, hair in long thin braids tied up, bright eyes"},
+    {"name": "Paweł Zając", "spec": "botanist", "look": "Polish man in his mid forties, round face, short brown hair, bushy moustache, jovial expression"},
+    {"name": "Ingrid Holm", "spec": "engineer", "look": "Norwegian woman around fifty, silver-white hair in a short practical cut, pale blue eyes, stern but fair face"},
+    {"name": "Rafael Moreno", "spec": "botanist", "look": "Spanish man in his early thirties, tanned skin, dark slicked-back hair, short beard, easy smile"},
+    {"name": "Zofia Krawczyk", "spec": "doctor", "look": "Polish woman in her late fifties, grey hair in a tidy bun, reading glasses on a chain, wise gentle look"},
+    {"name": "Tariq Haddad", "spec": "engineer", "look": "Lebanese man in his late twenties, short black curly hair, light stubble, eager expression"},
+    {"name": "Mei Chen", "spec": "botanist", "look": "Chinese woman in her mid thirties, long black hair in a high ponytail, small earrings, thoughtful expression"},
+    {"name": "Bartosz Lis", "spec": "engineer", "look": "young Polish man in his mid twenties, ginger hair in an undercut, freckles, cheeky grin"},
+    {"name": "Elena Vasquez", "spec": "doctor", "look": "Mexican woman in her late thirties, warm brown skin, dark hair with a grey streak, determined look"},
+    {"name": "Niklas Weber", "spec": "botanist", "look": "German man around forty, blond hair tied in a short ponytail, light beard, relaxed expression"},
+    {"name": "Aisha Bello", "spec": "engineer", "look": "Nigerian woman in her early forties, dark skin, close-cropped hair, safety goggles pushed up on her forehead"},
+    {"name": "Karol Wróbel", "spec": "doctor", "look": "Polish man in his early sixties, white hair, neat white beard, kind crinkled eyes"},
+    {"name": "Freya Larsen", "spec": "botanist", "look": "Danish woman in her late twenties, strawberry-blonde wavy hair, rosy cheeks, bright smile"}
+  ],
+  "pool": [
+    {"name": "Kolonista 1", "spec": "engineer", "look": "man in his early thirties born on Mars, short dark hair, calm confident face"},
+    {"name": "Kolonista 2", "spec": "botanist", "look": "woman in her early thirties born on Mars, wavy auburn hair, freckles, friendly face"},
+    {"name": "Kolonista 3", "spec": "doctor", "look": "man in his late twenties born on Mars, light-brown curly hair, gentle face"},
+    {"name": "Kolonista 4", "spec": "engineer", "look": "woman in her late twenties born on Mars, black hair in a short braid, sharp eyes"}
+  ],
+  "children": [
+    {"name": "Dziecko 1", "spec": "child", "look": "a girl about six years old, blonde pigtails, big curious eyes, wearing a small light-grey colony jumpsuit"},
+    {"name": "Dziecko 2", "spec": "child", "look": "a boy about seven years old, messy brown hair, gap-toothed smile, wearing a small light-grey colony jumpsuit"},
+    {"name": "Dziecko 3", "spec": "child", "look": "a girl about eight years old, dark curly hair, warm brown skin, cheerful face, wearing a small light-grey colony jumpsuit"},
+    {"name": "Dziecko 4", "spec": "child", "look": "a boy about five years old, ginger hair, freckles, shy smile, wearing a small light-grey colony jumpsuit"},
+    {"name": "Dziecko 5", "spec": "child", "look": "a girl about nine years old, straight black hair with bangs, thoughtful look, wearing a small light-grey colony jumpsuit"},
+    {"name": "Dziecko 6", "spec": "child", "look": "a boy about eight years old, short black hair, dark skin, big grin, wearing a small light-grey colony jumpsuit"}
+  ]
+}

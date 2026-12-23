@@ -27,8 +27,8 @@ OUT_ROOT = os.path.join(HERE, "out")
 WEBHOOK = "https://eve311-20311.mikrus.cloud/webhook/mars-colony-intro-panel"
 
 
-def call_webhook(prompt, ref_images, token):
-    body = json.dumps({"prompt": prompt, "refImages": ref_images, "aspectRatio": "16:9"}).encode()
+def call_webhook(prompt, ref_images, token, aspect_ratio="16:9"):
+    body = json.dumps({"prompt": prompt, "refImages": ref_images, "aspectRatio": aspect_ratio}).encode()
     req = urllib.request.Request(WEBHOOK, data=body, method="POST", headers={
         "Content-Type": "application/json",
         "x-intro-token": token,
