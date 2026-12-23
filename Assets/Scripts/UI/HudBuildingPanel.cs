@@ -162,19 +162,25 @@ namespace MarsColony.UI
             ClearResearchRows();
         }
 
-        /// <summary>Odstęp panelu od górnej krawędzi (pasek zasobów) – panel nie może wyjść poza ekran.</summary>
-        private const float TopGap = 80f;
+        /// <summary>
+        /// Odstęp panelu od górnej krawędzi: górny pasek kończy się na 94 px (top 10 + wysokość 84) + 10 px przerwy.
+        /// Panel nie może wyjść poza ekran ani schować nagłówka (×) pod paskiem.
+        /// </summary>
+        private const float TopGap = 104f;
 
         /// <summary>
-        /// Panel jest przyklejony do dołu ekranu i rośnie w górę – przy długiej treści (np. lista badań)
-        /// ograniczamy jego wysokość, a przewijana lista badań się wtedy skraca.
+        /// Panel jest przyklejony do dołu ekranu i rośnie w górę – przy długiej treści (warsztat, centrum badań)
+        /// ograniczamy jego wysokość, a treść pod nagłówkiem przewija się (ScrollView „building-scroll”).
         /// </summary>
         private void LimitHeight()
         {
             VisualElement parent = panel.parent;
             if (parent == null || float.IsNaN(parent.layout.height) || parent.layout.height <= 0f) return;
-            float bottom = panel.resolvedStyle.bottom;
-            if (float.IsNaN(bottom)) bottom = 0f;
+            if (float.IsNaN(panel.layout.height) || panel.layout.height <= 0f) return; // jeszcze nie rozłożony
+            // Odstęp od dołu liczymy z faktycznego położenia panelu – resolvedStyle.bottom potrafi zwrócić
+            // wartość ujemną (np. -120), a wtedy limit wychodził większy niż ekran i panel uciekał w górę.
+            float bottom = parent.layout.height - panel.layout.yMax;
+            if (float.IsNaN(bottom) || bottom < 0f) bottom = 0f;
             float max = Mathf.Max(200f, parent.layout.height - bottom - TopGap);
             if (Mathf.Abs(panel.resolvedStyle.maxHeight.value - max) > 0.5f) panel.style.maxHeight = max;
         }

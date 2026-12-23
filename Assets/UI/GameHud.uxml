@@ -81,6 +81,8 @@
                 </ui:VisualElement>
                 <ui:Button name="building-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
             </ui:VisualElement>
+            <!-- Cała treść pod nagłówkiem przewija się – panel nigdy nie wychodzi poza ekran, a × zostaje widoczny -->
+            <ui:ScrollView name="building-scroll" class="building-panel__scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
             <ui:Label name="building-status" class="building-panel__status" />
             <ui:Button name="building-priority" text="Oznacz jako priorytet" class="btn building-panel__priority hidden" />
             <ui:VisualElement name="building-recipes" class="building-panel__staff hidden">
@@ -90,10 +92,7 @@
             <ui:VisualElement name="building-research" class="building-panel__staff hidden">
                 <ui:Label name="building-research-status" class="building-panel__section" />
                 <ui:Label text="Badania do wyboru (kliknij, żeby badać):" class="building-panel__section" />
-                <!-- Przewijana lista – inaczej przy wielu badaniach panel wychodził poza ekran -->
-                <ui:ScrollView class="building-research__scroll">
-                    <ui:VisualElement name="building-research-list" class="building-staff__list" />
-                </ui:ScrollView>
+                <ui:VisualElement name="building-research-list" class="building-staff__list" />
             </ui:VisualElement>
             <ui:VisualElement name="building-children" class="building-panel__staff hidden">
                 <ui:Label text="Dzieci – przyszły zawód (kliknij, żeby zmienić; bez wyboru – losowy):" class="building-panel__section" />
@@ -124,6 +123,7 @@
             <ui:Button name="building-upgrade" text="Ulepsz" class="btn btn--primary building-panel__upgrade" />
             <ui:VisualElement name="building-links" class="building-panel__links hidden" />
             <ui:Button name="building-demolish" text="Rozbierz" class="btn building-panel__demolish" />
+            </ui:ScrollView>
         </ui:VisualElement>
 
         <!-- Panel bazy: co robi załoga (klik w segment bazy) -->

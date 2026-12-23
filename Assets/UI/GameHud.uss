@@ -1020,6 +1020,7 @@ Button:disabled {
 
 .end-panel {
     width: 820px;
+    max-width: 96%;
     padding: 32px 40px;
     align-items: stretch;
 }
@@ -1088,7 +1089,8 @@ Button:disabled {
 
 .base-panel {
     width: 1180px;
-    max-height: 900px;
+    max-width: 96%;
+    max-height: 92%;
     padding: 20px 24px;
 }
 
@@ -1347,18 +1349,47 @@ Button:disabled {
 }
 
 /* ---------- Panel budynku (poziom, ulepszenie) ---------- */
+/* Przyklejony do dołu, rośnie w górę; max-height ustawia kod (HudBuildingPanel.LimitHeight) – pod górnym paskiem.
+   Treść pod nagłówkiem jest w ScrollView, więc przy długiej zawartości przewija się zamiast wychodzić za ekran. */
 .building-panel {
     position: absolute;
     right: 12px;
     bottom: 120px;
     width: 470px;
+    max-width: 45%;
+    /* Zapas, gdyby kod jeszcze nie policzył limitu: 80% wysokości ekranu (≈ od dołu 120 px do paska u góry) */
+    max-height: 80%;
     padding: 14px 16px;
+    /* Prawie nieprzezroczyste tło – ostrzeżenia pod panelem nie prześwitują przez tekst */
+    background-color: rgba(22, 18, 22, 0.97);
 }
 
 .building-panel__header {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
+}
+
+.building-panel__scroll {
+    flex-shrink: 1;
+    margin-top: 2px;
+}
+
+/* Elementy w treści nie mogą się ściskać (nakładające się napisy) – zamiast tego przewijamy */
+.building-panel__scroll .unity-scroll-view__content-container > * {
+    flex-shrink: 0;
+}
+
+/* Przyciski w panelu budynku: pełna szerokość panelu, tekst się łamie, nic nie wychodzi poza okno */
+.building-panel .btn {
+    margin-left: 0;
+    min-width: 0;
+    height: auto;
+    min-height: 48px;
+    padding: 6px 12px;
+    font-size: 18px;
+    white-space: normal;
 }
 
 .building-panel__titles {
@@ -1432,11 +1463,7 @@ Button:disabled {
     margin-top: 4px;
 }
 
-/* Lista badań w centrum badań – przewijana, żeby panel budynku nie wychodził poza ekran */
-.building-research__scroll {
-    max-height: 300px;
-    flex-shrink: 1;
-}
+/* Lista badań w centrum badań przewija się razem z całym panelem budynku (building-panel__scroll) */
 
 .building-staff__person {
     height: 44px;
