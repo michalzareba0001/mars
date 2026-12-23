@@ -359,6 +359,8 @@ namespace MarsColony.Building
         /// </summary>
         private bool IsLinked(ModuleRuntime module, TransportType type)
         {
+            if (type == TransportType.Cable || type == TransportType.Pipe)
+                return networks.IsConnectedToBase(module.gameObject, type) || HasLocalNetwork(module, type);
             IReadOnlyList<ModuleDefinition> partners = module.Definition.RailPartners;
             if (type != TransportType.Rail || partners.Count == 0) return networks.IsConnectedToBase(module.gameObject, type);
             return networks.IsConnectedTo(module.gameObject, type, other =>
@@ -372,6 +374,35 @@ namespace MarsColony.Building
 
                 return false;
             });
+        }
+
+        private readonly List<GameObject> localNetwork = new List<GameObject>();
+
+        /// <summary>
+        /// Lokalna sieć kabli albo rur z dala od bazy (np. posterunek w górach): wystarczy, że w tej samej sieci jest
+        /// źródło (panele, studnia) i odbiorca (wiertnia) danego zasobu. Samotny panel bez kabla się nie liczy.
+        /// </summary>
+        private bool HasLocalNetwork(ModuleRuntime module, TransportType type)
+        {
+            networks.CollectNetwork(module.gameObject, type, localNetwork);
+            bool source = false, user = false;
+            foreach (GameObject go in localNetwork)
+            {
+                var other = go.GetComponent<ModuleRuntime>();
+                if (other == null) continue;
+                if (Carries(other.Production, type)) source = true;
+                if (Carries(other.Consumption, type)) user = true;
+                if (source && user) return true;
+            }
+
+            return false;
+        }
+
+        private static bool Carries(IReadOnlyList<ResourceAmount> items, TransportType type)
+        {
+            foreach (ResourceAmount a in items)
+                if (a.Resource != null && a.Resource.Transport == type && a.Amount > 0f) return true;
+            return false;
         }
 
         /// <summary>Czy obecny poziom modułu wymaga rury do bazy (ModuleLevel.needsPipe).</summary>
@@ -397,7 +428,7 @@ namespace MarsColony.Building
                 else toBase.Add(what);
             }
 
-            if (toBase.Count > 0) parts.Insert(0, string.Join(" i ", toBase) + " do bazy");
+            if (toBase.Count > 0) parts.Insert(0, string.Join(" i ", toBase) + " do bazy (albo do własnych paneli / źródła wody obok)");
             return string.Join(" i ", parts);
         }
 

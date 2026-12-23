@@ -8,6 +8,8 @@ namespace MarsColony.Networks
 {
     /// <summary>
     /// Sieci kolonii: kable (energia), rury (woda) i tory (ruda).
+    /// Kable i rury mogą też tworzyć lokalną sieć z dala od bazy (np. w górach): panele albo studnia połączone
+    /// z odbiorcą wystarczą (ModuleSimulation.IsLinked). Prąd i woda dalej liczą się we wspólnym magazynie kolonii.
     ///
     /// Baza = rakieta + wszystkie segmenty dokowane (w środku wszystko jest połączone).
     /// Budynek na zewnątrz jest „podłączony” danym rodzajem sieci, jeśli łańcuch połączeń tego rodzaju
@@ -87,6 +89,45 @@ namespace MarsColony.Networks
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Wszystkie budynki w tej samej sieci danego rodzaju co podany (razem z nim) – połączone gotowymi
+        /// połączeniami albo stykającymi się ścianami. Zwraca true, jeśli sieć sięga bazy.
+        /// Do lokalnych sieci z dala od bazy (np. panele i wiertnia w górach).
+        /// </summary>
+        public bool CollectNetwork(GameObject building, TransportType type, List<GameObject> result)
+        {
+            result.Clear();
+            bool reachesBase = false;
+            queue.Clear();
+            visited.Clear();
+            queue.Enqueue(building);
+            visited.Add(building);
+            while (queue.Count > 0)
+            {
+                GameObject current = queue.Dequeue();
+                result.Add(current);
+                if (IsBaseNode(current)) reachesBase = true;
+                foreach (NetworkLink link in links)
+                {
+                    if (link.Definition.Transport != type || !link.IsWorking) continue;
+                    GameObject other = link.Other(current);
+                    if (other == null || visited.Contains(other)) continue;
+                    visited.Add(other);
+                    queue.Enqueue(other);
+                }
+
+                CollectNeighbours(current);
+                foreach (GameObject other in neighbours)
+                {
+                    if (visited.Contains(other)) continue;
+                    visited.Add(other);
+                    queue.Enqueue(other);
+                }
+            }
+
+            return reachesBase;
         }
 
         /// <summary>
