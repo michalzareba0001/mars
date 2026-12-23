@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: strange_rock_found
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Widzicie to na skanach? Ta ska\u0142a ma warstwy jak przek\u0142adaniec \u2013 takich nie robi wiatr ani lawa. Musz\u0119 mie\u0107 z niej pr\xF3bk\u0119. Prosz\u0119!"

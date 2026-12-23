@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Mamy dat\u0119: ARES-3 z pierwsz\u0105 dostaw\u0105 l\u0105duje za {delivery}. Na pok\u0142adzie Sara Okafor, Piotr Lewandowski i Maria Silva oraz kontener zapas\xF3w. Zr\xF3bcie miejsce w magazynach."

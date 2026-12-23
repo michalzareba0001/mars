@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: ares2_anniversary
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Mija marsja\u0144ski rok od katastrofy {them}. Dzi\u015B o tej godzinie ca\u0142a agencja stan\u0119\u0142a w ciszy. Pami\u0119tamy o nich. Wy zbudowali\u015Bcie to, o czym marzyli."

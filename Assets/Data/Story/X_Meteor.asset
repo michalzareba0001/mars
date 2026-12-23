@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: meteor_first
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Meteoryt! Rzadko, ale si\u0119 zdarza \u2013 Mars ma cienk\u0105 atmosfer\u0119 i ma\u0142o co spala si\u0119 po drodze. Jak tylko b\u0119dzie bezpiecznie, chc\u0119 pr\xF3bk\u0119 z krateru."

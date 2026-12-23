@@ -121,6 +121,10 @@ namespace MarsColony.EditorTools
                     L(earth, "I jeszcze jedno: zarząd programu zatwierdził kolejny lot. ARES-4 będzie większy – poleci nim sześć osób. " +
                             "Kolonia musi być na to gotowa.")),
 
+                // ARES-3 wylądował (bez katastrofy): sama wstawka-komiks, bez okna transmisji
+                // (Tools/Cutscenes/ares3_landing.json, podpina Mars Colony → Dane: intro i wstawki).
+                OnSignal("13b_Ares3Landed", "delivery2_landed", 3f),
+
                 OnMission("14_ColonyCenter", "14_ColonyCenter", 2f,
                     L(earth, ColonyCenterOpening),
                     L(earth, "To duży segment: sala dowodzenia, łączność, magazyn, kantyna i kwatery. Ma osiem złączy, więc baza będzie mogła " +

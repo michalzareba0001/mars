@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 2bfa0c438805f5c9b856701f30a840e0, type: 2}
     text: "{us}, tu {them}. Widzimy ju\u017C Marsa go\u0142ym okiem \u2013 czerwona kropka ro\u015Bnie z dnia na dzie\u0144. S\u0142yszeli\u015Bmy, \u017Ce macie sypialni\u0119. Teraz kuchnia, prosimy! Wieziemy przyprawy."

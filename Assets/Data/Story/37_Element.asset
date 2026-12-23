@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Rozgryz\u0142am aresyt! W czystej postaci ma niesamowit\u0105 cech\u0119: stopiony z krzemionk\u0105 daje szk\u0142o twardsze od stali, przezroczyste i odporne na promieniowanie. Wiecie, co to znaczy? Kopu\u0142y. Prawdziwe miasto pod niebem."

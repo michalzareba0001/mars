@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Lekarze programu przejrzeli wasze wyniki: ma\u0142o ruchu, ma\u0142o snu i coraz gorsze nastroje. Na Marsie mi\u0119\u015Bnie i ko\u015Bci s\u0142abn\u0105 szybciej ni\u017C na Ziemi, a ciasna baza m\u0119czy g\u0142ow\u0119."

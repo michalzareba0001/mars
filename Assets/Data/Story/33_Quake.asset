@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Mam dziwne odczyty z sejsmometr\xF3w. Od kiedy wiercimy g\u0142\u0119boko, grunt drga coraz cz\u0119\u015Bciej. To mo\u017Ce nic, ale wola\u0142abym, \u017Ceby nikt nie chodzi\u0142 daleko od bazy."

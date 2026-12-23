@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 3
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, tu Kontrola Misji. Telemetria potwierdza: jeste\u015Bcie na powierzchni! Ca\u0142a sala wsta\u0142a z miejsc \u2013 pierwsi ludzie na Marsie. Gratulacje dla ca\u0142ej za\u0142ogi."

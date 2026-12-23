@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{them} wejdzie na orbit\u0119 za {delivery}. Na pok\u0142adzie Tomasz, Aiko i Jan oraz zapasy na kolejne miesi\u0105ce. Przygotujcie \u0142\xF3\u017Cka dla siedmiu os\xF3b."

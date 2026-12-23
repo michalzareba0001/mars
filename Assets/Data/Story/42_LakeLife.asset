@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: lake_found
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Jest woda. Ciek\u0142a, s\u0142ona, ciep\u0142a od ska\u0142. I jest w niej\u2026 \u017Cycie. \u017Bywe mikroorganizmy, nie skamienia\u0142o\u015Bci. Mars nie umar\u0142 \u2013 po prostu schowa\u0142 si\u0119 pod ziemi\u0105."

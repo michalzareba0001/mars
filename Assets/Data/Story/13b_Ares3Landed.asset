@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b79cee7091a3db1b93ccce53ebe94f7, type: 3}
+  m_Name: 13b_Ares3Landed
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.StoryBeat
+  trigger: 4
+  mission: {fileID: 0}
+  deliveryNumber: 1
+  solsBefore: 0
+  sol: 0
+  signal: delivery2_landed
+  decision: {fileID: 0}
+  delaySeconds: 3
+  cutscene: {fileID: 11400000, guid: 4ffb815f46faf3e4288286198dff9bb8, type: 2}
+  lines: []

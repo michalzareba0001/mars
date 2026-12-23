@@ -1,0 +1,36 @@
+{
+  "id": "ares3_landing",
+  "asset": "Assets/Data/Cutscenes/Ares3Landing.asset",
+  "textures": "Assets/Textures/Cutscenes/Ares3Landing",
+  "audio": "Assets/Audio/Cutscenes/Ares3Landing",
+  "storyBeat": "Assets/Data/Story/13b_Ares3Landed.asset",
+  "referencePanel": "",
+  "references": [
+    "intro/02_crew",
+    "crash_ares2/01_descent"
+  ],
+  "panels": [
+    {
+      "id": "01_approach",
+      "narration": "Po miesiącach czekania Ziemia znów wstrzymuje oddech. ARES-3 podchodzi do lądowania.",
+      "useCrew": true,
+      "prompt": "At the edge of a new flat landing pad (a square of paved grey plates with small landing lights at its corners) a group of astronauts in full spacesuits with closed helmets stands tense, seen from behind, looking up. High in the pinkish butterscotch Martian sky a white-and-orange landing rocket descends tail-first on its engine flame toward the pad. In the background the small colony with a few white modules and solar panels. There are NO planets and NO moons in the sky."
+    },
+    {
+      "id": "02_touchdown",
+      "narration": "Tym razem się udaje. Silniki gasną, statek staje w jednym kawałku.",
+      "useCrew": false,
+      "prompt": "The white-and-orange rocket stands upright and intact on a small simple landing pad – just a flat square of grey plates with four small lights at its corners, lying directly on the open rocky Martian plain. Its landing legs are firmly planted, engines just shut down with the last wisps of exhaust, a ring of red dust slowly settling around it. Wide open landscape with red hills and a pinkish butterscotch sky; far away only a few small white colony modules. NO hangars, NO steel towers, NO roads, NO buildings near the pad, NO vehicles, NO people. Calm, triumphant mood, warm light."
+    },
+    {
+      "id": "03_welcome",
+      "narration": "Sara, Piotr i Maria schodzą na marsjański grunt. Kolonia znów rośnie – i wreszcie ma powód do radości.",
+      "useCrew": false,
+      "prompt": "At the foot of the landed rocket EXACTLY THREE newcomers (count them: one, two, three) in fresh white spacesuits with BLUE shoulder panels step off the ramp onto the Martian ground, and a group of colonists in white spacesuits with rust-orange shoulder panels walk up to greet them: waving gloved hands, a high five, a gloved hand on a shoulder. EVERY single person, without exception, wears a closed round helmet with a dark reflective visor – no faces, no hair, no bare heads anywhere (there is no air on Mars). Behind them a cargo container is being lowered from the rocket. Joyful, warm mood. No text or letters on the container.",
+      "references": [
+        "crash_ares2/03_wreck",
+        "crash_ares2/01_descent"
+      ]
+    }
+  ]
+}

@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
     text: "Je\u015Bli stawiamy na kolej, potrzebny jest dworzec \u2013 suwnica, kontenery, porz\u0105dny prze\u0142adunek. Wtedy poci\u0105g z wiertni przywiezie o po\u0142ow\u0119 wi\u0119cej."

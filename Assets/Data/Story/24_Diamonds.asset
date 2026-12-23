@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: diamonds_found
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "To si\u0119 nie mie\u015Bci w g\u0142owie: skany pokazuj\u0105 z\u0142o\u017Ce diament\xF3w! G\u0142\u0119boko, ale bogate. Ekonomi\u015Bci ju\u017C licz\u0105, ile to mo\u017Ce by\u0107 warte na Ziemi."

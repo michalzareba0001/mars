@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Zosta\u0142o ostatnie zadanie programu ARES: kolonia, kt\xF3ra nie potrzebuje Ziemi do przetrwania. Pe\u0142ne magazyny, plus na ka\u017Cdym zasobie przez miesi\u0105c, domy pod kopu\u0142\u0105 i pieni\u0105dze na koncie."

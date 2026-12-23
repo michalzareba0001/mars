@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: endless_mode
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Tu Ziemia \u2013 wci\u0105\u017C s\u0142uchamy, cho\u0107 ju\u017C nie prowadzimy. Statki b\u0119d\u0105 przylatywa\u0107, p\xF3ki wystarczy Funduszy, a Mars b\u0119dzie was jeszcze zaskakiwa\u0142. Ro\u015Bnijcie dalej, Marsjanie."

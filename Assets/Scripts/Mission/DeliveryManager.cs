@@ -575,6 +575,8 @@ namespace MarsColony.Mission
             reminded5 = reminded1 = false;
 
             MessageLog.Post(report.ToString(), 14f, true);
+            // Sygnał fabularny udanego przylotu (np. „delivery2_landed” – wstawka z ARES-3); po katastrofie go nie ma.
+            if (LastOutcome != LandingOutcome.Catastrophe) StoryManager.Instance?.RaiseSignal($"delivery{number}_landed");
             Arrived?.Invoke(number);
         }
 

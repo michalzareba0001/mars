@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Pr\xF3bka nie mo\u017Ce czeka\u0107 w skrzynce. Potrzebuj\u0119 laboratorium astrobiologicznego \u2013 czystej komory i mikroskop\xF3w. Postawcie je, a ja si\u0119 wszystkim zajm\u0119."

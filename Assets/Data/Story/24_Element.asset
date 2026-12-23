@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: element_found
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Mam co\u015B dziwniejszego ni\u017C diamenty. Kryszta\u0142y z tego z\u0142o\u017Ca maj\u0105 widmo, kt\xF3rego nie ma w \u017Cadnej tablicy. Nowy pierwiastek. Nazwijmy go roboczo aresytem \u2013 na razie nie wiem, do czego si\u0119 nada."

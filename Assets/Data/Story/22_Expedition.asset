@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Drony to nie wszystko \u2013 pr\xF3bki trzeba przywie\u017A\u0107. Ulepszcie gara\u017C \u0142azik\xF3w i zbudujcie \u0142azik ekspedycyjny. Pojedzie do znaleziska, nawierci ska\u0142\u0119 i wr\xF3ci z pr\xF3bk\u0105."

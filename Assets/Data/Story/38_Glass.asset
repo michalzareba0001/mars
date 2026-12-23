@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
     text: "Huta szk\u0142a b\u0119dzie gor\u0105ca i g\u0142o\u015Bna, ale warto. Pierwsza tafla z marsja\u0144skiego szk\u0142a \u2013 chc\u0119 j\u0105 oprawi\u0107 w ramk\u0119."

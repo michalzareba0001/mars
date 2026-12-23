@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Kolonia sama si\u0119 wy\u017Cywi \u2013 to ogromny krok. Zosta\u0142 ostatni: ARES-4 to wi\u0119kszy statek i nie zmie\u015Bci si\u0119 na zwyk\u0142ym l\u0105dowisku. Potrzebujecie kosmoportu z wie\u017C\u0105 kontroli i instalacj\u0105 paliwow\u0105."

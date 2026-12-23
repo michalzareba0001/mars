@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: fossils
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Nie mam ju\u017C w\u0105tpliwo\u015Bci. W osadach jaskini s\u0105 skamienia\u0142e maty mikroorganizm\xF3w \u2013 ca\u0142e warstwy. Mars kiedy\u015B \u017Cy\u0142. Drugi \u015Blad \u017Cycia, i tym razem nikt nam tego nie odbierze."

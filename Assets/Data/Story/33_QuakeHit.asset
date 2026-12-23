@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: quake_first
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, wszyscy cali? Nasze sejsmografy na orbicie te\u017C to zarejestrowa\u0142y \u2013 pierwsze silne trz\u0119sienie Marsa, jakie widzia\u0142a ludzko\u015B\u0107. Sprawd\u017Acie budynki i naprawcie szkody."

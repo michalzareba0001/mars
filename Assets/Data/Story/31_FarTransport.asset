@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
     text: "Eksport dzia\u0142a, ale nasi geolodzy maj\u0105 k\u0142opot: najlepsze z\u0142o\u017Ca le\u017C\u0105 daleko od bazy. Winda wiertni dowozi ledwie cz\u0119\u015B\u0107 urobku."

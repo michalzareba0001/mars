@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 3
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "L\u0105dowisko stoi \u2013 po tym, co spotka\u0142o {them}, na Ziemi wszyscy odetchn\u0119li. Ulepszcie je jeszcze przed przylotem dostawy: im wy\u017Cszy poziom, tym mniejsza szansa na twarde l\u0105dowanie."

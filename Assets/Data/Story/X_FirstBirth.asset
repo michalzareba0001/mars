@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: first_birth
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "W\u0142a\u015Bnie dostali\u015Bmy wiadomo\u015B\u0107\u2026 na Marsie urodzi\u0142o si\u0119 dziecko! Pierwszy cz\u0142owiek, dla kt\xF3rego to jest planeta domowa. Ca\u0142a Ziemia \u015Bwi\u0119tuje razem z wami."

@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 0.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 2bfa0c438805f5c9b856701f30a840e0, type: 2}
     text: "Tu {them}. Zaczynamy hamowanie przed wej\u015Bciem na orbit\u0119. Wszystkie systemy w normie, humory dopisuj\u0105. L\u0105dujemy za {delivery} \u2013 nastawcie wod\u0119 na kaw\u0119!"

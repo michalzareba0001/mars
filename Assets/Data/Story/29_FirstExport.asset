@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: first_export
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
     text: "Kapsu\u0142a na orbicie, pieni\u0105dze na koncie! Pierwszy w historii towar z Marsa. Zarz\u0105d po raz pierwszy od miesi\u0119cy si\u0119 u\u015Bmiecha."

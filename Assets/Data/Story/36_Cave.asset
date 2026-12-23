@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Po ostatnich wstrz\u0105sach na zdj\u0119ciach z dron\xF3w pojawiaj\u0105 si\u0119 nowe szczeliny. Pod nami s\u0105 puste przestrzenie \u2013 mo\u017Ce tunele po dawnej lawie. Je\u015Bli kt\xF3ry\u015B si\u0119 otworzy, chc\u0119 tam wjecha\u0107 pierwsza."

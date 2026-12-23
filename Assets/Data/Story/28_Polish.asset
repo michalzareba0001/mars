@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
     text: "Surowe kamienie wygl\u0105daj\u0105 jak szare grudki. Zbudujmy szlifierni\u0119 \u2013 lasery zrobi\u0105 z nich prawdziwe brylanty. Sam ch\u0119tnie stan\u0119 przy maszynie."

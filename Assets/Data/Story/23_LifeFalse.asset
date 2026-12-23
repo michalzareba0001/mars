@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: life1_false
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Mam z\u0142e wie\u015Bci. Niezale\u017Cne laboratoria nie potwierdzi\u0142y odkrycia \u2013 struktury mog\u0142y powsta\u0107 bez udzia\u0142u \u017Cycia. Prasa nie zostawia na nas suchej nitki. Trudno \u2013 nauka czasem tak wygl\u0105da."

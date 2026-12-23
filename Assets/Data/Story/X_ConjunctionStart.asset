@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: conjunction_start
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Za chwil\u0119 S\u0142o\u0144ce stanie dok\u0142adnie mi\u0119dzy Marsem a Ziemi\u0105 \u2013 koniunkcja. Przez ok. dwa tygodnie nie b\u0119dzie \u0142\u0105czno\u015Bci. Jeste\u015Bcie zdani na siebie. Do us\u0142yszenia po drugiej stronie S\u0142o\u0144ca."

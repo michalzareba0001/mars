@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Policzyli\u015Bmy te\u017C jedzenie i wynik nam si\u0119 nie podoba: przy tylu osobach same dostawy nie wystarcz\u0105. Produkcja musi pokrywa\u0107 zu\u017Cycie \u2013 wi\u0119cej szklarni, a je\u015Bli dacie rad\u0119, hodowla ryb albo kurnik."

@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: dead_buried
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Widzieli\u015Bmy ceremoni\u0119 przez kamery bazy. Ca\u0142a agencja sta\u0142a w ciszy. Ich nazwiska zostan\u0105 na Marsie na zawsze."

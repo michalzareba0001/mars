@@ -8,7 +8,8 @@ Użycie:
 Workflow musi być opublikowany w n8n (webhook produkcyjny) – po generowaniu wyłącz go.
 Styl i opis załogi: common.json. Wstawka: <plik>.json (id, foldery, kadry).
  - referencePanel – kadr tej wstawki robiony jako pierwszy i dawany jako wzór pozostałym,
- - references – gotowe kadry innych wstawek („intro/02_crew”) jako wzór stylu i postaci.
+ - references – gotowe kadry innych wstawek („intro/02_crew”) jako wzór stylu i postaci
+   (kadr może mieć własne „references” – zastępują te ze wstawki, np. gdy wzór podsuwa złe szczegóły).
 Oryginały PNG trafiają do Tools/Cutscenes/out/<id>/, lekkie JPG 1280×720 (wymiary podzielne przez 4 –
 kompresja tekstur w Unity) do folderu „textures”.
 """
@@ -82,10 +83,12 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(asset_dir, exist_ok=True)
 
-    external = [os.path.join(OUT_ROOT, ref + ".png") for ref in cfg.get("references", [])]
-    for path in external:
-        if not os.path.exists(path):
-            sys.exit(f"Brak wzoru {path} – najpierw wygeneruj tamten kadr.")
+    def ref_paths(refs):
+        paths = [os.path.join(OUT_ROOT, ref + ".png") for ref in refs]
+        for path in paths:
+            if not os.path.exists(path):
+                sys.exit(f"Brak wzoru {path} – najpierw wygeneruj tamten kadr.")
+        return paths
 
     ref_id = cfg.get("referencePanel") or ""
     # Kadr-wzór tej wstawki idzie pierwszy, żeby pozostałe mogły go dostać.
@@ -99,7 +102,7 @@ def main():
             print(f"= {pid} (jest)")
             continue
 
-        refs = [b64(p) for p in external]
+        refs = [b64(p) for p in ref_paths(panel.get("references", cfg.get("references", [])))]
         own_ref = os.path.join(out_dir, ref_id + ".png") if ref_id else ""
         if own_ref and pid != ref_id and os.path.exists(own_ref):
             refs.append(b64(own_ref))

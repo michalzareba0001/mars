@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
     text: "Kontrakt jest podpisany: kupiec zap\u0142aci za ka\u017Cdy kilogram szlifowanych diament\xF3w. Wy\u015Blijcie kapsu\u0142\u0119 eksportow\u0105 z kosmoportu \u2013 pieni\u0105dze przelej\u0119 w chwili startu."

@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
     text: "{us}, tu ARES-4, Igor Kami\u0144ski. Sze\u015Bcioro na pok\u0142adzie, wszyscy w dobrej formie. L\u0105dujemy za {delivery}."

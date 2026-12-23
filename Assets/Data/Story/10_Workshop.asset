@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Szklarnia ro\u015Bnie \u2013 brawo. Ale wrak nie wystarczy na d\u0142ugo, a ka\u017Cda tona wys\u0142ana z Ziemi kosztuje fortun\u0119. Musicie robi\u0107 materia\u0142y sami. Warsztat przerabia rud\u0119 na materia\u0142y budowlane."

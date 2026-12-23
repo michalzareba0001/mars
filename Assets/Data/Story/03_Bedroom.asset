@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Woda p\u0142ynie, lekarze na Ziemi odetchn\u0119li. Ale pytaj\u0105 te\u017C, jak \u015Bpicie: w rakiecie jest ciasno, a niewyspana za\u0142oga pope\u0142nia b\u0142\u0119dy. Dobudujcie sypialni\u0119 do rakiety."

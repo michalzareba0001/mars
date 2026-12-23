@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Na Ziemi wszyscy pytaj\u0105, jak wygl\u0105da zach\xF3d s\u0142o\u0144ca na Marsie. Podobno niebieski \u2013 poka\u017Ccie go nam! Taras widokowy z teleskopem to miejsce, gdzie za\u0142oga odpocznie po zmianie, a my dostaniemy pi\u0119kne zdj\u0119cia."

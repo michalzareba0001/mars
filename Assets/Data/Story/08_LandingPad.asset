@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Warsztat ruszy\u0142 \u2013 brawo. Komisja badaj\u0105ca katastrof\u0119 ma wst\u0119pne wnioski: statek {them} siad\u0142 na nier\xF3wnym gruncie. Nast\u0119pny statek potrzebuje l\u0105dowiska \u2013 p\u0142askiej, utwardzonej p\u0142yty. Bez niego l\u0105dowanie to loteria."

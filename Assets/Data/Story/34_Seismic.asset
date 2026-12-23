@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Je\u015Bli Mars si\u0119 budzi, musimy go s\u0142ucha\u0107. Stacja sejsmiczna wyczuje wstrz\u0105s kilka godzin wcze\u015Bniej \u2013 zd\u0105\u017Cymy schowa\u0107 ludzi."

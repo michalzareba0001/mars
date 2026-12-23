@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, przygotujcie si\u0119 na rekord: ARES-5 to najwi\u0119kszy statek, jaki kiedykolwiek wys\u0142ali\u015Bmy. Osiem os\xF3b, pe\u0142ne \u0142adownie i zbiorniki paliwa na drog\u0119 powrotn\u0105 dla pierwszych ch\u0119tnych."

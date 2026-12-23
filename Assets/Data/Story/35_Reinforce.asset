@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 11400000, guid: 1229a122077f964dd9096253b2adda64, type: 2}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Analiza jest jednoznaczna: im wi\u0119cej wiercimy, tym cz\u0119\u015Bciej ziemia dr\u017Cy. Wzmocnijcie najwa\u017Cniejsze budynki."

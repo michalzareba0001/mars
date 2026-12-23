@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: conjunction_end
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, s\u0142yszycie nas? \u0141\u0105czno\u015B\u0107 wr\xF3ci\u0142a! Dwa tygodnie ciszy d\u0142u\u017Cy\u0142y si\u0119 tu jak rok. Dobrze was znowu widzie\u0107."

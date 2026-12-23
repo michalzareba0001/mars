@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Na Marsie dorasta pokolenie, kt\xF3re nigdy nie widzia\u0142o Ziemi. Potrzebuj\u0105 szko\u0142y \u2013 a my, szczerze m\xF3wi\u0105c, chcemy wiedzie\u0107, czego dzieci ucz\u0105 si\u0119 na innej planecie."

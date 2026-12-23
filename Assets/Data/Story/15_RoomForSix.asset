@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Centrum dzia\u0142a \u2013 widzimy was na \u0142\u0105czach w pe\u0142nej jako\u015Bci! Teraz liczymy \u0142\xF3\u017Cka: po przylocie ARES-4 b\u0119dzie was oko\u0142o pi\u0119tna\u015Bciorga. Ka\u017Cdy potrzebuje miejsca do spania, a dostawy \u2013 miejsca w magazynie jedzenia."

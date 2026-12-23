@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: solar_storm_first
   decision: {fileID: 0}
   delaySeconds: 0.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Rozb\u0142ysk klasy X na S\u0142o\u0144cu \u2013 za chwil\u0119 dotrze do was fala promieniowania. Wszyscy do \u015Brodka bazy, nikt nie wychodzi, dop\xF3ki nie damy zna\u0107."

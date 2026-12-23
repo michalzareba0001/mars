@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
     text: "Powiem wprost: zostaje nam bud\u017Cet na kilka start\xF3w. Zarz\u0105d pyta, czy kolonia mo\u017Ce zacz\u0105\u0107 na siebie zarabia\u0107."

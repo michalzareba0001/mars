@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Po takim odkryciu rada programu chce wiedzie\u0107, co jeszcze kryje Mars. Niech drony skanuj\u0105 dalej \u2013 geolodzy podejrzewaj\u0105, \u017Ce w dalszych sektorach s\u0105 bardzo cenne z\u0142o\u017Ca."

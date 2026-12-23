@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "\u015Awietnie \u2013 pierwsze wyniki ju\u017C kr\u0105\u017C\u0105 po uczelniach. Teraz rozejrzyjcie si\u0119 po okolicy. Zbudujcie stacj\u0119 dron\xF3w: drony zwiadowcze same przeskanuj\u0105 teren wok\xF3\u0142 bazy."

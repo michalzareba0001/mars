@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 1.5
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Tu Nora Berg. Dopiero si\u0119 rozpakowa\u0142am, a ju\u017C mam pro\u015Bb\u0119: niech drony przeszukaj\u0105 jak najwi\u0119cej terenu. Szukam ska\u0142 osadowych \u2013 tam, gdzie kiedy\u015B by\u0142a woda, mog\u0142o by\u0107 te\u017C \u017Cycie."

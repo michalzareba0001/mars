@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: far_delivery_first
   decision: {fileID: 0}
   delaySeconds: 1
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
     text: "Pierwszy \u0142adunek z dalekiej wiertni jest w magazynie. Tak trzyma\u0107 \u2013 ka\u017Cdy kilogram to pieni\u0105dze dla programu."
