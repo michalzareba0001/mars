@@ -35,6 +35,37 @@
     display: none;
 }
 
+/* Paski przewijania we wszystkich oknach HUD-u: wąskie, ciemne, bez strzałek (przewija się kółkiem, palcem albo paskiem) */
+.unity-scroller--vertical {
+    width: 12px;
+    margin-left: 4px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller--vertical .unity-scroller__low-button,
+.unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 0;
+    border-radius: 6px;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(255, 255, 255, 0.35);
+    border-width: 0;
+    border-radius: 6px;
+    width: 12px;
+    left: 0;
+}
+
+.unity-scroller--vertical .unity-base-slider__drag-container {
+    margin: 0;
+}
+
 .panel {
     background-color: var(--panel-bg);
     border-width: 1px;
@@ -335,91 +366,6 @@ Button:disabled {
     background-color: rgba(110, 255, 140, 0.12);
 }
 
-/* ---------- Karty załogi ---------- */
-.crew {
-    position: absolute;
-    left: 12px;
-    bottom: 12px;
-    /* max-height ustawia kod (do panelu misji) – wyżej lista się przewija */
-}
-
-.crew-scroll {
-    flex-shrink: 1;
-}
-
-/* Pasek przewijania listy załogi: wąski, ciemny, bez strzałek */
-.crew-scroll .unity-scroller--vertical {
-    width: 10px;
-    margin-left: 4px;
-    border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.crew-scroll .unity-scroller__low-button,
-.crew-scroll .unity-scroller__high-button {
-    display: none;
-}
-
-.crew-scroll .unity-scroller--vertical .unity-base-slider__tracker {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-width: 0;
-    border-radius: 5px;
-}
-
-.crew-scroll .unity-scroller--vertical .unity-base-slider__dragger {
-    background-color: rgba(255, 255, 255, 0.35);
-    border-width: 0;
-    border-radius: 5px;
-    width: 10px;
-    left: 0;
-}
-
-.crew-scroll .unity-scroller--vertical .unity-base-slider__drag-container {
-    margin: 0;
-}
-
-.crew-card {
-    width: 380px;
-    margin-top: 8px;
-    padding: 10px 14px;
-    background-color: var(--panel-bg);
-    border-radius: 12px;
-    border-left-width: 6px;
-    border-color: rgba(255, 255, 255, 0.2);
-}
-
-.crew-card:hover {
-    background-color: var(--card-hover);
-}
-
-.crew-card--selected {
-    background-color: rgba(40, 70, 50, 0.95);
-    border-width: 2px;
-    border-left-width: 6px;
-    border-color: var(--good);
-}
-
-.crew-card--dead {
-    background-color: rgba(60, 18, 18, 0.9);
-    opacity: 0.8;
-}
-
-.crew-card__header {
-    flex-direction: row;
-    justify-content: space-between;
-    margin-bottom: 4px;
-}
-
-.crew-card__name {
-    font-size: 19px;
-    -unity-font-style: bold;
-}
-
-.crew-card__spec {
-    font-size: 15px;
-    -unity-font-style: bold;
-}
-
 .stat {
     flex-direction: row;
     align-items: center;
@@ -448,13 +394,6 @@ Button:disabled {
     width: 36px;
     font-size: 13px;
     -unity-text-align: middle-right;
-}
-
-.crew-card__task {
-    margin-top: 4px;
-    font-size: 15px;
-    color: var(--text-dim);
-    white-space: normal;
 }
 
 /* ---------- Menu budowy ---------- */
@@ -1179,6 +1118,7 @@ Button:disabled {
     width: 56px;
     height: 56px;
     border-radius: 28px;
+    -unity-background-scale-mode: scale-and-crop;
     margin-right: 12px;
     flex-shrink: 0;
     background-color: rgb(120, 120, 120);
@@ -1222,6 +1162,131 @@ Button:disabled {
 .base-tile__work {
     font-size: 13px;
     color: var(--text-dim);
+}
+
+/* ---------- Szczegóły osoby (klik w kafelek w oknie załogi) ---------- */
+.base-detail {
+    flex-shrink: 1;
+}
+
+.base-detail__back {
+    align-self: flex-start;
+    margin: 0 0 10px 0;
+}
+
+.base-detail__scroll {
+    flex-shrink: 1;
+}
+
+.base-detail__top {
+    flex-direction: row;
+    margin-bottom: 14px;
+}
+
+/* Portret: zdjęcie postaci (CrewSettings → Portrety), a bez zdjęcia – inicjały na kolorze specjalizacji */
+.base-detail__portrait {
+    width: 220px;
+    height: 220px;
+    flex-shrink: 0;
+    margin-right: 20px;
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: var(--panel-border);
+    background-color: rgb(120, 120, 120);
+    -unity-background-scale-mode: scale-and-crop;
+    justify-content: center;
+}
+
+.base-detail__initials {
+    font-size: 72px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(20, 18, 20);
+}
+
+.base-detail__info {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.base-detail__name {
+    font-size: 34px;
+    -unity-font-style: bold;
+}
+
+.base-detail__role {
+    font-size: 20px;
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.base-detail__trait {
+    font-size: 17px;
+    color: var(--accent);
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.base-detail__line {
+    font-size: 16px;
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.base-detail__line--dim {
+    color: var(--text-dim);
+}
+
+.base-detail__columns {
+    flex-direction: row;
+    margin-bottom: 12px;
+}
+
+.base-detail__column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 16px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background-color: var(--card-bg);
+}
+
+.base-detail__section {
+    font-size: 15px;
+    color: var(--text-dim);
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+/* Wiersz potrzeby w szczegółach: nazwa, pasek, liczba i dopisek (waga z osobowości, opis pracy) */
+.detail-stat {
+    margin-bottom: 8px;
+}
+
+.detail-stat .stat {
+    height: 22px;
+}
+
+.detail-stat .stat__label {
+    width: 100px;
+    font-size: 16px;
+}
+
+.detail-stat .stat__value {
+    width: 40px;
+    font-size: 16px;
+}
+
+.detail-stat__note {
+    font-size: 13px;
+    color: var(--text-dim);
+    white-space: normal;
+    margin-left: 100px;
+}
+
+.base-detail__morale {
+    font-size: 15px;
+    white-space: normal;
 }
 
 /* Rozkaz dla wybranej osoby (panel załogi) */
@@ -1311,41 +1376,6 @@ Button:disabled {
 
 .objective--optional .objective__label {
     -unity-font-style: italic;
-}
-
-/* Kompaktowe karty załogi (więcej niż 3 osoby): tylko imię, specjalizacja i zadanie */
-.crew-card--compact {
-    width: 340px;
-    margin-top: 4px;
-    padding: 4px 10px;
-}
-
-/* Kompaktowo: trzy paski w jednym wierszu (statystyki zawsze widać) */
-.crew-card--compact .crew-card__stats {
-    flex-direction: row;
-}
-
-.crew-card--compact .stat {
-    flex-grow: 1;
-    flex-basis: 0;
-    margin-right: 10px;
-}
-
-.crew-card--compact .stat__label {
-    width: 30px;
-}
-
-.crew-card--compact .stat__value {
-    width: 26px;
-}
-
-.crew-card--compact .crew-card__header {
-    margin-bottom: 0;
-}
-
-.crew-card--compact .crew-card__task {
-    margin-top: 0;
-    font-size: 13px;
 }
 
 /* ---------- Panel budynku (poziom, ulepszenie) ---------- */

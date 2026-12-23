@@ -19,7 +19,7 @@ namespace MarsColony.UI
 {
     /// <summary>
     /// Główny interfejs gry (UI Toolkit). Układ jest w Assets/UI/GameHud.uxml, wygląd w GameHud.uss,
-    /// a ten skrypt łączy elementy z grą: górny pasek, ostrzeżenia, karty załogi, menu budowy,
+    /// a ten skrypt łączy elementy z grą: górny pasek, ostrzeżenia, okno załogi, menu budowy,
     /// pasek akcji, komunikaty i przyciski obrotu kamery.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -69,7 +69,6 @@ namespace MarsColony.UI
         private IPanel panel;
         private HudTopBar topBar;
         private HudWarnings warnings;
-        private HudCrewPanel crewPanel;
         private HudBuildMenu buildMenu;
         private HudMission missionView;
         private HudBasePanel basePanel;
@@ -96,7 +95,6 @@ namespace MarsColony.UI
             topBar = new HudTopBar(root, clock, resources, colony, () => mission != null ? mission.Deliveries.NextDeliverySol : colony.DeliverySol,
                 () => mission != null && mission.Deliveries.WaitingForStorm);
             warnings = new HudWarnings(root, resources, modules, crew, clock, cameraController, events, mission);
-            crewPanel = new HudCrewPanel(root, crew, cameraController);
             buildMenu = new HudBuildMenu(root, placer, linkPlacer, landing, linkTypes, buildableModules, modules, mission);
             missionView = new HudMission(root, mission, events);
             basePanel = new HudBasePanel(root, crew, modules);
@@ -230,6 +228,11 @@ namespace MarsColony.UI
                 else if (menus != null) menus.OpenPause();
             }
 
+            // C: okno załogi (to samo co przycisk „Załoga” i klik w rakietę) – nie w menu i nie przy pisaniu w polu tekstowym.
+            if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame
+                && (menus == null || !menus.IsOpen) && !(document.rootVisualElement.focusController?.focusedElement is TextField))
+                basePanel.Toggle();
+
             // W czasie transmisji komunikat czeka (nie znika pod oknem, zanim gracz go przeczyta).
             if (story != null && story.IsShowing) toastHideTime += Time.unscaledDeltaTime;
             if (toast.ClassListContains("hidden") == false && Time.unscaledTime > toastHideTime)
@@ -254,7 +257,6 @@ namespace MarsColony.UI
             RefreshFinale();
             if (musicButton != null && audioManager != null) musicButton.EnableInClassList("music-btn--muted", audioManager.MusicMuted);
             warnings.Refresh();
-            crewPanel.Refresh();
             missionView.Refresh();
             basePanel.Refresh();
             buildingPanel.Refresh();

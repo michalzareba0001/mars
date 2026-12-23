@@ -44,8 +44,6 @@
         <!-- Ostrzeżenia: prawy górny róg -->
         <ui:VisualElement name="warnings" class="warnings" picking-mode="Ignore" />
 
-        <!-- Karty załogi: lewy dolny róg -->
-        <ui:VisualElement name="crew" class="crew" picking-mode="Ignore" />
 
         <!-- Menu budowy: prawy dolny róg -->
         <ui:VisualElement class="build-area" picking-mode="Ignore">
@@ -54,6 +52,8 @@
                 <ui:VisualElement name="build-cards" class="build-cards" />
             </ui:VisualElement>
             <ui:VisualElement class="build-buttons" picking-mode="Ignore">
+                <!-- Załoga: to samo okno co klik w rakietę / Centrum kolonii (lista osób, szczegóły, rozkazy) -->
+                <ui:Button name="crew-toggle" text="Załoga" tooltip="Załoga – kto co robi, szczegóły i rozkazy (C)" class="tasks-toggle" />
                 <ui:Button name="tasks-toggle" text="Zadania" tooltip="Lista prac załogi – oznacz, co ma być zrobione najpierw" class="tasks-toggle" />
                 <ui:Button name="build-toggle" text="Budowa" class="build-toggle" />
             </ui:VisualElement>
@@ -150,18 +150,45 @@
                     <ui:Button name="base-close" text="×" tooltip="Zamknij (Esc)" class="round-btn" />
                 </ui:VisualElement>
                 <ui:VisualElement name="base-segments" class="base-segments" />
-                <ui:VisualElement name="base-order" class="base-order hidden">
-                    <ui:VisualElement class="base-order__header">
-                        <ui:Label name="base-order-title" class="base-order__title" />
-                        <ui:Button name="base-order-cancel" text="Odwołaj rozkaz" class="base-order__btn" />
-                        <ui:Button name="base-order-show" text="Pokaż na mapie" class="base-order__btn" />
-                    </ui:VisualElement>
-                    <ui:Label name="base-order-hint" class="base-order__hint" />
-                    <ui:ScrollView class="base-order__scroll">
-                        <ui:VisualElement name="base-order-tasks" class="base-order__tasks" />
+                <!-- Szczegóły osoby (klik w kafelek): portret, charakter, wszystkie potrzeby, z czego jest morale, rozkazy -->
+                <ui:VisualElement name="base-detail" class="base-detail hidden">
+                    <ui:Button name="base-detail-back" text="← Wróć do listy załogi" class="base-order__btn base-detail__back" />
+                    <ui:ScrollView name="base-detail-scroll" class="base-detail__scroll">
+                        <ui:VisualElement class="base-detail__top">
+                            <ui:VisualElement name="base-detail-portrait" class="base-detail__portrait">
+                                <ui:Label name="base-detail-initials" class="base-detail__initials" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="base-detail__info">
+                                <ui:Label name="base-detail-name" class="base-detail__name" />
+                                <ui:Label name="base-detail-role" class="base-detail__role" />
+                                <ui:Label name="base-detail-trait" class="base-detail__trait" />
+                                <ui:Label name="base-detail-activity" class="base-detail__line" />
+                                <ui:Label name="base-detail-work" class="base-detail__line" />
+                                <ui:Label name="base-detail-facts" class="base-detail__line base-detail__line--dim" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="base-detail__columns">
+                            <ui:VisualElement class="base-detail__column">
+                                <ui:Label text="Potrzeby i stan" class="base-detail__section" />
+                                <ui:VisualElement name="base-detail-stats" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="base-detail__column">
+                                <ui:Label text="Z czego jest morale" class="base-detail__section" />
+                                <ui:Label name="base-detail-morale" class="base-detail__morale" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="base-order" class="base-order hidden">
+                            <ui:VisualElement class="base-order__header">
+                                <ui:Label name="base-order-title" class="base-order__title" />
+                                <ui:Button name="base-order-cancel" text="Odwołaj rozkaz" class="base-order__btn" />
+                                <ui:Button name="base-order-show" text="Pokaż na mapie" class="base-order__btn" />
+                            </ui:VisualElement>
+                            <ui:Label name="base-order-hint" class="base-order__hint" />
+                            <ui:VisualElement name="base-order-tasks" class="base-order__tasks" />
+                        </ui:VisualElement>
                     </ui:ScrollView>
                 </ui:VisualElement>
-                <ui:ScrollView class="base-scroll">
+                <ui:ScrollView name="base-scroll" class="base-scroll">
                     <ui:VisualElement name="base-tiles" class="base-tiles" />
                 </ui:ScrollView>
             </ui:VisualElement>

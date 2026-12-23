@@ -224,6 +224,8 @@ namespace MarsColony.SaveSystem
         public float food;
         public float hygiene;
         public float fun;
+        /// <summary>Praca – zadowolenie z pracy (-1 = zapis sprzed tej statystyki).</summary>
+        public float work = -1f;
         /// <summary>Ile soli osoba jest na Marsie (szybciej się nudzi, tęskni za Ziemią).</summary>
         public float solsOnMars;
         /// <summary>Godziny bez osłony w trwającej burzy.</summary>

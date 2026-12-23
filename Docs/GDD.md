@@ -235,9 +235,20 @@ Pierwsza ekipa to trzy z tych pięciu specjalizacji; dwie pozostałe mogą przyl
 
 - **Zdrowie:** spada przy wypadkach, promieniowaniu i niedoborach. Zero oznacza śmierć.
 - **Zmęczenie:** rośnie z każdą godziną pracy. Zmęczona osoba pracuje wolniej i częściej popełnia błędy.
-- **Morale:** zależy od warunków mieszkania, jedzenia, śmierci w załodze i sukcesów bazy. Morale wpływa na tempo każdej pracy
+- **Morale:** dąży do **średniej ważonej zadowolenia z pięciu potrzeb** (sen, jedzenie, higiena, rozrywka, praca – wagi
+  z charakteru osoby). Potrzeba od 70 w górę daje pełne zadowolenie, do 10 – żadne. Premie i kary na sol (kwatery, budynki
+  socjalne, tęsknota, niepochowane ciała, braki zasobów, potrzeba poniżej 30: −5/sol) przesuwają ten cel o 2× swoją wartość
+  (np. tęsknota −3/sol → −6 punktów); morale co sol nadrabia połowę różnicy do celu (CrewSettings → „Dążenie morale”).
+  Jednorazowe wstrząsy (śmierć kolegi, katastrofa, narodziny) działają chwilowo i z czasem wygasają.
+  Morale wpływa na tempo każdej pracy
   (budowa, naprawy, szklarnia, warsztat): od 60 w górę normalnie (do +10% przy 100), poniżej 60 coraz wolniej, aż do połowy
-  tempa przy 0. Karta astronauty pokazuje wtedy „niskie morale (praca −X%)”.
+  tempa przy 0. Opis zadania pokazuje wtedy „niskie morale (praca −X%)”.
+- **Praca (0–100):** zadowolenie z pracy. Przy pracy zgodnej ze specjalizacją (inżynier buduje i naprawia, botanik uprawia
+  i obsługuje produkcję, lekarz leczy) rośnie do 100, przy cudzej (np. botanik na budowie) spada do 35, przy pracy niczyjej
+  (rozładunek, badania) dąży do 65, bez pracy – do 55 (3 punkty na godzinę). Dzieci jej nie mają.
+- **Charakter:** każdy ma jedną potrzebę ważniejszą (waga ×1,6 w morale, spada ×1,3 szybciej – „Pedant”, „Smakosz”, „Śpioch”,
+  „Dusza towarzystwa”, „Pracuś”) i jedną mniej ważną (×0,6, spada ×0,8 wolniej). Charakter wynika z imienia, więc postać
+  fabularna ma zawsze ten sam.
   Morale podnoszą budynki socjalne – działają na całą kolonię, gdy są sprawne i mają prąd (pokój relaksu +1/sol,
   siłownia +0,5/sol, kino +2/sol, szkoła +1,5/sol).
   Budynki socjalne przyspieszają też odpoczynek całej załogi (zmęczenie znika szybciej): pokój relaksu +15%, siłownia +10%,
@@ -252,7 +263,7 @@ sypialnia (śpi, 3 miejsca na piętro), kuchnia (je posiłek, zużywa jedzenie),
 
 - Gdy nie ma pracy, astronauci siedzą w bazie i robią coś dla siebie; gdy pojawi się zadanie, wychodzą.
 - Gdy potrzeba spadnie za nisko (albo przyjdzie zmęczenie), astronauta przerywa pracę – chyba że wykonuje rozkaz gracza.
-- Niezaspokojone potrzeby obniżają morale, wszystkie zaspokojone – podnoszą. Liczy się też, gdzie astronauta śpi.
+- Potrzeby (i praca) składają się na morale – patrz wyżej. Liczy się też, gdzie astronauta śpi.
 - **Długi pobyt na Marsie** (liczony osobno od przylotu każdej osoby): rozrywka spada coraz szybciej – ×1,5 po 100 solach,
   do ×2,5 po 300 solach – a tęsknota za Ziemią obniża morale (−1/sol po 100 solach, do −3/sol). Równoważą ją budynki socjalne.
 - **Higiena:** w rakiecie (chusteczki) da się ją podnieść najwyżej do 50. Prysznice obsługują 4 osoby na poziom (12 na poz. 3);
@@ -334,9 +345,12 @@ i resztą prac.
 
 ### Panel załogi i rozkazy
 
-Klik w rakietę (albo segment bazy) otwiera panel **„Załoga – co robi i rozkazy”**: kafelek każdej osoby z bieżącą czynnością,
-przydziałem (np. „przydział: Szklarnia”), paskami potrzeb, zdrowia i morale.
-- Klik w kafelek wybiera osobę i pokazuje **listę zadań z tablicy** (budowa, naprawy, ulepszenia, rozładunek, pochówek...).
+Klik w rakietę albo Centrum kolonii (także przycisk „Załoga” na dole i klawisz C) otwiera panel **„Załoga – co robi i rozkazy”**:
+kafelek każdej osoby z portretem, bieżącą czynnością, przydziałem (np. „przydział: Szklarnia”), paskami potrzeb, pracy, zdrowia i morale.
+- Klik w kafelek otwiera **szczegóły osoby**: duży portret (CrewSettings → Portrety: plik nazwany imieniem i nazwiskiem; dzieci
+  i osoby bez zdjęcia – stały wybór z puli; bez portretów – inicjały), charakter, zawód z premiami, wszystkie paski z liczbami
+  i dopiskami (zadowolenie, waga z charakteru, czy pracuje w zawodzie), rozbicie morale (średnia z potrzeb, premie i kary, cel)
+  oraz **listę zadań z tablicy** (budowa, naprawy, ulepszenia, rozładunek, pochówek...). „← Wróć do listy załogi” wraca do kafelków.
 - Wybrane zadanie to **rozkaz** – priorytet tej osoby: idzie od razu (pilną potrzebę, np. sen z wyczerpania, najpierw kończy),
   przerywa tylko na potrzeby i do rozkazu wraca. Nie przejmuje jej podział pracy ani przydział do budynku.
 - Po wykonaniu komunikat „rozkaz wykonany – wraca do pracy: Szklarnia” i osoba wraca do swojej pracy.
@@ -681,7 +695,7 @@ Sterowanie projektujemy najpierw pod dotyk, a mysz i klawiaturę dokładamy jako
 
 - **Górny pasek:** sol i licznik do dostawy, cztery zasoby ze stanem i bilansem na sol, pauza i prędkość.
 - **Prawy górny róg:** ostrzeżenia o zdarzeniach.
-- **Lewy dolny róg:** karty załogi (zdrowie, sen, morale, aktualne zadanie). Wszystkie paski: więcej = lepiej; sen = 100 − zmęczenie (jak w panelu bazy), rośnie, gdy astronauta śpi albo odpoczywa.
+- **Załoga:** bez stałej listy na ekranie (przy kilkunastu osobach zasłaniała mapę). Okno załogi otwiera przycisk „Załoga” na dole (obok „Zadania” i „Budowa”, klawisz C) albo klik w rakietę / Centrum kolonii: kafelki osób (paski potrzeb, zadanie, przydział) i rozkazy. Wszystkie paski: więcej = lepiej; sen = 100 − zmęczenie, rośnie, gdy astronauta śpi albo odpoczywa.
 - **Prawy dolny róg:** menu budowy.
 
 ### Sterowanie

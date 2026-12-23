@@ -10,7 +10,12 @@ namespace MarsColony.Crew
         Sleep,
         Food,
         Hygiene,
-        Fun
+        Fun,
+        /// <summary>
+        /// Praca – zadowolenie z pracy: rośnie przy pracy zgodnej ze specjalizacją, spada przy cudzej.
+        /// Nie zaspokaja jej żadna czynność w bazie (nie ma jej w Astronaut.AllNeeds), liczy się tylko do morale.
+        /// </summary>
+        Work
     }
 
     /// <summary>

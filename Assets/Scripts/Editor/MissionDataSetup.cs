@@ -228,10 +228,10 @@ namespace MarsColony.EditorTools
             SetControls(power,
                 "Sterowanie: klik w astronautę – zaznacz, prawy klik w cel – rozkaz (kapsuła = rozładuj, plac budowy = buduj). " +
                 "Kilka osób: przytrzymaj Shift i przeciągnij myszą ramkę albo Shift + klik w kolejne osoby. " +
-                "Klik w kartę osoby też ją zaznacza, drugi klik pokazuje, gdzie jest.",
+                "Lista załogi: przycisk „Załoga” na dole (albo C) lub klik w rakietę.",
                 "Sterowanie: stuknij astronautę, a potem cel – rozkaz (kapsuła = rozładuj, plac budowy = buduj). " +
                 "Kilka osób: przytrzymaj palec w miejscu i przeciągnij ramkę. " +
-                "Stuknięcie w kartę osoby też ją zaznacza, drugie stuknięcie pokazuje, gdzie jest.");
+                "Lista załogi: przycisk „Załoga” na dole albo stuknięcie w rakietę.");
             foreach (MissionDefinition other in new[] { waterMission, bedroom, kitchen, stormPrep, medBay, second, crash, lifeSupport, workshop, pad, safer, firstDelivery,
                                                         crewLife[0], colonyCenter, roomForSix, feedColony, crewLife[1], spaceport, six })
                 SetControls(other, "", "");

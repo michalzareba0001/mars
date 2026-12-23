@@ -33,6 +33,8 @@ namespace MarsColony.Crew
         public float Food { get; private set; } = 80f;
         public float Hygiene { get; private set; } = 80f;
         public float Fun { get; private set; } = 80f;
+        /// <summary>Praca – zadowolenie z pracy (100 = robi to, w czym jest dobry). Dzieci nie pracują.</summary>
+        public float Work { get; private set; } = 70f;
         /// <summary>Ile soli ta osoba jest już na Marsie (od przylotu albo narodzin).</summary>
         public float SolsOnMars { get; private set; }
         /// <summary>Im dłużej na Marsie, tym szybciej się nudzi (×1 na początku, do ×2,5).</summary>
@@ -144,6 +146,7 @@ namespace MarsColony.Crew
             DisplayName = displayName;
             Specialization = specialization;
             Morale = startMorale;
+            Personality = CreatePersonality(displayName);
             agent = GetComponent<NavMeshAgent>();
             baseSpeed = agent.speed;
             renderers = GetComponentsInChildren<Renderer>();
@@ -427,6 +430,7 @@ namespace MarsColony.Crew
                 food = Food,
                 hygiene = Hygiene,
                 fun = Fun,
+                work = Work,
                 solsOnMars = SolsOnMars,
                 stormExposure = StormExposureHours,
                 child = IsChild,
@@ -463,6 +467,8 @@ namespace MarsColony.Crew
             Food = Mathf.Clamp(state.food, 0f, 100f);
             Hygiene = Mathf.Clamp(state.hygiene, 0f, 100f);
             Fun = Mathf.Clamp(state.fun, 0f, 100f);
+            // Stare zapisy (sprzed statystyki „Praca”) mają -1 – zaczynamy od wartości startowej.
+            if (state.work >= 0f) Work = Mathf.Clamp(state.work, 0f, 100f);
             SolsOnMars = Mathf.Max(0f, state.solsOnMars);
             StormExposureHours = Mathf.Max(0f, state.stormExposure);
             if (IsChild) GrowthSols = Mathf.Max(0f, state.growthSols);
@@ -772,6 +778,7 @@ namespace MarsColony.Crew
             NeedType.Sleep => 100f - Fatigue,
             NeedType.Food => Food,
             NeedType.Hygiene => Hygiene,
+            NeedType.Work => Work,
             _ => Fun
         };
 
@@ -802,8 +809,9 @@ namespace MarsColony.Crew
                 NeedType.Sleep => s.FatiguePerWorkHour,
                 NeedType.Food => s.FoodDecayPerHour,
                 NeedType.Hygiene => s.HygieneDecayPerHour * crew.HygieneDecayMultiplier,
+                NeedType.Work => 0f,
                 _ => s.FunDecayPerHour * FunDecayMultiplier
-            };
+            } * Personality.Decay(need);
         }
 
         public static readonly NeedType[] AllNeeds = { NeedType.Sleep, NeedType.Food, NeedType.Hygiene, NeedType.Fun };
@@ -820,6 +828,7 @@ namespace MarsColony.Crew
                     break;
                 case NeedType.Food: Food = Mathf.Min(100f, Food + amount); break;
                 case NeedType.Hygiene: Hygiene = Mathf.Min(100f, Hygiene + amount); break;
+                case NeedType.Work: Work = Mathf.Clamp(Work + amount, 0f, 100f); break;
                 default: Fun = Mathf.Min(100f, Fun + amount); break;
             }
         }
@@ -842,6 +851,128 @@ namespace MarsColony.Crew
             ? Mathf.Lerp(1f, 1.1f, (morale - 60f) / 40f)
             : Mathf.Lerp(0.5f, 1f, morale / 60f);
 
+        // ---------- Osobowość i praca ----------
+
+        /// <summary>
+        /// Osobowość: na której potrzebie zależy tej osobie najbardziej (waga w morale ×1,6, spada szybciej)
+        /// i na której najmniej (×0,6, spada wolniej). Wynika z imienia – postać fabularna ma zawsze ten sam charakter,
+        /// więc nie trzeba jej zapisywać w grze.
+        /// </summary>
+        public PersonalityProfile Personality { get; private set; }
+
+        public sealed class PersonalityProfile
+        {
+            public NeedType Strong;
+            public NeedType Weak;
+            private readonly float[] weights = new float[MoraleNeeds.Length];
+            private readonly float[] decays = new float[MoraleNeeds.Length];
+
+            internal PersonalityProfile(NeedType strong, NeedType weak, CrewSettings s, uint seed)
+            {
+                Strong = strong;
+                Weak = weak;
+                for (int i = 0; i < weights.Length; i++)
+                {
+                    // Drobne różnice także w pozostałych potrzebach (±10%), żeby nikt nie był „przeciętny”.
+                    seed = seed * 1664525u + 1013904223u;
+                    weights[i] = 0.9f + (seed >> 8) % 1000 / 1000f * 0.2f;
+                    decays[i] = 1f;
+                }
+
+                weights[(int)strong] = s.StrongNeedWeight;
+                decays[(int)strong] = s.StrongNeedDecay;
+                weights[(int)weak] = s.WeakNeedWeight;
+                decays[(int)weak] = s.WeakNeedDecay;
+            }
+
+            /// <summary>Waga potrzeby w średniej do morale (1 = przeciętnie).</summary>
+            public float Weight(NeedType need) => (int)need < weights.Length ? weights[(int)need] : 1f;
+            /// <summary>Jak szybko potrzeba spada (1 = przeciętnie).</summary>
+            public float Decay(NeedType need) => (int)need < decays.Length ? decays[(int)need] : 1f;
+
+            /// <summary>Krótki opis charakteru do panelu szczegółów, np. „Dba o higienę · Niewybredny w jedzeniu”.</summary>
+            public string Description => $"{StrongText(Strong)} · {WeakText(Weak)}";
+
+            private static string StrongText(NeedType need) => need switch
+            {
+                NeedType.Sleep => "Śpioch – szybko się męczy",
+                NeedType.Food => "Smakosz – często głodny",
+                NeedType.Hygiene => "Pedant – bardzo dba o higienę",
+                NeedType.Fun => "Dusza towarzystwa – potrzebuje rozrywki",
+                _ => "Pracuś – najważniejsza jest praca w zawodzie"
+            };
+
+            private static string WeakText(NeedType need) => need switch
+            {
+                NeedType.Sleep => "mało sypia",
+                NeedType.Food => "niewybredny w jedzeniu",
+                NeedType.Hygiene => "nie przejmuje się higieną",
+                NeedType.Fun => "nie nudzi się łatwo",
+                _ => "praca to tylko praca"
+            };
+        }
+
+        /// <summary>Potrzeby liczone do morale: cztery codzienne + praca.</summary>
+        public static readonly NeedType[] MoraleNeeds = { NeedType.Sleep, NeedType.Food, NeedType.Hygiene, NeedType.Fun, NeedType.Work };
+
+        private PersonalityProfile CreatePersonality(string displayName)
+        {
+            // FNV-1a z imienia – zawsze ten sam wynik na każdej platformie (string.GetHashCode bywa losowy).
+            uint hash = 2166136261u;
+            foreach (char c in displayName ?? "") hash = (hash ^ c) * 16777619u;
+            int strong = (int)(hash % (uint)MoraleNeeds.Length);
+            int weak = (int)((hash / 7u) % (uint)(MoraleNeeds.Length - 1));
+            if (weak >= strong) weak++;
+            return new PersonalityProfile(MoraleNeeds[strong], MoraleNeeds[weak], crew.Settings, hash);
+        }
+
+        /// <summary>Jak teraz wygląda jego praca – do panelu szczegółów i do celu statystyki „Praca”.</summary>
+        public enum WorkFit
+        {
+            None,
+            /// <summary>Robi to, w czym ma premię specjalizacji (inżynier buduje, botanik uprawia, lekarz leczy).</summary>
+            Match,
+            /// <summary>Robi cudzą pracę (zawód innej specjalizacji).</summary>
+            Mismatch,
+            /// <summary>Praca niczyja: rozładunek, badania.</summary>
+            Neutral,
+            /// <summary>Nie ma pracy (czeka na zadanie).</summary>
+            Idle
+        }
+
+        /// <summary>Rodzaje pracy, w których któraś specjalizacja ma premię – „czyjś zawód”.</summary>
+        private static bool IsProfessionWork(TaskType type) =>
+            type == TaskType.Build || type == TaskType.Repair || type == TaskType.Tend || type == TaskType.Medical;
+
+        /// <summary>Ocena obecnego zajęcia (None = śpi, je, odpoczywa, idzie na rozkaz – Praca się nie zmienia).</summary>
+        public WorkFit CurrentWorkFit
+        {
+            get
+            {
+                if (IsDead || IsChild || IsPatient) return WorkFit.None;
+                CrewTask task = CurrentTask;
+                if (task == null) return WorkFit.Idle;
+                if (task is ActivityTask || task.Type == TaskType.Rest || task.Type == TaskType.Move) return WorkFit.None;
+                if (Specialization != null && Specialization.GetMultiplier(task.Type) > 1.01f) return WorkFit.Match;
+                return IsProfessionWork(task.Type) ? WorkFit.Mismatch : WorkFit.Neutral;
+            }
+        }
+
+        /// <summary>Praca dąży do celu zależnego od tego, czym się zajmuje (zgodnie z zawodem = do 100).</summary>
+        private void UpdateWork(float hours)
+        {
+            CrewSettings s = crew.Settings;
+            float target = CurrentWorkFit switch
+            {
+                WorkFit.Match => s.WorkMatchTarget,
+                WorkFit.Mismatch => s.WorkMismatchTarget,
+                WorkFit.Neutral => s.WorkNeutralTarget,
+                WorkFit.Idle => s.WorkIdleTarget,
+                _ => Work
+            };
+            Work = Mathf.MoveTowards(Work, target, s.WorkChangePerHour * hours);
+        }
+
         // ---------- Statystyki ----------
 
         private void UpdateStats(float hours)
@@ -857,16 +988,18 @@ namespace MarsColony.Crew
                 Phase.Moving => CarriedPackage != null ? s.FatiguePerWorkHour : s.FatiguePerWalkHour,
                 _ => s.FatiguePerIdleHour
             };
-            Fatigue = Mathf.Clamp(Fatigue + fatiguePerHour * hours, 0f, 100f);
+            Fatigue = Mathf.Clamp(Fatigue + fatiguePerHour * Personality.Decay(NeedType.Sleep) * hours, 0f, 100f);
 
             // We śnie głód i brud narastają wolniej, a nuda wcale.
             bool sleeping = IsInside && CurrentActivity != null && CurrentActivity.Need == NeedType.Sleep;
             float decay = sleeping ? 0.5f : 1f;
-            Food = Mathf.Max(0f, Food - s.FoodDecayPerHour * decay * hours);
+            Food = Mathf.Max(0f, Food - s.FoodDecayPerHour * Personality.Decay(NeedType.Food) * decay * hours);
             // Za mało pryszniców na tyle osób – brud narasta szybciej.
-            Hygiene = Mathf.Max(0f, Hygiene - s.HygieneDecayPerHour * crew.HygieneDecayMultiplier * decay * hours);
+            Hygiene = Mathf.Max(0f, Hygiene - s.HygieneDecayPerHour * crew.HygieneDecayMultiplier
+                                                 * Personality.Decay(NeedType.Hygiene) * decay * hours);
             // Im dłużej na Marsie, tym szybciej się nudzi.
-            if (!sleeping) Fun = Mathf.Max(0f, Fun - s.FunDecayPerHour * FunDecayMultiplier * hours);
+            if (!sleeping) Fun = Mathf.Max(0f, Fun - s.FunDecayPerHour * FunDecayMultiplier * Personality.Decay(NeedType.Fun) * hours);
+            UpdateWork(hours);
             SolsOnMars += hours / 24f;
 
             // Burza piaskowa: kto jest bez osłony (nie w bazie, hali ani łaziku), traci zdrowie, a po kilku godzinach ginie.

@@ -1180,45 +1180,114 @@ namespace MarsColony.Crew
             return loss;
         }
 
-        /// <summary>
-        /// Zmiana morale na sol: gdzie śpi (ciasna rakieta / sypialnia) + braki zasobów
-        /// + potrzeby (niezaspokojone obniżają, wszystkie zaspokojone podnoszą); spadki łagodzi lekarz.
-        /// </summary>
-        public float GetMoraleChangePerSol(Astronaut astronaut)
+        /// <summary>Jedna premia albo kara do morale (na sol) – do panelu szczegółów astronauty.</summary>
+        public struct MoraleModifier
         {
-            float change = 0f;
-            ModuleRuntime sleepPlace = astronaut.LastSleepPlace != null ? astronaut.LastSleepPlace : rocket.GetComponent<ModuleRuntime>();
-            if (sleepPlace != null) change += sleepPlace.Definition.QuartersMoralePerSol;
+            public string Label;
+            public float PerSol;
+        }
 
-            bool allMet = true;
-            foreach (NeedType need in Astronaut.AllNeeds)
+        /// <summary>
+        /// Do czego dąży morale tej osoby: średnia ważona zadowolenia z potrzeb (sen, jedzenie, higiena, rozrywka, praca –
+        /// wagi z osobowości) plus premie i kary (kwatery, budynki socjalne, tęsknota, braki...) ÷ tempo dążenia.
+        /// modifiers (opcjonalnie) dostaje listę premii i kar na sol z nazwami.
+        /// </summary>
+        public float GetMoraleTarget(Astronaut astronaut, List<MoraleModifier> modifiers = null)
+        {
+            modifiers?.Clear();
+            float weighted = 0f, totalWeight = 0f;
+            foreach (NeedType need in Astronaut.MoraleNeeds)
             {
-                float value = astronaut.GetNeed(need);
-                if (value < 30f) change -= settings.UnmetNeedMoralePerSol;
-                if (value < 60f) allMet = false;
+                if (need == NeedType.Work && astronaut.IsChild) continue; // dzieci nie pracują
+                float weight = astronaut.Personality != null ? astronaut.Personality.Weight(need) : 1f;
+                weighted += settings.NeedSatisfaction(astronaut.GetNeed(need)) * 100f * weight;
+                totalWeight += weight;
             }
 
-            if (allMet) change += settings.MetNeedsMoralePerSol;
+            float needs = totalWeight > 0f ? weighted / totalWeight : 50f;
+            float perSol = GetMoraleModifiersPerSol(astronaut, modifiers);
+            return Mathf.Clamp(needs + perSol / settings.MoraleFollowPerSol, 0f, 100f);
+        }
+
+        /// <summary>Średnia ważona zadowolenia z samych potrzeb (bez premii i kar), 0–100.</summary>
+        public float GetNeedsMorale(Astronaut astronaut)
+        {
+            float weighted = 0f, totalWeight = 0f;
+            foreach (NeedType need in Astronaut.MoraleNeeds)
+            {
+                if (need == NeedType.Work && astronaut.IsChild) continue;
+                float weight = astronaut.Personality != null ? astronaut.Personality.Weight(need) : 1f;
+                weighted += settings.NeedSatisfaction(astronaut.GetNeed(need)) * 100f * weight;
+                totalWeight += weight;
+            }
+
+            return totalWeight > 0f ? weighted / totalWeight : 50f;
+        }
+
+        /// <summary>Zadowolenie z jednej potrzeby 0–100 (powyżej progu – pełne).</summary>
+        public float GetNeedSatisfaction(float value) => settings.NeedSatisfaction(value) * 100f;
+
+        /// <summary>Tempo zmiany morale (na sol): dążenie do celu z potrzeb + premie i kary.</summary>
+        public float GetMoraleChangePerSol(Astronaut astronaut)
+        {
+            float target = GetMoraleTarget(astronaut);
+            return (target - astronaut.Morale) * settings.MoraleFollowPerSol;
+        }
+
+        /// <summary>Suma premii i kar do morale na sol (kary łagodzi lekarz); lista z nazwami do panelu szczegółów.</summary>
+        private float GetMoraleModifiersPerSol(Astronaut astronaut, List<MoraleModifier> modifiers)
+        {
+            float lossMultiplier = GetMoraleLossMultiplier();
+            float total = 0f;
+
+            void Add(string label, float perSol)
+            {
+                if (Mathf.Abs(perSol) < 0.01f) return;
+                if (perSol < 0f) perSol *= lossMultiplier;
+                total += perSol;
+                modifiers?.Add(new MoraleModifier { Label = label, PerSol = perSol });
+            }
+
+            ModuleRuntime sleepPlace = astronaut.LastSleepPlace != null ? astronaut.LastSleepPlace : rocket.GetComponent<ModuleRuntime>();
+            if (sleepPlace != null) Add($"Spanie: {sleepPlace.Definition.DisplayName}", sleepPlace.Definition.QuartersMoralePerSol);
+
+            // Krytycznie niezaspokojona potrzeba (poniżej 30) – dodatkowa kara ponad średnią.
+            foreach (NeedType need in Astronaut.AllNeeds)
+            {
+                if (astronaut.GetNeed(need) < 30f) Add($"Bardzo brakuje: {NeedName(need)}", -settings.UnmetNeedMoralePerSol);
+            }
 
             // Budynki socjalne (kino, szkoła, pokój relaksu, siłownia) – lepsze życie w bazie dla wszystkich.
-            change += modules.GetMoraleAura();
+            Add("Budynki socjalne", modules.GetMoraleAura());
 
             // Stałe premie z fabuły (np. pomnik ARES-2 po decyzji D1) i kopuły (akt VII).
-            foreach (Func<Astronaut, float> source in ExtraMoraleSources) change += source(astronaut);
+            float extra = 0f;
+            foreach (Func<Astronaut, float> source in ExtraMoraleSources) extra += source(astronaut);
+            Add("Wydarzenia i kopuły", extra);
 
             // Niepochowane ciała – przygnębiające dla wszystkich.
-            change -= UnburiedMoralePenalty;
+            Add("Niepochowane ciała", -UnburiedMoralePenalty);
 
             // Tęsknota za Ziemią – rośnie z każdym solem na Marsie (równoważą ją budynki socjalne).
-            change -= astronaut.Homesickness;
+            Add("Tęsknota za Ziemią", -astronaut.Homesickness);
 
             foreach (CrewSettings.ShortageEffect shortage in settings.Shortages)
             {
-                if (IsShortage(shortage.resource)) change -= shortage.moraleLossPerSol;
+                if (IsShortage(shortage.resource)) Add($"Brak: {shortage.resource.DisplayName}", -shortage.moraleLossPerSol);
             }
 
-            return change < 0f ? change * GetMoraleLossMultiplier() : change;
+            return total;
         }
+
+        /// <summary>Polska nazwa potrzeby (do opisów).</summary>
+        public static string NeedName(NeedType need) => need switch
+        {
+            NeedType.Sleep => "sen",
+            NeedType.Food => "jedzenie",
+            NeedType.Hygiene => "higiena",
+            NeedType.Fun => "rozrywka",
+            _ => "praca"
+        };
 
         /// <summary>
         /// Tempo odpoczynku (×1 = bez premii): budynki socjalne (pokój relaksu, siłownia, kino, taras) przyspieszają

@@ -34,6 +34,8 @@ namespace MarsColony.Crew
         public Color Color => color;
         public float CrewHealingMultiplier => crewHealingMultiplier;
         public float CrewMoraleLossMultiplier => crewMoraleLossMultiplier;
+        /// <summary>W czym jest szybszy – praca „w zawodzie” (do statystyki Praca i panelu szczegółów).</summary>
+        public IReadOnlyList<TaskBonus> Bonuses => bonuses;
 
         /// <summary>Mnożnik szybkości dla rodzaju zadania (1 = bez bonusu).</summary>
         public float GetMultiplier(TaskType task)
