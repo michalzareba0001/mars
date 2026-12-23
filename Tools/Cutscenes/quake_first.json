@@ -12,9 +12,11 @@
   "panels": [
     {
       "id": "01_tremor",
-      "narration": "Bez żadnego ostrzeżenia. Najpierw drży kubek na stole.",
+      "narration": "Nikt nie wie, kiedy uderzy. Najpierw drży kubek na stole.",
       "useCrew": false,
-      "references": ["intro/05_window"],
+      "references": [
+        "intro/05_window"
+      ],
       "prompt": "Close-up inside a cramped habitat module on Mars: a metal mug of coffee on a small table, the surface of the coffee rippling in concentric rings, the mug rattling with small vibration lines, a pen rolling off the edge, tools on a wall shelf starting to jitter. A small round porthole in the background shows the red Martian plain. Quiet, ominous mood. No people visible, no planets in the sky."
     },
     {

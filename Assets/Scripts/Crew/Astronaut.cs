@@ -338,8 +338,14 @@ namespace MarsColony.Crew
         /// <summary>Tylko do testów (DebugCheats F10): śmierć od razu.</summary>
         public void DebugKill()
         {
-            if (!IsDead) Die();
+            if (!IsDead) Die(null, true);
         }
+
+        /// <summary>
+        /// Postać fabularna (Nora): nie ginie, dopóki żyje ktoś inny – zostaje przy 1 punkcie zdrowia.
+        /// Ginie dopiero jako ostatnia osoba w kolonii.
+        /// </summary>
+        public bool IsStoryProtected => crew != null && crew.Settings != null && crew.Settings.IsStoryCharacter(DisplayName) && crew.AliveCount > 1;
 
         /// <summary>Pochowany na cmentarzu (obiekt ukryty, zostaje na liście załogi jako zmarły).</summary>
         public bool IsBuried { get; private set; }
@@ -919,8 +925,15 @@ namespace MarsColony.Crew
         /// <summary>Jednorazowa zmiana morale (np. śmierć kolegi).</summary>
         public void ChangeMorale(float delta) => Morale = Mathf.Clamp(Morale + delta, 0f, 100f);
 
-        private void Die(string cause = null)
+        private void Die(string cause = null, bool force = false)
         {
+            if (!force && IsStoryProtected)
+            {
+                Health = Mathf.Max(Health, 1f);
+                StormExposureHours = 0f;
+                return;
+            }
+
             bool diedInside = IsInside;
             Health = 0f;
             IsDead = true;

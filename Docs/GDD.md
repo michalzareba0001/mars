@@ -180,6 +180,7 @@ Jaskinia: wstawka przed `36_CaveFound` (sygnał `cave_found`) – dron nad zapad
 Skamieniałości: wstawka przed `36_Fossils` (sygnał `fossils`, po zbadaniu próbki z jaskini) – łazik w tunelu, rdzeń skały, Nora przy mikroskopie.
 Finał: wstawka przed `43_Farewell` (sygnał `finale`) – sol pierwszy, miasto pod kopułą, dzieci i Ziemia jako gwiazda, budowa drugiej kopuły; przesłanie „historia Marsjan dopiero się zaczyna”, bo po ekranie zakończenia gra toczy się dalej („Graj dalej”).
 Wygląd Nory i innych postaci do kadrów: `Tools/Cutscenes/common.json` → `cast`.
+Wstawki pokazują tylko to, co dzieje się w każdej rozgrywce: bez elementów opcjonalnych (np. kolei – transport urobku do wyboru), bez konkretnych ofiar i szkód. **Nora Berg jest postacią fabularną** (`CrewSettings.storyCharacters`): nie ginie – ani w katastrofie ARES-4, ani w wybuchu, chorobie, burzy czy z braku zasobów (zostaje przy 1 pkt zdrowia), chyba że umrą wszyscy inni.
 
 Wrak (25 t materiałów, 8 części) i puste kapsuły (po 2 t) załoga rozbiera, gdy nie ma pilniejszej pracy albo gdy wskaże je gracz.
 

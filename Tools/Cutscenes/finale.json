@@ -21,9 +21,9 @@
     },
     {
       "id": "02_dome",
-      "narration": "Dziś stoi tu kopuła, domy z oknami na ogródek i tory aż po horyzont.",
+      "narration": "Dziś stoi tu kopuła, domy z oknami na ogródek i szklarnie pełne zieleni.",
       "useCrew": false,
-      "prompt": "Wide panoramic view at golden evening of a thriving Martian town: a large glowing geodesic glass dome with small houses, green trees and gardens visible inside, surrounded by many white cylindrical modules, greenhouses, solar fields, a radio mast, a landing pad with a rocket, and a railway line with a small train running toward the far mountains. Warm lights in windows. Proud, hopeful, epic mood. Pinkish butterscotch sky, NO planets or moons."
+      "prompt": "Wide panoramic view at golden evening of a thriving Martian town: a large glowing geodesic glass dome with small houses, green trees and gardens visible inside, surrounded by many white cylindrical modules joined by short corridors, long greenhouses full of green plants, solar fields, a radio mast and a landing pad with a rocket. Warm lights in windows. Proud, hopeful, epic mood. NO railway, NO train, NO tracks. Pinkish butterscotch sky, NO planets or moons."
     },
     {
       "id": "03_children",

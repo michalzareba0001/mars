@@ -155,7 +155,7 @@ namespace MarsColony.Hazards
             float best = 9f;
             foreach (Astronaut a in crew.Members)
             {
-                if (a == null || a.IsDead || a.IsInside || a.IsChild) continue;
+                if (a == null || a.IsDead || a.IsInside || a.IsChild || a.IsStoryProtected) continue;
                 float d = Vector3.Distance(a.transform.position, point);
                 if (d < best)
                 {

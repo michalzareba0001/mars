@@ -16,7 +16,7 @@ MonoBehaviour:
   - id: 01_tremor
     image: {fileID: 2800000, guid: 47d8514bfc5a355018052138de6e61f1, type: 3}
     voice: {fileID: 0}
-    subtitle: "Bez \u017Cadnego ostrze\u017Cenia. Najpierw dr\u017Cy kubek na stole."
+    subtitle: "Nikt nie wie, kiedy uderzy. Najpierw dr\u017Cy kubek na stole."
     playSound: 0
     sound: 10
   - id: 02_shake

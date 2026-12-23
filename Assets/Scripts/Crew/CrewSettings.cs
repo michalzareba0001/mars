@@ -32,6 +32,8 @@ namespace MarsColony.Crew
         [Header("Załoga")]
         [SerializeField] private GameObject astronautPrefab;
         [SerializeField] private List<CrewMember> roster = new List<CrewMember>();
+        [Tooltip("Postacie fabularne (np. Nora Berg): nie giną, dopóki żyje ktokolwiek inny – fabuła i wstawki na nich polegają")]
+        [SerializeField] private List<string> storyCharacters = new List<string> { "Nora Berg" };
         [Tooltip("Zużycie zasobów na jedną żywą osobę na sol")]
         [SerializeField] private List<ResourceAmount> consumptionPerPerson = new List<ResourceAmount>();
         [Tooltip("Co jedna żywa osoba wytwarza na sol (teraz nic – odpadów już nie ma)")]
@@ -141,6 +143,8 @@ namespace MarsColony.Crew
 
         public GameObject AstronautPrefab => astronautPrefab;
         public IReadOnlyList<CrewMember> Roster => roster;
+        /// <summary>Czy to postać fabularna, która nie ginie (o ile żyje ktoś inny).</summary>
+        public bool IsStoryCharacter(string displayName) => !string.IsNullOrEmpty(displayName) && storyCharacters.Contains(displayName);
         public IReadOnlyList<ResourceAmount> ConsumptionPerPerson => consumptionPerPerson;
         public IReadOnlyList<ResourceAmount> ProductionPerPerson => productionPerPerson;
         public float DeliverHours => deliverHours;

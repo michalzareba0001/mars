@@ -730,7 +730,8 @@ namespace MarsColony.Mission
             for (int i = 0; i < count; i++)
             {
                 CrewSettings.CrewMember member = NextNewcomer();
-                if (dies[i])
+                // Postać fabularna (Nora) przeżywa katastrofę – na niej opiera się dalsza fabuła.
+                if (dies[i] && !crew.Settings.IsStoryCharacter(member.name))
                 {
                     died.Add(member.name);
                     crew.RecordFallen(member.name); // upamiętnieni na cmentarzu (ciał nie odnaleziono)
