@@ -20,7 +20,7 @@ MonoBehaviour:
   signal: life1_confirmed
   decision: {fileID: 0}
   delaySeconds: 1
-  cutscene: {fileID: 0}
+  cutscene: {fileID: 11400000, guid: 9d59ca6b85da945b9acccfdabd7f194e, type: 2}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Potwierdzone! Trzy niezale\u017Cne laboratoria dosz\u0142y do tego samego wniosku: to \u015Blady dawnego \u017Cycia. Nora, przejdziesz do historii. Ca\u0142a kolonia te\u017C."

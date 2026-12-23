@@ -1,0 +1,38 @@
+{
+  "id": "life_confirmed",
+  "asset": "Assets/Data/Cutscenes/LifeConfirmed.asset",
+  "textures": "Assets/Textures/Cutscenes/LifeConfirmed",
+  "audio": "Assets/Audio/Cutscenes/LifeConfirmed",
+  "storyBeat": "Assets/Data/Story/23_LifeConfirmed.asset",
+  "referencePanel": "",
+  "references": [
+    "intro/01_earth",
+    "intro/05_window"
+  ],
+  "panels": [
+    {
+      "id": "01_labs",
+      "narration": "Przez tygodnie trzy laboratoria na Ziemi sprawdzają próbkę Nory. Nikt nie chce się pomylić.",
+      "useCrew": false,
+      "prompt": "A laboratory on Earth late at night: several tired scientists (ordinary Earth researchers of various ages and ethnicities – not the Mars astronauts, no short platinum-blonde hair, no full dark beard) in white lab coats lean over a large microscope and glowing monitors that show magnified images of a layered rock with tiny round cell-like structures arranged in colonies. Coffee cups, sample containers, a window with night city lights. Tense, focused mood. Screens show only images and graphs, no readable text. Full-bleed image filling the whole frame edge to edge: no border, no frame, no white margin, no panel outline.",
+      "references": [
+        "intro/01_earth"
+      ]
+    },
+    {
+      "id": "02_world",
+      "narration": "Gdy przychodzi wynik, wiadomość w kilka minut obiega świat. Ludzie wychodzą na ulice.",
+      "useCrew": false,
+      "prompt": "A big city square on Earth at night packed with cheering people: raised arms, hugs, children on shoulders, phones held up. A huge outdoor screen above the crowd shows a magnified image of the layered Martian rock with tiny cell-like structures. Above the rooftops, a small bright red dot of Mars shines in the night sky. Joyful, historic mood. No text, no letters, no logos on the screen or anywhere."
+    },
+    {
+      "id": "03_nora",
+      "narration": "A na Marsie Nora długo patrzy na kawałek skały, który zmienił historię.",
+      "useCrew": false,
+      "cast": [
+        "nora"
+      ],
+      "prompt": "Inside a small, cramped laboratory module of the Martian colony: Nora sits at a workbench and quietly holds up a transparent sealed sample container with a small layered reddish rock inside, looking at it with awe and a faint smile. Behind her a microscope and sample racks; through a round window the rusty Martian landscape at dusk. In the background two colleagues in grey work overalls stand in the doorway, smiling and applauding softly. Intimate, warm, quiet light. Indoors with air, so no helmets are needed."
+    }
+  ]
+}

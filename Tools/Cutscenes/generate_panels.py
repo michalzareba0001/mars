@@ -8,6 +8,7 @@ Użycie:
 Workflow musi być opublikowany w n8n (webhook produkcyjny) – po generowaniu wyłącz go.
 Styl i opis załogi: common.json. Wstawka: <plik>.json (id, foldery, kadry).
  - referencePanel – kadr tej wstawki robiony jako pierwszy i dawany jako wzór pozostałym,
+ - cast – postacie z common.json („nora”), których opis trafia do kadru,
  - references – gotowe kadry innych wstawek („intro/02_crew”) jako wzór stylu i postaci
    (kadr może mieć własne „references” – zastępują te ze wstawki, np. gdy wzór podsuwa złe szczegóły).
 Oryginały PNG trafiają do Tools/Cutscenes/out/<id>/, lekkie JPG 1280×720 (wymiary podzielne przez 4 –
@@ -114,6 +115,8 @@ def main():
                        + ". Do not copy their composition – draw the new scene described below.\n\n")
         if panel["useCrew"]:
             prompt += common["crew"] + "\n\n"
+        for name in panel.get("cast", []):  # inne postacie z common.json → cast (np. „nora”)
+            prompt += common["cast"][name] + "\n\n"
         prompt += "Scene: " + panel["prompt"]
         print(f"> {pid} ...", flush=True)
         save_png(call_webhook(prompt, refs, token), png)
