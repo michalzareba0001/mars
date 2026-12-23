@@ -1,0 +1,38 @@
+{
+  "id": "fossils",
+  "asset": "Assets/Data/Cutscenes/Fossils.asset",
+  "textures": "Assets/Textures/Cutscenes/Fossils",
+  "audio": "Assets/Audio/Cutscenes/Fossils",
+  "storyBeat": "Assets/Data/Story/36_Fossils.asset",
+  "referencePanel": "",
+  "references": [
+    "cave_found/03_tunnel"
+  ],
+  "panels": [
+    {
+      "id": "01_rover",
+      "narration": "Łazik wjeżdża w tunel. Reflektory wydobywają z mroku warstwy osadów.",
+      "useCrew": false,
+      "prompt": "Inside the huge dark Martian lava tube: a six-wheeled white pressurized expedition rover with rust-orange stripes drives slowly along the tunnel floor, its bright headlights and roof floodlights sweeping over the ribbed basalt walls and revealing bands of pale layered sediment rock. Two small astronauts in white spacesuits with closed round helmets and helmet lamps walk beside the rover. Sense of adventure in the dark, vast scale. No planets, no creatures."
+    },
+    {
+      "id": "02_core",
+      "narration": "Z najstarszej warstwy wycinają rdzeń skały.",
+      "useCrew": false,
+      "references": [],
+      "prompt": "Full-bleed image filling the whole frame edge to edge, NO border, NO frame, NO margin. Close-up inside a dark Martian cave: two gloved spacesuit hands use a small handheld core drill on a wall of thin pale-and-rust layered sediment rock, lit by a helmet lamp; one hand pulls out a cylindrical rock core showing fine wavy layers and slides it into a transparent sealed sample tube. Rock dust floating in the light beam. Careful, focused mood. No faces, no flags, no text."
+    },
+    {
+      "id": "03_microscope",
+      "narration": "W bazie Nora pochyla się nad mikroskopem. Skała jest pełna dawnych mikrobów.",
+      "useCrew": false,
+      "cast": [
+        "nora"
+      ],
+      "references": [
+        "life_confirmed/03_nora"
+      ],
+      "prompt": "Inside the colony laboratory module: Nora leans over a microscope, one hand on the focus knob. Beside her a large monitor shows a magnified view of the rock – wavy fossilized layers of ancient microbial mats and tiny round cell-like fossils, like stromatolites, drawn in cream and rust colors. Her face lit by the screen, eyes wide with quiet amazement, a slight disbelieving smile. Lab shelves with sample tubes, the core sample lying on the bench. No text on the screen."
+    }
+  ]
+}
