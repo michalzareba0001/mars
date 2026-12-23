@@ -168,7 +168,7 @@ lądowanie. Lektor: Marta (głos „Alice”, bez efektu radia), napisy na dole,
 Pokazuje się samo przed pierwszą „Nową grą” (PlayerPrefs), potem z przycisku „Intro” w menu. Kadry generuje n8n + Gemini
 (`Tools/Cutscenes/generate_panels.py`), lektora ElevenLabs (`Tools/Cutscenes/generate_voice.py`), teksty w `Tools/Cutscenes/intro.json`;
 dane w grze składa menu Mars Colony → Dane: intro i wstawki (`Assets/Data/Intro/Intro.asset`). Bez nagrań kadr trwa tyle, ile czytanie napisu.
-**Wstawki** (wdrożone: katastrofa ARES-2, przylot ARES-3, ślady życia potwierdzone, wybuch zbiornika ARES-5, pierwsze trzęsienie): krótkie komiksy (2–4 kadry, lektor Marta) podpięte pod transmisję (`StoryBeat.cutscene`) –
+**Wstawki** (wdrożone: katastrofa ARES-2, przylot ARES-3, ślady życia potwierdzone, wybuch zbiornika ARES-5, pierwsze trzęsienie, odkrycie jaskini): krótkie komiksy (2–4 kadry, lektor Marta) podpięte pod transmisję (`StoryBeat.cutscene`) –
 lecą przed jej oknem, raz na grę (jak transmisja). Każda ma swój plik w `Tools/Cutscenes/` (pole `storyBeat` wskazuje transmisję).
 Katastrofa nie pokazuje ofiar – kto zginął, mówi dopiero transmisja.
 Przylot ARES-3: sygnał `delivery2_landed` (DeliveryManager zgłasza `deliveryN_landed` po każdym lądowaniu bez katastrofy),
@@ -176,6 +176,7 @@ transmisja `13b_Ares3Landed` bez kwestii – sama wstawka; gdy ARES-3 się rozbi
 Ślady życia: wstawka przed `23_LifeConfirmed` (tylko gdy odkrycie potwierdzone; fałszywy alarm – bez wstawki).
 Wybuch ARES-5: wstawka przed `26_Explosion` (sygnał `fire_started`); bez ofiar w kadrach – kto zginął, mówi komunikat w grze.
 Pierwsze trzęsienie: wstawka przed `33_QuakeHit` (sygnał `quake_first`); kadry ogólne (szkody losowe – konkretne podaje komunikat), w kadrze 2 dudnienie `Touchdown`.
+Jaskinia: wstawka przed `36_CaveFound` (sygnał `cave_found`) – dron nad zapadliskiem, zejście, tunel lawowy; bez ludzi, bo wyprawa łazikiem dopiero przed graczem.
 Wygląd Nory i innych postaci do kadrów: `Tools/Cutscenes/common.json` → `cast`.
 
 Wrak (25 t materiałów, 8 części) i puste kapsuły (po 2 t) załoga rozbiera, gdy nie ma pilniejszej pracy albo gdy wskaże je gracz.

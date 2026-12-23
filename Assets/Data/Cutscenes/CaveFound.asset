@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d0862eec883d2c0f8bae05069c7bff6, type: 3}
+  m_Name: CaveFound
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.UI.IntroSequence
+  panels:
+  - id: 01_sinkhole
+    image: {fileID: 2800000, guid: f05052dc50a0c06cf9b440692b8da2d8, type: 3}
+    voice: {fileID: 0}
+    subtitle: "Po wstrz\u0105sie dron znajduje dziur\u0119, kt\xF3rej wczoraj nie by\u0142o."
+    playSound: 0
+    sound: 10
+  - id: 02_descent
+    image: {fileID: 2800000, guid: 569b2c86a5ac83ec1ba36da715292e1a, type: 3}
+    voice: {fileID: 0}
+    subtitle: "Schodzi w ciemno\u015B\u0107."
+    playSound: 0
+    sound: 10
+  - id: 03_tunnel
+    image: {fileID: 2800000, guid: 99e169cdb4574f4d69cde3f1a35bbfaa, type: 3}
+    voice: {fileID: 0}
+    subtitle: "Pod spodem ci\u0105gnie si\u0119 tunel wy\u017C\u0142obiony przez law\u0119. Nikt jeszcze tu nie zajrza\u0142."
+    playSound: 0
+    sound: 10
+  minPanelSeconds: 4
+  secondsPerCharacter: 0.07
+  pauseAfterVoice: 0.9
+  fadeSeconds: 0.8
+  zoom: 1.1
+  pan: 0.03

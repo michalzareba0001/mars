@@ -20,7 +20,7 @@ MonoBehaviour:
   signal: cave_found
   decision: {fileID: 0}
   delaySeconds: 1
-  cutscene: {fileID: 0}
+  cutscene: {fileID: 11400000, guid: 325caf5d41ab7d60a875c368888b2bae, type: 2}
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Jest! Zapadlisko ods\u0142oni\u0142o wej\u015Bcie do jaskini lawowej. Os\u0142oni\u0119te od promieniowania od milion\xF3w lat \u2013 je\u015Bli gdziekolwiek przetrwa\u0142y \u015Blady \u017Cycia, to w\u0142a\u015Bnie tam. Wysy\u0142ajcie \u0142azik!"

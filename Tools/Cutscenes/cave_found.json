@@ -1,0 +1,35 @@
+{
+  "id": "cave_found",
+  "asset": "Assets/Data/Cutscenes/CaveFound.asset",
+  "textures": "Assets/Textures/Cutscenes/CaveFound",
+  "audio": "Assets/Audio/Cutscenes/CaveFound",
+  "storyBeat": "Assets/Data/Story/36_CaveFound.asset",
+  "referencePanel": "",
+  "references": [
+    "quake_first/03_silence",
+    "quake_first/02_shake"
+  ],
+  "panels": [
+    {
+      "id": "01_sinkhole",
+      "narration": "Po wstrząsie dron znajduje dziurę, której wczoraj nie było.",
+      "useCrew": false,
+      "prompt": "High aerial view looking down at an angle over detailed rocky Martian terrain – rusty red regolith with scattered boulders, small craters, low ridges and long shadows, and in the distance on the horizon the tiny white modules of the colony. In the middle of the plain a fresh, round, collapsed sinkhole – a dark deep pit with crumbling edges, loose rocks and red dust sliding inward, cracks radiating around it. A small white quadcopter drone with four rotors and a blinking red light hovers in the foreground above the pit. Mysterious mood. No people, pinkish butterscotch sky, NO planets."
+    },
+    {
+      "id": "02_descent",
+      "narration": "Schodzi w ciemność.",
+      "useCrew": false,
+      "prompt": "Side view: the small white quadcopter drone descends slowly into the dark pit, its bright searchlight cutting a cone of light through floating dust, the circle of pink Martian daylight above getting smaller. Rough rock walls with layered strata. Deep darkness below. Tense, quiet comic panel. No people, no planets."
+    },
+    {
+      "id": "03_tunnel",
+      "narration": "Pod spodem ciągnie się tunel wyżłobiony przez lawę. Nikt jeszcze tu nie zajrzał.",
+      "useCrew": false,
+      "prompt": "Wide shot looking HORIZONTALLY along the inside of a gigantic Martian lava tube: an enormous smooth round tunnel like a subway tunnel for giants, ribbed dark basalt walls and ceiling, layered pale sediment bands on the flat floor, the tunnel stretching far away into pitch darkness. In the foreground a tiny white quadcopter drone (four small rotors, like a camera drone) floats, its searchlight beam lighting the tunnel walls. Behind it a shaft of pinkish daylight falls from a small collapsed hole in the ceiling onto a pile of rubble. Awe-inspiring vast scale, sense of discovery. This is NOT a vertical shaft – the view is along a long horizontal tunnel. No people, no creatures, no planets.",
+      "references": [
+        "quake_first/03_silence"
+      ]
+    }
+  ]
+}
