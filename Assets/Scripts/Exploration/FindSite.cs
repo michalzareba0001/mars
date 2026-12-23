@@ -33,6 +33,7 @@ namespace MarsColony.Exploration
             FindKind.ElementDeposit => "Złoże nieznanego pierwiastka",
             FindKind.Cave => "Jaskinia lawowa",
             FindKind.MountainDiamonds => "Bogate złoże diamentów (góry)",
+            FindKind.MountainOre => "Bogate złoże rudy (góry)",
             _ => "Znalezisko"
         };
 
@@ -43,7 +44,10 @@ namespace MarsColony.Exploration
         public bool IsDiamondDeposit => Kind == FindKind.DiamondDeposit || Kind == FindKind.MountainDiamonds;
 
         /// <summary>Znaleziska, których nie odkrywa skan drona (jaskinię odsłania trzęsienie, złoże w górach – misja).</summary>
-        public bool HiddenFromDrones => Kind == FindKind.Cave || Kind == FindKind.MountainDiamonds;
+        public bool HiddenFromDrones => Kind == FindKind.Cave || IsMountainDeposit;
+
+        /// <summary>Bogate złoże w górach (diamenty albo ruda): wydobycie ×3, ale wszystko trzeba wywieźć.</summary>
+        public bool IsMountainDeposit => Kind == FindKind.MountainDiamonds || Kind == FindKind.MountainOre;
 
         public string StatusTitle => DisplayName;
 
@@ -53,6 +57,7 @@ namespace MarsColony.Exploration
             {
                 FindKind.DiamondDeposit => "małe złoże diamentów – postaw obok wiertnię głębinową (akt V)",
                 FindKind.MountainDiamonds => "bogate złoże w górach – wiertnia obok daje kilka razy więcej, ale urobek trzeba stąd wywieźć",
+                FindKind.MountainOre => "bogate złoże rudy w górach – kopalnia górska obok wydobywa dużo, ale rudę trzeba stąd wywieźć (kolej, drony)",
                 _ => "nieznany pierwiastek – kiedyś przyda się rafineria"
             };
             if (Visited) return "zbadane – próbka w laboratorium";

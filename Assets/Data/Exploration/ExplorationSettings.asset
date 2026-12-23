@@ -82,3 +82,4 @@ MonoBehaviour:
   mountainYield: 3
   mountainDirectShare: 0
   mountainPrefab: {fileID: 0}
+  mountainOrePrefab: {fileID: 8673110071947395051, guid: e78c47380393a027abdc82061183c1ca, type: 3}

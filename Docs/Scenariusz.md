@@ -96,7 +96,7 @@ Koszty programu rosną, a pieniądze się kończą – kolonia musi zarabiać: e
 
 ### Akt VI · Niespokojna planeta (sole 390–480)
 
-Złoża są daleko od bazy: drony noszą mało, kolej jest droga i długo się buduje, ale wozi dużo – gracz wybiera sposób transportu.
+Złoża są daleko od bazy: w górach czekają bogate złoża diamentów i rudy (posterunek: własne panele i woda, roboty-operatorzy); drony noszą mało, kolej jest droga i długo się buduje, ale wozi dużo – gracz wybiera sposób transportu.
 Po pewnym czasie okazuje się, że wiercenia obudziły aktywność sejsmiczną – poza burzami grożą **trzęsienia ziemi**.
 
 31. Daleki transport – dowieźć X t z dalekiej wiertni (dowolnie: drony albo tory).

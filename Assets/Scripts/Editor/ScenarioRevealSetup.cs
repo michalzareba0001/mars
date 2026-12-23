@@ -41,7 +41,8 @@ namespace MarsColony.EditorTools
             { "Cinema", "14_ColonyCenter" },
             { "ObservationDeck", "15_RoomForSix" },
             { "School", "31_FarTransport" },         // akt VI – pierwsze dziecko na Marsie
-            { "Reactor", "31_FarTransport" },        // akt VI – opcjonalny reaktor
+            { "Reactor", "31_FarTransport" },
+            { "MountainMine", "31_FarTransport" },   // akt VI – bogate złoże rudy w górach        // akt VI – opcjonalny reaktor
             { "House", "40_Homes" }
         };
 

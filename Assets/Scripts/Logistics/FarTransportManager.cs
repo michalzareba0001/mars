@@ -101,6 +101,11 @@ namespace MarsColony.Logistics
         private static MarsColony.Exploration.ExplorationSettings ExplorationData =>
             MarsColony.Exploration.ExplorationManager.Instance != null ? MarsColony.Exploration.ExplorationManager.Instance.Settings : null;
 
+        /// <summary>Wiertnia przy diamentach w górach – tylko ten urobek liczy misja „Daleki transport” (ruda nie).</summary>
+        private static bool CountsForMountainMission(ModuleRuntime drill) =>
+            MarsColony.Exploration.ExplorationManager.Instance != null &&
+            MarsColony.Exploration.ExplorationManager.Instance.MountainDepositAt(drill) == MarsColony.Exploration.FindKind.MountainDiamonds;
+
         private static float YieldOf(ModuleRuntime drill) => IsMountainDrill(drill) && ExplorationData != null ? ExplorationData.MountainYield : 1f;
 
         private float DirectShareOf(ModuleRuntime drill) => IsMountainDrill(drill) && ExplorationData != null ? ExplorationData.MountainDirectShare : directShare;
@@ -119,7 +124,7 @@ namespace MarsColony.Logistics
             {
                 if (!IsDrill(drill) || !drill.IsOperational || !drill.IsStaffed) continue;
                 ModuleDefinition def = drill.Definition;
-                bool mountain = IsMountainDrill(drill);
+                bool mountain = CountsForMountainMission(drill);
                 float output = def.HaulRate * drill.LevelData.Production * drill.StaffConsumptionFactor * OutputMultiplier * YieldOf(drill) * delta;
                 if (RailConnected(drill))
                 {
@@ -182,7 +187,7 @@ namespace MarsColony.Logistics
         {
             float taken = TakeFromBuffer(drill, max);
             // Z gór liczy się już przy załadunku (dron wiezie to prosto do bazy).
-            if (IsMountainDrill(drill)) MountainDelivered += taken;
+            if (CountsForMountainMission(drill)) MountainDelivered += taken;
             return taken;
         }
 

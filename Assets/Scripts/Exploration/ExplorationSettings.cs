@@ -19,7 +19,9 @@ namespace MarsColony.Exploration
         /// <summary>Jaskinia lawowa – ukryta, odsłania ją trzęsienie (akt VI): skamieniałości i schron.</summary>
         Cave,
         /// <summary>Bogate złoże diamentów na płaskowyżu w górach – ukryte, odsłania je misja „Daleki transport” (akt VI).</summary>
-        MountainDiamonds
+        MountainDiamonds,
+        /// <summary>Bogate złoże rudy na innym płaskowyżu w górach – odsłania je ta sama misja (akt VI), kopalnia górska.</summary>
+        MountainOre
     }
 
     /// <summary>Ile znalezisk danego rodzaju losować na mapie.</summary>
@@ -104,6 +106,8 @@ namespace MarsColony.Exploration
         [SerializeField, Range(0f, 1f)] private float mountainDirectShare = 0f;
         [Tooltip("Model złoża w górach (puste = model zwykłego złoża diamentów)")]
         [SerializeField] private GameObject mountainPrefab;
+        [Tooltip("Wygląd bogatego złoża rudy w górach (puste – jak złoże diamentów)")]
+        [SerializeField] private GameObject mountainOrePrefab;
 
         public int SectorSize => sectorSize;
         public int KnownRadius => knownRadius;
@@ -140,6 +144,12 @@ namespace MarsColony.Exploration
 
         public GameObject PrefabFor(FindKind kind)
         {
+            if (kind == FindKind.MountainOre)
+            {
+                if (mountainOrePrefab != null) return mountainOrePrefab;
+                kind = FindKind.MountainDiamonds;
+            }
+
             if (kind == FindKind.MountainDiamonds)
             {
                 if (mountainPrefab != null) return mountainPrefab;

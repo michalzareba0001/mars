@@ -144,7 +144,11 @@ namespace MarsColony.Exploration
             AdvanceBuilds(roverBuilds, settings.ExpeditionBuildHours, hours, SpawnRover);
             AdvanceSamples(hours);
             ResolveD2();
-            if (generated && Time.frameCount % 30 == 0) CheckMountainDiamonds();
+            if (generated && Time.frameCount % 30 == 0)
+            {
+                CheckMountainFind(FindKind.MountainDiamonds);
+                CheckMountainFind(FindKind.MountainOre);
+            }
         }
 
         // ---------- Diamenty w górach (akt VI) ----------
@@ -153,21 +157,21 @@ namespace MarsColony.Exploration
         /// Od misji „Daleki transport” bogate złoże w górach jest na mapie. Tworzone dopiero wtedy (nie przy starcie gry),
         /// więc pojawia się też w starych zapisach. Stoi na płaskowyżu; na mapie bez gór – jak najdalej od rakiety.
         /// </summary>
-        private void CheckMountainDiamonds()
+        private void CheckMountainFind(FindKind kind)
         {
             if (missions == null || settings.MountainMission == null || !missions.HasReached(settings.MountainMission)) return;
             foreach (FindSite site in FindSite.All)
             {
-                if (site.Kind != FindKind.MountainDiamonds) continue;
+                if (site.Kind != kind) continue;
                 if (!site.Revealed) RevealMountain(site);
                 return;
             }
 
-            RectInt? area = MountainArea();
+            RectInt? area = MountainArea(kind);
             if (!area.HasValue) return;
             int id = 0;
             foreach (FindSite site in FindSite.All) id = Mathf.Max(id, site.Id + 1);
-            RevealMountain(CreateSite(id, FindKind.MountainDiamonds, area.Value));
+            RevealMountain(CreateSite(id, kind, area.Value));
         }
 
         private void RevealMountain(FindSite site)
@@ -175,12 +179,18 @@ namespace MarsColony.Exploration
             site.Reveal();
             OnFindRevealed(site);
             GameSounds.Play(GameSound.Warning);
-            MessageLog.Post("Geolodzy wskazali bogate złoże diamentów na płaskowyżu w górach. Wiertnia tam da kilka razy więcej – " +
-                            "ale urobek trzeba wywieźć dronami, łazikiem albo koleją.", 12f, true);
+            MessageLog.Post(site.Kind == FindKind.MountainOre
+                ? "Geolodzy znaleźli też bogate złoże rudy na innym płaskowyżu w górach. Kopalnia górska wydobędzie tam dużo – " +
+                  "ale rudę trzeba wywieźć dronami albo koleją."
+                : "Geolodzy wskazali bogate złoże diamentów na płaskowyżu w górach. Wiertnia tam da kilka razy więcej – " +
+                  "ale urobek trzeba wywieźć dronami albo koleją.", 12f, true);
         }
 
-        /// <summary>Wolne miejsce 3×3 na płaskowyżu (najbliższym bazy); bez gór – najdalej od rakiety.</summary>
-        private RectInt? MountainArea()
+        /// <summary>
+        /// Wolne miejsce 3×3 na płaskowyżu (diamenty – najbliższy bazy, ruda – inny płaskowyż niż diamenty);
+        /// bez gór – najdalej od rakiety.
+        /// </summary>
+        private RectInt? MountainArea(FindKind kind)
         {
             Vector2 home = rocket != null ? rocket.Footprint.center : new Vector2(Grid.Width / 2f, Grid.Depth / 2f);
             var ground = FindAnyObjectByType<MarsColony.World.GroundGrid>();
@@ -188,6 +198,12 @@ namespace MarsColony.Exploration
             if (ground != null)
                 foreach (Vector3 c in ground.PlateauCenters()) candidates.Add(Grid.WorldToCell(c));
             candidates.Sort((a, b) => Vector2.Distance(a, home).CompareTo(Vector2.Distance(b, home)));
+            // Ruda: płaskowyż bez złoża diamentów (jeśli są inne); diamenty: płaskowyż bez rudy.
+            var taken = new List<Vector2>();
+            foreach (FindSite site in FindSite.All)
+                if (site.IsMountainDeposit && site.Kind != kind) taken.Add(site.Area.center);
+            if (candidates.Count > taken.Count)
+                candidates.RemoveAll(c => taken.Exists(t => Vector2.Distance(t, c) < 20f));
 
             foreach (Vector2Int c in candidates)
             {
@@ -196,7 +212,7 @@ namespace MarsColony.Exploration
             }
 
             // Mapa bez gór (stary zapis 192 m): najdalszy wolny punkt w stronę środka mapy.
-            var random = new System.Random(settings.Seed + 991);
+            var random = new System.Random(settings.Seed + 991 + (int)kind);
             RectInt? best = null;
             float bestDistance = 0f;
             for (int attempt = 0; attempt < 300; attempt++)
@@ -230,17 +246,20 @@ namespace MarsColony.Exploration
             return null;
         }
 
-        /// <summary>Czy wiertnia stoi przy bogatym złożu w górach (wydajność i licznik misji „Daleki transport”).</summary>
-        public bool IsAtMountainDeposit(ModuleRuntime drill)
+        /// <summary>Czy wiertnia (albo kopalnia górska) stoi przy bogatym złożu w górach – wydajność ×3, wszystko trzeba wywieźć.</summary>
+        public bool IsAtMountainDeposit(ModuleRuntime drill) => MountainDepositAt(drill).HasValue;
+
+        /// <summary>Rodzaj bogatego złoża w górach przy budynku (null – nie stoi przy żadnym).</summary>
+        public FindKind? MountainDepositAt(ModuleRuntime drill)
         {
-            if (drill == null) return false;
+            if (drill == null) return null;
             foreach (FindSite site in FindSite.All)
             {
-                if (site.Kind != FindKind.MountainDiamonds || !site.Revealed) continue;
-                if (Vector3.Distance(site.transform.position, drill.transform.position) <= 12f) return true;
+                if (!site.IsMountainDeposit || !site.Revealed) continue;
+                if (Vector3.Distance(site.transform.position, drill.transform.position) <= 12f) return site.Kind;
             }
 
-            return false;
+            return null;
         }
 
         // ---------- Sektory ----------
@@ -353,6 +372,10 @@ namespace MarsColony.Exploration
                 case FindKind.MountainDiamonds:
                     story?.RaiseSignal("mountain_diamonds_found");
                     program?.ChangeSupport(3f, "bogate złoże diamentów w górach");
+                    break;
+                case FindKind.MountainOre:
+                    story?.RaiseSignal("mountain_ore_found");
+                    program?.ChangeSupport(1f, "bogate złoże rudy w górach");
                     break;
                 case FindKind.ElementDeposit:
                     story?.RaiseSignal("element_found");

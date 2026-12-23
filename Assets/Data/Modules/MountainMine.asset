@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9a450c4880d853ab073f52caee969f, type: 3}
+  m_Name: MountainMine
+  m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Building.ModuleDefinition
+  displayName: "Kopalnia g\xF3rska"
+  description: "Kopalnia przy bogatym z\u0142o\u017Cu rudy w g\xF3rach (odkrywaj\u0105 je geolodzy w akcie VI). Wydobywa du\u017Co rudy, ale ruda zbiera si\u0119 na miejscu \u2013 wywie\u017A j\u0105 kolej\u0105 (tory do bazy) albo dronami. Potrzebuje pr\u0105du (kabel do bazy albo w\u0142asne panele obok) i robota-operatora (wolny robot sam przyje\u017Cd\u017Ca i zostaje na sta\u0142e)."
+  footprint: {x: 3, y: 3}
+  placement: 1
+  connectorsPerSide: 1
+  colonyCenter: 0
+  category: 4
+  revealedBy: {fileID: 11400000, guid: 08c325af1aeed00fb89e2bd8556b2b1d, type: 2}
+  requirements:
+  - module: {fileID: 11400000, guid: 6311c3cb67d71155c9f48d3c3830f0a5, type: 2}
+    minLevel: 1
+  maxCount: 0
+  minPopulation: 0
+  requiresChild: 0
+  icon: {fileID: 2800000, guid: 3ae216c256f197944b928e5ba83c1d57, type: 3}
+  lockedIcon: {fileID: 2800000, guid: ccd3c08df0fda310c87059463f215b86, type: 3}
+  overrideConnections: 0
+  requiredConnections: 
+  prefab: {fileID: 4395453464067805858, guid: 0263dccfb88c679af942a87f90db7106, type: 3}
+  cost:
+  - resource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
+    amount: 12
+  - resource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
+    amount: 4
+  production: []
+  consumption:
+  - resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
+    amount: 6
+  storage: []
+  recipes: []
+  railPartners: []
+  optionalConnections: 03000000i
+  boostProvider: {fileID: 0}
+  boostMultiplier: 1
+  priority: 50
+  productionDelaySols: 0
+  needsSunlight: 0
+  windPowered: 0
+  stormPowerBoost: 3
+  buildHours: 40
+  careHoursPerSol: 0
+  maxWorkers: 1
+  minWorkers: 1
+  robotOperated: 1
+  staffTaskType: 3
+  quartersCapacity: 0
+  bedsPerFloor: 0
+  maxFloors: 1
+  quartersMoralePerSol: 0
+  healingBonus: 0
+  patientBeds: 0
+  patientBedsPerLevel: 0
+  stormWarningBonusSols: 0
+  stormAlarmHours: 0
+  moraleAuraPerSol: 0
+  restBonus: 0
+  childGrowthBonus: 0
+  researchCenter: 0
+  stormShortenSols: 0
+  droneCapacity: 0
+  expeditionFromLevel: 0
+  sampleLab: 0
+  requiredFind: 6
+  requiredFindRadius: 6
+  guestCapacity: 0
+  haulRate: 2
+  haulProduct: {fileID: 11400000, guid: 00c719c4ec05e0b7690c17d68a7fd1c2, type: 2}
+  haulBuffer: 20
+  seismicWarningHours: 0
+  railBonus: 0
+  isDome: 0
+  requiresDome: 0
+  buildsRovers: 0
+  firstRoverFree: 0
+  roverCapacity: 0
+  buildsRobots: 0
+  robotCapacity: 0
+  transportCapacity: 0
+  canBreakDown: 1
+  terrainPreference: 0
+  minTerrainEfficiency: 0
+  maxHeightDifference: 0
+  upgrades: []
+  activities: []
