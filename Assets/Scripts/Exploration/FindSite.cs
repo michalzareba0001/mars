@@ -32,19 +32,29 @@ namespace MarsColony.Exploration
             FindKind.DiamondDeposit => "Złoże diamentów",
             FindKind.ElementDeposit => "Złoże nieznanego pierwiastka",
             FindKind.Cave => "Jaskinia lawowa",
+            FindKind.MountainDiamonds => "Bogate złoże diamentów (góry)",
             _ => "Znalezisko"
         };
 
         /// <summary>Czy to znalezisko wymaga wyprawy łazika (próbka).</summary>
         public bool NeedsExpedition => Kind == FindKind.StrangeRock || Kind == FindKind.Meteorite || Kind == FindKind.Cave;
 
+        /// <summary>Złoże diamentów (pod bazą albo w górach) – przy obu można postawić wiertnię głębinową.</summary>
+        public bool IsDiamondDeposit => Kind == FindKind.DiamondDeposit || Kind == FindKind.MountainDiamonds;
+
+        /// <summary>Znaleziska, których nie odkrywa skan drona (jaskinię odsłania trzęsienie, złoże w górach – misja).</summary>
+        public bool HiddenFromDrones => Kind == FindKind.Cave || Kind == FindKind.MountainDiamonds;
+
         public string StatusTitle => DisplayName;
 
         public string GetStatusText()
         {
-            if (!NeedsExpedition) return Kind == FindKind.DiamondDeposit
-                ? "diamenty głęboko pod powierzchnią – postaw obok wiertnię głębinową (akt V)"
-                : "nieznany pierwiastek – kiedyś przyda się rafineria";
+            if (!NeedsExpedition) return Kind switch
+            {
+                FindKind.DiamondDeposit => "małe złoże diamentów – postaw obok wiertnię głębinową (akt V)",
+                FindKind.MountainDiamonds => "bogate złoże w górach – wiertnia obok daje kilka razy więcej, ale urobek trzeba stąd wywieźć",
+                _ => "nieznany pierwiastek – kiedyś przyda się rafineria"
+            };
             if (Visited) return "zbadane – próbka w laboratorium";
             if (Claimed) return "wyprawa w drodze";
             return "czeka na wyprawę łazika ekspedycyjnego (panel garażu łazików)";

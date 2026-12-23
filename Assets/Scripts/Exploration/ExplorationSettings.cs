@@ -17,7 +17,9 @@ namespace MarsColony.Exploration
         /// <summary>Złoże nowego pierwiastka – aresytu (akt VII – rafineria).</summary>
         ElementDeposit,
         /// <summary>Jaskinia lawowa – ukryta, odsłania ją trzęsienie (akt VI): skamieniałości i schron.</summary>
-        Cave
+        Cave,
+        /// <summary>Bogate złoże diamentów na płaskowyżu w górach – ukryte, odsłania je misja „Daleki transport” (akt VI).</summary>
+        MountainDiamonds
     }
 
     /// <summary>Ile znalezisk danego rodzaju losować na mapie.</summary>
@@ -93,6 +95,16 @@ namespace MarsColony.Exploration
         [Tooltip("Godziny pracy pełnej obsady na zbadanie próbki")]
         [SerializeField, Min(1f)] private float sampleHours = 40f;
 
+        [Header("Diamenty w górach (akt VI)")]
+        [Tooltip("Misja, od której złoże w górach jest na mapie (Daleki transport)")]
+        [SerializeField] private MarsColony.Mission.MissionDefinition mountainMission;
+        [Tooltip("Ile razy więcej daje wiertnia przy złożu w górach niż przy złożu pod bazą")]
+        [SerializeField, Min(1f)] private float mountainYield = 3f;
+        [Tooltip("Jaką część urobku z gór dowozi sama winda wiertni (0 = wszystko trzeba przywieźć transportem)")]
+        [SerializeField, Range(0f, 1f)] private float mountainDirectShare = 0f;
+        [Tooltip("Model złoża w górach (puste = model zwykłego złoża diamentów)")]
+        [SerializeField] private GameObject mountainPrefab;
+
         public int SectorSize => sectorSize;
         public int KnownRadius => knownRadius;
         public int Seed => seed;
@@ -122,9 +134,18 @@ namespace MarsColony.Exploration
         public float FootMorale => footMorale;
         public ResourceDefinition MaterialsResource => materialsResource;
         public ResourceDefinition PartsResource => partsResource;
+        public MarsColony.Mission.MissionDefinition MountainMission => mountainMission;
+        public float MountainYield => mountainYield;
+        public float MountainDirectShare => mountainDirectShare;
 
         public GameObject PrefabFor(FindKind kind)
         {
+            if (kind == FindKind.MountainDiamonds)
+            {
+                if (mountainPrefab != null) return mountainPrefab;
+                kind = FindKind.DiamondDeposit;
+            }
+
             foreach (FindSpawn spawn in finds)
                 if (spawn.kind == kind && spawn.prefab != null) return spawn.prefab;
             return null;

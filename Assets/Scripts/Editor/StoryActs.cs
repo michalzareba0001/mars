@@ -143,7 +143,7 @@ namespace MarsColony.EditorTools
             return new List<StoryBeat>
             {
                 OnMission("31_FarTransport", "31_FarTransport", 2f,
-                    L(cfo, "Eksport działa, ale nasi geolodzy mają kłopot: najlepsze złoża leżą daleko od bazy. Winda wiertni dowozi ledwie część urobku."),
+                    L(cfo, FarTransportOpening),
                     L(igor, "Mamy trzy wyjścia. Drony – noszą mało, ale latają same. Łazik – zabierze więcej, tylko trzeba go wysyłać. " +
                             "Albo kolej: droga w budowie, ale potem wozi wszystko sama. Wybierzcie, co wam pasuje.")),
 
@@ -203,6 +203,11 @@ namespace MarsColony.EditorTools
                              "Pamiętamy o nich. Wy zbudowaliście to, o czym marzyli."))
             };
         }
+
+        /// <summary>Pierwsza kwestia misji 31 (diamenty w górach) – też dla poprawki danych bez uruchamiania całego skryptu.</summary>
+        public const string FarTransportOpening =
+            "Eksport działa, a geolodzy mają dobrą i złą wiadomość. Dobra: na płaskowyżu w górach jest złoże diamentów kilka razy " +
+            "bogatsze niż to pod bazą. Zła: to ponad sto pięćdziesiąt metrów stąd i winda wiertni tam nie sięgnie.";
 
         // =====================================================================
         // Akt V · Rachunek

@@ -106,7 +106,7 @@ od drugiej grupy 25% szans na chorobę; decyzja D4 (VIP ponad limit).
 
 **Akt VI – jak działa (wdrożone):** wiertnia odkłada urobek na miejscu (magazyn 8 kg); jej winda dowozi sama 30%, resztę:
 **drony** w trybie transportu (przełącznik w panelu stacji; 0,6 kg na kurs), **łazik ekspedycyjny** (kurs po urobek z panelu
-garażu; 3 kg) albo **kolej** (tory wiertnia–baza: 100% automatycznie, z **dworcem** +50%). **Trzęsienia ziemi**: pierwsze
+garażu; 3 kg) albo **kolej** (tory wiertnia–baza: 100% automatycznie, z **dworcem** +50%). **Diamenty w górach**: od misji 31 na płaskowyżu w górach (~155 m od lądowania) jest bogate złoże – wiertnia tam daje ×3, ale jej winda nie sięga bazy (cały urobek wywozi transport); misja 31 liczy tylko urobek z gór. Złoże pod bazą z aktu V zostaje jako małe. Posterunek (własny prąd, wizyty załogi) – następny krok. **Trzęsienia ziemi**: pierwsze
 w misji 33, jedno z kolejnych odsłania jaskinię (misja 36), potem losowo co ~45 soli (częściej przy większej liczbie wiertni,
 decyzja D5 ×2 albo ×0,5); uszkadzają losowe budynki (30%, wzmocnione 5%), ranią ludzi na zewnątrz, czasem wzniecają pożar.
 **Stacja sejsmiczna** ostrzega 8 h wcześniej (załoga chowa się). **Wzmocnienie** budynku – przycisk w panelu (po pierwszym

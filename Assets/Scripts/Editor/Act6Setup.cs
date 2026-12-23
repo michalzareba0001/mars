@@ -78,6 +78,7 @@ namespace MarsColony.EditorTools
             SetupScene();
             ReactorSetup.Run();
             SaveSystemSetup.RefreshRegistry(false);
+            MountainDiamonds();
             AssetDatabase.SaveAssets();
             Debug.Log("Mars Colony: akt VI – daleki transport, trzęsienia, stacja sejsmiczna i zdarzenia dodatkowe gotowe.");
         }
@@ -99,5 +100,19 @@ namespace MarsColony.EditorTools
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(root.scene);
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(root.scene);
         }
-    }
+    
+        /// <summary>Bogate złoże diamentów w górach: pojawia się od misji „Daleki transport”, wiertnia tam daje ×3, winda nie sięga bazy.</summary>
+        public static void MountainDiamonds()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<MarsColony.Exploration.ExplorationSettings>("Assets/Data/Exploration/ExplorationSettings.asset");
+            var mission = AssetDatabase.LoadAssetAtPath<MarsColony.Mission.MissionDefinition>("Assets/Data/Mission/Missions/31_FarTransport.asset");
+            if (settings == null) return;
+            var so = new SerializedObject(settings);
+            so.FindProperty("mountainMission").objectReferenceValue = mission;
+            so.FindProperty("mountainYield").floatValue = 3f;
+            so.FindProperty("mountainDirectShare").floatValue = 0f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
+        }
+}
 }

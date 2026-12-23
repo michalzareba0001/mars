@@ -473,6 +473,12 @@ namespace MarsColony.EditorTools
             });
         }
 
+        /// <summary>Opis misji 31 (diamenty w górach) – też dla poprawki danych bez uruchamiania całego skryptu.</summary>
+        public const string MountainHint =
+            "Geolodzy wskazali bogate złoże diamentów na płaskowyżu w górach. Postaw tam wiertnię głębinową (prąd: długi kabel albo " +
+            "panele obok) i wywieź urobek – winda z gór nie sięga bazy. Wybierz sposób: drony w trybie transportu (panel stacji dronów), " +
+            "kursy łazika ekspedycyjnego (panel garażu) albo tory do bazy (kolej wozi wszystko).";
+
         private static ObjectiveSpec Counter(string key, float amount, string label) =>
             new ObjectiveSpec { type = ObjectiveType.CounterAtLeast, key = key, amount = amount, count = 1, label = label };
 
@@ -529,9 +535,8 @@ namespace MarsColony.EditorTools
             return new[]
             {
                 Mission("31_FarTransport", "Daleki transport",
-                    "Wiertnia stoi daleko, a jej winda dowozi tylko część urobku – reszta czeka na miejscu. Wybierz sposób: drony " +
-                    "w trybie transportu (panel stacji dronów), kursy łazika ekspedycyjnego (panel garażu) albo tory do bazy (kolej wozi wszystko).",
-                    Counter("far_delivered", 15, "Urobek dowieziony transportem (kg)")),
+                    MountainHint,
+                    Counter("mountain_delivered", 15, "Urobek z gór wywieziony (kg)")),
                 Mission("32_Station", "Dworzec",
                     "Kolej jest droga, ale się opłaca. Postaw dworzec (Budowa → Logistyka) i podłącz go kablem – wiertnie z torami do bazy " +
                     "wysyłają wtedy o połowę więcej.",

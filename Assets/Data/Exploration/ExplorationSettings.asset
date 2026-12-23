@@ -78,3 +78,7 @@ MonoBehaviour:
   materialsResource: {fileID: 11400000, guid: 1b289d7639bc40730ba2b9e198931186, type: 2}
   partsResource: {fileID: 11400000, guid: 7c10d8baa5df0875cbe595655c0d7116, type: 2}
   sampleHours: 40
+  mountainMission: {fileID: 11400000, guid: 08c325af1aeed00fb89e2bd8556b2b1d, type: 2}
+  mountainYield: 3
+  mountainDirectShare: 0
+  mountainPrefab: {fileID: 0}

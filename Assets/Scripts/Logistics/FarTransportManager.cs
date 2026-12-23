@@ -19,6 +19,8 @@ namespace MarsColony.Logistics
     ///  - drony w trybie transportu (panel stacji dronów) – mało naraz, ale same,
     ///  - łazik ekspedycyjny – kurs po urobek z panelu garażu (więcej naraz, wolniej).
     /// Licznik „far_delivered” (kg dowiezione transportem). Decyzja D5 zmienia wydajność wierceń (OutputMultiplier).
+    /// Wiertnia przy bogatym złożu w górach (ExplorationManager.IsAtMountainDeposit) daje kilka razy więcej, ale jej winda
+    /// nie sięga bazy – wszystko trzeba wywieźć; to liczy „mountain_delivered” (misja „Daleki transport”).
     /// </summary>
     public class FarTransportManager : MonoBehaviour, ISaveExtension, IBuildingPanelExtension
     {
@@ -27,6 +29,8 @@ namespace MarsColony.Logistics
 
         public static FarTransportManager Instance { get; private set; }
         public float FarDelivered { get; private set; }
+        /// <summary>Urobek wywieziony transportem z wiertni w górach (kg) – licznik misji „Daleki transport”.</summary>
+        public float MountainDelivered { get; private set; }
         /// <summary>Mnożnik wydajności wierceń (decyzja D5: pełna moc 1,5 / ograniczone 0,7).</summary>
         public float OutputMultiplier { get; set; } = 1f;
         public string SaveKey => "farTransport";
@@ -54,6 +58,7 @@ namespace MarsColony.Logistics
             SaveExtensions.Register(this);
             BuildingPanelExtensions.Register(this);
             ProgressCounters.Register("far_delivered", () => FarDelivered);
+            ProgressCounters.Register("mountain_delivered", () => MountainDelivered);
             ProgressCounters.Register("drills", () => ActiveDrills);
         }
 
@@ -90,6 +95,17 @@ namespace MarsColony.Logistics
             }
         }
 
+        /// <summary>Wiertnia przy bogatym złożu w górach.</summary>
+        public static bool IsMountainDrill(ModuleRuntime drill) =>
+            MarsColony.Exploration.ExplorationManager.Instance != null && MarsColony.Exploration.ExplorationManager.Instance.IsAtMountainDeposit(drill);
+
+        private static MarsColony.Exploration.ExplorationSettings ExplorationData =>
+            MarsColony.Exploration.ExplorationManager.Instance != null ? MarsColony.Exploration.ExplorationManager.Instance.Settings : null;
+
+        private static float YieldOf(ModuleRuntime drill) => IsMountainDrill(drill) && ExplorationData != null ? ExplorationData.MountainYield : 1f;
+
+        private float DirectShareOf(ModuleRuntime drill) => IsMountainDrill(drill) && ExplorationData != null ? ExplorationData.MountainDirectShare : directShare;
+
         public float Buffer(ModuleRuntime drill) => drill != null && buffers.TryGetValue(drill, out float v) ? v : 0f;
 
         private void Update()
@@ -104,22 +120,24 @@ namespace MarsColony.Logistics
             {
                 if (!IsDrill(drill) || !drill.IsOperational || !drill.IsStaffed) continue;
                 ModuleDefinition def = drill.Definition;
-                float output = def.HaulRate * drill.LevelData.Production * drill.StaffConsumptionFactor * OutputMultiplier * delta;
+                bool mountain = IsMountainDrill(drill);
+                float output = def.HaulRate * drill.LevelData.Production * drill.StaffConsumptionFactor * OutputMultiplier * YieldOf(drill) * delta;
                 if (RailConnected(drill))
                 {
                     // Kolej wozi wszystko od razu (z dworcem – więcej).
                     float railed = output * (1f + RailBonus);
+                    railed += TakeFromBuffer(drill, 2f * delta); // tory opróżniają też zaległy urobek
                     resources.Add(def.HaulProduct, railed);
                     FarDelivered += railed;
-                    railed = TakeFromBuffer(drill, 2f * delta); // tory opróżniają też zaległy urobek
-                    resources.Add(def.HaulProduct, railed);
-                    FarDelivered += railed;
+                    if (mountain) MountainDelivered += railed;
+                    if (mountain && MountainDelivered >= 1f) StoryManager.Instance?.RaiseSignal("far_delivery_first");
                     continue;
                 }
 
-                resources.Add(def.HaulProduct, output * directShare);
+                float share = DirectShareOf(drill);
+                resources.Add(def.HaulProduct, output * share);
                 float stock = Buffer(drill);
-                buffers[drill] = Mathf.Min(def.HaulBuffer, stock + output * (1f - directShare));
+                buffers[drill] = Mathf.Min(def.HaulBuffer, stock + output * (1f - share));
             }
         }
 
@@ -161,7 +179,13 @@ namespace MarsColony.Logistics
         }
 
         /// <summary>Załadunek urobku (zwraca ile wzięto).</summary>
-        public float Load(ModuleRuntime drill, float max) => TakeFromBuffer(drill, max);
+        public float Load(ModuleRuntime drill, float max)
+        {
+            float taken = TakeFromBuffer(drill, max);
+            // Z gór liczy się już przy załadunku (dron/łazik wiezie to prosto do bazy).
+            if (IsMountainDrill(drill)) MountainDelivered += taken;
+            return taken;
+        }
 
         /// <summary>Dowiezienie urobku do bazy.</summary>
         public void Deliver(ResourceDefinition product, float amount, string by)
@@ -170,7 +194,7 @@ namespace MarsColony.Logistics
             resources.Add(product, amount);
             FarDelivered += amount;
             MessageLog.Post($"{by}: dowieziono {TextFormat.Number(amount)} {product.Unit} – {product.DisplayName.ToLowerInvariant()}.", 3f);
-            if (FarDelivered >= 1f) StoryManager.Instance?.RaiseSignal("far_delivery_first");
+            if (MountainDelivered >= 1f) StoryManager.Instance?.RaiseSignal("far_delivery_first");
         }
 
         // ---------- Panel wiertni ----------
@@ -183,11 +207,11 @@ namespace MarsColony.Logistics
             var info = new BuildingPanelInfo
             {
                 Title = $"Urobek na miejscu: {TextFormat.Number(Buffer(module))}/{TextFormat.Number(def.HaulBuffer)} {def.HaulProduct.Unit}",
-                Text = rail
+                Text = (IsMountainDrill(module) ? $"Bogate złoże w górach: wydobycie ×{TextFormat.Number(YieldOf(module))}.\n" : "") + (rail
                     ? $"Tory do bazy: wszystko jedzie koleją{(RailBonus > 0f ? $" (dworzec: +{Mathf.RoundToInt(RailBonus * 100f)}%)" : "")}."
-                    : $"Winda wiertni dowozi sama {Mathf.RoundToInt(directShare * 100f)}% urobku. Resztę zabiorą: drony w trybie transportu " +
+                    : (DirectShareOf(module) > 0f ? $"Winda wiertni dowozi sama {Mathf.RoundToInt(DirectShareOf(module) * 100f)}% urobku. Resztę zabiorą: " : "Z gór winda nie sięga bazy – cały urobek zabiorą: ") + "drony w trybie transportu " +
                       "(panel stacji dronów), łazik ekspedycyjny (panel garażu) albo kolej (tory do bazy)." +
-                      (Buffer(module) >= def.HaulBuffer - 0.01f ? "\nMagazyn wiertni pełny – urobek przepada!" : "")
+                      (Buffer(module) >= def.HaulBuffer - 0.01f ? "\nMagazyn wiertni pełny – urobek przepada!" : ""))
             };
             if (!Mathf.Approximately(OutputMultiplier, 1f))
                 info.Text += $"\nTryb wierceń: ×{TextFormat.Number(OutputMultiplier)} (decyzja D5).";
@@ -207,13 +231,14 @@ namespace MarsColony.Logistics
         private class State
         {
             public float delivered;
+            public float mountain;
             public float multiplier = 1f;
             public List<BufferSave> buffers = new List<BufferSave>();
         }
 
         public string Capture(Func<ModuleRuntime, int> idOf)
         {
-            var s = new State { delivered = FarDelivered, multiplier = OutputMultiplier };
+            var s = new State { delivered = FarDelivered, mountain = MountainDelivered, multiplier = OutputMultiplier };
             foreach (KeyValuePair<ModuleRuntime, float> b in buffers)
                 if (b.Key != null) s.buffers.Add(new BufferSave { module = idOf(b.Key), amount = b.Value });
             return JsonUtility.ToJson(s);
@@ -224,6 +249,7 @@ namespace MarsColony.Logistics
             if (string.IsNullOrEmpty(state)) return;
             State s = JsonUtility.FromJson<State>(state);
             FarDelivered = s.delivered;
+            MountainDelivered = s.mountain;
             OutputMultiplier = s.multiplier > 0f ? s.multiplier : 1f;
             buffers.Clear();
             foreach (BufferSave b in s.buffers)
