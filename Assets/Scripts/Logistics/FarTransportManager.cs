@@ -16,8 +16,7 @@ namespace MarsColony.Logistics
     /// Daleki transport (akt VI, Docs/Scenariusz.md): wiertnie stoją daleko od bazy. Urobek (np. surowe diamenty) zbiera się
     /// na miejscu; mała winda wiertni sama dowozi tylko część (directShare), resztę trzeba przywieźć:
     ///  - kolej: wiertnia podłączona torami do bazy wysyła wszystko automatycznie (z dworcem – jeszcze więcej),
-    ///  - drony w trybie transportu (panel stacji dronów) – mało naraz, ale same,
-    ///  - łazik ekspedycyjny – kurs po urobek z panelu garażu (więcej naraz, wolniej).
+    ///  - drony w trybie transportu (panel stacji dronów) – mało naraz, ale same.
     /// Licznik „far_delivered” (kg dowiezione transportem). Decyzja D5 zmienia wydajność wierceń (OutputMultiplier).
     /// Wiertnia przy bogatym złożu w górach (ExplorationManager.IsAtMountainDeposit) daje kilka razy więcej, ale jej winda
     /// nie sięga bazy – wszystko trzeba wywieźć; to liczy „mountain_delivered” (misja „Daleki transport”).
@@ -149,7 +148,7 @@ namespace MarsColony.Logistics
             return taken;
         }
 
-        // ---------- Dla dronów i łazików ----------
+        // ---------- Dla dronów ----------
 
         /// <summary>Wiertnia z urobkiem do odebrania, najbliższa punktu i najmniej oblegana (null – brak).</summary>
         public ModuleRuntime PickDrill(Vector3 from, float minLoad)
@@ -182,7 +181,7 @@ namespace MarsColony.Logistics
         public float Load(ModuleRuntime drill, float max)
         {
             float taken = TakeFromBuffer(drill, max);
-            // Z gór liczy się już przy załadunku (dron/łazik wiezie to prosto do bazy).
+            // Z gór liczy się już przy załadunku (dron wiezie to prosto do bazy).
             if (IsMountainDrill(drill)) MountainDelivered += taken;
             return taken;
         }
@@ -210,7 +209,7 @@ namespace MarsColony.Logistics
                 Text = (IsMountainDrill(module) ? $"Bogate złoże w górach: wydobycie ×{TextFormat.Number(YieldOf(module))}.\n" : "") + (rail
                     ? $"Tory do bazy: wszystko jedzie koleją{(RailBonus > 0f ? $" (dworzec: +{Mathf.RoundToInt(RailBonus * 100f)}%)" : "")}."
                     : (DirectShareOf(module) > 0f ? $"Winda wiertni dowozi sama {Mathf.RoundToInt(DirectShareOf(module) * 100f)}% urobku. Resztę zabiorą: " : "Z gór winda nie sięga bazy – cały urobek zabiorą: ") + "drony w trybie transportu " +
-                      "(panel stacji dronów), łazik ekspedycyjny (panel garażu) albo kolej (tory do bazy)." +
+                      "(panel stacji dronów, mało naraz) albo kolej (tory do bazy – droga w budowie, ale wozi wszystko)." +
                       (Buffer(module) >= def.HaulBuffer - 0.01f ? "\nMagazyn wiertni pełny – urobek przepada!" : ""))
             };
             if (!Mathf.Approximately(OutputMultiplier, 1f))

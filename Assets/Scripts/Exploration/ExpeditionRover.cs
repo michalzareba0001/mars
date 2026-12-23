@@ -39,18 +39,8 @@ namespace MarsColony.Exploration
         private int flowId = -1;
         private Transform arm;
 
-        /// <summary>Kurs po urobek: wiertnia (null – zwykła wyprawa).</summary>
-        private ModuleRuntime haulDrill;
-        private float haulCargo;
-        private ResourceDefinition haulProduct;
-        private const float RoverCargo = 3f;
-        private const float HaulLoadHours = 3f;
-
         public string StatusText => State switch
         {
-            ExpeditionState.Driving when haulDrill != null => $"jedzie po urobek: {haulDrill.Definition.DisplayName}",
-            ExpeditionState.Working when haulDrill != null => "ładuje urobek",
-            ExpeditionState.Returning when haulCargo > 0f => $"wiezie {haulCargo:0.##} {haulProduct?.Unit} urobku do bazy",
             ExpeditionState.Driving => $"jedzie do: {Target?.DisplayName ?? "znaleziska"}",
             ExpeditionState.Working => $"bada: {Target?.DisplayName} ({Mathf.FloorToInt(WorkProgress01 * 100f)}%)",
             ExpeditionState.Returning => Sample.HasValue ? $"wraca z próbką ({FindSite.NameOf(Sample.Value)})" : "wraca do garażu",
@@ -94,18 +84,6 @@ namespace MarsColony.Exploration
             return true;
         }
 
-        /// <summary>Kurs po urobek do dalekiej wiertni (akt VI).</summary>
-        public bool SendHaul(ModuleRuntime drill)
-        {
-            if (drill == null || IsBusy) return false;
-            if (!SetDestination(manager.Grid.GetApproachPoint(drill.Area, transform.position, 1f))) return false;
-            haulDrill = drill;
-            workHours = 0f;
-            MarsColony.Logistics.FarTransportManager.Instance?.Claim(drill, true);
-            State = ExpeditionState.Driving;
-            return true;
-        }
-
         /// <summary>Wczytanie zapisu.</summary>
         public void RestoreTrip(ExpeditionState state, FindSite target, FindKind? sample, float work)
         {
@@ -135,34 +113,11 @@ namespace MarsColony.Exploration
                 // Burza: wyprawa przerwana – wraca (próbki jeszcze nie ma), znalezisko czeka na kolejną próbę.
                 if (Target != null) Target.Claimed = false;
                 Target = null;
-                if (haulDrill != null) MarsColony.Logistics.FarTransportManager.Instance?.Claim(haulDrill, false);
-                haulDrill = null;
                 DriveHome();
             }
 
             switch (State)
             {
-                case ExpeditionState.Driving when haulDrill != null:
-                    if (HasArrived())
-                    {
-                        State = ExpeditionState.Working;
-                        agent.ResetPath();
-                    }
-
-                    break;
-                case ExpeditionState.Working when haulDrill != null:
-                    workHours += hours;
-                    if (workHours >= HaulLoadHours)
-                    {
-                        var logistics = MarsColony.Logistics.FarTransportManager.Instance;
-                        haulProduct = haulDrill.Definition.HaulProduct;
-                        haulCargo = logistics != null ? logistics.Load(haulDrill, RoverCargo) : 0f;
-                        logistics?.Claim(haulDrill, false);
-                        haulDrill = null;
-                        DriveHome();
-                    }
-
-                    break;
                 case ExpeditionState.Driving:
                     if (Target == null)
                     {
@@ -195,8 +150,6 @@ namespace MarsColony.Exploration
                     {
                         if (Sample.HasValue) manager.DeliverSample(Sample.Value);
                         Sample = null;
-                        if (haulCargo > 0f) MarsColony.Logistics.FarTransportManager.Instance?.Deliver(haulProduct, haulCargo, DisplayName);
-                        haulCargo = 0f;
                         State = ExpeditionState.Idle;
                     }
 

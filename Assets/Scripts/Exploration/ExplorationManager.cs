@@ -780,19 +780,6 @@ namespace MarsColony.Exploration
                 if (++targets >= 6) break;
             }
 
-            // Akt VI: kursy po urobek do dalekich wiertni.
-            foreach (ModuleRuntime drill in modules.Modules)
-            {
-                if (!MarsColony.Logistics.FarTransportManager.IsDrill(drill)) continue;
-                var logistics = MarsColony.Logistics.FarTransportManager.Instance;
-                float load = logistics != null ? logistics.Buffer(drill) : 0f;
-                if (load < 0.5f) continue;
-                ModuleRuntime target = drill;
-                info.Add($"Kurs po urobek: {drill.Definition.DisplayName} ({TextFormat.Number(load)} {drill.Definition.HaulProduct.Unit})", !OutdoorBanned,
-                    () => { if (!rover.SendHaul(target)) MessageLog.Post("Nie da się tam dojechać.", 4f); });
-                targets++;
-            }
-
             if (targets == 0) info.Text += "\nBrak znalezisk do zbadania – drony muszą przeskanować więcej sektorów.";
             return info;
         }

@@ -476,8 +476,8 @@ namespace MarsColony.EditorTools
         /// <summary>Opis misji 31 (diamenty w górach) – też dla poprawki danych bez uruchamiania całego skryptu.</summary>
         public const string MountainHint =
             "Geolodzy wskazali bogate złoże diamentów na płaskowyżu w górach. Postaw tam wiertnię głębinową (prąd: długi kabel albo " +
-            "panele obok) i wywieź urobek – winda z gór nie sięga bazy. Wybierz sposób: drony w trybie transportu (panel stacji dronów), " +
-            "kursy łazika ekspedycyjnego (panel garażu) albo tory do bazy (kolej wozi wszystko).";
+            "panele obok) i wywieź urobek – winda z gór nie sięga bazy. Wybierz sposób: drony w trybie transportu (panel stacji dronów, " +
+            "mało naraz) albo tory do bazy (kolej – droga i długo się buduje, ale wozi wszystko).";
 
         private static ObjectiveSpec Counter(string key, float amount, string label) =>
             new ObjectiveSpec { type = ObjectiveType.CounterAtLeast, key = key, amount = amount, count = 1, label = label };

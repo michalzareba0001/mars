@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarsColony.Mission.MissionDefinition
   title: Daleki transport
   act: {fileID: 11400000, guid: b39ffafcd84bbb2fcbd77f6d0868c492, type: 2}
-  hint: "Geolodzy wskazali bogate z\u0142o\u017Ce diament\xF3w na p\u0142askowy\u017Cu w g\xF3rach. Postaw tam wiertni\u0119 g\u0142\u0119binow\u0105 (pr\u0105d: d\u0142ugi kabel albo panele obok) i wywie\u017A urobek \u2013 winda z g\xF3r nie si\u0119ga bazy. Wybierz spos\xF3b: drony w trybie transportu (panel stacji dron\xF3w), kursy \u0142azika ekspedycyjnego (panel gara\u017Cu) albo tory do bazy (kolej wozi wszystko)."
+  hint: "Geolodzy wskazali bogate z\u0142o\u017Ce diament\xF3w na p\u0142askowy\u017Cu w g\xF3rach. Postaw tam wiertni\u0119 g\u0142\u0119binow\u0105 (pr\u0105d: d\u0142ugi kabel albo panele obok) i wywie\u017A urobek \u2013 winda z g\xF3r nie si\u0119ga bazy. Wybierz spos\xF3b: drony w trybie transportu (panel stacji dron\xF3w, ma\u0142o naraz) albo tory do bazy (kolej \u2013 droga i d\u0142ugo si\u0119 buduje, ale wozi wszystko)."
   controlsMouse: 
   controlsTouch: 
   objectives:

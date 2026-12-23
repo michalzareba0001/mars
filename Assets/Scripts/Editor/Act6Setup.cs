@@ -8,7 +8,7 @@ using UnityEngine;
 namespace MarsColony.EditorTools
 {
     /// <summary>
-    /// Akt VI · Niespokojna planeta (Docs/Scenariusz.md): daleki transport urobku (drony, łazik, kolej, dworzec),
+    /// Akt VI · Niespokojna planeta (Docs/Scenariusz.md): daleki transport urobku (drony, kolej, dworzec),
     /// trzęsienia ziemi, stacja sejsmiczna, wzmacnianie budynków, zdarzenia dodatkowe (koniunkcja, burza słoneczna, meteoryty).
     /// Menu: Mars Colony → Dane: akt VI (niespokojna planeta). Można uruchomić ponownie.
     /// </summary>
