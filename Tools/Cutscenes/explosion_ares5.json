@@ -1,0 +1,33 @@
+{
+  "id": "explosion_ares5",
+  "asset": "Assets/Data/Cutscenes/ExplosionAres5.asset",
+  "textures": "Assets/Textures/Cutscenes/ExplosionAres5",
+  "audio": "Assets/Audio/Cutscenes/ExplosionAres5",
+  "storyBeat": "Assets/Data/Story/26_Explosion.asset",
+  "referencePanel": "",
+  "references": [
+    "crash_ares2/02_failure",
+    "ares3_landing/01_approach"
+  ],
+  "panels": [
+    {
+      "id": "01_unloading",
+      "narration": "ARES-5 stoi na kosmoporcie. Największy statek w historii, osiem nowych osób i pełne ładownie. Trwa rozładunek.",
+      "useCrew": false,
+      "prompt": "A huge white-and-orange rocket, much bigger than the earlier ships, stands on a large square spaceport platform on the Martian plain, with a slim control tower and a row of cylindrical fuel tanks connected by thick pipes and hoses at the side of the platform. Busy, hopeful scene: small figures of colonists in white spacesuits unload cargo containers with a small rover and a crane, others connect fuel hoses. EVERY person wears a closed round helmet with a dark visor – no bare heads. Pinkish butterscotch sky, NO planets or moons in the sky."
+    },
+    {
+      "id": "02_valve",
+      "narration": "Jeden zawór nie wytrzymuje.",
+      "useCrew": false,
+      "prompt": "Extreme close-up of a thick metal fuel valve and hose coupling at the base of the rocket: a crack splits the metal, a violent jet of white freezing vapor bursts out sideways, a red warning lamp flashes beside it, frost spreading over the pipe. A gloved hand in a spacesuit glove reaches toward the valve from the edge of the frame – no face visible. Ominous, tense mood, speed lines."
+    },
+    {
+      "id": "03_blast",
+      "narration": "Błysk widać nawet z orbity.",
+      "useCrew": false,
+      "sound": "Explosion",
+      "prompt": "The row of cylindrical fuel tanks at the side of the spaceport platform bursts in a gigantic orange-white fireball, a shockwave of red dust rolling outward, cargo containers and debris flying through the air. The big rocket STILL STANDS upright on the platform in the background, untouched, lit orange by the blast – it is NOT flying and NOT falling. Small silhouettes of astronauts in spacesuits with closed helmets run and dive away from the blast in the foreground. Dramatic comic-book explosion with bold motion lines. No gore, no bodies."
+    }
+  ]
+}

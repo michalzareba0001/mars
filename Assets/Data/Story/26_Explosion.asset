@@ -20,7 +20,7 @@ MonoBehaviour:
   signal: fire_started
   decision: {fileID: 0}
   delaySeconds: 0.5
-  cutscene: {fileID: 0}
+  cutscene: {fileID: 11400000, guid: e24595209075cea85b2fb8270ed9e884, type: 2}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}! Widzimy b\u0142ysk na zdj\u0119ciach z orbity \u2013 co si\u0119 dzieje na kosmoporcie?! Zbiornik paliwa\u2026 Bo\u017Ce. Ga\u015Bcie ogie\u0144, zanim przeskoczy na kontener i budynki!"
