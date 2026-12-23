@@ -126,23 +126,63 @@ namespace MarsColony.Logistics
                 ModuleDefinition def = drill.Definition;
                 bool mountain = CountsForMountainMission(drill);
                 float output = def.HaulRate * drill.LevelData.Production * drill.StaffConsumptionFactor * OutputMultiplier * YieldOf(drill) * delta;
+                float room = RoomInBase(def.HaulProduct);
                 if (RailConnected(drill))
                 {
-                    // Kolej wozi wszystko od razu (z dworcem – więcej).
-                    float railed = output * (1f + RailBonus);
-                    railed += TakeFromBuffer(drill, 2f * delta); // tory opróżniają też zaległy urobek
-                    resources.Add(def.HaulProduct, railed);
-                    FarDelivered += railed;
-                    if (mountain) MountainDelivered += railed;
-                    if (mountain && MountainDelivered >= 1f) StoryManager.Instance?.RaiseSignal("far_delivery_first");
+                    // Kolej wozi wszystko od razu (z dworcem – więcej), ale tylko tyle, ile zmieści baza –
+                    // reszta czeka w magazynie wiertni (i dopiero gdy on się zapełni, urobek przepada).
+                    float fresh = output * (1f + RailBonus);
+                    float sent = Mathf.Min(fresh, room);
+                    AddToBuffer(drill, fresh - sent);
+                    sent += TakeFromBuffer(drill, Mathf.Min(2f * delta, room - sent)); // tory opróżniają też zaległy urobek
+                    if (sent > 0f)
+                    {
+                        resources.Add(def.HaulProduct, sent);
+                        FarDelivered += sent;
+                        if (mountain) MountainDelivered += sent;
+                        if (mountain && MountainDelivered >= 1f) StoryManager.Instance?.RaiseSignal("far_delivery_first");
+                    }
+
+                    NoteBaseFull(def.HaulProduct, room);
                     continue;
                 }
 
-                float share = DirectShareOf(drill);
-                resources.Add(def.HaulProduct, output * share);
-                float stock = Buffer(drill);
-                buffers[drill] = Mathf.Min(def.HaulBuffer, stock + output * (1f - share));
+                float lift = Mathf.Min(output * DirectShareOf(drill), room);
+                if (lift > 0f) resources.Add(def.HaulProduct, lift);
+                AddToBuffer(drill, output - lift);
+                NoteBaseFull(def.HaulProduct, room);
             }
+        }
+
+        /// <summary>Ile zasobu zmieści jeszcze magazyn bazy (nieskończoność – bez limitu).</summary>
+        public float RoomInBase(ResourceDefinition product)
+        {
+            if (product == null) return 0f;
+            float capacity = resources.GetCapacity(product);
+            return float.IsPositiveInfinity(capacity) ? float.PositiveInfinity : Mathf.Max(0f, capacity - resources.GetAmount(product));
+        }
+
+        private void AddToBuffer(ModuleRuntime drill, float amount)
+        {
+            if (amount <= 0f) return;
+            buffers[drill] = Mathf.Min(drill.Definition.HaulBuffer, Buffer(drill) + amount);
+        }
+
+        /// <summary>Zasoby, dla których magazyn bazy jest pełny (komunikat raz, aż zrobi się miejsce).</summary>
+        private readonly HashSet<ResourceDefinition> fullInBase = new HashSet<ResourceDefinition>();
+
+        private void NoteBaseFull(ResourceDefinition product, float roomBefore)
+        {
+            bool full = roomBefore < 0.01f;
+            if (!full)
+            {
+                fullInBase.Remove(product);
+                return;
+            }
+
+            if (!fullInBase.Add(product)) return;
+            MessageLog.Post($"Magazyn bazy pełny: {product.DisplayName.ToLowerInvariant()} – urobek czeka w wiertni/kopalni. " +
+                            "Postaw magazyn albo zużywaj więcej (np. kolejny warsztat).", 8f, true);
         }
 
         private float TakeFromBuffer(ModuleRuntime drill, float max)
@@ -163,6 +203,7 @@ namespace MarsColony.Logistics
             foreach (ModuleRuntime drill in modules.Modules)
             {
                 if (!IsDrill(drill) || Buffer(drill) < minLoad || RailConnected(drill)) continue;
+                if (RoomInBase(drill.Definition.HaulProduct) < minLoad) continue; // baza pełna – nie ma po co lecieć
                 claims.TryGetValue(drill, out int claimed);
                 float score = Vector3.Distance(from, drill.transform.position) + claimed * 40f;
                 if (score < bestScore)
@@ -185,7 +226,7 @@ namespace MarsColony.Logistics
         /// <summary>Załadunek urobku (zwraca ile wzięto).</summary>
         public float Load(ModuleRuntime drill, float max)
         {
-            float taken = TakeFromBuffer(drill, max);
+            float taken = TakeFromBuffer(drill, Mathf.Min(max, RoomInBase(drill.Definition.HaulProduct)));
             // Z gór liczy się już przy załadunku (dron wiezie to prosto do bazy).
             if (CountsForMountainMission(drill)) MountainDelivered += taken;
             return taken;
@@ -214,8 +255,11 @@ namespace MarsColony.Logistics
                 Text = (IsMountainDrill(module) ? $"Bogate złoże w górach: wydobycie ×{TextFormat.Number(YieldOf(module))}.\n" : "") + (rail
                     ? $"Tory do bazy: wszystko jedzie koleją{(RailBonus > 0f ? $" (dworzec: +{Mathf.RoundToInt(RailBonus * 100f)}%)" : "")}."
                     : (DirectShareOf(module) > 0f ? $"Winda wiertni dowozi sama {Mathf.RoundToInt(DirectShareOf(module) * 100f)}% urobku. Resztę zabiorą: " : "Z gór winda nie sięga bazy – cały urobek zabiorą: ") + "drony w trybie transportu " +
-                      "(panel stacji dronów, mało naraz) albo kolej (tory do bazy – droga w budowie, ale wozi wszystko)." +
-                      (Buffer(module) >= def.HaulBuffer - 0.01f ? "\nMagazyn wiertni pełny – urobek przepada!" : ""))
+                      "(panel stacji dronów, mało naraz) albo kolej (tory do bazy – droga w budowie, ale wozi wszystko).")
+                       + (Buffer(module) >= def.HaulBuffer - 0.01f ? "\nMagazyn wiertni pełny – urobek przepada!" : "")
+                       + (RoomInBase(def.HaulProduct) < 0.01f
+                           ? $"\nMagazyn bazy pełny ({def.HaulProduct.DisplayName.ToLowerInvariant()}) – urobek czeka tutaj. Postaw magazyn albo zużywaj więcej."
+                           : "")
             };
             if (!Mathf.Approximately(OutputMultiplier, 1f))
                 info.Text += $"\nTryb wierceń: ×{TextFormat.Number(OutputMultiplier)} (decyzja D5).";
