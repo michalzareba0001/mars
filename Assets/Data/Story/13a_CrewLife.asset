@@ -24,9 +24,9 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Lekarze programu przejrzeli wasze wyniki: ma\u0142o ruchu, ma\u0142o snu i coraz gorsze nastroje. Na Marsie mi\u0119\u015Bnie i ko\u015Bci s\u0142abn\u0105 szybciej ni\u017C na Ziemi, a ciasna baza m\u0119czy g\u0142ow\u0119."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: e6572893f2a32b9f185037c0b3737230, type: 3}
     spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Do przylotu ARES-3 macie troch\u0119 czasu \u2013 wykorzystajcie go. Si\u0142ownia i pok\xF3j relaksu to nie luksus, tylko cz\u0119\u015B\u0107 misji. Zdrowa i wypocz\u0119ta za\u0142oga pracuje lepiej."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: b7ba1914459bc997781338b6eda00762, type: 3}
     spokenText: 

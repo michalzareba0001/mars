@@ -24,5 +24,5 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, in\u017Cynierowie z ca\u0142ego \u015Bwiata przys\u0142ali projekty. Wybrali\u015Bmy jeden: kopu\u0142a geodezyjna dwana\u015Bcie na dwana\u015Bcie. Pod ni\u0105 ludzie b\u0119d\u0105 chodzi\u0107 bez skafandr\xF3w, w\u015Br\xF3d ro\u015Blin. To b\u0119dzie pierwsze miasto poza Ziemi\u0105."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 57fb19e13fb3e8f59a1d78541d7d7772, type: 3}
     spokenText: 

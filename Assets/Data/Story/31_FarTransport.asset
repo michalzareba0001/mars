@@ -24,7 +24,7 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
     text: "Eksport dzia\u0142a, a geolodzy maj\u0105 dobr\u0105 i z\u0142\u0105 wiadomo\u015B\u0107. Dobra: na p\u0142askowy\u017Cu w g\xF3rach jest z\u0142o\u017Ce diament\xF3w kilka razy bogatsze ni\u017C to pod baz\u0105. Z\u0142a: to ponad sto pi\u0119\u0107dziesi\u0105t metr\xF3w st\u0105d i winda wiertni tam nie si\u0119gnie."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 966edef9bde6fce14873512276749ef4, type: 3}
     spokenText: 
   - speaker: {fileID: 11400000, guid: 75e128f946e59470bbc287c6b29e9366, type: 2}
     text: "Mamy trzy wyj\u015Bcia. Drony \u2013 nosz\u0105 ma\u0142o, ale lataj\u0105 same. \u0141azik \u2013 zabierze wi\u0119cej, tylko trzeba go wysy\u0142a\u0107. Albo kolej: droga w budowie, ale potem wozi wszystko sama. Wybierzcie, co wam pasuje."

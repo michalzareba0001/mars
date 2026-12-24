@@ -24,5 +24,5 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Kopu\u0142a stoi \u2013 zdj\u0119cia obieg\u0142y ca\u0142y \u015Bwiat. Teraz domy. Nie modu\u0142y, nie kajuty \u2013 domy, z oknami na ogr\xF3dek. Pierwsze rodziny ju\u017C si\u0119 pakuj\u0105."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 9a8825c9c6228c8eb8aad461a3020db8, type: 3}
     spokenText: 

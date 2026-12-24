@@ -15,19 +15,19 @@ MonoBehaviour:
   panels:
   - id: 01_descent
     image: {fileID: 2800000, guid: d1c74cf239b03ffe7bfc294eae648b06, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: d0b48984317a34da49647f8f2a8f6fe7, type: 3}
     subtitle: "Miesi\u0105c p\xF3\u017Aniej. ARES-2 schodzi do l\u0105dowania. Na pok\u0142adzie troje ludzi i zapasy, na kt\xF3re czeka\u0142a ca\u0142a kolonia."
     playSound: 0
     sound: 10
   - id: 02_failure
     image: {fileID: 2800000, guid: 47af09c66ebc84b1f8451d96900ccfbc, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 2541cb4f9ee4774459366f60188bc0fc, type: 3}
     subtitle: "Ostatnie sekundy. Co\u015B zawodzi. Silnik ga\u015Bnie za wcze\u015Bnie."
     playSound: 1
     sound: 10
   - id: 03_wreck
     image: {fileID: 2800000, guid: 850c4502f482e1d7f8c7a8e9f5b1b53b, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 6bb360bd93628f5289703a09d7d61ca3, type: 3}
     subtitle: "Na r\xF3wninie zostaje dymi\u0105cy wrak. Od tej chwili kolonia mo\u017Ce liczy\u0107 tylko na siebie."
     playSound: 0
     sound: 10

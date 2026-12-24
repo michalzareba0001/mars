@@ -15,19 +15,19 @@ MonoBehaviour:
   panels:
   - id: 01_tremor
     image: {fileID: 2800000, guid: 47d8514bfc5a355018052138de6e61f1, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 8d085200c41f640c08368cb410ba814f, type: 3}
     subtitle: "Nikt nie wie, kiedy uderzy. Najpierw dr\u017Cy kubek na stole."
     playSound: 0
     sound: 10
   - id: 02_shake
     image: {fileID: 2800000, guid: 656b0770aa6159f918dc41e80e37d962, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: a16d718d5c09c2f238220f72f95c1861, type: 3}
     subtitle: "Potem ca\u0142a baza."
     playSound: 1
     sound: 9
   - id: 03_silence
     image: {fileID: 2800000, guid: 363bdd4a411cac399a86c9bb90e03567, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 3566040762a71ab3ba1a1ed95b224558, type: 3}
     subtitle: "Po minucie zapada cisza. Mars si\u0119 obudzi\u0142."
     playSound: 0
     sound: 10

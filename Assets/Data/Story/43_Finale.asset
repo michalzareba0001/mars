@@ -24,9 +24,9 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Zosta\u0142o ostatnie zadanie programu ARES: kolonia, kt\xF3ra nie potrzebuje Ziemi do przetrwania. Pe\u0142ne magazyny, plus na ka\u017Cdym zasobie przez miesi\u0105c, domy pod kopu\u0142\u0105 i pieni\u0105dze na koncie."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: dca55956077e95e8fac8aabf37e8df9b, type: 3}
     spokenText: 
   - speaker: {fileID: 11400000, guid: 5a66d0d3931e4c95cbb38bca5bee670f, type: 2}
     text: "A ja dodam od siebie: pierwszy raz od lat bud\u017Cet programu jest na plusie. Dzi\u0119ki wam."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 888206ca8909be23b832cf44cb70e9dd, type: 3}
     spokenText: 

@@ -20,6 +20,7 @@ MonoBehaviour:
   signal: 
   decision: {fileID: 0}
   delaySeconds: 2
+  cutscene: {fileID: 0}
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}, ARES-3 jest ju\u017C w drodze \u2013 Sara, Piotr i Maria licz\u0105 dni do l\u0105dowania. Przy kilkunastu osobach rakieta przestaje wystarcza\u0107 jako serce bazy. In\u017Cynierowie przys\u0142ali projekt centrum kolonii."

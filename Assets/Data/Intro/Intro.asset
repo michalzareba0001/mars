@@ -15,49 +15,49 @@ MonoBehaviour:
   panels:
   - id: 01_earth
     image: {fileID: 2800000, guid: 1f7dee9116120567f8002f1bead9da87, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 2beb556f41a9516c487996656765c027, type: 3}
     subtitle: "Rok dwa tysi\u0105ce trzydziesty pi\u0105ty. Ludzko\u015B\u0107 od dekad patrzy\u0142a w czerwone niebo. Teraz w ko\u0144cu wyrusza dalej ni\u017C kiedykolwiek."
     playSound: 0
     sound: 10
   - id: 02_crew
     image: {fileID: 2800000, guid: 51c93971facef30ef9e78e1c12bccb5d, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: ba6d7f92bbc285343a64799514418394, type: 3}
     subtitle: "Czworo ochotnik\xF3w. In\u017Cynierowie Ewa Kowalska i Adam Nowicki. Botanik Marek Zieli\u0144ski. Lekarka Lena Fischer."
     playSound: 0
     sound: 10
   - id: 03_launch
     image: {fileID: 2800000, guid: 7b6944e544351014db7c993cc29ff40f, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 341ddeed1d3025c56a6f11fb95762063, type: 3}
     subtitle: "Misja ARES-1. Ich zadanie: zbudowa\u0107 pierwsz\u0105 sta\u0142\u0105 baz\u0119 na Marsie."
     playSound: 0
     sound: 10
   - id: 04_space
     image: {fileID: 2800000, guid: cb834ca83d1c411c3a25dbcc14454b34, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 31fc5d68398155a49b173ca7759eedf5, type: 3}
     subtitle: "Siedem miesi\u0119cy w ciasnym statku. Ziemia z ka\u017Cdym dniem maleje, a\u017C zostaje z niej b\u0142\u0119kitna gwiazda."
     playSound: 0
     sound: 10
   - id: 05_window
     image: {fileID: 2800000, guid: 3558e18eadbd36f8f9eab69af21fc984, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 8e81b577017082595b0e504f37b393c5, type: 3}
     subtitle: "Zapas\xF3w maj\u0105 na kilka tygodni. Reszt\u0119 \u2013 tlen, wod\u0119 i jedzenie \u2013 musz\u0105 zdoby\u0107 na miejscu."
     playSound: 0
     sound: 10
   - id: 06_followers
     image: {fileID: 2800000, guid: 271d4b4553d6895cf8837713742adce9, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 444fa03f2bd7fc62693361df4ad61686, type: 3}
     subtitle: "A za nimi ju\u017C lec\u0105 nast\u0119pni \u015Bmia\u0142kowie. Statek ARES-2 z trojgiem astronaut\xF3w jest w drodze."
     playSound: 0
     sound: 10
   - id: 07_landing
     image: {fileID: 2800000, guid: dafc00c6dd6f7fa6c8a0ec2e88352e11, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 83c1d6ccaeac2119d93d6dddec989beb, type: 3}
     subtitle: "L\u0105dowanie. Siedem minut, w kt\xF3rych nikt na Ziemi nie mo\u017Ce im pom\xF3c."
     playSound: 0
     sound: 10
   - id: 08_arrival
     image: {fileID: 2800000, guid: ebb85fb730bd16ea9aa3d6c3fb0501f3, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: dfec19a1fd213dd138062f67a2067740, type: 3}
     subtitle: "Tu, na pustej czerwonej r\xF3wninie, zaczyna si\u0119 kolonia. M\xF3wi Kontrola Misji. ARES-1 \u2013 powodzenia."
     playSound: 0
     sound: 10

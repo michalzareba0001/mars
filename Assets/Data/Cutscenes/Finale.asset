@@ -15,25 +15,25 @@ MonoBehaviour:
   panels:
   - id: 01_memory
     image: {fileID: 2800000, guid: cb6b368a3522e266da01ab3798ad2a1a, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 5bc0c2331cff65ce4b63e0bd1b9480f0, type: 3}
     subtitle: "Sol pierwszy: czworo ludzi i jedna rakieta na pustej r\xF3wninie."
     playSound: 0
     sound: 10
   - id: 02_dome
     image: {fileID: 2800000, guid: 75e41c4162acae30e8d8670ab9d77b71, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 145a21c55f1f1e70baed2fda5af4af0e, type: 3}
     subtitle: "Dzi\u015B stoi tu kopu\u0142a, domy z oknami na ogr\xF3dek i szklarnie pe\u0142ne zieleni."
     playSound: 0
     sound: 10
   - id: 03_children
     image: {fileID: 2800000, guid: cca3a19033a74fc5e969af84ff16d04e, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 656cb092bd4fd612b97775a139492e82, type: 3}
     subtitle: "Dorastaj\u0105 tu dzieci, dla kt\xF3rych Ziemia to tylko jasna gwiazda."
     playSound: 0
     sound: 10
   - id: 04_horizon
     image: {fileID: 2800000, guid: 8ebe91c3abb23c3cab9131f5ef98e90d, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: faedcaf5da239211cb07760bfac2d1c8, type: 3}
     subtitle: "Program ARES dobiega ko\u0144ca. Historia Marsjan dopiero si\u0119 zaczyna."
     playSound: 0
     sound: 10

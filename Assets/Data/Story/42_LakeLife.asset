@@ -24,9 +24,9 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Jest woda. Ciek\u0142a, s\u0142ona, ciep\u0142a od ska\u0142. I jest w niej\u2026 \u017Cycie. \u017Bywe mikroorganizmy, nie skamienia\u0142o\u015Bci. Mars nie umar\u0142 \u2013 po prostu schowa\u0142 si\u0119 pod ziemi\u0105."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 04e41e3522c19c03da99dd9578956a08, type: 3}
     spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Trzeci \u015Blad \u017Cycia, i tym razem \u017Cywy. Nora, {us} \u2013 zmienili\u015Bcie spos\xF3b, w jaki ludzko\u015B\u0107 patrzy na wszech\u015Bwiat."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 6a97a65908b291ea984a53162a70c8bf, type: 3}
     spokenText: 

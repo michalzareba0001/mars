@@ -24,9 +24,9 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "{us}\u2026 a w\u0142a\u015Bciwie: Marsjanie. Od dzi\u015B jeste\u015Bcie samowystarczaln\u0105 koloni\u0105. Program ARES ko\u0144czy swoj\u0105 misj\u0119 \u2013 zaczyna si\u0119 wasza historia."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: affd8b32677b32eafb8445340c70aa50, type: 3}
     spokenText: 
   - speaker: {fileID: 11400000, guid: bf48745d5710616ac8ab875e2a09b787, type: 2}
     text: "Kiedy patrz\u0119 na map\u0119, widz\u0119 kopu\u0142\u0119, domy, dzieci, kt\xF3re nazywaj\u0105 Marsa domem. Pami\u0119tam dzie\u0144, w kt\xF3rym czworo ludzi wyl\u0105dowa\u0142o tam z jedn\u0105 rakiet\u0105. Jestem z was dumna. Kontrola Misji, bez odbioru."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 2c7ac5c5b8c016fbdbdd485bc4e645be, type: 3}
     spokenText: 

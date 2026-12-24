@@ -24,5 +24,5 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: 782da0c22a3fee509bd7f27af740eb4f, type: 2}
     text: "Radar penetracyjny pokazuje co\u015B, na co czeka\u0142am ca\u0142e \u017Cycie: l\xF3d g\u0142\u0119boko pod kopu\u0142\u0105. Du\u017Co lodu. A gdzie l\xF3d styka si\u0119 z ciep\u0142em z wn\u0119trza planety, mo\u017Ce by\u0107 woda w stanie ciek\u0142ym."
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 235f757ba16034e0e9a54d43fa94e70b, type: 3}
     spokenText: 

@@ -15,19 +15,19 @@ MonoBehaviour:
   panels:
   - id: 01_unloading
     image: {fileID: 2800000, guid: 9b430a3afb9768ce9aea772757238b1a, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: cfca62cd62bd910078e15fedaa8a9a8e, type: 3}
     subtitle: "ARES-5 stoi na kosmoporcie. Najwi\u0119kszy statek w historii, osiem nowych os\xF3b i pe\u0142ne \u0142adownie. Trwa roz\u0142adunek."
     playSound: 0
     sound: 10
   - id: 02_valve
     image: {fileID: 2800000, guid: 70fdf130a551b8cd48ce04313cf5b037, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: f08b10102e39f0fc2a9ac79bf5aa53c1, type: 3}
     subtitle: "Jeden zaw\xF3r nie wytrzymuje."
     playSound: 0
     sound: 10
   - id: 03_blast
     image: {fileID: 2800000, guid: 241511e8f14a4ba018b428e159afe573, type: 3}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 618a8f01869bbd3a88122bff37b046e4, type: 3}
     subtitle: "B\u0142ysk wida\u0107 nawet z orbity."
     playSound: 1
     sound: 10

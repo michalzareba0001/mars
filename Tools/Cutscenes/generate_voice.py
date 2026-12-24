@@ -64,9 +64,18 @@ def record(cfg_file, only, key):
         mp3 = os.path.join(out_dir, pid + ".mp3")
         with open(mp3, "wb") as out:
             out.write(audio)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3,
-                        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ac", "1", "-ar", "44100",
-                        "-c:a", "libvorbis", "-q:a", "4", ogg], check=True)
+        encode(mp3, ogg)
+
+
+def encode(mp3, ogg):
+    """MP3 → .ogg dla Unity. Dwa przebiegi (najpierw WAV): przy kodowaniu od razu z loudnorm plik .ogg podaje
+    złą długość i Unity ostrzega „source file was truncated”."""
+    wav = os.path.splitext(mp3)[0] + ".wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3,
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100", "-ac", "1", wav], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav,
+                    "-c:a", "libvorbis", "-q:a", "4", ogg], check=True)
+    os.remove(wav)
 
 
 def main():
