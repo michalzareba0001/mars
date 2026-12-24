@@ -17,7 +17,7 @@ namespace MarsColony.UI
     ///    w tle powoli obraca się mapa, a lądowanie czeka na „Nowa gra”;
     ///  - menu pauzy (Esc albo przycisk „Menu”): Wróć / Zapisz / Wczytaj / Ustawienia / Menu główne / Wyjdź;
     ///  - lista slotów (zapis i wczytanie), ustawienia, okno „Na pewno?” i ekran „Wczytywanie…”;
-    ///  - intro (IntroPlayer na tym samym obiekcie): samo przed pierwszą „Nową grą”, potem przyciskiem „Intro”.
+    ///  - intro (IntroPlayer na tym samym obiekcie): przed każdą „Nową grą”, a także przyciskiem „Intro”.
     /// Gdy menu jest otwarte, czas gry stoi, a kamera i klawisze gry nie reagują.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -246,12 +246,11 @@ namespace MarsColony.UI
             if (latest != null) StartCoroutine(LoadAfterFrame(latest.slot));
         }
 
-        /// <summary>„Nowa gra”: za pierwszym razem najpierw intro, potem lądowanie.</summary>
+        /// <summary>„Nowa gra”: zawsze najpierw intro (jak każda wstawka: spacja / klik – dalej, „Pomiń” – koniec), potem lądowanie.</summary>
         private void StartNewGame()
         {
-            if (intro != null && intro.HasIntro && !GameSettings.IntroSeen)
+            if (intro != null && intro.HasIntro)
             {
-                GameSettings.IntroSeen = true;
                 Hide(mainMenu);
                 intro.Play(BeginNewGame);
             }

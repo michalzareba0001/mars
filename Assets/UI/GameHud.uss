@@ -658,11 +658,12 @@ Button:disabled {
 }
 
 /* ---------- Pasek akcji ---------- */
+/* Od lewej krawędzi do przycisków w prawym dolnym rogu („Załoga”, „Zadania”, „Budowa” – razem ok. 560 px) */
 .action-bar {
     position: absolute;
     bottom: 12px;
-    left: 420px;
-    right: 230px;
+    left: 12px;
+    right: 580px;
     min-height: 88px;
     flex-direction: row;
     align-items: center;
@@ -689,8 +690,8 @@ Button:disabled {
 .hover-info {
     position: absolute;
     bottom: 24px;
-    left: 420px;
-    right: 230px;
+    left: 12px;
+    right: 580px;
     padding: 10px 16px;
     background-color: rgba(18, 15, 19, 0.75);
     border-radius: 10px;
