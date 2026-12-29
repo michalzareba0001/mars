@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Mars Colony</title>
+<meta name="claude:search" content="Strona gry Mars Colony, symulatora przetrwania i budowy pierwszej kolonii na Marsie. Można obejrzeć komiksowe intro z lektorem, poznać budynki, zagrożenia, załogę i fabułę oraz pobrać wersję testową na Windowsa i Linuksa. Komiksowe kadry w kolorach rdzy, turkusu i kremu. Landing page gry, colony sim.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mars Colony: symulator przetrwania i budowy pierwszej kolonii na Marsie. Czworo ludzi, zapasy na 45 soli i planeta, na której wszystko trzeba zdobyć samemu.">
+<meta name="theme-color" content="#0b1f20">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Mars Colony">
+<meta property="og:description" content="Symulator przetrwania i budowy pierwszej kolonii na Marsie.">
+<meta property="og:url" content="https://mars.michalzareba.pl/">
+<meta property="og:image" content="https://mars.michalzareba.pl/img/og.jpg">
+<link rel="canonical" href="https://mars.michalzareba.pl/">
+<link rel="icon" href="img/b-Dome.webp" type="image/webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#start">Mars Colony</a>
+  <nav aria-label="Główna">
+    <a href="#gra">Rozgrywka</a>
+    <a href="#zaloga">Załoga</a>
+    <a href="#fabula">Fabuła</a>
+    <a href="#pobierz">Pobierz</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="start">
+  <img src="img/hero.webp" srcset="img/hero.webp 1280w, img/hero-2560.webp 2560w" sizes="(max-width:820px) 140vw, 100vw" width="2560" height="1429" alt="Czworo astronautów stoi przy rakiecie i patrzy na słońce wschodzące nad pustą marsjańską równiną" fetchpriority="high">
+  <div>
+    <h1>Mars Colony</h1>
+    <p>Jesteście pierwszą załogą na Marsie. Zbudujcie bazę, zanim skończą się zapasy, a potem zamieńcie ją w miasto pod szklanymi kopułami.</p>
+    <span class="acts"><a class="btn" href="#pobierz">Pobierz wersję testową</a><a class="btn alt" href="#intro" id="heroPlay">Obejrzyj intro</a></span>
+  </div>
+</section>
+
+<section class="band" id="intro">
+  <div class="in">
+    <div class="head"><h2>Rok 2035, start misji ARES-1</h2><p>Tak zaczyna się każda nowa gra. Włącz dźwięk, intro trwa niecałą minutę.</p></div>
+    <div class="comic">
+      <img id="pImg" src="img/intro-1.webp" width="1280" height="720" alt="" loading="lazy">
+      <div class="side">
+        <p id="pTxt" aria-live="polite">Rok dwa tysiące trzydziesty piąty. Ludzkość od dekad patrzyła w czerwone niebo. Teraz w końcu wyrusza dalej niż kiedykolwiek.</p>
+        <div>
+          <p><small id="pNo">Kadr 1 z 8</small></p>
+          <div class="ctl"><button class="btn alt" id="pPlay">Odtwórz z lektorem</button><button class="btn" id="pPrev">Wstecz</button><button class="btn" id="pNext">Dalej</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="gra">
+  <div class="in">
+    <div class="head"><h2>Zapasów macie na 45 soli. Resztę zrobicie sami.</h2><p>Sol to marsjański dzień. W trzydziestym ma przylecieć ARES-2 z trojgiem ludzi, więc baza musi być gotowa także dla nich. Tlen, wodę, jedzenie i prąd trzeba produkować na miejscu.</p></div>
+    <div class="sols">
+      <div class="sol"><span>Tlen, jeśli w rakiecie zabraknie prądu</span><div class="track" style="--n:23"><i></i><b>23 sole</b></div></div>
+      <div class="sol far"><span>Planowany przylot ARES-2</span><div class="track" style="--n:30"><i></i><b>sol 30</b></div></div>
+      <div class="sol"><span>Zapasy z kapsuł, gdy rakieta ma prąd</span><div class="track" style="--n:45"><i></i><b>45 soli</b></div></div>
+    </div>
+    <p class="note">Wszystko się zazębia: z lodu jest woda, z wody tlen i plony, a każda z tych instalacji potrzebuje energii. Czas możesz zatrzymać albo przyspieszyć trzykrotnie.</p>
+  </div>
+</section>
+
+<section class="band" id="budynki">
+  <div class="in">
+    <div class="head"><h2>Od paneli przy rakiecie do miasta pod kopułą</h2><p>W grze jest około 50 budynków. Łączysz je kablami, rurami i torami, obsadzasz ludźmi i ulepszasz. Oto dwanaście z nich.</p></div>
+    <ul class="build" id="build"></ul>
+  </div>
+</section>
+
+<section class="quake">
+  <img src="img/quake.webp" srcset="img/quake.webp 1280w, img/quake-2560.webp 2560w" sizes="(max-width:560px) 130vw, 100vw" width="2560" height="1429" loading="lazy" alt="Trzęsienie ziemi: grunt pęka obok modułów bazy, a dwoje astronautów trzyma się barierki">
+  <div class="band"><div class="in">
+    <div class="head"><h2>Nie ma tu wrogów. Wystarczy planeta.</h2></div>
+    <dl class="dang">
+      <div><dt>Burza piaskowa</dt><dd>Przez kilka soli panele nie dają prądu i nikt nie wychodzi na zewnątrz. Zostają baterie i wiatraki.</dd></div>
+      <div><dt>Cyklon</dt><dd>Przychodzi co kilka miesięcy. Psuje budynki, rozrywa kable i rury, a panele zasypuje pyłem.</dd></div>
+      <div><dt>Trzęsienie ziemi</dt><dd>Im więcej wiercisz, tym częściej drży grunt. Stacja sejsmiczna daje kilka godzin na ukrycie ludzi.</dd></div>
+      <div><dt>Awarie i choroby</dt><dd>Zmęczeni ludzie częściej ulegają wypadkom. Bez ambulatorium poważna choroba może zabić.</dd></div>
+    </dl>
+  </div></div>
+</section>
+
+<section class="band" id="decyzja">
+  <div class="in dec">
+    <img src="img/welcome.webp" width="1920" height="1072" loading="lazy" alt="Astronauci witają przybyszów wysiadających ze statku, nad nimi dźwig opuszcza kontener">
+    <div>
+      <h2>Miliarder chce przylecieć. Hotel jest pełny.</h2>
+      <p>Płaci podwójnie, ale to wy musicie go wyżywić. W fabule jest pięć takich decyzji i każda ma swoje skutki.</p>
+      <div class="pick"><button class="btn" id="dA" aria-pressed="false">Przyjąć go mimo to</button><button class="btn" id="dB" aria-pressed="false">Odmówić</button></div>
+      <p id="out" aria-live="polite">Wybierz, a zobaczysz skutek.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="zaloga">
+  <div class="in">
+    <div class="head"><h2>Każdy ma imię, zawód i charakter</h2><p>Pedant źle znosi brak prysznica, a dusza towarzystwa samotne wieczory. Gdy morale spada, praca idzie wolniej. Śmierć jest ostateczna.</p></div>
+    <ul class="four">
+      <li><img src="img/ewa.webp" width="512" height="512" loading="lazy" alt="Portret Ewy Kowalskiej"><h3>Ewa Kowalska</h3><p>Inżynier. Szybciej buduje i naprawia.</p></li>
+      <li><img src="img/adam.webp" width="512" height="512" loading="lazy" alt="Portret Adama Nowickiego"><h3>Adam Nowicki</h3><p>Inżynier. Druga para rąk na każdej budowie.</p></li>
+      <li><img src="img/marek.webp" width="512" height="512" loading="lazy" alt="Portret Marka Zielińskiego"><h3>Marek Zieliński</h3><p>Botanik. Zbiera większe plony w szklarni.</p></li>
+      <li><img src="img/lena.webp" width="512" height="512" loading="lazy" alt="Portret Leny Fischer"><h3>Lena Fischer</h3><p>Lekarka. Szybciej stawia chorych na nogi.</p></li>
+    </ul>
+    <div class="rest" id="rest" aria-hidden="true"></div>
+    <p>Kolejni przylatują statkami z Ziemi. Z czasem na Marsie rodzą się też dzieci: chodzą do szkoły, dorastają i zaczynają pracę w kolonii.</p>
+  </div>
+</section>
+
+<section class="band" id="fabula">
+  <div class="head"><div class="in" style="width:100%"><div class="headrow"><h2>Siedem aktów, ponad 40 misji</h2><div class="arrows"><button class="btn" id="aPrev">Wstecz</button><button class="btn" id="aNext">Dalej</button></div></div><p style="margin-top:16px">Oto kilka przystanków po drodze. Po finale możesz grać dalej, bez końca.</p></div></div>
+  <ol class="strip" id="strip" tabindex="0" aria-label="Akty fabuły"></ol>
+</section>
+
+<section class="end">
+  <img src="img/dome.webp" srcset="img/dome.webp 1280w, img/dome-2560.webp 2560w" sizes="(max-width:560px) 130vw, 100vw" width="2560" height="1429" loading="lazy" alt="Rozbudowana kolonia: szklana kopuła z zielenią, szklarnie, panele słoneczne i rakieta na lądowisku">
+</section>
+
+<section class="band" id="pobierz">
+  <div class="in">
+    <div class="head"><h2>Pobierz wersję testową</h2><p>Gra jest w fazie testów, więc możesz trafić na błędy. <a href="#zgloszenia">Daj nam o nich znać</a>. Instalacja nie jest potrzebna: rozpakowujesz i grasz. Całość jest po polsku, z lektorem.</p></div>
+    <ul class="plat" id="plat"></ul>
+    <p class="note">Wersja na Androida jest w przygotowaniu, a wersja w przeglądarce powstanie później.</p>
+  </div>
+</section>
+
+<section class="band" id="zgloszenia">
+  <div class="in report">
+    <div>
+      <h2>Coś nie działa? Napisz.</h2>
+      <p>Zgłoś błąd albo podziel się pomysłem. Najbardziej pomaga krótki opis: co się stało i co robisz, żeby to powtórzyć.</p>
+    </div>
+    <form id="report" novalidate>
+      <fieldset>
+        <legend>Czego dotyczy zgłoszenie?</legend>
+        <label><input type="radio" name="typ" id="typBlad" value="Błąd" checked><span>Błąd</span></label>
+        <label><input type="radio" name="typ" id="typPomysl" value="Pomysł"><span>Pomysł</span></label>
+        <label><input type="radio" name="typ" id="typInne" value="Inne"><span>Inne</span></label>
+      </fieldset>
+      <label for="rOpis">Opis</label>
+      <textarea id="rOpis" name="opis" rows="6" maxlength="4000" required aria-describedby="rErr" placeholder="Np. po wczytaniu gry łazik stoi przy garażu i nie rusza do złoża."></textarea>
+      <div class="two">
+        <div><label for="rMiejsce">Moment gry <small>(opcjonalnie)</small></label><input id="rMiejsce" name="miejsce" maxlength="200" placeholder="Np. sol 18, misja „Kuchnia”"></div>
+        <div><label for="rSystem">System</label><select id="rSystem" name="system"><option>Windows</option><option>Linux</option></select></div>
+      </div>
+      <label for="rEmail">E-mail <small>(opcjonalnie)</small></label>
+      <input id="rEmail" name="email" type="email" maxlength="200" autocomplete="email" aria-describedby="rInfo">
+      <small id="rInfo">Adres posłuży tylko do tego, żeby dopytać o to zgłoszenie.</small>
+      <div class="hp" aria-hidden="true"><label for="rWww">Zostaw puste</label><input id="rWww" name="www" tabindex="-1" autocomplete="off"></div>
+      <p id="rErr" class="err" role="alert"></p>
+      <button class="btn" id="rSend">Wyślij zgłoszenie</button>
+    </form>
+    <div class="thanks" id="rDone" tabindex="-1" hidden>
+      <h3>Dziękujemy, zgłoszenie dotarło</h3>
+      <p>Jeśli zauważysz coś jeszcze, wyślij kolejne.</p>
+      <button class="btn" id="rAgain">Napisz kolejne</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="in"><a class="logo" href="#start">Mars Colony</a><span>Symulator przetrwania i budowy kolonii</span></div></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
