@@ -32,6 +32,8 @@
                     </ui:Button>
                 </ui:VisualElement>
                 <ui:Label name="menu-error" class="menu-error hidden" />
+                <!-- Podpis wymagany przez ElevenLabs (darmowy plan) – nie usuwać, dopóki w grze są te nagrania -->
+                <ui:Label text="Głos lektora: elevenlabs.io" class="main-menu__credit" />
                 <ui:Label text="Prototyp · Unity 6" class="main-menu__version" />
             </ui:VisualElement>
         </ui:VisualElement>

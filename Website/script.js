@@ -4,12 +4,12 @@ const DOWNLOADS = [
   {
     name: 'Windows', file: 'pliki/MarsColony-Windows.zip', size: '98 MB', type: 'ZIP',
     steps: ['Rozpakuj cały plik ZIP do dowolnego folderu.', 'Uruchom <b>MarsColony.exe</b>.', 'Gdy Windows ostrzeże przed nieznaną aplikacją, wybierz „Więcej informacji”, a potem „Uruchom mimo to”. Gra nie ma jeszcze podpisu cyfrowego.'],
-    sha: 'f538609f15ec4762855a44e66afc7edbc40e928e80dbbd77509b9035fbd5bfe5',
+    sha: '392ca7c5f68f43672f9f8b94a9cce4a94af67a29be06036d72e5f8abb55c5d32',
   },
   {
     name: 'Linux', file: 'pliki/MarsColony-Linux.tar.gz', size: '107 MB', type: 'TAR.GZ',
     steps: ['Rozpakuj archiwum do dowolnego folderu.', 'Uruchom <b>MarsColony.x86_64</b>.', 'Jeśli plik się nie otwiera, zaznacz w jego właściwościach, że można go uruchamiać jako program.'],
-    sha: '4e0a29422ba50aabcb3544ce2d1497cfe21584dae8492212f4a1c3518114dd38',
+    sha: '3712f0c8cce2129fce53da9c6d79a541fba1e60966e8da27de88e5de7d777c09',
   },
 ];
 

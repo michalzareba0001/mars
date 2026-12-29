@@ -57,6 +57,10 @@ Napisz przez [formularz na stronie](https://mars.michalzareba.pl/#zgloszenia) al
 
 Poprawki w kodzie są mile widziane jako pull requesty. Przy większej zmianie najpierw załóż zgłoszenie, żeby ją omówić.
 
+## Głos lektora
+
+Głos lektora: [elevenlabs.io](https://elevenlabs.io)
+
 ## Licencja
 
-Kod gry i strony jest na licencji [MIT](LICENSE). Nagrania lektora (ElevenLabs) i materiały innych autorów mają własne warunki, opisane w [NOTICE.md](NOTICE.md).
+Kod gry i strony jest na licencji [MIT](LICENSE). Nagrania lektora można wykorzystywać tylko niekomercyjnie. Te i inne wyjątki są opisane w [NOTICE.md](NOTICE.md).

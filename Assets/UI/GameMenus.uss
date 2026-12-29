@@ -52,8 +52,14 @@
     align-items: stretch;
 }
 
+.main-menu__credit {
+    margin-top: 32px;
+    font-size: 18px;
+    color: var(--text-dim);
+}
+
 .main-menu__version {
-    margin-top: 40px;
+    margin-top: 6px;
     font-size: 15px;
     color: rgba(170, 165, 160, 0.6);
 }
