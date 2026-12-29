@@ -1,6 +1,6 @@
 # Mars Colony
 
-![Czworo astronautów stoi przy rakiecie i patrzy na słońce nad marsjańską równiną](Website/img/og.jpg)
+![Czworo astronautów stoi przy rakiecie i patrzy na słońce nad marsjańską równiną](Docs/okladka.jpg)
 
 Symulator przetrwania i budowy pierwszej kolonii na Marsie. Prowadzisz czworo ludzi z zapasami na 45 soli (marsjańskich dni). Tlen, wodę, jedzenie i prąd musisz produkować na miejscu, a potem zamienić bazę przy rakiecie w miasto pod szklaną kopułą.
 
@@ -49,7 +49,6 @@ Gotową grę zbudujesz z menu **Mars Colony → Build**. Wynik trafi do katalogu
 | `Assets/Data/` | budynki, zasoby, misje i zdarzenia; tu zmienisz balans bez pisania kodu |
 | `Docs/` | projekt gry i scenariusz (spojlery) |
 | `Tools/` | skrypty do generowania obrazów i nagrań |
-| `Website/` | strona gry |
 
 ## Błędy i pomysły
 
@@ -63,4 +62,4 @@ Głos lektora: [elevenlabs.io](https://elevenlabs.io)
 
 ## Licencja
 
-Kod gry i strony jest na licencji [MIT](LICENSE). Nagrania lektora można wykorzystywać tylko niekomercyjnie. Te i inne wyjątki są opisane w [NOTICE.md](NOTICE.md).
+Kod gry jest na licencji [MIT](LICENSE). Nagrania lektora można wykorzystywać tylko niekomercyjnie. Te i inne wyjątki są opisane w [NOTICE.md](NOTICE.md).

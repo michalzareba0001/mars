@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 /Tools/Portraits/out/
 __pycache__/
+
+# Strona WWW (mars.michalzareba.pl) – tylko lokalnie i na serwerze
+/Website/
