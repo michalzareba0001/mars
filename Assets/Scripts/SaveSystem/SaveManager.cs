@@ -122,6 +122,7 @@ namespace MarsColony.SaveSystem
             try
             {
                 Restore(game);
+                if (!game.farDeposits) AddFarDeposits(game);
             }
             catch (Exception e)
             {
@@ -138,6 +139,18 @@ namespace MarsColony.SaveSystem
             clock.SetNormalSpeed();
             MessageLog.Post($"Wczytano: {SaveStorage.SlotTitle(slot)} – {clock.FormatTime()}.", 5f);
             Restored?.Invoke();
+        }
+
+        /// <summary>Starszy zapis miał złoża tylko przy lądowaniu – dokładamy dalekie, omijając budynki, kable, rury i tory.</summary>
+        private void AddFarDeposits(SaveGame game)
+        {
+            var linkCells = new HashSet<Vector2Int>();
+            foreach (LinkSave link in game.links)
+            {
+                for (int c = 0; c + 1 < link.cells.Count; c += 2) linkCells.Add(new Vector2Int(link.cells[c], link.cells[c + 1]));
+            }
+
+            rovers.SpawnFarDeposits(linkCells);
         }
 
         // ---------- Autozapis ----------
@@ -362,6 +375,7 @@ namespace MarsColony.SaveSystem
             }
 
             rovers.CaptureDeposits(game.deposits);
+            game.farDeposits = true;
 
             // Ciała niesione na cmentarz zapisujemy przy niosącym (jako leżące w tym miejscu).
             var carriedBodies = new HashSet<Astronaut>();

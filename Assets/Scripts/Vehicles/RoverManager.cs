@@ -11,7 +11,8 @@ namespace MarsColony.Vehicles
 {
     /// <summary>
     /// Łaziki i złoża rudy:
-    ///  - po wylądowaniu rakiety rozmieszcza złoża rudy na powierzchni (losowo, ale zawsze tak samo dla ziarna),
+    ///  - po wylądowaniu rakiety rozmieszcza złoża rudy na powierzchni (losowo, ale zawsze tak samo dla ziarna):
+    ///    gęsto w okolicy lądowania i rzadziej na całej reszcie mapy (daleki kurs trwa dłużej),
     ///  - limit łazików = suma „roverCapacity” zbudowanych budynków (warsztat 3, garaż +2),
     ///  - budowa łazika: gracz zleca ją w panelu warsztatu (płaci od razu), a warsztat składa łazik,
     ///    gdy ma obsługę – szybciej z pełną obsadą (jak produkcja),
@@ -74,6 +75,7 @@ namespace MarsColony.Vehicles
             {
                 depositsSpawned = true;
                 SpawnDeposits();
+                SpawnFarDeposits();
             }
 
             StartFreeRovers();
@@ -376,15 +378,64 @@ namespace MarsColony.Vehicles
 
                 if (tooClose) continue;
 
-                float tons = Mathf.Lerp(settings.DepositTons.x, settings.DepositTons.y, (float)random.NextDouble());
-                GameObject go = Instantiate(depositPrefab, grid.AreaCenter(area),
-                    Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f), parent);
-                go.name = "Złoże rudy";
-                var deposit = go.AddComponent<OreDeposit>();
-                deposit.Init(area, tons, grid);
-                NavObstacle.AddFor(go, grid, area);
+                CreateDeposit(area, random);
                 placed.Add(area.center);
             }
+        }
+
+        /// <summary>
+        /// Złoża na reszcie mapy, poza okolicą lądowania: mapa podzielona na kwadraty, w każdym najwyżej jedno złoże,
+        /// więc ruda jest wszędzie po równo. Bez gór (mają własne złoże z misji 31, a płaskowyże i podjazdy muszą
+        /// zostać wolne) i bez kraterów (miejsce na kopalnie). blocked = pola, których nie wolno zająć (np. kable w zapisie).
+        /// </summary>
+        public void SpawnFarDeposits(ICollection<Vector2Int> blocked = null)
+        {
+            int spacing = settings.FarDepositSpacing;
+            if (depositPrefab == null || spacing <= 0) return;
+            const int attemptsPerSquare = 30;
+            const int edge = 4; // margines od krawędzi kwadratu – sąsiednie złoża się nie stykają
+            var random = new System.Random(settings.Seed + 7919 + MarsColony.World.WorldSeed.Current * 31);
+            Vector2 center = rocket.Footprint.center;
+            for (int z = 0; z < grid.Depth; z += spacing)
+            {
+                for (int x = 0; x < grid.Width; x += spacing)
+                {
+                    int maxX = Mathf.Min(x + spacing, grid.Width) - edge - 2;
+                    int maxZ = Mathf.Min(z + spacing, grid.Depth) - edge - 2;
+                    if (maxX <= x + edge || maxZ <= z + edge) continue;
+                    for (int attempt = 0; attempt < attemptsPerSquare; attempt++)
+                    {
+                        var area = new RectInt(random.Next(x + edge, maxX), random.Next(z + edge, maxZ), 2, 2);
+                        if (Vector2.Distance(area.center, center) <= settings.DepositDistance.y) continue;
+                        if (!grid.CanPlace(area, 1.5f) || IsBlocked(area, blocked)) continue;
+                        if (grid.SampleCell(area.position).Crater > 0.1f || grid.MountainFactor(area.position) > 0.05f) continue;
+                        CreateDeposit(area, random);
+                        break;
+                    }
+                }
+            }
+        }
+
+        private static bool IsBlocked(RectInt area, ICollection<Vector2Int> blocked)
+        {
+            if (blocked == null) return false;
+            foreach (Vector2Int cell in area.allPositionsWithin)
+            {
+                if (blocked.Contains(cell)) return true;
+            }
+
+            return false;
+        }
+
+        private void CreateDeposit(RectInt area, System.Random random)
+        {
+            float tons = Mathf.Lerp(settings.DepositTons.x, settings.DepositTons.y, (float)random.NextDouble());
+            GameObject go = Instantiate(depositPrefab, grid.AreaCenter(area),
+                Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f), parent);
+            go.name = "Złoże rudy";
+            var deposit = go.AddComponent<OreDeposit>();
+            deposit.Init(area, tons, grid);
+            NavObstacle.AddFor(go, grid, area);
         }
     }
 }

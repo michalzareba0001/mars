@@ -438,7 +438,11 @@ wymagane budynki (zablokowana karta jest szara z opisem „Wymaga: …”, a po 
 ### Łaziki i złoża rudy
 
 Na początku rudę zbierają łaziki, a kopalnia w kraterze przychodzi później (warsztat poz. 2).
-- Po wylądowaniu na mapie pojawia się kilka złóż rudy na powierzchni (po 4–8 t). Złoża się wyczerpują.
+- Po wylądowaniu złoża rudy (po 4–8 t) są na całej mapie: 16 w okolicy lądowania (12–60 pól), dalej mniej więcej jedno
+  na kwadrat 40×40 pól (bez gór – tam jest osobne bogate złoże – i bez kraterów). Złoża się wyczerpują, więc łaziki
+  jeżdżą coraz dalej, a kurs trwa coraz dłużej.
+- Łazik jedzie powoli (2,5 m/s, wolniej niż pieszy astronauta): przy złożu ok. 30 m od bazy przywozi ok. 0,4 t/sol,
+  przy 100 m ok. 0,14 t/sol. Warsztat zużywa 1,2 t/sol, dlatego opłaca się mieć kilka łazików.
 - Łazik buduje się w warsztacie albo w garażu łazików (klik w budynek → „Zbuduj łazik”): koszt płacony od razu.
   W warsztacie składanie idzie tylko z obsługą, garaż składa sam (bez obsługi). Pierwszy łazik jest w cenie garażu –
   zaczyna się składać sam zaraz po zbudowaniu (gdy garaż ma prąd). Limit: 3 łaziki na warsztat, garaż dodaje 2

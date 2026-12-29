@@ -21,7 +21,7 @@ MonoBehaviour:
   buildHours: 12
   cargoTons: 0.4
   loadHours: 3
-  speed: 5
+  speed: 2.5
   energyPerSol:
     resource: {fileID: 11400000, guid: 491b861a771adabbd8441a02e6d3235e, type: 2}
     amount: 4
@@ -29,4 +29,5 @@ MonoBehaviour:
   depositCount: 16
   depositTons: {x: 4, y: 8}
   depositDistance: {x: 12, y: 60}
+  farDepositSpacing: 40
   seed: 1234

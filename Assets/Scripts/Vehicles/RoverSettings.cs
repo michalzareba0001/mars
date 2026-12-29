@@ -24,19 +24,21 @@ namespace MarsColony.Vehicles
         [Tooltip("Ile godzin trwa ładowanie rudy przy złożu")]
         [SerializeField, Min(0.1f)] private float loadHours = 3f;
         [Tooltip("Prędkość jazdy (m/s przy prędkości gry ×1; astronauta idzie 4)")]
-        [SerializeField, Min(0.5f)] private float speed = 5f;
+        [SerializeField, Min(0.5f)] private float speed = 2.5f;
         [Tooltip("Zużycie prądu w czasie jazdy i ładowania (na sol)")]
         [SerializeField] private ResourceAmount energyPerSol;
         [Tooltip("Ruda (zasób, który łazik przywozi)")]
         [SerializeField] private ResourceDefinition ore;
 
         [Header("Złoża rudy na powierzchni")]
-        [Tooltip("Ile złóż pojawia się po wylądowaniu")]
+        [Tooltip("Ile złóż pojawia się w okolicy lądowania")]
         [SerializeField, Min(0)] private int depositCount = 8;
         [Tooltip("Ile rudy (t) jest w jednym złożu (min–max)")]
         [SerializeField] private Vector2 depositTons = new Vector2(4f, 8f);
         [Tooltip("Odległość złóż od rakiety (pola, min–max)")]
         [SerializeField] private Vector2 depositDistance = new Vector2(10f, 32f);
+        [Tooltip("Dalekie złoża na reszcie mapy: jedno na kwadrat o takim boku (pola). Mniej = gęściej, 0 = brak")]
+        [SerializeField, Min(0)] private int farDepositSpacing = 40;
         [Tooltip("Ziarno losowania złóż (to samo = te same miejsca)")]
         [SerializeField] private int seed = 1234;
 
@@ -51,6 +53,7 @@ namespace MarsColony.Vehicles
         public int DepositCount => depositCount;
         public Vector2 DepositTons => depositTons;
         public Vector2 DepositDistance => depositDistance;
+        public int FarDepositSpacing => farDepositSpacing;
         public int Seed => seed;
     }
 }

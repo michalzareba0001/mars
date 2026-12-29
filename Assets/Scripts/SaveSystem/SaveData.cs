@@ -53,6 +53,8 @@ namespace MarsColony.SaveSystem
         public List<CapsuleSave> capsules = new List<CapsuleSave>();
         public List<WreckSave> wrecks = new List<WreckSave>();
         public List<DepositSave> deposits = new List<DepositSave>();
+        /// <summary>Złoża są już na całej mapie (false = zapis sprzed tej zmiany – dalekie złoża dojdą przy wczytaniu).</summary>
+        public bool farDeposits;
         public List<AstronautSave> crew = new List<AstronautSave>();
         public int childCounter;
         /// <summary>Okres narodzin (pół roku) i ile dzieci urodziło się w nim (1 dziecko na 10 mieszkańców na okres).</summary>

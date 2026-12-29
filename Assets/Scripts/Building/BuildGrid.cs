@@ -83,6 +83,13 @@ namespace MarsColony.Building
             return ground.Sample(origin.x + (cell.x + 0.5f) * CellSize, origin.z + (cell.y + 0.5f) * CellSize);
         }
 
+        /// <summary>Czy pole jest w górach (0 = poza górami, 1 = w pełni w górach).</summary>
+        public float MountainFactor(Vector2Int cell)
+        {
+            Vector3 origin = MapOrigin();
+            return ground.MountainFactor(origin.x + (cell.x + 0.5f) * CellSize, origin.z + (cell.y + 0.5f) * CellSize);
+        }
+
         /// <summary>Średnia wydajność budynku na obszarze (1 = 100%).</summary>
         public float GetTerrainEfficiency(RectInt area, TerrainPreference preference)
         {
